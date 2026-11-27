@@ -1,0 +1,126 @@
+# CLAUDE.md – Bullet Hell Shooter (Arbeitstitel)
+
+Horizontal scrollender Bullet-Hell-Shooter im Pixel-Retro-Look für den Desktop-Browser.
+Eigenes Grimdark-Gothic-Sci-Fi-Setting (Kathedralen-Schiffe, Totenschädel, Rost, Bronze, Pergament).
+Oberstes Ziel: **butterweich und sofort spaßig.** Gamefeel geht vor Feature-Menge.
+
+Das vollständige Design-Dokument liegt in `docs/design.md`, Architektur und Gameplay Loop in `docs/architecture.md` (verbindlich für die Umsetzung). Diese Datei ist die Kurzfassung.
+
+## Harte Regeln
+
+- **Keine Warhammer-/Games-Workshop-IP**: keine Namen, Fraktionen, Logos, Aquila, Space Marines oder eindeutig erkennbare Designs. Nur der Stil ist erlaubt, Name und Lore sind eigen.
+- **Kein Phaser, keine Physik-Engine.** Eigenes schlankes Bullet- und Kollisionssystem.
+- **Keine Allokationen im Game Loop** (kein `new`, keine Array-/Objekt-Literale, keine Closures pro Frame). Alles läuft über Pools.
+- Assets nur mit dokumentierter Lizenz (CC0 bevorzugt) → Eintrag in `CREDITS.md`.
+- Kleine, lauffähige Schritte. Nach jedem Schritt muss `npm run dev` ein spielbares Ergebnis zeigen.
+
+## Stack
+
+- TypeScript (strict), Vite, PixiJS v8 (WebGL)
+- Deployment: GitHub Pages per GitHub Action, Vite `base` auf den Repo-Namen setzen
+- Persistenz: `localStorage` (Highscores, Einstellungen, Tastenbelegung)
+- Keine weiteren Laufzeit-Abhängigkeiten ohne Rückfrage
+
+## Technik-Eckdaten
+
+- **Interne Auflösung 384×216**, ganzzahlig skaliert (5× auf 1080p, 10× auf 4K), `image-rendering: pixelated`, Letterboxing bei krummen Fenstergrößen.
+- **Fixed Timestep 120 Hz** für die Logik, Rendern mit Interpolation zwischen den letzten zwei Zuständen. Gleiches Tempo auf 60/120/144-Hz-Monitoren.
+- **Object Pools** für Bullets, Gegner, Partikel, Pickups. Struct-of-Arrays (Typed Arrays) für Bullets ist erwünscht.
+- **Ein Texture-Atlas** für alle Sprites, wenige Draw Calls.
+- **Kreis-Kollision**, bei Bedarf ein Spatial Grid.
+- **Performance-Ziel:** 2.000+ gleichzeitige Gegner-Bullets ohne Framedrops. Es gibt eine Debug-Anzeige (F3) mit FPS, Frame-Zeit, Bullet-Anzahl und Pool-Auslastung.
+- Audio über die Web Audio API, Start erst nach Nutzeraktion („Press Start“-Screen).
+
+## Architektur-Kernregeln (Details: `docs/architecture.md`)
+
+- **`src/sim/` importiert nie PixiJS, DOM oder Audio.** Die Simulation meldet Events über einen Ringpuffer, Renderer/Audio/Effekte reagieren darauf.
+- **Deterministisch:** Logik in ganzen Ticks, kein `Math.random()` in `sim/`, nur der seeded RNG aus `core/rng.ts`.
+- Bullets/Items/Partikel: dichte SoA-Stores mit Swap-Remove. Gegner: vorab allokierter Objekt-Pool.
+- Hitstop über `world.freezeTicks`, Auto-Pause bei Tab-Wechsel/Blur, Input-Flanken werden bis zum nächsten Tick gehalten.
+- Rendern in voller Auflösung mit ganzzahlig skaliertem Welt-Container und `nearest`-Texturen, Positionen nicht runden (Subpixel-Bewegung).
+- Tuning-Werte nur in `src/sim/tuning.ts`. Daten (Gegner, Bosse, Stages) nur in `src/data/`.
+
+```
+src/
+  main.ts   core/ (loop, input, rng, events)   sim/ (world, tuning, player, bullets, enemies,
+  boss, emitters, paths, collision, scoring, stage-runner)   patterns/   data/   render/   audio/   ui/
+public/assets/   docs/design.md   docs/architecture.md
+```
+
+## Gameplay-Entscheidungen
+
+- **Steuerung:** Pfeiltasten/WASD bewegen, Feuer halten = Dauerfeuer, **Shift = Fokus** (⅔ Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional.
+- **Bewegung:** gleiches Tempo auf allen Achsen, Diagonale normalisiert, **keine Trägheit**. Weichheit nur über Optik (Trails, Neigungs-Frames). Weicher Übergang beim Fokus-Tempo.
+- **Hitbox:** winziger, mittiger, leuchtender Punkt, der nicht wie ein Bullet aussieht.
+- **Leben:** 3 Leben, Extra-Leben an Punkteschwellen. Beim Tod geht **nur ein Leben** verloren, keine Upgrades.
+- **Nach Tod/Treffer:** alle Gegner-Bullets löschen, ca. 2 s Unverwundbarkeit mit Blinken.
+- **Bombe („Purgatio“):** 2 Ladungen pro Leben, löscht alle Gegner-Bullets, Flächenschaden, kurze Unverwundbarkeit. **Death-Bomb-Puffer:** Bombe innerhalb weniger Frames nach dem Treffer hebt den Tod auf.
+- **Eigene Schüsse:** schnell, dick, dicht, etwas chaotisch, große Hitbox, Einschlag-Splash.
+
+## Fairness & Lesbarkeit
+
+- Gegner-Bullets werden **immer über allem** gezeichnet, auch über Explosionen.
+- Bullets: heller Kern, dunkler Rand, **Rot/Pink/Violett**. Kein Gelb/Orange (kollidiert mit Explosionen und Items und der rostigen Welt).
+- Jedes Pattern hat eine passierbare Lücke. Gleichzeitige Patterns unterscheiden sich in Farbe oder Form.
+- Gegner schießen nie von außerhalb des Bildschirms und haben beim Erscheinen eine kurze Schonzeit.
+- Horizontal = wenig vertikaler Platz: Wände mit Lücken, Wellen, gezielte Salven und Fächer statt vollflächiger Kreisspiralen.
+
+## Gamefeel (Pflicht in Phase 1)
+
+- Gegner blitzen und wackeln bei Treffern. Unverwundbare Gegner reagieren sichtbar nicht.
+- Explosionen deutlich größer als der Gegner, mit Trümmern. Boss-Tod als Spektakel mit grellem Blitz.
+- Kurzer Hitstop bei großen Abschüssen. Screen Shake **sparsam**.
+- Kräftige Schuss- und Explosions-Sounds. Eigener Tod mit eindeutigem, unangenehmem Sound.
+- Große, aufblinkende Punktzahlen bei Abschüssen.
+
+## Scoring
+
+- **Grazing:** Bullet streift knapp an der Hitbox vorbei → Punkte und Multiplikator steigt.
+- **Kill-Kette:** Abschüsse kurz hintereinander erhöhen den Multiplikator, ein Treffer senkt ihn.
+- **Boss-Tod:** alle Gegner-Bullets werden zu Punkte-Items.
+
+## Stages & Bosse (Gesamtspiel)
+
+4 Stages à 3–4 Minuten, jeweils Mid-Boss und End-Boss mit 2–4 Phasen und Lebensbalken je Phase.
+Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff eine sichtbare Ausbaustufe an (4 Stufen bis zur Kathedralen-Fregatte). Upgrades steigern vor allem Breite, Tempo, Farbe und Sound, Schaden nur leicht (~×1.1 pro Stufe).
+
+| Stage | Setting | Mid-Boss | End-Boss |
+|---|---|---|---|
+| 1 | Orbit um eine brennende Fabrikwelt | Bewaffneter Frachter | Große Geschützplattform |
+| 2 | Trümmerfeld einer gefallenen Flotte | Gerüstete Gegner-Fregatte | Wiedererwachendes Schlachtkreuzer-Wrack |
+| 3 | Asteroiden-Festung | Mobiler Belagerungspanzer | Festungskern mit rotierenden Geschützringen |
+| 4 | Im/am Kathedralen-Schiff (ganze Stage als ein Bosskampf) | Mehrteiliger Wächter | Mehrphasiger Endgegner |
+
+**Stage-Design:** Gegner mit Rollen (Druck, Raum blockieren, Herausforderung). Viele Popcorn-Gegner mit einem Treffer. Wellen erzwingen Zickzack-Bewegung über den ganzen Bildschirm. Schnelle Kills = leererer Bildschirm, zu langsame Gegner fliegen davon. Intensität wechselt, Ruhe vor dem Boss, Boss-Warnung mit Sound.
+
+**Stages sind Daten:** Eine Stage ist eine Zeitleiste („bei t=12 s: 5× Gegnertyp X von rechts, Pfad Y, Pattern Z“). Neue Stages dürfen keinen Engine-Code erfordern.
+
+## Look
+
+- Feste Palette mit 16–32 Farben für alles. Grundtöne: Rostrot, Bronze, Knochenweiß, dunkles Grün, Schwarz-Violett. Dunkle, kontrastarme Hintergründe.
+- Bullets, Glow, Explosionen und Partikel werden im Code erzeugt.
+- Schiffe/Gegner: zunächst Platzhalter (Formen in Palette), später CC0-Assets angepasst oder KI-generiert und nachgepixelt.
+- Parallax mit 2–3 Ebenen pro Stage.
+
+## Aktueller Auftrag: Phase 1 – Grundversion
+
+Ziel: **Stage 1 komplett spielbar und so spaßig, dass man sie mehrmals hintereinander spielen will.**
+
+1. Setup: Vite + TS + PixiJS, Skalierung 384×216, GitHub-Pages-Action, Debug-Overlay (F3)
+2. Game Loop: Fixed Timestep 120 Hz + Interpolation, Input-Latching, Pause/Auto-Pause
+3. Bullet-Stores + Renderer + Stresstest-Szene mit 2.000+ Bullets (muss flüssig laufen, bevor es weitergeht)
+4. Spieler: Bewegung, Fokus, Normal-/Fokusschuss, Hitbox, Graze, Leben, Bombe inkl. Death-Bomb-Puffer
+5. Emitter + Pattern-Bibliothek: Salve, Fächer, Welle, Wand mit Lücke, Strom, Ring (sparsam); Testszene zum Durchschalten
+6. Gegner: 3–4 Typen (Popcorn, Schütze, Tank), Pfade, Schonzeit, Telegraphing, Treffer-Feedback, Bullet-Cancel bei Tod
+7. Stage-Runner + Debug-Sprünge (`?t=`) + Stage 1 mit Mid-Boss und End-Boss (Phasen, Timer, Lebensbalken, Warnung)
+8. Gamefeel und Scoring komplett (Multiplikator-Regeln siehe `docs/architecture.md` 1.2), Event-getriebenes Audio mit Stimmenbegrenzung
+9. Platzhaltergrafik in der Palette, Musik-Platzhalter, Press-Start-Screen, HUD, Ergebnisbildschirm, Sofort-Neustart (R)
+
+Danach (Phase 2, noch nicht anfangen): Upgrade-Auswahl und Ausbaustufen, Stages 2–4, finale Grafik, Soundtrack, Menüs, Highscores, Balancing.
+
+## Offene Fragen (nicht eigenmächtig entscheiden, nachfragen)
+
+- Alle Leben weg: Neustart der Stage oder des Spiels, Continues?
+- Ein oder mehrere Schwierigkeitsgrade?
+- Eigene Signatur-Mechanik (z. B. aufladbarer Reliquien-Schuss oder andockbare Drohne)?
+- Name des Spiels und Lore
