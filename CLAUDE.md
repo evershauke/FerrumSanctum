@@ -16,7 +16,9 @@ Das vollständige Design-Dokument liegt in `docs/design.md`, Architektur und Gam
 
 ## Stack
 
-- TypeScript (strict), Vite, PixiJS v8 (WebGL)
+- TypeScript 6.0 (strict; nicht 7, typescript-eslint braucht die JS-API), Vite, PixiJS v8 (WebGL)
+- Dev: Vitest (Tests für `sim/`, z. B. Determinismus), ESLint (erzwingt: `sim/` ohne Pixi/DOM/`Math.random`)
+- `npm run build` = Typecheck + Lint + Tests + Vite-Build; muss vor jedem Merge grün sein
 - Deployment: GitHub Pages per GitHub Action, Vite `base` auf den Repo-Namen setzen
 - Persistenz: `localStorage` (Highscores, Einstellungen, Tastenbelegung)
 - Keine weiteren Laufzeit-Abhängigkeiten ohne Rückfrage
