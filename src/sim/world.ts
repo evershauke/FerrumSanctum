@@ -53,6 +53,10 @@ export class World {
   bg = '';
   music = '';
   banner = '';
+  /** Latest scenery request; the renderer spawns a set piece whenever `scenerySeq` changes. */
+  scenery = '';
+  sceneryY = 0.5;
+  scenerySeq = 0;
   bannerTicks = 0;
   bannerWarning = false;
 

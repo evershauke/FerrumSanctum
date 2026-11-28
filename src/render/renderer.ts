@@ -6,6 +6,7 @@ import { buildAtlas, type Atlas } from './atlas';
 import { Effects } from './effects';
 import { num, PAL } from './palette';
 import { Parallax } from './parallax';
+import { Scenery } from './scenery';
 import { SHIP_RX } from './sprites';
 import type { EnemyDef } from '../sim/defs';
 
@@ -51,6 +52,7 @@ export class Renderer {
   private readonly atlas: Atlas;
   private readonly fx: Effects;
   private readonly parallax = new Parallax();
+  private readonly scenery = new Scenery();
 
   private readonly enemyLayer = new Container();
   private readonly bodies: Sprite[] = [];
@@ -111,7 +113,7 @@ export class Renderer {
     // Layers, bottom → top: parallax, enemies, own shots, explosions/particles, items, player, flash,
     // popups, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
     this.world.addChild(
-      this.parallax.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.bullets.layer, this.focusRing, this.hitbox,
     );
@@ -153,6 +155,7 @@ export class Renderer {
       this.lastWorld = w;
     }
     this.parallax.update(w?.bg || 'forge', dt);
+    this.scenery.update(w, w?.bg || 'forge', dt);
     this.fx.update(dt, w);
 
     if (w) {

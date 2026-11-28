@@ -7,6 +7,8 @@ export const STAGE2: StageDef = {
   bg: 'wreckfield',
   music: 'stage2',
   events: [
+    // Background set pieces (render only)
+    { t: 6, scenery: 'wreck', y: 0.3 }, { t: 40, scenery: 'wreck', y: 0.72 }, { t: 88, scenery: 'convoy', y: 0.25 }, { t: 118, scenery: 'wreck', y: 0.45 },
     // Intro: wraiths drift in without firing
     { t: 2, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', pos: 0.3, speed: 120, emitters: [] },
     { t: 4.5, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', pos: 0.7, speed: 120, emitters: [] },

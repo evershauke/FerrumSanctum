@@ -7,6 +7,8 @@ export const STAGE4: StageDef = {
   bg: 'cathedral_hull',
   music: 'stage4',
   events: [
+    // Background set pieces (render only)
+    { t: 8, scenery: 'pillar' }, { t: 22, scenery: 'pillar' }, { t: 36, scenery: 'pillar' }, { t: 50, scenery: 'pillar' }, { t: 78, scenery: 'pillar' }, { t: 92, scenery: 'pillar' }, { t: 106, scenery: 'pillar' }, { t: 120, scenery: 'pillar' },
     // Intro: seraphs flutter in without firing
     { t: 2, spawn: 'seraph', n: 8, every: 0.2, path: 'sine', pos: 0.3, amp: 40, freq: 0.6, speed: 115, emitters: [] },
     { t: 4.5, spawn: 'seraph', n: 8, every: 0.2, path: 'sine', pos: 0.7, amp: 40, freq: 0.6, speed: 115, emitters: [] },

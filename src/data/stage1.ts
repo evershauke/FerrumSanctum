@@ -7,6 +7,8 @@ export const STAGE1: StageDef = {
   bg: 'forge',
   music: 'stage1',
   events: [
+    // Background set pieces (render only)
+    { t: 27, scenery: 'convoy', y: 0.28 }, { t: 58, scenery: 'cathedral', y: 0.32 }, { t: 112, scenery: 'convoy', y: 0.7 }, { t: 128, scenery: 'cathedral', y: 0.68 },
     // Intro: popcorn only, feel the controls
     { t: 2, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
     { t: 4.5, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },

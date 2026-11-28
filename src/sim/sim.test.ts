@@ -5,6 +5,7 @@ import { BulletStore, bulletKind, updateEnemyBullets } from './bullets';
 import { DT, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, W } from './tuning';
 import { World } from './world';
 import { STAGES } from '../data/stages';
+import { SCENERY_IDS } from '../data/scenery';
 
 function fakeInput(): Input {
   return { held: new Uint8Array(7), pressed: new Uint8Array(7), latchTick() {}, clear() {} } as unknown as Input;
@@ -130,6 +131,9 @@ describe('Stages', () => {
     const w = playStage(i);
     expect(w.state).toBe('clear');
     expect(w.result!.stageScore).toBeGreaterThan(0);
+  });
+  it('only uses known scenery ids', () => {
+    for (const st of STAGES) for (const ev of st.events) if ('scenery' in ev) expect(SCENERY_IDS).toContain(ev.scenery);
   });
 });
 

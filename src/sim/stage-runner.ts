@@ -90,6 +90,10 @@ export class StageRunner {
       w.bannerWarning = false;
     } else if ('bg' in ev) w.bg = ev.bg;
     else if ('music' in ev) w.music = ev.music;
-    else if ('end' in ev) this.ended = true;
+    else if ('scenery' in ev) {
+      w.scenery = ev.scenery;
+      w.sceneryY = ev.y ?? 0.5;
+      w.scenerySeq++;
+    } else if ('end' in ev) this.ended = true;
   }
 }

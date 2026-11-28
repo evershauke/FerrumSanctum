@@ -130,6 +130,8 @@ export type StageEvent =
   | { t: number; bg: string }
   | { t: number; banner: string }
   | { t: number; music: string }
+  /** Background set piece drifting past (render only); y = 0..1 of screen height. */
+  | { t: number; scenery: string; y?: number }
   | { t: number; end: true };
 
 export interface StageDef {

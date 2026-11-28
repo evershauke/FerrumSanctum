@@ -7,6 +7,8 @@ export const STAGE3: StageDef = {
   bg: 'asteroids',
   music: 'stage3',
   events: [
+    // Background set pieces (render only)
+    { t: 5, scenery: 'rock', y: 0.3 }, { t: 45, scenery: 'rock', y: 0.75 }, { t: 92, scenery: 'convoy', y: 0.3 }, { t: 120, scenery: 'rock', y: 0.5 },
     // Intro: rocks and mites, no shots
     { t: 2, spawn: 'rock', n: 6, every: 0.3, path: 'linear', pos: 0.25, speed: 90 },
     { t: 4.5, spawn: 'rock', n: 6, every: 0.3, path: 'linear', pos: 0.75, speed: 90 },
