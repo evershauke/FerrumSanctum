@@ -108,6 +108,10 @@ Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff 
 
 Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Dazu: Hintergrund-Set-Pieces, Replays des besten Laufs (Eingaben pro Tick, `sim/replay.ts`), Titel-Demo (Replay oder Autopilot `sim/bot.ts`), Stage-Rang S–D, 2. Durchlauf nach sauberem Sieg (schnellere Kugeln, Rache-Schüsse), Option „Hintergrund gedimmt“. Handgepixelte Sprites (Pixel-Maps in `render/sprites.ts`, Panzerplatten für große Rümpfe), je Stage eigene Zusatzgegner (Glutdrohne/Schmelzer, Treibwrack/Enterkapsel, Felsbrocken/Mörser, Glocke/Büßerschädel), Zerfall beim Tod (`EnemyDef.split`), Set-Piece-Abschnitte und weitere Hintergrund-Kulissen, 20 Erfolge (`ui/achievements.ts`) und Seite „Rekorde“ (Highscores, Bestwerte je Stage, Statistik, Erfolge). Die früher offenen Fragen sind entschieden (siehe unten), finale Grafik/Soundtrack sind prozedurale Platzhalter.
 
+## Bewertung des Stands
+
+Jede Bewertung des aktuellen Stands läuft nach den festen Kriterien in `docs/review-criteria.md` (Performance, Flüssigkeit, Gameplay, Visuell, Audio; je 1–5 Punkte, Messverfahren dort). Ergebnis als neue Zeile im Verlauf eintragen.
+
 ## Ursprünglicher Auftrag: Phase 1 – Grundversion
 
 Ziel: **Stage 1 komplett spielbar und so spaßig, dass man sie mehrmals hintereinander spielen will.**
