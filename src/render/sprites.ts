@@ -283,14 +283,14 @@ export const ENEMY_ART: EnemyArt[] = [
   {
     id: 'chorister', R: 7, draw: (S) => {
       S.map([
-        '......gggg.....',
-        '....ggGGGGgg...',
-        '...gGGHHGGGGg..',
-        '..gGGggggggGGg.',
-        '..gGgnnnnnngGGg',
-        '.gGgnWWWKnnngGg',
-        '.gGnWnWWWKnngGG',
-        'gGGnWWWWWKnngHG',
+        '.......bb.bb...',
+        '......bZbbZbb..',
+        '.....gGbGGbGg..',
+        '...ggGGGGGGGGg.',
+        '..gGHHGGGGGGGGg',
+        '.gGkkkkGGgGgGGg',
+        'gGkWWWKkGgGgGGb',
+        'gGkWnWnkGGGGGZb',
       ]);
     },
   },
@@ -397,14 +397,20 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'bulwark', R: 14, draw: (S) => {
-      S.box(-14, -12, -8, 12, P.bone);
-      S.box(-14, -12, -13, 12, P.boneLight);
-      for (let y = -8; y <= 8; y += 8) S.stamp(ST.plate, -11, y);
-      S.box(-8, -9, 10, 9, P.boneDark);
-      S.box(-8, -9, 10, -9, P.bone);
+      S.hull(-14, -7, 9, 13, P.boneDark);
+      S.hull(-13, -8, 8, 11, P.bone);
+      S.box(-13, -11, -12, 11, P.boneLight);
+      S.box(-12, -1, -9, 1, P.rust);
+      S.box(-11, -6, -10, 6, P.rust);
+      S.dot(-11, 0, P.rustLight);
+      for (const y of [-9, 9]) S.dot(-10, y, P.boneLight, false);
+      S.box(-7, -9, 10, 9, P.boneDark);
+      S.box(-7, -9, 10, -9, P.bone);
+      S.ribs(-5, 9, -8, -6, 3, P.smoke);
+      S.buttress(-3, -10, 3, P.boneDark);
+      S.spire(6, -10, 4, P.bone);
       S.stamp(ST.windowR, 2, 0);
-      S.stamp2(ST.skullS, -3, -5);
-      S.stamp2(ST.grille, 6, -6);
+      S.stamp2(ST.skullS, -3, -4);
       S.stamp2(ST.engine, 12, -5);
     },
   },
@@ -465,43 +471,58 @@ export const ENEMY_ART: EnemyArt[] = [
       for (let y = -10; y <= 10; y++) {
         for (let x = -10; x <= 10; x++) {
           const a = Math.atan2(y, x);
-          const edge = 8 + 1.6 * Math.sin(a * 3 + 1) + 1.1 * Math.sin(a * 5 + 2);
+          const edge = 8 + 0.7 * Math.sin(a * 3 + 1) + 0.4 * Math.sin(a * 5 + 2);
           const r = Math.hypot(x, y);
           if (r > edge) continue;
-          g.fillStyle = r > edge - 1.6 ? P.smoke : (x + y) % 5 === 0 ? P.dusk : P.smoke;
+          const lit = (-x - y) / (r + 0.01); // 1 = faces the light (top left)
+          let c: string = P.smoke;
+          if (r > edge - 1.8 && lit > 0.45) c = P.boneDark;
+          else if (r > edge - 2.5 && lit < -0.25) c = P.dusk;
+          g.fillStyle = c;
           g.fillRect(S.ox + x, S.oy + y, 1, 1);
         }
       }
-      S.dot(-2, -2, P.dusk);
-      S.dot(3, 1, P.dusk);
-      S.dot(1, 3, P.rustDark, false);
-      S.dot(-4, 2, P.rust, false);
+      S.ell(1, 2, 2, 2, P.dusk, false);
+      S.box(0, 1, 1, 1, P.night, false);
+      S.dot(3, 3, P.boneDark, false);
+      S.ell(-3, -2, 1, 1, P.dusk, false);
+      S.dot(-4, -3, P.night, false);
+      S.dot(4, -3, P.rust, false);
+      S.dot(5, -2, P.rustLight, false);
+      S.dot(-5, 3, P.rust, false);
     },
   },
   {
     id: 'turret', R: 8, draw: (S) => {
       S.map([
-        '......sssss......',
-        '....ssdddddss....',
-        '...sdbbbbbbbds...',
-        '..sdbBBBBBBBbds..',
-        '..sdbBZZBBBBbds..',
-        '.sdbBZBBBBBBBbds.',
-        'kkkkkkkkBBBBBbds.',
-        'WWWWWWkkBLBBBbds.',
+        '.....ksssssk.....',
+        '...kssddddddsk...',
+        '..ksdbbbbbbbdsk..',
+        '.ksdbBZZZBBBbdsk.',
+        '.ksbBZBBBBBBBbsk.',
+        'ksdbZBBBBBBBBbdsk',
+        'kkkkkkkbBBBnBBbsk',
+        'WWWWWWZkBBnLnBbsk',
+        'kkkkkkkbBBnFnBbdk',
       ]);
     },
   },
   {
     id: 'sentinel', R: 14, draw: (S) => {
-      S.box(-12, -13, 12, 13, P.smoke);
-      S.box(-12, -13, 12, -12, P.dusk);
-      S.box(-14, -6, -10, 6, P.dusk);
-      S.stamp2(ST.grille, 6, -9);
-      S.ell(-2, 0, 8, 8, P.dusk);
-      S.skull(-2, 0, P.bone, 2);
-      S.dot(-4, -1, P.fire, false);
-      S.dot(-4, 1, P.fire, false);
+      S.box(-11, -12, 12, 12, P.smoke);
+      for (let x = -11; x <= 11; x += 4) S.box(x, -14, x + 1, -13, P.smoke);
+      S.box(-11, -12, 12, -12, P.boneDark);
+      for (const y of [-9, -5]) S.box(-10, y, 11, y, P.dusk);
+      for (let x = -8; x <= 10; x += 6) S.box(x, -12, x, -10, P.dusk);
+      for (let x = -5; x <= 10; x += 6) S.box(x, -8, x, -6, P.dusk);
+      S.box(-13, -8, -11, 8, P.dusk);
+      S.box(-13, -8, -13, 8, P.smoke);
+      S.stamp2(ST.grille, 8, -8);
+      S.ell(-1, 0, 7, 6, P.night);
+      S.ell(-1, 0, 6, 5, P.rustDark);
+      S.skull(-1, 0, P.bone, 2);
+      S.box(-3, 0, -2, 1, P.fire, false);
+      S.box(1, 0, 2, 1, P.fire, false);
       S.stamp2(ST.cannon, -8, -10);
       S.stamp2(ST.eye, 9, -2);
     },
@@ -587,16 +608,16 @@ export const ENEMY_ART: EnemyArt[] = [
   {
     id: 'gargoyle', R: 9, draw: (S) => {
       S.map([
-        '..........s.....s..',
-        '.........sds...sd..',
-        '..kk.....sdds.sdds.',
-        '...kk...sddddsdddds',
-        '....kKkksdddddddddd',
-        '...kKKKKKsdddddddds',
-        '..kKWWKKKKsddddddd.',
-        '.kKWHWKKKKKsddddds.',
-        'kKKWWKKkkKKKsddds..',
-        'WkKKKKkrrkKKKsds...',
+        '..............k....',
+        '............kks....',
+        '..........kksds....',
+        '........kksddsk....',
+        '......kkssddsdsk...',
+        '....kkKKsdsddsdsk..',
+        '..kkKKKKKksdsddsdk.',
+        '.kKWKKKKKKKkssdsdsk',
+        'kKeKKKKKKKKKkkk.k..',
+        'WKKKKKKKKKKKKKkk...',
       ]);
     },
   },
