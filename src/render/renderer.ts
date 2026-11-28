@@ -49,7 +49,7 @@ export class Renderer {
   readonly ui = new Container();
 
   private readonly world = new Container();
-  private readonly atlas: Atlas;
+  readonly atlas: Atlas;
   private readonly fx: Effects;
   private readonly parallax = new Parallax();
   private readonly scenery = new Scenery();

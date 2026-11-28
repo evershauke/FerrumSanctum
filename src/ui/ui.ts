@@ -1,4 +1,4 @@
-import { Container, type Sprite } from 'pixi.js';
+import { Container, Sprite, type Texture } from 'pixi.js';
 import type { AudioEngine } from '../audio/audio';
 import { ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/input';
 import type { Loop } from '../core/loop';
@@ -105,6 +105,8 @@ export class Ui {
   private readonly extras = new Container();
   private readonly cardEdge: Sprite[] = [];
   private readonly cardBack: Sprite[] = [];
+  /** Per card: a small picture of the upgrade, drawn from atlas sprites (ship of the next level + effect). */
+  private readonly cardArt: Container[] = [];
   private readonly nameCursor: Sprite;
   private readonly noEvents = new EventQueue(1);
 
@@ -160,6 +162,10 @@ export class Ui {
     for (let i = 0; i < 3; i++) {
       this.cardEdge.push(rect(this.extras, COL.bronzeDark, 0, 0, CARD_W, CARD_H));
       this.cardBack.push(rect(this.extras, COL.night, 0, 0, CARD_W - 4, CARD_H - 4));
+      const art = new Container();
+      art.scale.set(2);
+      for (let k = 0; k < 6; k++) art.addChild(new Sprite()).anchor.set(0.5);
+      this.cardArt.push(this.extras.addChild(art));
     }
     this.nameCursor = rect(this.extras, COL.fire, 0, 0, 24, 2);
 
@@ -464,6 +470,7 @@ export class Ui {
     this.logo.visible = false;
     for (const e of this.cardEdge) e.visible = false;
     for (const e of this.cardBack) e.visible = false;
+    for (const e of this.cardArt) e.visible = false;
     this.nameCursor.visible = false;
     this.render();
   }
@@ -835,7 +842,11 @@ export class Ui {
       const t = this.offerText[i];
       const cx = x + CARD_W / 2;
       for (let l = 0; l < 3; l++) p.t(10 + i * 12 + l, t.name[l] ?? '', cx, y + 10 + l * 10, 1, on ? COL.bronzeLight : COL.bronze, 'center');
-      for (let l = 0; l < 7; l++) p.t(10 + i * 12 + 3 + l, t.desc[l] ?? '', cx, y + 46 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
+      const art = this.cardArt[i];
+      art.visible = true;
+      art.position.set(cx, y + 56);
+      art.alpha = on ? 1 : 0.6;
+      for (let l = 0; l < 4; l++) p.t(10 + i * 12 + 3 + l, t.desc[l] ?? '', cx, y + 80 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
     }
     this.hint('PFEILE: WÄHLEN · ENTER: ANNEHMEN');
   }
@@ -846,6 +857,38 @@ export class Ui {
       // 16 glyphs (96 px) keep a margin inside the card; long names may break after a hyphen.
       return { name: wrap((u?.name ?? id).replace(/-/g, '- '), 16), desc: wrap(u?.desc ?? '', 16) };
     });
+    const lv = Math.min(3, (this.world?.player.level ?? 0) + 1);
+    this.offer.forEach((id, i) => {
+      const parts = this.upgradeArt(id, lv);
+      this.cardArt[i].children.forEach((c, k) => {
+        const s = c as Sprite;
+        const q = parts[k];
+        s.visible = !!q;
+        if (!q) return;
+        s.texture = q[0];
+        s.position.set(q[1], q[2]);
+        s.rotation = q[3] ?? 0;
+        s.scale.set(q[4] ?? 1);
+        s.tint = q[5] ?? 0xffffff;
+      });
+    });
+  }
+
+  /** Sprites for an upgrade card: [texture, x, y, rotation, scale, tint], in game px around the card centre. */
+  private upgradeArt(id: UpgradeId, lv: number): Array<[Texture, number, number, number?, number?, number?]> {
+    const a = this.renderer.atlas;
+    const ship: [Texture, number, number] = [a.ship[lv][1], -8, 0];
+    const shot = a.shots[0];
+    switch (id) {
+      case 'spread': return [ship, [shot, 12, -6, -0.45], [shot, 14, -3, -0.2], [shot, 15, 0], [shot, 14, 3, 0.2], [shot, 12, 6, 0.45]];
+      case 'rate': return [[a.ship[lv][1], -12, 0], [shot, 7, -3], [shot, 19, -3], [shot, 13, 3]];
+      case 'lance': return [ship, [a.shots[1], 14, -3], [a.shots[1], 14, 0], [a.shots[1], 14, 3], [a.hitbox, -8, 0]];
+      case 'drones': return [ship, [a.drone[0], -14, -7], [a.drone[0], -14, 7], [a.shots[2], -2, -7], [a.shots[2], -2, 7]];
+      case 'bombs': return [[a.ring, -6, 0, 0, 0.45, COL.rustLight], ship];
+      case 'shield': return [[a.ring, -8, 0, 0, 0.3, COL.greenLight], ship, [a.items[2], 8, -8]];
+      case 'life': return [[a.glow, -8, 0, 0, 1.2, COL.fire], ship];
+      default: return [ship];
+    }
   }
 
   private enterVictory(): void {
