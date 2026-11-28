@@ -2,8 +2,8 @@ import { it } from 'vitest';
 import { Bot } from './bot';
 import { World } from './world';
 // Difficulty curve probe (review criterion C4): VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false
-// Each stage alone, 12 seeds, bot with 15-tick reaction; a single seed is too noisy to judge one stage.
-const SEEDS = 12;
+// Each stage alone, 24 seeds, bot with 15-tick reaction; a single seed is too noisy to judge one stage.
+const SEEDS = 24;
 it.skipIf(!import.meta.env.VITE_CURVE)('difficulty curve', { timeout: 600_000 }, () => {
   for (let s = 0; s < 4; s++) {
     let m = 0, b = 0, g = 0;

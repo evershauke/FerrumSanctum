@@ -39,7 +39,7 @@ beurteilen können, stehen unter **P** und werden von Claude nie benotet.
 |---|---|---|
 | C1 | Fairness | Jedes Pattern hat eine Lücke, keine Schüsse von außerhalb, Schonzeit, Telegraphing bei starken Angriffen. Probe: `VITE_DODGE=15 npx vitest run src/sim/dodge.test.ts --silent=false` schafft alle Stages mit ≤ 2 Fehlern je Stage. |
 | C2 | Todesursache klar | Nach einem Treffer ist erkennbar, *was* getroffen hat (Kugel markiert, kurzer Freeze oder Ähnliches), damit der Spieler daraus lernt. |
-| C3 | Schwierigkeitskurve | Fehler/Bomben steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. Messung: `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false` (jede Stage einzeln, 12 Seeds). |
+| C3 | Schwierigkeitskurve | Fehler/Bomben steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. Messung: `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false` (jede Stage einzeln, 24 Seeds). |
 | C4 | Lernbar über Versuche | Patterns deterministisch und einprägsam, Übungsmodus je Stage/Boss, Fortschritt von Versuch zu Versuch spürbar. |
 
 ## D · Belohnung & Motivation
