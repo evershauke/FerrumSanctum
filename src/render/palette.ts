@@ -5,7 +5,7 @@ export const PAL = {
   bronzeDark: '#6b4a22', bronze: '#a0702e', bronzeLight: '#d09a4a',
   boneDark: '#7c7160', bone: '#b8aa8c', boneLight: '#e8dcc0',
   greenDark: '#1f3326', green: '#35553a', greenLight: '#5f8a5a',
-  fire: '#ffb030', fireLight: '#ffe080', white: '#ffffff',
+  fire: '#ffb030', fireLight: '#ffe080', ember: '#ff6a20', white: '#ffffff',
   // Enemy bullets: rim, body, core. Red / pink / violet only.
   redRim: '#5c0818', red: '#ff2848', redCore: '#ffd0d8',
   pinkRim: '#5a0c40', pink: '#ff4fb4', pinkCore: '#ffd8f0',
@@ -19,3 +19,6 @@ export const BULLET_COLORS = [
   [PAL.pinkRim, PAL.pink, PAL.pinkCore],
   [PAL.violetRim, PAL.violet, PAL.violetCore],
 ] as const;
+
+/** '#rrggbb' → 0xrrggbb (for tints; call at init, not per frame). */
+export const num = (c: string): number => parseInt(c.slice(1), 16);

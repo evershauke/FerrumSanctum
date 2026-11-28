@@ -1,72 +1,226 @@
 import { Rectangle, Texture } from 'pixi.js';
 import { BULLET_KIND_COUNT, BULLET_SIZES } from '../sim/bullets';
 import { BULLET_COLORS, PAL } from './palette';
-
-// Placeholder ship, 16×8. Letters map to palette colors.
-const SHIP = [
-  '....dd..........',
-  '...dBBdd........',
-  '..dBRRBBddd.....',
-  'ddBBRRBBBBBBLw..',
-  'ddBBRRBBBBBBLw..',
-  '..dBRRBBddd.....',
-  '...dBBdd........',
-  '....dd..........',
-];
-const SHIP_COLORS: Record<string, string> = {
-  d: PAL.bronzeDark, B: PAL.bronze, L: PAL.bronzeLight, R: PAL.rust, w: PAL.boneLight,
-};
+import { drawFlame, drawShip, ENEMY_ART, finish, FLAME_H, FLAME_W, Pix, SHIP_RX, SHIP_RY, whiteCopy } from './sprites';
 
 const HITBOX = ['.ccc.', 'cwwwc', 'cwwwc', 'cwwwc', '.ccc.'];
 const HITBOX_COLORS: Record<string, string> = { c: PAL.hitbox, w: PAL.white };
 
+// 5×7 pixel digits for score popups.
+const DIGITS = [
+  [14, 17, 19, 21, 25, 17, 14], [4, 12, 4, 4, 4, 4, 14], [14, 17, 1, 2, 4, 8, 31], [30, 1, 1, 14, 1, 1, 30],
+  [2, 6, 10, 18, 31, 2, 2], [31, 16, 30, 1, 1, 17, 14], [6, 8, 16, 30, 17, 17, 14], [31, 1, 2, 4, 8, 8, 8],
+  [14, 17, 17, 14, 17, 17, 14], [14, 17, 17, 15, 1, 2, 12],
+];
+
+export interface EnemySprite {
+  tex: Texture;
+  white: Texture;
+  /** Radius the art was drawn for (the renderer scales to the def radius). */
+  R: number;
+}
+
 export interface Atlas {
   bullets: Texture[]; // indexed by bullet kind
-  ship: Texture;
   hitbox: Texture;
+  /** [level][bank: 0 up, 1 level, 2 down] */
+  ship: Texture[][];
+  flame: Texture[];
+  drone: Texture[];
+  shots: Texture[]; // normal, focus, drone
+  items: Texture[];
+  digits: Texture[];
+  glow: Texture; // soft 32×32 radial
+  ring: Texture; // crisp 64×64 ring
+  px: Texture; // 2×2 white
+  enemy(id: string): EnemySprite;
 }
 
 /** Draws every sprite into one canvas so everything shares a single texture source. */
 export function buildAtlas(): Atlas {
+  const SIZE = 512;
   const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 32;
-  const ctx = canvas.getContext('2d')!;
-  const frames: Rectangle[] = [];
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  const rects: Rectangle[] = [];
   let cx = 0;
+  let cy = 0;
+  let rowH = 0;
 
-  const place = (w: number, h: number, draw: (ox: number, oy: number) => void): Rectangle => {
-    draw(cx, 0);
-    const r = new Rectangle(cx, 0, w, h);
+  /** Shelf packing with a 1 px gutter. The draw callback gets a clipped Pix; its center is (cxo, cyo). */
+  const place = (w: number, h: number, draw: (S: Pix, x: number, y: number) => void, cxo = w >> 1, cyo = h >> 1): Rectangle => {
+    if (cx + w > SIZE) {
+      cx = 0;
+      cy += rowH + 1;
+      rowH = 0;
+    }
+    if (cy + h > SIZE) throw new Error('atlas full');
+    const r = new Rectangle(cx, cy, w, h);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(r.x, r.y, w, h);
+    ctx.clip();
+    draw(new Pix(ctx, r.x + cxo, r.y + cyo), r.x, r.y);
+    ctx.restore();
     cx += w + 1;
+    rowH = Math.max(rowH, h);
+    rects.push(r);
     return r;
   };
-  const px = (x: number, y: number, color: string): void => {
+  const pxl = (x: number, y: number, color: string): void => {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, 1, 1);
   };
-  const map = (rows: string[], colors: Record<string, string>) => (ox: number, oy: number) => {
-    rows.forEach((row, y) => [...row].forEach((ch, x) => colors[ch] && px(ox + x, oy + y, colors[ch])));
+  const map = (rows: string[], colors: Record<string, string>) => (_: Pix, ox: number, oy: number) => {
+    rows.forEach((row, y) => [...row].forEach((ch, x) => colors[ch] && pxl(ox + x, oy + y, colors[ch])));
   };
 
+  // Bullets
+  const bullets: Rectangle[] = [];
   for (let k = 0; k < BULLET_KIND_COUNT; k++) {
     const r = BULLET_SIZES[(k / 3) | 0];
     const [rim, body, core] = BULLET_COLORS[k % 3];
     const d = r * 2 + 1;
-    frames.push(place(d, d, (ox, oy) => {
+    bullets.push(place(d, d, (_, ox, oy) => {
       for (let y = 0; y < d; y++) {
         for (let x = 0; x < d; x++) {
           const dist = Math.hypot(x - r, y - r);
           if (dist > r + 0.5) continue;
-          px(ox + x, oy + y, dist > r - 0.6 ? rim : dist < r * 0.5 ? core : body);
+          pxl(ox + x, oy + y, dist > r - 0.6 ? rim : dist < r * 0.5 ? core : body);
         }
       }
     }));
   }
-  const shipFrame = place(16, 8, map(SHIP, SHIP_COLORS));
-  const hitboxFrame = place(5, 5, map(HITBOX, HITBOX_COLORS));
+  const hitbox = place(5, 5, map(HITBOX, HITBOX_COLORS));
+
+  // Player ship: 4 levels × 3 bank frames. Banked frames shear the tail against a 3 px offset.
+  const shipRects: Rectangle[][] = [];
+  const scratch = document.createElement('canvas');
+  const sg = scratch.getContext('2d', { willReadFrequently: true })!;
+  for (let lv = 0; lv < 4; lv++) {
+    const rx = SHIP_RX[lv];
+    const ry = SHIP_RY[lv];
+    const w = rx * 2 + 3;
+    const h = ry * 2 + 3 + 8;
+    scratch.width = w;
+    scratch.height = h;
+    sg.clearRect(0, 0, w, h);
+    drawShip(new Pix(sg, rx + 1, ry + 5), lv);
+    finish(sg, 0, 0, w, h, true);
+    const row: Rectangle[] = [];
+    for (let bank = -1; bank <= 1; bank++) {
+      row.push(place(w, h, (_, ox, oy) => {
+        for (let x = 0; x < w; x++) {
+          const dy = Math.round((-bank * 3 * (w - 1 - x)) / (w - 1));
+          ctx.drawImage(scratch, x, 0, 1, h, ox + x, oy + dy, 1, h);
+        }
+      }));
+    }
+    shipRects.push(row);
+  }
+
+  const flame = [0, 1, 2].map((f) => place(FLAME_W, FLAME_H, (S) => drawFlame(S, f), FLAME_W - 1, FLAME_H >> 1));
+  const drone = [0, 1].map((f) => place(9, 9, (S, ox, oy) => {
+    S.ell(0, 0, 3, 3, PAL.bronzeDark);
+    S.ell(0, 0, 2, 2, PAL.bronze);
+    S.dot(0, 0, f ? PAL.white : PAL.greenLight, false);
+    S.dot(f ? 4 : -4, 0, PAL.boneLight, false);
+    S.dot(0, f ? 4 : -4, PAL.boneLight, false);
+    finish(ctx, ox, oy, 9, 9, true);
+  }, 4, 4));
+
+  const shots = [
+    place(9, 5, (S) => {
+      S.ell(0, 0, 4, 2, PAL.ember);
+      S.ell(0, 0, 3, 1, PAL.fire);
+      S.box(-2, 0, 4, 0, PAL.fireLight);
+      S.dot(3, 0, PAL.white);
+    }),
+    place(15, 5, (S) => {
+      S.ell(0, 0, 7, 2, PAL.bone);
+      S.ell(0, 0, 6, 1, PAL.boneLight);
+      S.box(-5, 0, 7, 0, PAL.white);
+    }),
+    place(7, 3, (S) => {
+      S.ell(0, 0, 3, 1, PAL.greenLight);
+      S.box(-1, 0, 3, 0, PAL.white);
+    }),
+  ];
+
+  // Items: gold/parchment diamonds, two pulse frames.
+  const items = [0, 1].map((f) => place(7, 7, (_, ox, oy) => {
+    const rim = f ? PAL.fire : PAL.bronzeLight;
+    const mid = f ? PAL.fireLight : PAL.fire;
+    for (let y = -3; y <= 3; y++) {
+      for (let x = -3; x <= 3; x++) {
+        const d = Math.abs(x) + Math.abs(y);
+        if (d > 3) continue;
+        pxl(ox + 3 + x, oy + 3 + y, d === 3 ? rim : d === 2 ? mid : d === 1 ? PAL.boneLight : PAL.white);
+      }
+    }
+  }));
+
+  const digits = DIGITS.map((rows) => place(7, 9, (_, ox, oy) => {
+    rows.forEach((bits, y) => {
+      for (let x = 0; x < 5; x++) if (bits & (16 >> x)) pxl(ox + 1 + x, oy + 1 + y, PAL.white);
+    });
+    finish(ctx, ox, oy, 7, 9, false);
+  }));
+
+  // Effect textures
+  const glow = place(32, 32, (_, ox, oy) => {
+    const g = ctx.createRadialGradient(ox + 16, oy + 16, 0, ox + 16, oy + 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.3, 'rgba(255,255,255,0.5)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(ox, oy, 32, 32);
+  });
+  const ring = place(64, 64, (_, ox, oy) => {
+    for (let y = 0; y < 64; y++) {
+      for (let x = 0; x < 64; x++) {
+        const d = Math.hypot(x - 31.5, y - 31.5);
+        if (d > 29.5 && d < 31.5) pxl(ox + x, oy + y, PAL.white);
+        else if (d > 28 && d <= 29.5) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(ox + x, oy + y, 1, 1); }
+      }
+    }
+  });
+  const px = place(2, 2, () => {
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(cx, cy, 2, 2);
+  });
+
+  // Enemies: art + white silhouette copy (hit flash / telegraph glow).
+  const enemyRects = new Map<string, { a: Rectangle; w: Rectangle; R: number }>();
+  for (const art of ENEMY_ART) {
+    const s = art.R * 2 + 3;
+    let img!: ImageData;
+    const a = place(s, s, (S, ox, oy) => {
+      art.draw(S);
+      img = finish(ctx, ox, oy, s, s, true);
+    }, art.R + 1, art.R + 1);
+    const w = place(s, s, (_, ox, oy) => whiteCopy(ctx, img, ox, oy));
+    enemyRects.set(art.id, { a, w, R: art.R });
+  }
 
   const source = Texture.from(canvas).source;
-  const tex = (frame: Rectangle) => new Texture({ source, frame });
-  return { bullets: frames.map(tex), ship: tex(shipFrame), hitbox: tex(hitboxFrame) };
+  const tex = (frame: Rectangle): Texture => new Texture({ source, frame });
+  const enemies = new Map<string, EnemySprite>();
+  for (const [id, e] of enemyRects) enemies.set(id, { tex: tex(e.a), white: tex(e.w), R: e.R });
+  const generic = enemies.get('generic')!;
+
+  return {
+    bullets: bullets.map(tex),
+    hitbox: tex(hitbox),
+    ship: shipRects.map((row) => row.map(tex)),
+    flame: flame.map(tex),
+    drone: drone.map(tex),
+    shots: shots.map(tex),
+    items: items.map(tex),
+    digits: digits.map(tex),
+    glow: tex(glow),
+    ring: tex(ring),
+    px: tex(px),
+    enemy: (id) => enemies.get(id) ?? generic,
+  };
 }
