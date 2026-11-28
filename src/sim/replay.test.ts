@@ -29,7 +29,7 @@ it('replays a recorded run tick-exactly', () => {
   rec.mark('loop');
   w.startLoop();
   for (let t = 0; t < 120 * 30; t++) tick();
-  const r = JSON.parse(JSON.stringify(rec.finish(seed, w.scoring.score)));
+  const r = JSON.parse(JSON.stringify(rec.finish(seed, w.scoring.score, 1)));
 
   const v = new World(r.seed);
   v.startStage(0);

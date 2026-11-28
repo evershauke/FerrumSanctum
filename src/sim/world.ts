@@ -2,18 +2,19 @@ import type { InputState } from '../core/input';
 import { Ev, EventQueue } from '../core/events';
 import { Rng } from '../core/rng';
 import { STAGES } from '../data/stages';
+import { SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
 import type { UpgradeId } from './defs';
 import { damageEnemy, Enemy, updateEnemies } from './enemies';
-import { Player } from './player';
+import { Player, ShotKind } from './player';
 import { Scoring, stageRank } from './scoring';
 import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import {
-  BOMB_DPS, BOMB_LEFT_BONUS, BOMBS_PER_LIFE, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
+  BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, LIVES_START, NO_BOMB_BONUS,
-  NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, STAGE_CLEAR_DELAY_TICKS, W,
+  NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED,
 } from './tuning';
 
@@ -113,7 +114,7 @@ export class World {
     const p = this.player;
     const taken: Record<UpgradeId, number> = {
       spread: p.spread, rate: p.rate, lance: p.lance, drones: p.drones,
-      bombs: p.maxBombs - BOMBS_PER_LIFE, shield: p.shieldMax, life: 0,
+      bombs: p.maxBombs - SHIP_CLASSES[p.cls].bombs, shield: p.shieldMax - SHIP_CLASSES[p.cls].armor, life: 0,
     };
     const pool = UPGRADES.filter((u) => taken[u.id] < u.max);
     while (out.length < 3 && pool.length > 0) out.push(pool.splice(Math.floor(this.rng.next() * pool.length), 1)[0].id);
@@ -298,7 +299,7 @@ export class World {
       for (let k = 0; k < this.enemies.length; k++) {
         const e = this.enemies[k];
         if (!e.active || e.onScreen < 0) continue;
-        const r = e.def.radius + SHOT_R;
+        const r = e.def.radius + (s.kind[i] === ShotKind.Heavy ? SHOT_R_HEAVY : SHOT_R);
         const dx = e.x - x;
         const dy = e.y - y;
         if (dx * dx + dy * dy < r * r) {

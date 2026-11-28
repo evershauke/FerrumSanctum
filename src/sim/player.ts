@@ -2,16 +2,15 @@ import { Action, type InputState } from '../core/input';
 import { Ev } from '../core/events';
 import type { UpgradeId } from './defs';
 import {
-  ARMOR_START, BOMB_INVULN_TICKS, BOMB_TICKS, BOMBS_PER_LIFE, DRONE_OFFSET_Y, DT, FOCUS_BLEND_S, FOCUS_SHOT_DMG, H,
-  LIVES_START, PLAYER_FOCUS_SPEED, PLAYER_MARGIN_X, PLAYER_MARGIN_Y, PLAYER_SPEED, PLAYER_START_X, RESPAWN_TICKS,
-  RESPAWN_X, SHOT_DMG, SHOT_EVERY_TICKS, SHOT_EVERY_TICKS_FAST, SHOT_JITTER, SHOT_SPEED, SHOT_SPREAD_STEP,
-  SHOT_SPREAD_STEP_START,
+  BOMB_INVULN_TICKS, BOMB_TICKS, DRONE_OFFSET_Y, DT, FOCUS_BLEND_S, H, LIVES_START, PLAYER_MARGIN_X, PLAYER_MARGIN_Y,
+  PLAYER_START_X, RESPAWN_TICKS, RESPAWN_X, SHOT_DMG, SHOT_JITTER, SHOT_SPEED, SHOT_SPREAD_STEP, SHOT_SPREAD_STEP_START,
   UPGRADE_DMG_FACTOR, W,
 } from './tuning';
+import { SHIP_CLASSES } from '../data/ships';
 import type { World } from './world';
 
 /** Player shot kinds (renderer sprites). */
-export const ShotKind = { Normal: 0, Focus: 1, Drone: 2 } as const;
+export const ShotKind = { Normal: 0, Focus: 1, Drone: 2, Heavy: 3 } as const;
 
 export class Player {
   x = PLAYER_START_X;
@@ -24,9 +23,11 @@ export class Player {
   tilt = 0;
   firing = false;
 
+  /** Ship class (index into SHIP_CLASSES); 1 = Inquisitor, the original ship. Set via setClass before the run. */
+  cls = 1;
   lives = LIVES_START;
-  bombs = BOMBS_PER_LIFE;
-  maxBombs = BOMBS_PER_LIFE;
+  bombs = SHIP_CLASSES[1].bombs;
+  maxBombs = SHIP_CLASSES[1].bombs;
   invuln = 0;
   /** >0: hit taken, death-bomb window open. */
   hitTimer = 0;
@@ -44,8 +45,15 @@ export class Player {
   lance = 0;
   drones = 0;
   /** Armor: extra hits per life before the lethal one; refilled on respawn and by repair items. */
-  shield = ARMOR_START;
-  shieldMax = ARMOR_START;
+  shield = SHIP_CLASSES[1].armor;
+  shieldMax = SHIP_CLASSES[1].armor;
+
+  setClass(i: number): void {
+    const c = SHIP_CLASSES[i];
+    this.cls = i;
+    this.bombs = this.maxBombs = c.bombs;
+    this.shield = this.shieldMax = c.armor;
+  }
 
   get alive(): boolean {
     return !this.dead && this.respawn === 0 && this.hitTimer === 0;
@@ -113,14 +121,15 @@ export class Player {
       dy *= Math.SQRT1_2;
     }
     // No inertia: velocity is exactly the input direction times speed.
-    const speed = PLAYER_SPEED + (PLAYER_FOCUS_SPEED - PLAYER_SPEED) * this.focusT;
+    const c = SHIP_CLASSES[this.cls];
+    const speed = c.speed + (c.focusSpeed - c.speed) * this.focusT;
     this.x = Math.min(W - PLAYER_MARGIN_X, Math.max(PLAYER_MARGIN_X, this.x + dx * speed * DT));
     this.y = Math.min(H - PLAYER_MARGIN_Y, Math.max(PLAYER_MARGIN_Y, this.y + dy * speed * DT));
 
     this.firing = input.held[Action.Fire] === 1;
     if (this.fireCd > 0) this.fireCd--;
     if (this.firing && this.fireCd === 0) {
-      this.fireCd = this.rate > 0 ? SHOT_EVERY_TICKS_FAST : SHOT_EVERY_TICKS;
+      this.fireCd = this.rate > 0 ? c.everyFast : c.every;
       this.volley(w, focusTarget === 1);
     }
   }
@@ -132,17 +141,18 @@ export class Player {
   }
 
   private volley(w: World, focus: boolean): void {
+    const c = SHIP_CLASSES[this.cls];
     const mul = Math.pow(UPGRADE_DMG_FACTOR, this.level);
     const x = this.x + 8;
     if (focus) {
       // Concentrated, stronger lance: parallel lanes.
       const lanes = 2 + this.lance;
-      for (let k = 0; k < lanes; k++) this.shot(w, x, this.y + (k - (lanes - 1) / 2) * 3, 0, ShotKind.Focus, FOCUS_SHOT_DMG * mul);
+      for (let k = 0; k < lanes; k++) this.shot(w, x, this.y + (k - (lanes - 1) / 2) * 3, 0, c.heavy ? ShotKind.Heavy : ShotKind.Focus, c.focusDmg * mul);
     } else {
-      const streams = 3 + 2 * this.spread;
+      const streams = c.streams + 2 * this.spread;
       const step = this.spread > 0 ? SHOT_SPREAD_STEP : SHOT_SPREAD_STEP_START;
       for (let k = 0; k < streams; k++) {
-        this.shot(w, x, this.y, (k - (streams - 1) / 2) * step, ShotKind.Normal, SHOT_DMG * mul);
+        this.shot(w, x, this.y, (k - (streams - 1) / 2) * step, c.heavy ? ShotKind.Heavy : ShotKind.Normal, c.shotDmg * mul);
       }
     }
     for (let d = 0; d < this.drones; d++) {

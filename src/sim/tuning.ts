@@ -36,6 +36,7 @@ export const SHOT_JITTER = (2 * Math.PI) / 180; // ±2°
 export const SHOT_SPREAD_STEP = (7 * Math.PI) / 180;
 export const SHOT_SPREAD_STEP_START = (3 * Math.PI) / 180; // narrow until the first spread upgrade
 export const SHOT_R = 4; // generous hitbox vs. enemies
+export const SHOT_R_HEAVY = 7; // Bastion class
 export const SHOT_DMG = 1;
 export const FOCUS_SHOT_DMG = 1.5;
 export const DRONE_OFFSET_Y = 13;

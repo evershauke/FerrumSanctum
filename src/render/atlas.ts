@@ -27,7 +27,7 @@ export interface Atlas {
   ship: Texture[][];
   flame: Texture[];
   drone: Texture[];
-  shots: Texture[]; // normal, focus, drone
+  shots: Texture[]; // normal, focus, drone, heavy
   items: Texture[];
   digits: Texture[];
   glow: Texture; // soft 32×32 radial
@@ -93,19 +93,21 @@ export function buildAtlas(): Atlas {
   }
   const hitbox = place(5, 5, map(HITBOX, HITBOX_COLORS));
 
-  // Player ship: 4 levels × 3 bank frames. Banked frames shear the tail against a 3 px offset.
+  // Player ship: 3 classes × 4 levels (index cls * 4 + lv) × 3 bank frames. Banked frames shear the tail against a 3 px offset.
   const shipRects: Rectangle[][] = [];
   const scratch = document.createElement('canvas');
   const sg = scratch.getContext('2d', { willReadFrequently: true })!;
-  for (let lv = 0; lv < 4; lv++) {
+  for (let k = 0; k < 12; k++) {
+    const cls = k >> 2;
+    const lv = k & 3;
     const rx = SHIP_RX[lv];
-    const ry = SHIP_RY[lv];
+    const ry = SHIP_RY[lv] + (cls === 2 ? 1 : 0);
     const w = rx * 2 + 3;
     const h = ry * 2 + 3 + 8;
     scratch.width = w;
     scratch.height = h;
     sg.clearRect(0, 0, w, h);
-    drawShip(new Pix(sg, rx + 1, ry + 5), lv);
+    drawShip(new Pix(sg, rx + 1, ry + 5), lv, cls);
     finish(sg, 0, 0, w, h, true);
     // Lift the bronze hull a step towards bone so the ship reads above every mid-tone background (grayscale test).
     const img = sg.getImageData(0, 0, w, h), d = img.data;
@@ -154,6 +156,12 @@ export function buildAtlas(): Atlas {
       S.box(-5, 0, 0, 0, PAL.green);
       S.ell(2, 0, 3, 1, PAL.greenLight);
       S.box(1, 0, 5, 0, PAL.white);
+    }),
+    place(21, 9, (S) => {
+      S.box(-10, -1, -2, 1, PAL.ember);
+      S.ell(4, 0, 6, 4, PAL.fire);
+      S.ell(5, 0, 4, 2, PAL.fireLight);
+      S.box(4, -1, 9, 1, PAL.white);
     }),
   ];
 

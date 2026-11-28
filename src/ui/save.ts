@@ -11,6 +11,8 @@ export interface Settings {
   reduceFlash: boolean;
   dimBg: boolean;
   keys: string[][];
+  /** Last chosen ship class (index into SHIP_CLASSES). */
+  ship: number;
 }
 
 export interface ScoreEntry {
@@ -21,6 +23,8 @@ export interface ScoreEntry {
   win: boolean;
   /** Loop reached (2 = second loop); missing in old saves. */
   loop?: number;
+  /** Ship class; missing in old saves (= Inquisitor). */
+  cls?: number;
 }
 
 export interface Bests {
@@ -72,7 +76,7 @@ function cleanKeys(k: unknown): string[][] {
 const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
 export const settings: Settings = (() => {
-  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, keys: [] });
+  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, keys: [], ship: 1 });
   return {
     master: clamp01(s.master, 0.8),
     music: clamp01(s.music, 0.7),
@@ -81,6 +85,7 @@ export const settings: Settings = (() => {
     reduceFlash: s.reduceFlash === true,
     dimBg: s.dimBg === true,
     keys: cleanKeys(s.keys),
+    ship: s.ship === 0 || s.ship === 2 ? s.ship : 1,
   };
 })();
 

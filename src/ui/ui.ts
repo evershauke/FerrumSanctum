@@ -4,6 +4,7 @@ import { ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/inp
 import type { Loop } from '../core/loop';
 import { Ev, EventQueue } from '../core/events';
 import { STAGES } from '../data/stages';
+import { SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
 import type { UpgradeId } from '../sim/defs';
@@ -19,7 +20,7 @@ import { achieved, addScore, bestReplay, bests, betterRank, offerReplay, qualifi
 import { Page } from './screens';
 
 type Scene =
-  | 'title' | 'menu' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
+  | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
   | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name';
 
 export interface UiDeps {
@@ -36,6 +37,8 @@ interface RunCfg {
   stress: boolean;
   /** play = live input; replay = recorded run; demo = title-screen autopilot. */
   mode?: 'play' | 'replay' | 'demo';
+  /** Ship class; default = last chosen in the ship menu. */
+  cls?: number;
 }
 
 interface Row {
@@ -336,6 +339,7 @@ export class Ui {
     if (mode === 'play' && !cfg.practice && !cfg.stress) bests.runs++;
     this.demoT = 0;
     const w = new World(seed);
+    w.player.setClass(cfg.cls ?? (mode === 'demo' ? 1 : settings.ship));
     this.world = w;
     this.inRun = true;
     this.pendingEntry = false;
@@ -353,7 +357,7 @@ export class Ui {
 
   private startReplay(r: Replay, from: Scene): void {
     this.replayFrom = from;
-    this.startRun({ stage: 0, startS: 0, practice: true, stress: false, mode: 'replay' }, r.seed);
+    this.startRun({ stage: 0, startS: 0, practice: true, stress: false, mode: 'replay', cls: r.cls ?? 1 }, r.seed);
     this.replayer = new ReplayPlayer(r);
     if (from !== 'title') this.audio.playMusic(this.world?.music || 'none');
   }
@@ -393,7 +397,7 @@ export class Ui {
   /** Keeps the run as best replay if it is a full, uncontinued run. */
   private saveReplay(): void {
     const w = this.world;
-    if (this.recording && w && w.continues === 0 && this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score));
+    if (this.recording && w && w.continues === 0 && this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score, w.player.cls));
   }
 
   private restart(): void {
@@ -440,7 +444,7 @@ export class Ui {
     this.pendingEntry = false;
     bests.name = name;
     saveBests();
-    this.hiRow = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop });
+    this.hiRow = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop, cls: w.player.cls });
   }
 
   private winFlag = false;
@@ -613,6 +617,7 @@ export class Ui {
         break;
       case 'results': this.renderResults(); break;
       case 'upgrade': this.renderUpgrade(); break;
+      case 'ship': this.renderShips(); break;
       case 'gameover': {
         p.dim.alpha = 0.7;
         p.frame(84, 36, 216, 144, COL.void, 0.9);
@@ -671,7 +676,7 @@ export class Ui {
       for (let i = 0; i < scores.length; i++) {
         const e = scores[i];
         const lp = (e.loop ?? 1) > 1;
-        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + '  ' + fmt(e.score).padStart(11) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
+        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + 'PIB'[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
         p.t(1 + i, line, 90, 40 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
       }
       if (bestReplay) p.t(22, 'ENTER: BESTEN LAUF ANSEHEN', 192, 178, 1, COL.bronzeLight, 'center');
@@ -851,6 +856,44 @@ export class Ui {
     this.hint('PFEILE: WÄHLEN · ENTER: ANNEHMEN');
   }
 
+  /** Class selection before a run: the three level-0 ships on the upgrade cards. */
+  private renderShips(): void {
+    const p = this.page;
+    const a = this.renderer.atlas;
+    p.dim.alpha = 0.8;
+    this.extras.visible = true;
+    this.title('SCHIFF WÄHLEN', 14, COL.fireLight);
+    p.t(1, 'AUSBAU UND PUNKTE GELTEN FÜR ALLE', 192, 34, 1, COL.boneDark, 'center');
+    for (let i = 0; i < 3; i++) {
+      const c = SHIP_CLASSES[i];
+      const on = i === this.sel;
+      const x = 12 + i * (CARD_W + 6);
+      const y = CARD_Y - (on ? 4 : 0);
+      this.cardEdge[i].visible = this.cardBack[i].visible = true;
+      this.cardEdge[i].position.set(x, y);
+      this.cardBack[i].position.set(x + 2, y + 2);
+      this.cardEdge[i].tint = on ? COL.boneLight : COL.bronzeDark;
+      this.cardBack[i].tint = on ? COL.dusk : COL.night;
+      const cx = x + CARD_W / 2;
+      p.t(10 + i * 12, c.name, cx, y + 14, 1, on ? COL.bronzeLight : COL.bronze, 'center');
+      const art = this.cardArt[i];
+      art.visible = true;
+      art.position.set(cx, y + 52);
+      art.alpha = on ? 1 : 0.6;
+      art.children.forEach((ch, k) => {
+        const s = ch as Sprite;
+        s.visible = k === 0;
+        s.texture = a.ship[i * 4][1];
+        s.position.set(0, 0);
+        s.rotation = 0;
+        s.scale.set(1.5);
+        s.tint = 0xffffff;
+      });
+      for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, c.desc[l], cx, y + 84 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
+    }
+    this.hint('PFEILE: WÄHLEN · ENTER: STARTEN · ESC: ZURÜCK');
+  }
+
   private buildOffer(): void {
     this.offerText = this.offer.map((id) => {
       const u = UPGRADES.find((x) => x.id === id);
@@ -877,11 +920,12 @@ export class Ui {
   /** Sprites for an upgrade card: [texture, x, y, rotation, scale, tint], in game px around the card centre. */
   private upgradeArt(id: UpgradeId, lv: number): Array<[Texture, number, number, number?, number?, number?]> {
     const a = this.renderer.atlas;
-    const ship: [Texture, number, number] = [a.ship[lv][1], -8, 0];
+    const k = (this.world?.player.cls ?? 1) * 4 + lv;
+    const ship: [Texture, number, number] = [a.ship[k][1], -8, 0];
     const shot = a.shots[0];
     switch (id) {
       case 'spread': return [ship, [shot, 12, -6, -0.45], [shot, 14, -3, -0.2], [shot, 15, 0], [shot, 14, 3, 0.2], [shot, 12, 6, 0.45]];
-      case 'rate': return [[a.ship[lv][1], -12, 0], [shot, 7, -3], [shot, 19, -3], [shot, 13, 3]];
+      case 'rate': return [[a.ship[k][1], -12, 0], [shot, 7, -3], [shot, 19, -3], [shot, 13, 3]];
       case 'lance': return [ship, [a.shots[1], 14, -3], [a.shots[1], 14, 0], [a.shots[1], 14, 3], [a.hitbox, -8, 0]];
       case 'drones': return [ship, [a.drone[0], -14, -7], [a.drone[0], -14, 7], [a.shots[2], -2, -7], [a.shots[2], -2, 7]];
       case 'bombs': return [[a.ring, -6, 0, 0, 0.45, COL.rustLight], ship];
@@ -1012,13 +1056,26 @@ export class Ui {
         } else if (ok) {
           a.ui('select');
           switch (this.sel) {
-            case 0: this.startRun({ stage: 0, startS: 0, practice: false, stress: false }); break;
+            case 0: this.sel = settings.ship; this.go('ship'); break;
             case 1: this.go('help'); break;
             case 2: this.go('practice'); break;
             case 3: this.hiRow = -1; this.tab = 0; this.go('scores'); break;
             case 4: this.settingsFrom = 'menu'; this.go('settings'); break;
             default: this.go('controls'); break;
           }
+        }
+        break;
+      case 'ship':
+        if (m === Menu.Left || m === Menu.Right || m === Menu.Up || m === Menu.Down) {
+          this.sel = (this.sel + (m === Menu.Right || m === Menu.Down ? 1 : 2)) % 3;
+          a.ui('move');
+          this.render();
+        } else if (isBack) this.back('menu');
+        else if (ok) {
+          a.ui('select');
+          settings.ship = this.sel;
+          saveSettings();
+          this.startRun({ stage: 0, startS: 0, practice: false, stress: false });
         }
         break;
       case 'practice': {

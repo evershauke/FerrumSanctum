@@ -298,7 +298,7 @@ export class Renderer {
     const lv = Math.min(3, pl.level);
     this.tiltS += (pl.tilt - this.tiltS) * Math.min(1, dt * 18);
     const frame = this.tiltS < -TILT_THRESHOLD ? 0 : this.tiltS > TILT_THRESHOLD ? 2 : 1;
-    const tex = this.atlas.ship[lv][frame];
+    const tex = this.atlas.ship[pl.cls * 4 + lv][frame];
     if (this.ship.texture !== tex) this.ship.texture = tex;
     this.ship.position.set(x, y);
 

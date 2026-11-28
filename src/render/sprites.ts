@@ -787,9 +787,15 @@ const SHIP_MAPS = [
   ],
 ];
 
-/** Level 0 dart; each level adds side cannons, relic wings and finally the cathedral frigate nave. */
-export function drawShip(S: Pix, lv: number): void {
-  S.map(SHIP_MAPS[lv]);
+/**
+ * Level 0 dart; each level adds side cannons, relic wings and finally the cathedral frigate nave.
+ * Class variants: Pilger (0) is one row slimmer with bone trim, Bastion (2) one row thicker in rust.
+ */
+export function drawShip(S: Pix, lv: number, cls = 1): void {
+  const m = SHIP_MAPS[lv];
+  if (cls === 0) S.map(m.slice(1).map((r) => r.replace(/Z/g, 'W')));
+  else if (cls === 2) S.map([...m.slice(0, -1), m[m.length - 2], m[m.length - 1]].map((r) => r.replace(/Z/g, 'L').replace(/b/g, 'r')));
+  else S.map(m);
 }
 
 export const FLAME_W = 12;

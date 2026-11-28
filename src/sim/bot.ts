@@ -1,6 +1,7 @@
 import { Action } from '../core/input';
 import { HIT_R } from './bullets';
-import { DT, PLAYER_FOCUS_SPEED } from './tuning';
+import { DT } from './tuning';
+import { SHIP_CLASSES } from '../data/ships';
 import type { World } from './world';
 
 const DX = [0, 1, -1, 0, 0, 1, 1, -1, -1];
@@ -23,14 +24,15 @@ export class Bot {
       let ty = 108;
       let best = 1e9;
       for (const e of w.enemies) if (e.active && e.onScreen >= 0 && e.x > p.x && e.x - p.x < best) { best = e.x - p.x; ty = e.y; }
+      const v = SHIP_CLASSES[p.cls].focusSpeed;
       let bestScore = -1e9;
       let worst = 0;
       for (let d = 0; d < 9; d++) {
         const n = DX[d] && DY[d] ? Math.SQRT1_2 : 1;
         let clear = 30;
         for (let k = 2; k <= 24; k += 2) {
-          const qx = Math.min(376, Math.max(8, p.x + DX[d] * n * PLAYER_FOCUS_SPEED * DT * k));
-          const qy = Math.min(208, Math.max(8, p.y + DY[d] * n * PLAYER_FOCUS_SPEED * DT * k));
+          const qx = Math.min(376, Math.max(8, p.x + DX[d] * n * v * DT * k));
+          const qy = Math.min(208, Math.max(8, p.y + DY[d] * n * v * DT * k));
           for (let i = 0; i < b.count; i++) {
             const ex = b.x[i] + b.vx[i] * DT * k - qx;
             const ey = b.y[i] + b.vy[i] * DT * k - qy;

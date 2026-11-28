@@ -15,6 +15,8 @@ export interface ReplayMark {
 export interface Replay {
   v: 4;
   seed: number;
+  /** Ship class; missing in older replays (= 1, Inquisitor). */
+  cls?: number;
   score: number;
   ticks: number;
   data: number[];
@@ -54,7 +56,7 @@ export class Recorder {
     this.marks.push({ at: this.n, kind, up });
   }
 
-  finish(seed: number, score: number): Replay {
+  finish(seed: number, score: number, cls: number): Replay {
     const data: number[] = [];
     for (let i = 0; i < this.n; ) {
       const b = this.buf[i];
@@ -63,7 +65,7 @@ export class Recorder {
       data.push(b, k);
       i += k;
     }
-    return { v: 4, seed, score, ticks: this.n, data, marks: this.marks.slice() };
+    return { v: 4, seed, cls, score, ticks: this.n, data, marks: this.marks.slice() };
   }
 }
 
