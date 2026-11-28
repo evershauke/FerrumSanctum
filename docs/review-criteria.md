@@ -131,7 +131,7 @@ Ab Schema 2 (neun Kategorien A–I):
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-28 | 497d8fe | 5,0 | 4,0 | 3,8 | 4,3 | 4,0 | 4,2 | – | 3,3 | 4,0 | Mechaniken (Graze, Multiplikator, Fokus, Death-Bomb) nirgends im Spiel erklärt; Todesursache nicht markiert; Kurve nicht steigend; Farbfehlsicht-Test fehlt; Audio-Playtest |
 | 2026-11-28 | 0a1974b | 5,0 | 4,0 | 4,0 | 4,5 | 4,0 | 4,2 | – | 4,0 | 4,0 | Kurve fällt weiter ab Stage 2 und springt zu Stage 4 (Wächter/Archon); Touch nur emuliert, nicht auf echtem Handy; Stage-1-Boss nach Umbau ungespielt; Audio-Playtest |
-| 2026-11-28 | (Klassen, Speichen, Makellos) | 5,0 | 4,0 | 3,8 | 4,8 | 4,3 | 4,2 | – | 4,0 | 4,0 | Ausweich-Probe Stage 3 mit 3 Fehlern (Grenze 2); Stage 4 bleibt Kurvenspitze (Archon, Wächter); Touch und Audio nur im Playtest; Grafik weiter prozedural |
+| 2026-11-28 | (Klassen, Speichen, Makellos) | 5,0 | 4,0 | 3,8 | 4,8 | 4,3 | 4,2 | – | 4,0 | 4,0 | Ausweich-Probe Stage 3 mit 3 Fehlern (Grenze 2); Stage 4 bleibt Kurvenspitze (Archon, Wächter); Touch auf echtem Handy vom Nutzer bestätigt; Audio-Playtest offen; Grafik weiter prozedural |
 
 Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
 
