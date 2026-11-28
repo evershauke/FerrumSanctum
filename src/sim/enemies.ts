@@ -3,7 +3,7 @@ import type { EmitterDef, EnemyDef, SpawnEvent } from './defs';
 import { initPath, updatePath } from './paths';
 import { firePattern } from './patterns';
 import {
-  BIG_KILL_RADIUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS,
+  BIG_KILL_RADIUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
   ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, TICK_HZ, W, secToTicks,
 } from './tuning';
 import type { World } from './world';
@@ -212,6 +212,7 @@ export function damageEnemy(w: World, e: Enemy, dmg: number): boolean {
   if (e.invuln || e.onScreen < 0) return false;
   e.hp -= dmg;
   e.flash = ENEMY_FLASH_TICKS;
+  w.scoring.add(w, HIT_SCORE * dmg * w.scoring.mult);
   if (e.hp > 0) return true;
   if (e.def.boss && e.phase + 1 < e.def.boss.phases.length) nextPhase(w, e, true);
   else killEnemy(w, e);

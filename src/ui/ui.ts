@@ -477,7 +477,9 @@ export class Ui {
         p.t(7, 'LINKS / RECHTS: STELLE · ENTER: OK', 192, 158, 1, COL.boneDark, 'center');
         break;
       }
-      case 'game': break;
+      case 'game':
+        p.dim.alpha = 0;
+        break;
     }
   }
 

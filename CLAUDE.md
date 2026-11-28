@@ -104,7 +104,11 @@ Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff 
 - Schiffe/Gegner: zunächst Platzhalter (Formen in Palette), später CC0-Assets angepasst oder KI-generiert und nachgepixelt.
 - Parallax mit 2–3 Ebenen pro Stage.
 
-## Aktueller Auftrag: Phase 1 – Grundversion
+## Stand
+
+Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Offene Fragen unten sind vorläufig entschieden (siehe Abschnitt), finale Grafik/Soundtrack sind prozedurale Platzhalter.
+
+## Ursprünglicher Auftrag: Phase 1 – Grundversion
 
 Ziel: **Stage 1 komplett spielbar und so spaßig, dass man sie mehrmals hintereinander spielen will.**
 
@@ -120,7 +124,10 @@ Ziel: **Stage 1 komplett spielbar und so spaßig, dass man sie mehrmals hinterei
 
 Danach (Phase 2, noch nicht anfangen): Upgrade-Auswahl und Ausbaustufen, Stages 2–4, finale Grafik, Soundtrack, Menüs, Highscores, Balancing.
 
-## Offene Fragen (nicht eigenmächtig entscheiden, nachfragen)
+## Offene Fragen (vorläufig entschieden, Bestätigung durch den Nutzer ausstehend)
+
+Vorläufig: Game Over → Continue an Ort und Stelle (Punkte auf 0, kein Highscore-Eintrag) oder Neustart; ein Schwierigkeitsgrad; keine Signatur-Mechanik; Name „Ferrum Sanctum“.
+
 
 - Alle Leben weg: Neustart der Stage oder des Spiels, Continues?
 - Ein oder mehrere Schwierigkeitsgrade?

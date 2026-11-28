@@ -75,6 +75,7 @@ export const MULT_GRAZE = 0.02;
 export const MULT_IDLE_TICKS = secToTicks(2);
 export const MULT_DECAY_PER_S = 0.4;
 export const BOMB_MULT_FACTOR = 0.75;
+export const HIT_SCORE = 10; // per damage point × multiplier, keeps the counter ticking during boss fights
 export const GRAZE_SCORE = 40;
 export const ITEM_SCORE = 60;
 export const CLOSE_KILL_R = 48; // ×2 below this distance

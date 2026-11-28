@@ -1,6 +1,6 @@
 import { Application, Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import type { EventQueue } from '../core/events';
-import { ENEMY_BULLET_CAP, GRAZE_R, H, ITEM_CAP, PLAYER_SHOT_CAP, W } from '../sim/tuning';
+import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, PLAYER_SHOT_CAP, W } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { buildAtlas, type Atlas } from './atlas';
 import { Effects } from './effects';
@@ -79,6 +79,7 @@ export class Renderer {
     this.fx = new Effects(a);
 
     this.shots = new Slots(PLAYER_SHOT_CAP, a.shots[0], true);
+    this.shots.layer.blendMode = 'add';
     this.items = new Slots(ITEM_CAP, a.items[0], false);
     this.bullets = new Slots(ENEMY_BULLET_CAP, a.bullets[0], false);
 
@@ -208,8 +209,8 @@ export class Renderer {
       let x = e.px + (e.x - e.px) * a;
       let y = e.py + (e.y - e.py) * a;
       if (e.flash > 0) {
-        x += (Math.random() - 0.5) * 2.4;
-        y += (Math.random() - 0.5) * 2.4;
+        x += (Math.random() - 0.5) * 1.2;
+        y += (Math.random() - 0.5) * 1.2;
       }
       b.visible = true;
       b.position.set(x, y);
@@ -217,7 +218,8 @@ export class Renderer {
       if (e.flash > 0) {
         o.visible = true;
         o.tint = 0xffffff;
-        o.alpha = flashA;
+        // Fade with the remaining flash ticks and flicker, so constant fire never paints the enemy solid white.
+        o.alpha = flashA * (e.flash / ENEMY_FLASH_TICKS) * ((w.tick & 2) ? 0.35 : 1);
       } else if (e.glow > 0) {
         // Telegraph: pulsing pink-white glow growing with the charge.
         o.visible = true;

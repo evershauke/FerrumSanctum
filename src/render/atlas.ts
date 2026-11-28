@@ -129,21 +129,25 @@ export function buildAtlas(): Atlas {
     finish(ctx, ox, oy, 9, 9, true);
   }, 4, 4));
 
+  // Own shots: long additive streaks with a white-hot head (fade from the tail).
   const shots = [
-    place(9, 5, (S) => {
-      S.ell(0, 0, 4, 2, PAL.ember);
-      S.ell(0, 0, 3, 1, PAL.fire);
-      S.box(-2, 0, 4, 0, PAL.fireLight);
-      S.dot(3, 0, PAL.white);
+    place(17, 5, (S) => {
+      S.box(-8, -1, 2, 1, PAL.ember);
+      S.ell(4, 0, 4, 2, PAL.fire);
+      S.box(-6, 0, 6, 0, PAL.fireLight);
+      S.box(2, 0, 7, 0, PAL.white);
+      S.box(4, -1, 7, 1, PAL.boneLight);
     }),
-    place(15, 5, (S) => {
-      S.ell(0, 0, 7, 2, PAL.bone);
-      S.ell(0, 0, 6, 1, PAL.boneLight);
-      S.box(-5, 0, 7, 0, PAL.white);
+    place(21, 5, (S) => {
+      S.box(-10, -1, 0, 1, PAL.bronze);
+      S.ell(3, 0, 7, 2, PAL.boneLight);
+      S.box(-9, 0, 10, 0, PAL.white);
+      S.box(4, -1, 9, 1, PAL.white);
     }),
-    place(7, 3, (S) => {
-      S.ell(0, 0, 3, 1, PAL.greenLight);
-      S.box(-1, 0, 3, 0, PAL.white);
+    place(11, 3, (S) => {
+      S.box(-5, 0, 0, 0, PAL.green);
+      S.ell(2, 0, 3, 1, PAL.greenLight);
+      S.box(1, 0, 5, 0, PAL.white);
     }),
   ];
 
