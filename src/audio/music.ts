@@ -51,6 +51,8 @@ export interface MusicDef {
   echo: number; rev: number;
   /** Einschwingzeit der Pads in s (lang = Atmosphaere). */
   padAtk: number;
+  /** Zwischenspiel (Mid-Boss): das vorherige Stueck pausiert und laeuft danach an derselben Stelle weiter. */
+  interlude?: boolean;
   secs: Sec[];
 }
 
@@ -101,7 +103,7 @@ export const MUSIC: Record<string, MusicDef> = {
   ] },
 
   // Mid-Bosse: kurz, nervoes, Chromatik ueber Orgelpunkt.
-  midboss: { bpm: 150, root: 28, sc: 'phr', lead: 'p25', harm: -2, echo: 0.2, rev: 0.3, padAtk: 0.2, secs: [
+  midboss: { bpm: 150, root: 28, sc: 'phr', lead: 'p25', harm: -2, echo: 0.2, rev: 0.3, padAtk: 0.2, interlude: true, secs: [
     [2, '0', '', B.six, '', RISE + FILL, '', ''],
     [8, '0010', '0.1.0.4.0.1.0.5. 0.1.0.4.0.7.5.4. 0.1.0.4.0.1.0.5. 7.7.8.7.5.4.1.0.', B.pump, A.fast, CRASHB + BOSS + BOSS + FILL, '', ''],
     [8, '5616', '5---4---5---7--- 6---5---6---8--- 8---7---5---4--- 3---1---0-------', B.oct, A.rapid, BOSS, PAD, ''],
@@ -200,7 +202,7 @@ class Voice {
   readonly gain: GainNode;
   readonly wet: GainNode;
   readonly bassF: BiquadFilterNode;
-  constructor(ctx: BaseAudioContext, readonly tr: Track, dest: AudioNode, echo: AudioNode, rev: AudioNode, t0: number) {
+  constructor(ctx: BaseAudioContext, readonly id: string, readonly tr: Track, dest: AudioNode, echo: AudioNode, rev: AudioNode, t0: number) {
     this.gain = ctx.createGain();
     this.gain.connect(dest);
     this.wet = ctx.createGain();
@@ -224,6 +226,8 @@ export class Sequencer {
   private readonly echoDelay: DelayNode;
   private readonly revIn: GainNode;
   private cur: Voice | null = null;
+  /** Stelle des Stuecks, das ein Zwischenspiel unterbrochen hat (Abschnitt, Takt). */
+  private held: { id: string; si: number; bar: number } | null = null;
   id = 'none';
 
   constructor(private readonly ctx: BaseAudioContext, private readonly dest: AudioNode) {
@@ -271,9 +275,12 @@ export class Sequencer {
       setTimeout(() => old.gain.disconnect(), 1500);
     }
     const tr = compile(id);
+    const resume = this.held?.id === id ? this.held : null;
+    this.held = tr?.d.interlude && old && !old.tr.d.interlude ? { id: old.id, si: old.si, bar: old.bar } : tr?.d.interlude ? this.held : null;
     if (!tr) return;
     this.echoDelay.delayTime.setValueAtTime((15 / tr.d.bpm) * 3, now); // dotted eighth
-    const v = new Voice(ctx, tr, this.dest, this.echoIn, this.revIn, now + 0.08);
+    const v = new Voice(ctx, id, tr, this.dest, this.echoIn, this.revIn, now + 0.08);
+    if (resume) { v.si = resume.si; v.bar = resume.bar; } // continue at the start of the interrupted bar
     v.gain.gain.setValueAtTime(0, now);
     v.gain.gain.linearRampToValueAtTime(1, now + 0.5);
     this.cur = v;
