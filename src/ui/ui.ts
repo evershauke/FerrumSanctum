@@ -1,0 +1,916 @@
+import { Container, type Sprite } from 'pixi.js';
+import type { AudioEngine } from '../audio/audio';
+import { ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/input';
+import type { Loop } from '../core/loop';
+import { EventQueue } from '../core/events';
+import { STAGES } from '../data/stages';
+import { UPGRADES } from '../data/upgrades';
+import type { Renderer } from '../render/renderer';
+import type { UpgradeId } from '../sim/defs';
+import { MAX_STRESS_LEVEL } from '../sim/stress';
+import { World } from '../sim/world';
+import { COL, ICON, Label, rect } from './font';
+import { fmt, Hud } from './hud';
+import { addScore, bests, qualifies, saveBests, saveSettings, scores, settings } from './save';
+import { Page } from './screens';
+
+type Scene =
+  | 'title' | 'menu' | 'practice' | 'scores' | 'settings' | 'controls'
+  | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name';
+
+export interface UiDeps {
+  renderer: Renderer;
+  audio: AudioEngine;
+  input: Input;
+  loop: Loop;
+}
+
+interface RunCfg {
+  stage: number;
+  startS: number;
+  practice: boolean;
+  stress: boolean;
+}
+
+interface Row {
+  label: string;
+  target: number;
+  kind: 'n' | 'x' | 'b';
+}
+
+const MAIN_ITEMS = ['SPIEL STARTEN', 'ÜBUNGSMODUS', 'HIGHSCORES', 'EINSTELLUNGEN', 'STEUERUNG'];
+const ACTION_NAMES = ['HOCH', 'RUNTER', 'LINKS', 'RECHTS', 'FEUER', 'FOKUS', 'BOMBE'];
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const ROW_MS = 420;
+const SETTING_ROWS = 7;
+const CARD_W = 116;
+const CARD_H = 124;
+const CARD_Y = 58;
+
+const rep = (s: string, n: number): string => (n > 0 ? s.repeat(n) : '');
+
+function wrap(s: string, n: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  for (const w of s.split(' ')) {
+    if (line && line.length + 1 + w.length > n) {
+      out.push(line);
+      line = w;
+    } else line = line ? line + ' ' + w : w;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+function startsOf(i: number): { label: string; s: number }[] {
+  const out = [{ label: 'ANFANG', s: 0 }];
+  let n = 0;
+  for (const ev of STAGES[i].events) {
+    if ('boss' in ev) {
+      n++;
+      out.push({ label: n === 1 ? 'MID-BOSS' : n === 2 ? 'END-BOSS' : 'BOSS ' + n, s: Math.max(0, ev.t - 4) });
+    }
+  }
+  return out;
+}
+
+/** Scene flow, HUD, menus, persistence glue. Owns the world while a run is active. */
+export class Ui {
+  world: World | null = null;
+  scene: Scene = 'title';
+  /** A run exists (the world is drawn behind overlays). */
+  inRun = false;
+
+  private readonly renderer: Renderer;
+  private readonly audio: AudioEngine;
+  private readonly input: Input;
+  private readonly loop: Loop;
+  private readonly hud = new Hud();
+  private readonly page = new Page();
+  private readonly logo = new Container();
+  private readonly logoA = new Label(this.logo);
+  private readonly logoB = new Label(this.logo);
+  private readonly logoLine: Sprite;
+  private readonly extras = new Container();
+  private readonly cardEdge: Sprite[] = [];
+  private readonly cardBack: Sprite[] = [];
+  private readonly nameCursor: Sprite;
+  private readonly noEvents = new EventQueue(1);
+
+  private time = 0;
+  private sel = 0;
+  private runCfg: RunCfg = { stage: 0, startS: 0, practice: false, stress: false };
+  private endT = 0;
+  private pendingEntry = false;
+  private hiRow = -1;
+  private settingsFrom: Scene = 'menu';
+  private pStage = 0;
+  private pStart = 0;
+  private col = 0;
+  private rebinding = false;
+  private rows: Row[] = [];
+  private resT = 0;
+  private rowSnd = 0;
+  private offer: UpgradeId[] = [];
+  private offerText: { name: string[]; desc: string[] }[] = [];
+  private ids: string[] = [];
+  private nameIdx = [0, 0, 0];
+  private nameCur = 0;
+  private unlocked = false;
+
+  constructor(d: UiDeps) {
+    this.renderer = d.renderer;
+    this.audio = d.audio;
+    this.input = d.input;
+    this.loop = d.loop;
+
+    this.logoA.setShadow(COL.rustDark);
+    this.logoB.setShadow(COL.rustDark);
+    this.logoA.set('FERRUM', COL.bronzeLight, 'center');
+    this.logoB.set('SANCTUM', COL.bronzeLight, 'center');
+    this.logoLine = rect(this.logo, COL.bronze, 0, 0, 1, 1);
+
+    for (let i = 0; i < 3; i++) {
+      this.cardEdge.push(rect(this.extras, COL.bronzeDark, 0, 0, CARD_W, CARD_H));
+      this.cardBack.push(rect(this.extras, COL.night, 0, 0, CARD_W - 4, CARD_H - 4));
+    }
+    this.nameCursor = rect(this.extras, COL.fire, 0, 0, 24, 2);
+
+    const ui = this.renderer.ui;
+    ui.addChild(this.hud.c, this.page.c, this.logo, this.extras);
+
+    this.input.onMenu = (m) => this.nav(m);
+    window.addEventListener('keydown', (e) => this.onKey(e));
+    const unlock = (): void => {
+      if (this.unlocked) return;
+      this.unlocked = true;
+      this.audio.unlock();
+      if (this.scene === 'title' || this.scene === 'menu') this.audio.playMusic('title');
+    };
+    window.addEventListener('pointerdown', () => {
+      unlock();
+      if (this.scene === 'title') this.pressStart();
+    });
+    window.addEventListener('keydown', unlock);
+    this.applySettings();
+    this.input.setKeys(settings.keys);
+
+    // Debug start: ?stage=N&t=SEK or ?stress
+    const q = new URLSearchParams(location.search);
+    if (q.has('stress')) this.startRun({ stage: 0, startS: 0, practice: true, stress: true });
+    else if (q.has('stage') || q.has('t')) {
+      const st = Math.max(1, Math.min(STAGES.length, Math.floor(Number(q.get('stage') ?? 1)) || 1));
+      this.startRun({ stage: st - 1, startS: Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false });
+    } else this.go('title');
+  }
+
+  // ---------------------------------------------------------------- frame
+
+  /** Simulation tick (120 Hz) – only while playing. */
+  tick(): void {
+    if (this.scene !== 'game' || !this.world) return;
+    this.input.poll();
+    this.input.latchTick();
+    this.world.step(this.input);
+  }
+
+  /** One display frame, in the order docs/contracts.md demands. */
+  frame(alpha: number, frameMs: number): void {
+    const dt = Math.min(frameMs, 50);
+    this.time += dt;
+    this.input.poll();
+    const w = this.world;
+    const run = this.inRun && w !== null;
+    if (run) this.renderer.consume(w.events);
+    this.audio.handle(run ? w.events : this.noEvents, run && this.scene === 'game' ? w : null);
+    this.update(dt);
+    if (run) w.events.clear();
+    this.renderer.draw(run ? w : null, alpha, !run || this.scene === 'game' ? dt : 0);
+  }
+
+  /** Esc/blur: never lose a life because the tab lost focus. */
+  autoPause(): void {
+    this.input.clear();
+    if (this.scene === 'game') this.go('pause');
+  }
+
+  private update(dt: number): void {
+    const w = this.world;
+    const showHud = this.inRun && w !== null && (this.scene === 'game' || this.scene === 'pause' || this.scene === 'gameover');
+    this.hud.c.visible = showHud;
+    if (showHud) this.hud.update(w, dt, scores.length ? scores[0].score : 0);
+
+    if (this.scene === 'game' && w) {
+      if (w.state === 'gameover' || w.state === 'clear') {
+        this.endT += dt;
+        if (this.endT > (w.state === 'gameover' ? 1500 : 1800)) {
+          if (w.state === 'gameover') this.enterGameOver();
+          else this.go('results');
+        }
+      } else this.endT = 0;
+    }
+
+    const t = this.time;
+    if (this.logo.visible) {
+      this.logoA.shine(COL.bronzeLight, COL.white, ((t / 70) % 24) - 4);
+      this.logoB.shine(COL.bronzeLight, COL.white, ((t / 70) % 24) - 5);
+    }
+    switch (this.scene) {
+      case 'title':
+        this.page.t(0, 'DRÜCKE START', 192, 148, 2, ((t / 450) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+        break;
+      case 'results': this.updateResults(dt); break;
+      case 'name':
+        this.nameCursor.visible = ((t / 300) | 0) % 2 === 0;
+        break;
+      case 'controls':
+        if (this.rebinding) this.page.t(30, 'TASTE DRÜCKEN...  (ENTF = LEEREN, ESC = ABBRECHEN)', 192, 190, 1, ((t / 250) | 0) % 2 ? COL.fire : COL.boneLight, 'center');
+        break;
+      default: break;
+    }
+  }
+
+  // ---------------------------------------------------------------- run control
+
+  private startRun(cfg: RunCfg): void {
+    this.runCfg = cfg;
+    const w = new World(((Date.now() ^ (performance.now() * 1000)) >>> 0) || 1);
+    this.world = w;
+    this.inRun = true;
+    this.pendingEntry = false;
+    this.winFlag = false;
+    this.endT = 0;
+    this.hud.reset();
+    if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
+    else w.startStage(cfg.stage, cfg.startS);
+    this.audio.playMusic(w.music || 'none');
+    this.go('game');
+  }
+
+  private restart(): void {
+    this.autoCommit();
+    this.startRun(this.runCfg);
+  }
+
+  private toTitle(): void {
+    this.autoCommit();
+    this.inRun = false;
+    this.world = null;
+    this.audio.playMusic('title');
+    this.go('menu');
+  }
+
+  private recordBests(): void {
+    const w = this.world;
+    if (!w || this.runCfg.practice) return;
+    const s = w.scoring;
+    if (s.maxMult > bests.maxMult || s.grazes > bests.grazes) {
+      bests.maxMult = Math.max(bests.maxMult, s.maxMult);
+      bests.grazes = Math.max(bests.grazes, s.grazes);
+      saveBests();
+    }
+  }
+
+  /** Stores a pending highscore with the last used name (instant restart must not block on name entry). */
+  private autoCommit(): void {
+    if (this.pendingEntry) this.commit(bests.name);
+  }
+
+  private commit(name: string): void {
+    const w = this.world;
+    if (!w || !this.pendingEntry) return;
+    this.pendingEntry = false;
+    bests.name = name;
+    saveBests();
+    this.hiRow = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag });
+  }
+
+  private winFlag = false;
+
+  private pressStart(): void {
+    this.audio.unlock();
+    this.audio.ui('select');
+    this.audio.playMusic('title');
+    this.go('menu');
+  }
+
+  // ---------------------------------------------------------------- scene switching
+
+  private go(s: Scene, sel = 0): void {
+    this.scene = s;
+    this.sel = sel;
+    this.col = 0;
+    this.rebinding = false;
+    this.input.capture = null;
+    this.loop.paused = s !== 'game';
+    this.audio.setPaused(s === 'pause');
+    if (s !== 'game') this.input.clear();
+    this.page.clear();
+    this.page.dim.alpha = 0.6;
+    this.extras.visible = false;
+    this.logo.visible = false;
+    for (const e of this.cardEdge) e.visible = false;
+    for (const e of this.cardBack) e.visible = false;
+    this.nameCursor.visible = false;
+    this.render();
+  }
+
+  private setLogo(big: boolean): void {
+    this.logo.visible = true;
+    const sc = big ? 5 : 3;
+    this.logoA.scale.set(sc);
+    this.logoB.scale.set(sc);
+    this.logoA.position.set(192, big ? 30 : 8);
+    this.logoB.position.set(192, big ? 76 : 36);
+    const lw = this.logoB.tw * sc + 20;
+    this.logoLine.width = lw;
+    this.logoLine.height = 1;
+    this.logoLine.position.set(192 - lw / 2, big ? 124 : 64);
+  }
+
+  private menu(items: string[], y0: number, step: number, scale: number, base = 1): void {
+    for (let i = 0; i < items.length; i++) {
+      const on = i === this.sel;
+      this.page.t(base + i, on ? ICON.right + ' ' + items[i] + ' ' + ICON.left : items[i], 192, y0 + i * step, scale, on ? COL.boneLight : COL.boneDark, 'center');
+    }
+  }
+
+  private title(text: string, y = 16, color: number = COL.boneLight): void {
+    this.page.t(0, text, 192, y, 2, color, 'center');
+  }
+
+  private hint(text: string): void {
+    this.page.t(40, text, 192, 204, 1, COL.boneDark, 'center');
+  }
+
+  private render(): void {
+    const p = this.page;
+    const w = this.world;
+    switch (this.scene) {
+      case 'title':
+        this.setLogo(true);
+        p.dim.alpha = 0.35;
+        p.t(1, 'ENTER · LEERTASTE · KLICK', 192, 176, 1, COL.boneDark, 'center');
+        p.t(2, 'FRÜHE FASSUNG', 192, 204, 1, COL.smoke, 'center');
+        break;
+      case 'menu':
+        this.setLogo(false);
+        p.dim.alpha = 0.4;
+        this.menu(MAIN_ITEMS, 82, 21, 2);
+        this.hint('PFEILE: WÄHLEN · ENTER: OK · ESC: ZURÜCK');
+        break;
+      case 'practice': {
+        p.frame(40, 24, 304, 168);
+        this.title('ÜBUNGSMODUS', 36);
+        const st = startsOf(this.pStage);
+        if (this.pStart >= st.length) this.pStart = 0;
+        const stageTxt = 'STAGE ' + (this.pStage + 1) + ': ' + STAGES[this.pStage].name;
+        const items = [
+          stageTxt,
+          'START: ' + st[this.pStart].label,
+          'LOS!',
+          'ZURÜCK',
+        ];
+        this.menu(items, 84, 20, 1);
+        p.t(10, 'LINKS / RECHTS ÄNDERT DIE AUSWAHL', 192, 150, 1, COL.boneDark, 'center');
+        p.t(11, 'ÜBUNGSLÄUFE ZÄHLEN NICHT FÜR HIGHSCORES', 192, 164, 1, COL.rustLight, 'center');
+        break;
+      }
+      case 'scores': {
+        p.frame(40, 8, 304, 200);
+        this.title('HIGHSCORES', 18);
+        if (!scores.length) p.t(1, 'NOCH KEINE EINTRÄGE', 192, 100, 1, COL.boneDark, 'center');
+        for (let i = 0; i < scores.length; i++) {
+          const e = scores[i];
+          const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + '  ' + fmt(e.score).padStart(11) + '  ' + (e.win ? 'SIEG' : 'ST ' + e.stage);
+          p.t(1 + i, line, 70, 44 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
+        }
+        p.t(20, 'BESTER MULTIPLIKATOR  ×' + bests.maxMult.toFixed(1), 70, 184, 1, COL.boneDark);
+        p.t(21, 'MEISTE GRAZES         ' + fmt(bests.grazes), 70, 195, 1, COL.boneDark);
+        break;
+      }
+      case 'settings': {
+        p.frame(40, 24, 304, 168);
+        this.title('EINSTELLUNGEN', 36);
+        const vol = (v: number): string => {
+          const n = Math.round(v * 10);
+          return rep(ICON.dot, n) + rep(ICON.ring, 10 - n) + ' ' + String(n * 10).padStart(3) + '%';
+        };
+        const rows = [
+          'GESAMT'.padEnd(18) + vol(settings.master),
+          'MUSIK'.padEnd(18) + vol(settings.music),
+          'EFFEKTE'.padEnd(18) + vol(settings.sfx),
+          'SCREEN SHAKE'.padEnd(18) + (settings.shake ? 'AN' : 'AUS'),
+          'BLITZE REDUZIEREN'.padEnd(18) + (settings.reduceFlash ? 'AN' : 'AUS'),
+          'STEUERUNG...',
+          'ZURÜCK',
+        ];
+        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 62 + i * 14, 1, i === this.sel ? COL.boneLight : COL.boneDark);
+        p.t(10, 'LINKS / RECHTS: ÄNDERN', 192, 176, 1, COL.smoke, 'center');
+        break;
+      }
+      case 'controls': {
+        p.frame(24, 8, 336, 200);
+        this.title('STEUERUNG', 18);
+        const k = settings.keys;
+        for (let a = 0; a < ACTION_COUNT; a++) {
+          const y = 42 + a * 13;
+          p.t(1 + a * 3, ACTION_NAMES[a], 50, y, 1, this.sel === a ? COL.boneLight : COL.bone);
+          for (let s = 0; s < SLOTS; s++) {
+            const on = this.sel === a && this.col === s;
+            const txt = on && this.rebinding ? '...' : this.input.label(k[a][s]);
+            p.t(2 + a * 3 + s, (on ? ICON.right + ' ' : '  ') + txt, 130 + s * 110, y, 1, on ? COL.fire : COL.boneDark);
+          }
+        }
+        p.t(25, (this.sel === 7 ? ICON.right + ' ' : '  ') + 'STANDARD', 50, 138, 1, this.sel === 7 ? COL.boneLight : COL.bone);
+        p.t(26, (this.sel === 8 ? ICON.right + ' ' : '  ') + 'ZURÜCK', 50, 151, 1, this.sel === 8 ? COL.boneLight : COL.bone);
+        p.t(27, 'GAMEPAD: ' + (this.input.padConnected ? 'ERKANNT' : 'NICHT ERKANNT'), 50, 170, 1, COL.boneDark);
+        p.t(28, 'STICK / KREUZ BEWEGEN · A FEUER · B BOMBE', 50, 181, 1, COL.smoke);
+        p.t(29, 'LB / RB FOKUS · START PAUSE', 50, 192, 1, COL.smoke);
+        break;
+      }
+      case 'pause':
+        p.dim.alpha = 0.55;
+        p.frame(104, 50, 176, 120);
+        this.title('PAUSE', 62, COL.bronzeLight);
+        this.menu(['FORTSETZEN', 'NEUSTART (R)', 'EINSTELLUNGEN', 'ZUM TITEL'], 92, 16, 1);
+        break;
+      case 'results': this.renderResults(); break;
+      case 'upgrade': this.renderUpgrade(); break;
+      case 'gameover': {
+        p.dim.alpha = 0.7;
+        p.frame(84, 36, 216, 144, COL.void, 0.9);
+        this.title('SCHIFF VERLOREN', 46, COL.red);
+        p.t(10, 'PUNKTE ' + fmt(w?.scoring.score ?? 0), 192, 70, 1, COL.boneLight, 'center');
+        if (w && w.continues > 0) p.t(11, 'CREDITS GENUTZT: ' + w.continues + ' · NICHT GEWERTET', 192, 82, 1, COL.rustLight, 'center');
+        else if (this.pendingEntry) p.t(11, 'NEUER HIGHSCORE!', 192, 82, 1, COL.fireLight, 'center');
+        this.endMenu(['cont', 'restart', 'name', 'title'], 100);
+        break;
+      }
+      case 'victory': {
+        p.dim.alpha = 0.7;
+        p.frame(64, 12, 256, 192, COL.void, 0.9);
+        p.t(0, 'SIEG', 192, 22, 4, COL.fireLight, 'center');
+        const s = w?.scoring;
+        p.t(10, 'GESAMTPUNKTE', 100, 66, 1, COL.bone);
+        p.t(11, fmt(s?.score ?? 0), 284, 66, 1, COL.boneLight, 'right');
+        p.t(12, 'GRAZES', 100, 79, 1, COL.bone);
+        p.t(13, fmt(s?.grazes ?? 0), 284, 79, 1, COL.boneLight, 'right');
+        p.t(14, 'MAX. MULTIPLIKATOR', 100, 92, 1, COL.bone);
+        p.t(15, '×' + (s?.maxMult ?? 1).toFixed(1), 284, 92, 1, COL.boneLight, 'right');
+        if (w && w.continues > 0) p.t(16, 'CREDITS GENUTZT: ' + w.continues + ' · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
+        else if (this.runCfg.practice) p.t(16, 'ÜBUNGSLAUF · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
+        else if (this.pendingEntry) p.t(16, 'NEUER HIGHSCORE!', 192, 108, 1, COL.fireLight, 'center');
+        this.endMenu(['name', 'restart', 'title'], 134);
+        break;
+      }
+      case 'name': {
+        p.dim.alpha = 0.8;
+        p.frame(84, 40, 216, 136, COL.void, 0.92);
+        this.title('NAME EINGEBEN', 52, COL.fireLight);
+        p.t(1, 'PUNKTE ' + fmt(w?.scoring.score ?? 0), 192, 76, 1, COL.boneLight, 'center');
+        for (let i = 0; i < 3; i++) p.t(2 + i, CHARS[this.nameIdx[i]], 192 - 48 + i * 48, 96, 4, i === this.nameCur ? COL.boneLight : COL.boneDark, 'center');
+        this.extras.visible = true;
+        this.nameCursor.visible = true;
+        this.nameCursor.position.set(192 - 48 + this.nameCur * 48 - 12, 130);
+        p.t(6, 'HOCH / RUNTER: BUCHSTABE', 192, 146, 1, COL.boneDark, 'center');
+        p.t(7, 'LINKS / RECHTS: STELLE · ENTER: OK', 192, 158, 1, COL.boneDark, 'center');
+        break;
+      }
+      case 'game': break;
+    }
+  }
+
+  private endMenu(want: string[], y0: number): void {
+    this.ids.length = 0;
+    const txt: string[] = [];
+    for (const id of want) {
+      if (id === 'cont' && this.scene !== 'gameover') continue;
+      if (id === 'name' && !this.pendingEntry) continue;
+      this.ids.push(id);
+      txt.push(
+        id === 'cont' ? 'FORTSETZEN (C)' : id === 'restart' ? 'NEUSTART (R)' : id === 'name' ? 'NAMEN EINTRAGEN' : 'ZUM TITEL',
+      );
+    }
+    this.sel = Math.min(this.sel, this.ids.length - 1);
+    this.menu(txt, y0, 16, 1, 30);
+  }
+
+  // ---------------------------------------------------------------- results / upgrade
+
+  private renderResults(): void {
+    const w = this.world;
+    const r = w?.result;
+    if (!w || !r) return;
+    this.recordBests();
+    this.audio.playMusic('results');
+    this.resT = 0;
+    this.rowSnd = 0;
+    this.rows = [
+      { label: 'STAGE-PUNKTE', target: r.stageScore, kind: 'n' },
+      { label: 'GRAZES', target: r.grazes, kind: 'n' },
+      { label: 'MAX. MULTIPLIKATOR', target: r.maxMult, kind: 'x' },
+      { label: 'KEINE TREFFER', target: r.noMissBonus, kind: 'b' },
+      { label: 'KEINE BOMBE', target: r.noBombBonus, kind: 'b' },
+      { label: 'BOMBEN-BONUS', target: r.bombBonus, kind: 'b' },
+      { label: 'GESAMT', target: w.scoring.score, kind: 'n' },
+    ];
+    const p = this.page;
+    p.dim.alpha = 0.75;
+    p.frame(48, 8, 288, 200, COL.void, 0.9);
+    p.t(0, 'STAGE ' + (r.stage + 1) + ' BESIEGT', 192, 18, 2, COL.fireLight, 'center');
+    p.t(1, STAGES[r.stage].name, 192, 38, 1, COL.boneDark, 'center');
+  }
+
+  private updateResults(dt: number): void {
+    const p = this.page;
+    this.resT += dt;
+    for (let i = 0; i < this.rows.length; i++) {
+      const row = this.rows[i];
+      const t0 = i * ROW_MS + (i === this.rows.length - 1 ? 250 : 0);
+      if (this.resT < t0) continue;
+      if (i >= this.rowSnd) {
+        this.rowSnd = i + 1;
+        this.audio.ui('move');
+      }
+      const k = Math.min(1, (this.resT - t0) / 500);
+      const y = 54 + i * 17 + (i === this.rows.length - 1 ? 8 : 0);
+      const big = i === this.rows.length - 1;
+      const txt = row.kind === 'x' ? '×' + (row.target * k).toFixed(1) : row.kind === 'b' ? (row.target === 0 ? '-' : '+' + fmt(row.target * k)) : fmt(row.target * k);
+      p.t(10 + i * 2, row.label, 72, y, 1, big ? COL.bronzeLight : COL.bone);
+      p.t(11 + i * 2, txt, 312, y - (big ? 4 : 0), big ? 2 : 1, row.kind === 'b' && row.target === 0 ? COL.smoke : big ? COL.fireLight : COL.boneLight, 'right');
+    }
+    if (this.resultsDone()) p.t(40, 'ENTER: WEITER', 192, 190, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+  }
+
+  private resultsDone(): boolean {
+    return this.resT > (this.rows.length - 1) * ROW_MS + 250 + 600;
+  }
+
+  private afterResults(): void {
+    const w = this.world;
+    if (!w) return;
+    if (w.stageIndex + 1 < STAGES.length) {
+      w.offerUpgrades(this.offer);
+      if (this.offer.length > 0) {
+        this.buildOffer();
+        this.go('upgrade');
+        return;
+      }
+      this.nextStage();
+    } else this.enterVictory();
+  }
+
+  private nextStage(): void {
+    const w = this.world;
+    if (!w) return;
+    w.startStage(w.stageIndex + 1);
+    this.audio.playMusic(w.music || 'none');
+    this.go('game');
+  }
+
+  private renderUpgrade(): void {
+    const p = this.page;
+    const w = this.world;
+    p.dim.alpha = 0.8;
+    this.extras.visible = true;
+    this.title('AUSBAU WÄHLEN', 14, COL.fireLight);
+    const lv = (w?.player.level ?? 0) + 1;
+    p.t(1, 'SCHIFF: STUFE ' + lv + ' > STUFE ' + Math.min(4, lv + 1), 192, 34, 1, COL.boneDark, 'center');
+    for (let i = 0; i < this.offer.length; i++) {
+      const on = i === this.sel;
+      const x = 12 + i * (CARD_W + 6);
+      const y = CARD_Y - (on ? 4 : 0);
+      this.cardEdge[i].visible = this.cardBack[i].visible = true;
+      this.cardEdge[i].position.set(x, y);
+      this.cardBack[i].position.set(x + 2, y + 2);
+      this.cardEdge[i].tint = on ? COL.boneLight : COL.bronzeDark;
+      this.cardBack[i].tint = on ? COL.dusk : COL.night;
+      const t = this.offerText[i];
+      const cx = x + CARD_W / 2;
+      for (let l = 0; l < 3; l++) p.t(10 + i * 12 + l, t.name[l] ?? '', cx, y + 10 + l * 10, 1, on ? COL.bronzeLight : COL.bronze, 'center');
+      for (let l = 0; l < 7; l++) p.t(10 + i * 12 + 3 + l, t.desc[l] ?? '', cx, y + 46 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
+    }
+    this.hint('PFEILE: WÄHLEN · ENTER: ANNEHMEN');
+  }
+
+  private buildOffer(): void {
+    this.offerText = this.offer.map((id) => {
+      const u = UPGRADES.find((x) => x.id === id);
+      return { name: wrap(u?.name ?? id, 18), desc: wrap(u?.desc ?? '', 18) };
+    });
+  }
+
+  private enterVictory(): void {
+    const w = this.world;
+    if (w) {
+      this.winFlag = true;
+      this.pendingEntry = w.continues === 0 && !this.runCfg.practice && qualifies(w.scoring.score);
+    }
+    this.recordBests();
+    this.audio.playMusic('results');
+    this.go('victory');
+  }
+
+  private enterGameOver(): void {
+    const w = this.world;
+    if (!w) return;
+    this.winFlag = false;
+    this.pendingEntry = w.continues === 0 && !this.runCfg.practice && !this.runCfg.stress && qualifies(w.scoring.score);
+    this.recordBests();
+    this.audio.playMusic('gameover');
+    this.go('gameover');
+  }
+
+  // ---------------------------------------------------------------- input
+
+  private onKey(e: KeyboardEvent): void {
+    if (e.code === 'F3') return;
+    const s = this.scene;
+    if (s === 'title') {
+      if (!e.repeat && !/^(Shift|Control|Alt|Meta)|^F\d/.test(e.code)) this.pressStart();
+      return;
+    }
+    if (s === 'name' && !e.repeat) {
+      if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
+        this.nameIdx[this.nameCur] = CHARS.indexOf(e.key.toUpperCase());
+        this.nameCur = Math.min(2, this.nameCur + 1);
+        this.audio.ui('move');
+        this.render();
+        return;
+      }
+      if (e.code === 'Backspace') {
+        this.nameCur = Math.max(0, this.nameCur - 1);
+        this.render();
+        return;
+      }
+    }
+    if (!e.repeat) {
+      if (e.code === 'KeyR' && (s === 'pause' || s === 'gameover' || s === 'victory')) {
+        this.audio.ui('select');
+        this.restart();
+        return;
+      }
+      if (e.code === 'KeyC' && s === 'gameover') {
+        this.doEnd('cont');
+        return;
+      }
+    }
+    if (this.runCfg.stress && s === 'game') {
+      const w = this.world;
+      // shortcut: debug key changes sim state outside a tick (not deterministic); fine for the stress scene only.
+      if (w && e.key === '+') w.stressLevel = Math.min(MAX_STRESS_LEVEL, w.stressLevel + 1);
+      else if (w && e.key === '-') w.stressLevel = Math.max(0, w.stressLevel - 1);
+    }
+    switch (e.code) {
+      case 'ArrowUp': this.nav(Menu.Up); break;
+      case 'ArrowDown': this.nav(Menu.Down); break;
+      case 'ArrowLeft': this.nav(Menu.Left); break;
+      case 'ArrowRight': this.nav(Menu.Right); break;
+      case 'Enter': case 'NumpadEnter': case 'Space': if (!e.repeat) this.nav(Menu.Ok); break;
+      case 'Escape': if (!e.repeat) this.nav(Menu.Pause); break;
+      default: break;
+    }
+  }
+
+  /** Moves the cursor in a vertical list; returns true if it changed. */
+  private move(m: number, n: number): boolean {
+    if (m !== Menu.Up && m !== Menu.Down) return false;
+    this.sel = (this.sel + (m === Menu.Down ? 1 : n - 1)) % n;
+    this.audio.ui('move');
+    this.render();
+    return true;
+  }
+
+  private back(to: Scene): void {
+    this.audio.ui('back');
+    this.go(to);
+  }
+
+  private readonly nav = (m: number): void => {
+    if (this.input.capture) return;
+    const isBack = m === Menu.Back || m === Menu.Pause;
+    const ok = m === Menu.Ok;
+    const a = this.audio;
+    switch (this.scene) {
+      case 'title':
+        if (ok) this.pressStart();
+        break;
+      case 'game':
+        if (m === Menu.Pause) this.go('pause');
+        break;
+      case 'menu':
+        if (this.move(m, MAIN_ITEMS.length)) break;
+        if (isBack) {
+          this.go('title');
+          a.ui('back');
+        } else if (ok) {
+          a.ui('select');
+          switch (this.sel) {
+            case 0: this.startRun({ stage: 0, startS: 0, practice: false, stress: false }); break;
+            case 1: this.go('practice'); break;
+            case 2: this.hiRow = -1; this.go('scores'); break;
+            case 3: this.settingsFrom = 'menu'; this.go('settings'); break;
+            default: this.go('controls'); break;
+          }
+        }
+        break;
+      case 'practice': {
+        if (this.move(m, 4)) break;
+        const lr = m === Menu.Left ? -1 : m === Menu.Right ? 1 : 0;
+        if (lr && this.sel === 0 && STAGES.length > 1) {
+          this.pStage = (this.pStage + lr + STAGES.length) % STAGES.length;
+          this.pStart = 0;
+          a.ui('move');
+          this.render();
+        } else if (lr && this.sel === 1) {
+          const n = startsOf(this.pStage).length;
+          this.pStart = (this.pStart + lr + n) % n;
+          a.ui('move');
+          this.render();
+        } else if (isBack || (ok && this.sel === 3)) this.back('menu');
+        else if (ok && this.sel === 2) {
+          a.ui('select');
+          this.startRun({ stage: this.pStage, startS: startsOf(this.pStage)[this.pStart].s, practice: true, stress: false });
+        } else if (ok) {
+          this.sel = 2;
+          this.render();
+        }
+        break;
+      }
+      case 'scores':
+        if (isBack || ok) this.back('menu');
+        break;
+      case 'settings': this.navSettings(m, isBack, ok); break;
+      case 'controls': this.navControls(m, isBack, ok); break;
+      case 'pause':
+        if (this.move(m, 4)) break;
+        if (m === Menu.Pause) this.resume();
+        else if (ok) {
+          a.ui('select');
+          if (this.sel === 0) this.resume();
+          else if (this.sel === 1) this.restart();
+          else if (this.sel === 2) {
+            this.settingsFrom = 'pause';
+            this.go('settings');
+          } else this.toTitle();
+        }
+        break;
+      case 'results':
+        if (ok || isBack) {
+          if (!this.resultsDone()) this.resT = 1e6;
+          else {
+            a.ui('select');
+            this.afterResults();
+          }
+        }
+        break;
+      case 'upgrade': {
+        const n = this.offer.length;
+        if (m === Menu.Left || m === Menu.Right) {
+          this.sel = (this.sel + (m === Menu.Right ? 1 : n - 1)) % n;
+          a.ui('move');
+          this.render();
+        } else if (ok && this.world) {
+          a.ui('select');
+          this.world.chooseUpgrade(this.offer[this.sel]);
+          this.nextStage();
+        }
+        break;
+      }
+      case 'gameover':
+      case 'victory':
+        if (this.move(m, this.ids.length)) break;
+        if (ok) this.doEnd(this.ids[this.sel]);
+        break;
+      case 'name': this.navName(m, isBack, ok); break;
+    }
+  };
+
+  private resume(): void {
+    this.audio.ui('back');
+    this.go('game');
+  }
+
+  private doEnd(id: string): void {
+    const w = this.world;
+    this.audio.ui('select');
+    if (id === 'cont' && w && w.state === 'gameover') {
+      w.continueRun();
+      this.pendingEntry = false;
+      this.endT = 0;
+      this.audio.playMusic(w.music || 'none');
+      this.go('game');
+    } else if (id === 'restart') this.restart();
+    else if (id === 'title') this.toTitle();
+    else if (id === 'name') {
+      const n = bests.name.padEnd(3, 'A');
+      for (let i = 0; i < 3; i++) this.nameIdx[i] = Math.max(0, CHARS.indexOf(n[i]));
+      this.nameCur = 0;
+      this.go('name');
+    }
+  }
+
+  private navName(m: number, isBack: boolean, ok: boolean): void {
+    const i = this.nameCur;
+    if (m === Menu.Up || m === Menu.Down) {
+      this.nameIdx[i] = (this.nameIdx[i] + (m === Menu.Up ? 1 : CHARS.length - 1)) % CHARS.length;
+      this.audio.ui('move');
+      this.render();
+    } else if (m === Menu.Left || m === Menu.Right) {
+      this.nameCur = Math.max(0, Math.min(2, i + (m === Menu.Right ? 1 : -1)));
+      this.audio.ui('move');
+      this.render();
+    } else if (ok) {
+      if (i < 2) {
+        this.nameCur = i + 1;
+        this.audio.ui('move');
+        this.render();
+      } else {
+        this.audio.ui('select');
+        this.commit(CHARS[this.nameIdx[0]] + CHARS[this.nameIdx[1]] + CHARS[this.nameIdx[2]]);
+        this.inRun = false;
+        this.world = null;
+        this.audio.playMusic('title');
+        this.go('scores');
+      }
+    } else if (isBack) {
+      this.audio.ui('back');
+      this.go(this.winFlag ? 'victory' : 'gameover');
+    }
+  }
+
+  private applySettings(): void {
+    this.audio.volumes.master = settings.master;
+    this.audio.volumes.music = settings.music;
+    this.audio.volumes.sfx = settings.sfx;
+    this.audio.applyVolumes();
+    this.renderer.options.shake = settings.shake;
+    this.renderer.options.reduceFlash = settings.reduceFlash;
+    saveSettings();
+  }
+
+  private navSettings(m: number, isBack: boolean, ok: boolean): void {
+    if (this.move(m, SETTING_ROWS)) return;
+    const lr = m === Menu.Left ? -1 : m === Menu.Right ? 1 : 0;
+    const s = settings;
+    if (isBack || (ok && this.sel === 6)) {
+      this.back(this.settingsFrom);
+      return;
+    }
+    if (ok && this.sel === 5) {
+      this.audio.ui('select');
+      this.go('controls');
+      return;
+    }
+    if (this.sel <= 2 && lr) {
+      const key = (['master', 'music', 'sfx'] as const)[this.sel];
+      s[key] = Math.max(0, Math.min(1, Math.round((s[key] + lr * 0.1) * 10) / 10));
+    } else if (this.sel === 3 && (lr || ok)) s.shake = !s.shake;
+    else if (this.sel === 4 && (lr || ok)) s.reduceFlash = !s.reduceFlash;
+    else return;
+    this.applySettings();
+    this.audio.ui('move');
+    this.render();
+  }
+
+  private navControls(m: number, isBack: boolean, ok: boolean): void {
+    if (this.move(m, ACTION_COUNT + 2)) return;
+    if (isBack || (ok && this.sel === ACTION_COUNT + 1)) {
+      this.back('settings');
+      this.sel = 5;
+      this.render();
+      return;
+    }
+    if (this.sel < ACTION_COUNT && (m === Menu.Left || m === Menu.Right)) {
+      this.col = (this.col + 1) % SLOTS;
+      this.audio.ui('move');
+      this.render();
+    } else if (ok && this.sel === ACTION_COUNT) {
+      settings.keys = DEFAULT_KEYS.map((k) => k.slice());
+      this.input.setKeys(settings.keys);
+      saveSettings();
+      this.audio.ui('select');
+      this.render();
+    } else if (ok && this.sel < ACTION_COUNT) {
+      this.audio.ui('select');
+      this.rebinding = true;
+      this.render();
+      this.input.capture = (code) => {
+        this.input.capture = null;
+        this.rebinding = false;
+        this.page.t(30, '', 0, 0);
+        if (code !== 'Escape') {
+          const k = settings.keys;
+          const c = code === 'Delete' || code === 'Backspace' ? '' : code;
+          if (c) for (const row of k) for (let s = 0; s < SLOTS; s++) if (row[s] === c) row[s] = '';
+          k[this.sel][this.col] = c;
+          this.input.setKeys(k);
+          saveSettings();
+          this.audio.ui('select');
+        }
+        this.render();
+      };
+    }
+  }
+}

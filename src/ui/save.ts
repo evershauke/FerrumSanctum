@@ -1,0 +1,98 @@
+import { DEFAULT_KEYS } from '../core/input';
+
+const P = 'fs1.';
+
+export interface Settings {
+  master: number;
+  music: number;
+  sfx: number;
+  shake: boolean;
+  reduceFlash: boolean;
+  keys: string[][];
+}
+
+export interface ScoreEntry {
+  name: string;
+  score: number;
+  /** Stage reached (1-based). */
+  stage: number;
+  win: boolean;
+}
+
+export interface Bests {
+  maxMult: number;
+  grazes: number;
+  name: string;
+}
+
+function load<T extends object>(key: string, def: T): T {
+  try {
+    const s = localStorage.getItem(P + key);
+    if (s) {
+      const v: unknown = JSON.parse(s);
+      if (v && typeof v === 'object') return { ...def, ...(v as T) };
+    }
+  } catch {
+    /* private mode / corrupt data: fall back to defaults */
+  }
+  return def;
+}
+
+function store(key: string, v: unknown): void {
+  try {
+    localStorage.setItem(P + key, JSON.stringify(v));
+  } catch {
+    /* storage full or blocked: progress simply is not saved */
+  }
+}
+
+function cleanKeys(k: unknown): string[][] {
+  const out = DEFAULT_KEYS.map((d) => d.slice());
+  if (Array.isArray(k)) {
+    for (let a = 0; a < out.length; a++) {
+      const row: unknown = k[a];
+      if (Array.isArray(row)) for (let s = 0; s < out[a].length; s++) out[a][s] = typeof row[s] === 'string' ? row[s] : '';
+    }
+  }
+  return out;
+}
+
+const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
+
+export const settings: Settings = (() => {
+  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, keys: [] });
+  return {
+    master: clamp01(s.master, 0.8),
+    music: clamp01(s.music, 0.7),
+    sfx: clamp01(s.sfx, 0.9),
+    shake: s.shake !== false,
+    reduceFlash: s.reduceFlash === true,
+    keys: cleanKeys(s.keys),
+  };
+})();
+
+export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA' });
+
+export let scores: ScoreEntry[] = (() => {
+  const s = load<{ list: ScoreEntry[] }>('scores', { list: [] }).list;
+  return Array.isArray(s)
+    ? s.filter((e) => e && typeof e.score === 'number' && typeof e.name === 'string').slice(0, 10)
+    : [];
+})();
+
+export const saveSettings = (): void => store('settings', settings);
+export const saveBests = (): void => store('bests', bests);
+
+export function qualifies(score: number): boolean {
+  return score > 0 && (scores.length < 10 || score > scores[scores.length - 1].score);
+}
+
+/** Inserts a score, keeps the top 10, returns its row (or -1). */
+export function addScore(e: ScoreEntry): number {
+  scores.push(e);
+  scores.sort((a, b) => b.score - a.score);
+  const row = scores.indexOf(e);
+  scores = scores.slice(0, 10);
+  store('scores', { list: scores });
+  return row < 10 ? row : -1;
+}

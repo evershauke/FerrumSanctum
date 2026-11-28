@@ -1,0 +1,266 @@
+import { Container, type Sprite } from 'pixi.js';
+import type { World } from '../sim/world';
+import { COL, ICON, Label, mix, rect } from './font';
+
+const STRIPES = 36;
+const STRIPE_W = 12;
+const BAR_W = 140;
+const BAR_X = 122;
+/** Multiplier colors ×1 … ×8: cold bone to bright white-hot. */
+const MULT_COLORS = [COL.boneDark, COL.bone, COL.boneLight, COL.bronzeLight, COL.fire, COL.fireLight, COL.pinkCore, COL.white];
+
+export function fmt(n: number): string {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function rep(s: string, n: number): string {
+  return n > 0 ? s.repeat(n) : '';
+}
+
+/** In-game HUD in game pixels (384×216). Texts are only re-set when their value changes. */
+export class Hud {
+  readonly c = new Container();
+  private readonly score = new Label(this.c);
+  private readonly hi = new Label(this.c);
+  private readonly multBox = new Container();
+  private readonly mult = new Label(this.multBox);
+  private readonly multBar: Sprite;
+  private readonly lives = new Label(this.c);
+  private readonly bombsOn = new Label(this.c);
+  private readonly bombsOff = new Label(this.c);
+  private readonly shield = new Label(this.c);
+
+  private readonly boss = new Container();
+  private readonly bossName = new Label(this.boss);
+  private readonly bossGhost: Sprite;
+  private readonly bossFill: Sprite;
+  private readonly bossTimer = new Label(this.boss);
+  private readonly dotsOn = new Label(this.boss);
+  private readonly dotsOff = new Label(this.boss);
+  private readonly phaseName = new Label(this.boss);
+
+  private readonly banner = new Container();
+  private readonly bannerBack: Sprite;
+  private readonly bannerText = new Label(this.banner);
+  private readonly stripesA: Sprite[] = [];
+  private readonly stripesB: Sprite[] = [];
+  private readonly lineA: Sprite;
+  private readonly lineB: Sprite;
+
+  private shown = 0;
+  private lastShown = -1;
+  private textAcc = 0;
+  private lastMultK = -1;
+  private lastFloor = 1;
+  private pulse = 0;
+  private ghost = 1;
+  private lastLives = -1;
+  private lastBombs = -1;
+  private lastMaxBombs = -1;
+  private lastShield = -1;
+  private lastBanner = '';
+  private bannerAge = 0;
+  private lastPhase = -1;
+  private lastTimer = -1;
+  private hiShown = -1;
+
+  constructor() {
+    this.score.scale.set(2);
+    this.score.position.set(6, 5);
+    this.score.set('0', COL.boneLight);
+    this.hi.position.set(6, 23);
+    this.hi.set('', COL.boneDark);
+
+    this.multBox.position.set(379, 4);
+    this.mult.scale.set(3);
+    this.mult.set('×1.0', COL.boneDark, 'right');
+    rect(this.multBox, COL.void, -54, 28, 54, 3, 0.7);
+    this.multBar = rect(this.multBox, COL.bone, -54, 28, 0, 3);
+    this.c.addChild(this.multBox);
+
+    this.lives.position.set(6, 205);
+    this.bombsOn.position.set(6, 195);
+    this.bombsOff.position.set(6, 195);
+    this.shield.position.set(6, 185);
+    this.lives.set('', COL.boneLight);
+    this.bombsOn.set('', COL.rustLight);
+    this.bombsOff.set('', COL.smoke);
+    this.shield.set('', COL.greenLight);
+
+    // Boss bar
+    this.bossName.position.set(192, 3);
+    this.bossName.set('', COL.bone, 'center');
+    rect(this.boss, COL.void, BAR_X - 2, 11, BAR_W + 4, 8, 0.85);
+    rect(this.boss, COL.bronzeDark, BAR_X - 2, 11, BAR_W + 4, 1);
+    rect(this.boss, COL.bronzeDark, BAR_X - 2, 18, BAR_W + 4, 1);
+    this.bossGhost = rect(this.boss, COL.bone, BAR_X, 13, BAR_W, 4);
+    this.bossFill = rect(this.boss, COL.rustLight, BAR_X, 13, BAR_W, 4);
+    this.bossTimer.position.set(BAR_X + BAR_W + 6, 11);
+    this.bossTimer.set('', COL.bone);
+    this.dotsOn.position.set(0, 21);
+    this.dotsOff.position.set(0, 21);
+    this.dotsOn.set('', COL.boneLight);
+    this.dotsOff.set('', COL.smoke);
+    this.phaseName.position.set(192, 30);
+    this.phaseName.set('', COL.boneDark, 'center');
+    this.c.addChild(this.boss);
+
+    // Banner / warning
+    this.bannerBack = rect(this.banner, COL.void, 0, 56, 384, 52, 0.55);
+    for (let i = 0; i < STRIPES; i++) {
+      this.stripesA.push(rect(this.banner, COL.red, 0, 52, STRIPE_W, 6));
+      this.stripesB.push(rect(this.banner, COL.red, 0, 106, STRIPE_W, 6));
+    }
+    this.lineA = rect(this.banner, COL.bronze, 0, 62, 0, 1);
+    this.lineB = rect(this.banner, COL.bronze, 0, 100, 0, 1);
+    this.bannerText.position.set(192, 72);
+    this.bannerText.set('', COL.boneLight, 'center');
+    this.c.addChild(this.banner);
+    this.banner.visible = this.boss.visible = false;
+  }
+
+  /** Call when a new World starts. */
+  reset(): void {
+    this.shown = 0;
+    this.lastShown = 0;
+    this.hiShown = -1;
+    this.lastMultK = this.lastLives = this.lastBombs = this.lastShield = this.lastPhase = this.lastTimer = -1;
+    this.lastFloor = 1;
+    this.pulse = 0;
+    this.lastBanner = '';
+    this.score.set('0');
+  }
+
+  update(w: World, dtMs: number, bestScore: number): void {
+    const p = w.player;
+    const s = w.scoring;
+
+    // Score rolls up, text refreshed at ~25 Hz at most.
+    const diff = s.score - this.shown;
+    this.shown = Math.abs(diff) < 2 ? s.score : this.shown + diff * Math.min(1, dtMs * 0.012);
+    this.textAcc += dtMs;
+    const si = Math.round(this.shown);
+    if (si !== this.lastShown && (this.textAcc >= 40 || this.shown === s.score)) {
+      this.textAcc = 0;
+      this.lastShown = si;
+      this.score.set(fmt(si));
+    }
+    const hiV = Math.max(bestScore, this.lastShown);
+    if (hiV !== this.hiShown) {
+      this.hiShown = hiV;
+      this.hi.set('REKORD ' + fmt(hiV));
+    }
+
+    // Multiplier
+    const m = s.mult;
+    const fl = Math.min(8, Math.floor(m));
+    if (fl > this.lastFloor) this.pulse = 1;
+    this.lastFloor = fl;
+    this.pulse = Math.max(0, this.pulse - dtMs / 320);
+    const k = Math.floor(m * 10);
+    if (k !== this.lastMultK) {
+      this.lastMultK = k;
+      this.mult.set('×' + (k / 10).toFixed(1));
+    }
+    let col = MULT_COLORS[fl - 1];
+    if (fl >= 8) col = mix(COL.fireLight, COL.white, 0.5 + 0.5 * Math.sin(w.tick * 0.12));
+    else col = mix(col, COL.white, this.pulse * 0.7);
+    this.mult.set(this.mult.text, col);
+    this.multBox.scale.set(1 + 0.3 * this.pulse * this.pulse);
+    this.multBar.tint = col;
+    this.multBar.width = fl >= 8 ? 54 : 54 * (m - fl);
+
+    // Lives, bombs, shield
+    if (p.lives !== this.lastLives) {
+      this.lastLives = p.lives;
+      this.lives.set(p.lives <= 6 ? rep(ICON.ship, Math.max(0, p.lives)) : ICON.ship + ' ×' + p.lives);
+    }
+    if (p.bombs !== this.lastBombs || p.maxBombs !== this.lastMaxBombs) {
+      this.lastBombs = p.bombs;
+      this.lastMaxBombs = p.maxBombs;
+      this.bombsOn.set(rep(ICON.bomb, p.bombs));
+      this.bombsOff.set(rep(ICON.ring, p.maxBombs - p.bombs));
+      this.bombsOff.x = 6 + p.bombs * 6;
+    }
+    const sh = p.shieldMax > 0 ? p.shield + 1 : 0;
+    if (sh !== this.lastShield) {
+      this.lastShield = sh;
+      this.shield.set(rep(ICON.shield, p.shieldMax));
+    }
+    this.shield.set(this.shield.text, p.shield > 0 ? COL.greenLight : COL.smoke);
+
+    this.updateBoss(w, dtMs);
+    this.updateBanner(w, dtMs);
+  }
+
+  private updateBoss(w: World, dtMs: number): void {
+    const b = w.boss;
+    const def = b?.def.boss;
+    this.boss.visible = !!(b && def);
+    if (!b || !def) {
+      this.lastPhase = -1;
+      return;
+    }
+    const total = def.phases.length;
+    if (b.phase !== this.lastPhase) {
+      this.lastPhase = b.phase;
+      this.ghost = 1;
+      this.bossName.set(def.name, COL.bone);
+      const left = total - b.phase;
+      this.dotsOn.set(rep(ICON.dot, left));
+      this.dotsOff.set(rep(ICON.ring, b.phase));
+      const x0 = 192 - Math.floor((total * 6 - 1) / 2);
+      this.dotsOn.x = x0;
+      this.dotsOff.x = x0 + left * 6;
+      this.phaseName.set(def.phases[b.phase].name ?? '');
+    }
+    const r = Math.max(0, Math.min(1, b.hp / b.maxHp));
+    this.ghost = Math.max(r, this.ghost - dtMs / 1200);
+    this.bossFill.width = BAR_W * r;
+    this.bossGhost.width = BAR_W * this.ghost;
+    this.bossFill.tint = r < 0.25 ? COL.red : COL.rustLight;
+    const t = Math.ceil(b.phaseTimeLeft);
+    if (t !== this.lastTimer) {
+      this.lastTimer = t;
+      this.bossTimer.set(String(t));
+    }
+    this.bossTimer.set(this.bossTimer.text, t <= 5 && (w.tick >> 5) % 2 === 0 ? COL.red : COL.bone);
+  }
+
+  private updateBanner(w: World, dtMs: number): void {
+    const on = w.bannerTicks > 0 && w.banner !== '';
+    this.banner.visible = on;
+    if (!on) {
+      this.lastBanner = '';
+      return;
+    }
+    if (w.banner !== this.lastBanner) {
+      this.lastBanner = w.banner;
+      this.bannerAge = 0;
+      const warn = w.bannerWarning;
+      this.bannerText.set(w.banner, warn ? COL.red : COL.boneLight);
+      this.bannerText.scale.set(Math.max(1, Math.min(warn ? 3 : 2, Math.floor(360 / this.bannerText.tw))));
+      this.bannerText.setShadow(warn ? COL.redRim : COL.void);
+      for (let i = 0; i < STRIPES; i++) this.stripesA[i].visible = this.stripesB[i].visible = warn;
+      this.lineA.visible = this.lineB.visible = !warn;
+      const lw = this.bannerText.tw * this.bannerText.scale.x + 24;
+      this.lineA.width = this.lineB.width = lw;
+      this.lineA.x = this.lineB.x = 192 - lw / 2;
+    }
+    this.bannerAge += dtMs;
+    const a = Math.min(1, this.bannerAge / 250, w.bannerTicks / 30);
+    this.banner.alpha = a;
+    const warn = w.bannerWarning;
+    if (warn) {
+      const off = (w.tick * 0.25) % (STRIPE_W * 2);
+      for (let i = 0; i < STRIPES; i++) {
+        const x = i * STRIPE_W - STRIPE_W * 2 + off;
+        this.stripesA[i].x = x;
+        this.stripesB[i].x = x;
+        this.stripesA[i].tint = this.stripesB[i].tint = i % 2 ? COL.void : COL.red;
+      }
+      this.bannerText.visible = ((w.bannerTicks / 16) | 0) % 2 === 0;
+    } else this.bannerText.visible = true;
+    this.bannerBack.tint = warn ? COL.redRim : COL.void;
+  }
+}

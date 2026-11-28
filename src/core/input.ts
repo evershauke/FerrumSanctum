@@ -7,37 +7,123 @@ export const Action = {
   Focus: 5,
   Bomb: 6,
 } as const;
-const ACTION_COUNT = 7;
+export const ACTION_COUNT = 7;
+export const SLOTS = 2;
 
-const BINDINGS: Record<string, number> = {
-  ArrowUp: Action.Up, KeyW: Action.Up,
-  ArrowDown: Action.Down, KeyS: Action.Down,
-  ArrowLeft: Action.Left, KeyA: Action.Left,
-  ArrowRight: Action.Right, KeyD: Action.Right,
-  KeyJ: Action.Fire, KeyZ: Action.Fire, KeyY: Action.Fire,
-  ShiftLeft: Action.Focus, ShiftRight: Action.Focus,
-  KeyK: Action.Bomb, KeyX: Action.Bomb,
-};
+/** Menu navigation events (fixed keys + gamepad). Pause = Esc / Start, Back = gamepad B. */
+export const Menu = { Up: 0, Down: 1, Left: 2, Right: 3, Ok: 4, Back: 5, Pause: 6 } as const;
+
+/** Default key codes per action, two slots each ('' = empty). */
+export const DEFAULT_KEYS: string[][] = [
+  ['ArrowUp', 'KeyW'],
+  ['ArrowDown', 'KeyS'],
+  ['ArrowLeft', 'KeyA'],
+  ['ArrowRight', 'KeyD'],
+  ['KeyJ', 'KeyZ'],
+  ['ShiftLeft', 'ShiftRight'],
+  ['KeyK', 'KeyX'],
+];
+
+// Y and Z swap places between QWERTY and QWERTZ; a binding on one also answers to the other.
+const SWAP: Record<string, string> = { KeyY: 'KeyZ', KeyZ: 'KeyY' };
+const PAD_DEAD = 0.4;
 
 /** Game input as seen by the simulation: `held` = state this tick, `pressed` = went down since the last tick. */
 export class Input {
   readonly held = new Uint8Array(ACTION_COUNT);
   readonly pressed = new Uint8Array(ACTION_COUNT);
-  private readonly down = new Uint8Array(ACTION_COUNT);
+  /** Menu event sink (set by the UI). */
+  onMenu: ((m: number) => void) | null = null;
+  /** While set, the next key press goes here instead of the game (rebinding). */
+  capture: ((code: string) => void) | null = null;
+  keys: string[][] = DEFAULT_KEYS.map((k) => k.slice());
+  /** Real key labels learned from `KeyboardEvent.key` (layout independent display). */
+  readonly labels = new Map<string, string>();
+  padConnected = false;
+
+  private map: Record<string, number> = {};
+  private readonly kdown = new Uint8Array(ACTION_COUNT);
+  private readonly pdown = new Uint8Array(ACTION_COUNT);
   private readonly latched = new Uint8Array(ACTION_COUNT);
+  private readonly padPrev = new Uint8Array(ACTION_COUNT + 3); // actions + A, B, Start
+  private readonly padNow = new Uint8Array(ACTION_COUNT + 3);
 
   constructor() {
+    this.setKeys(this.keys);
     window.addEventListener('keydown', (e) => {
-      const a = BINDINGS[e.code];
+      if (e.key.length === 1) this.labels.set(e.code, e.key.toUpperCase());
+      if (this.capture) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) this.capture(e.code);
+        return;
+      }
+      const a = this.lookup(e.code);
       if (a === undefined) return;
       e.preventDefault();
       if (!e.repeat) this.latched[a] = 1; // kept until the next tick so short taps are never lost
-      this.down[a] = 1;
+      this.kdown[a] = 1;
     });
     window.addEventListener('keyup', (e) => {
-      const a = BINDINGS[e.code];
-      if (a !== undefined) this.down[a] = 0;
+      const a = this.lookup(e.code);
+      if (a !== undefined) this.kdown[a] = 0;
     });
+    window.addEventListener('gamepadconnected', () => (this.padConnected = true));
+    window.addEventListener('gamepaddisconnected', () => (this.padConnected = !!this.firstPad()));
+    this.padConnected = !!this.firstPad();
+  }
+
+  setKeys(keys: string[][]): void {
+    this.keys = keys;
+    this.map = {};
+    for (let a = 0; a < ACTION_COUNT; a++) for (const c of keys[a]) if (c) this.map[c] = a;
+  }
+
+  private lookup(code: string): number | undefined {
+    return this.map[code] ?? (SWAP[code] ? this.map[SWAP[code]] : undefined);
+  }
+
+  private firstPad(): Gamepad | null {
+    if (!navigator.getGamepads) return null;
+    for (const g of navigator.getGamepads()) if (g && g.connected) return g;
+    return null;
+  }
+
+  /** Gamepad: sticks/d-pad move, A fire, B bomb, LB/RB focus, Start pause. Call every frame and before every tick. */
+  poll(): void {
+    if (!this.padConnected) return;
+    const g = this.firstPad();
+    if (!g) return;
+    const b = g.buttons;
+    const ax = g.axes;
+    const n = this.padNow;
+    const pressed = (i: number): boolean => i < b.length && b[i].pressed;
+    n[Action.Up] = +((ax[1] ?? 0) < -PAD_DEAD || pressed(12));
+    n[Action.Down] = +((ax[1] ?? 0) > PAD_DEAD || pressed(13));
+    n[Action.Left] = +((ax[0] ?? 0) < -PAD_DEAD || pressed(14));
+    n[Action.Right] = +((ax[0] ?? 0) > PAD_DEAD || pressed(15));
+    n[Action.Fire] = +(pressed(0) || pressed(7));
+    n[Action.Focus] = +(pressed(4) || pressed(5) || pressed(6));
+    n[Action.Bomb] = +(pressed(1) || pressed(2));
+    n[ACTION_COUNT] = +pressed(0);
+    n[ACTION_COUNT + 1] = +pressed(1);
+    n[ACTION_COUNT + 2] = +pressed(9);
+    for (let i = 0; i < ACTION_COUNT; i++) {
+      if (n[i] && !this.padPrev[i]) this.latched[i] = 1;
+      this.pdown[i] = n[i];
+    }
+    const m = this.onMenu;
+    if (m) {
+      const edge = (i: number): boolean => n[i] === 1 && this.padPrev[i] === 0;
+      if (edge(Action.Up)) m(Menu.Up);
+      if (edge(Action.Down)) m(Menu.Down);
+      if (edge(Action.Left)) m(Menu.Left);
+      if (edge(Action.Right)) m(Menu.Right);
+      if (edge(ACTION_COUNT)) m(Menu.Ok);
+      if (edge(ACTION_COUNT + 1)) m(Menu.Back);
+      if (edge(ACTION_COUNT + 2)) m(Menu.Pause);
+    }
+    this.padPrev.set(n);
   }
 
   /** Call once at the start of every simulation tick. */
@@ -45,13 +131,40 @@ export class Input {
     for (let i = 0; i < ACTION_COUNT; i++) {
       this.pressed[i] = this.latched[i];
       this.latched[i] = 0;
-      this.held[i] = this.down[i] | this.pressed[i];
+      this.held[i] = this.kdown[i] | this.pdown[i] | this.pressed[i];
     }
   }
 
   /** On blur no keyup arrives, so drop everything. */
   clear(): void {
-    this.down.fill(0);
+    this.kdown.fill(0);
     this.latched.fill(0);
+  }
+
+  /** Display name of a key code, e.g. "W", "PFEIL OBEN". */
+  label(code: string): string {
+    if (!code) return '-';
+    const l = this.labels.get(code);
+    if (l && l !== ' ') return l;
+    if (code.startsWith('Key')) return code.slice(3);
+    if (code.startsWith('Digit')) return code.slice(5);
+    if (code.startsWith('Numpad')) return 'NUM ' + code.slice(6).toUpperCase();
+    switch (code) {
+      case 'ArrowUp': return 'PFEIL OBEN';
+      case 'ArrowDown': return 'PFEIL UNTEN';
+      case 'ArrowLeft': return 'PFEIL LINKS';
+      case 'ArrowRight': return 'PFEIL RECHTS';
+      case 'ShiftLeft': return 'SHIFT L';
+      case 'ShiftRight': return 'SHIFT R';
+      case 'ControlLeft': return 'STRG L';
+      case 'ControlRight': return 'STRG R';
+      case 'AltLeft': return 'ALT L';
+      case 'AltRight': return 'ALT R';
+      case 'Space': return 'LEERTASTE';
+      case 'Enter': return 'ENTER';
+      case 'Backspace': return 'RÜCKTASTE';
+      case 'Tab': return 'TAB';
+      default: return code.toUpperCase();
+    }
   }
 }

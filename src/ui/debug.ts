@@ -1,5 +1,5 @@
 import type { Loop } from '../core/loop';
-import type { World } from '../sim/world';
+import type { Ui } from './ui';
 
 const UPDATE_MS = 250;
 
@@ -18,7 +18,7 @@ export class DebugOverlay {
     this.el.style.display = this.visible ? 'block' : 'none';
   }
 
-  sample(loop: Loop, w: World, now: number): void {
+  sample(loop: Loop, ui: Ui, now: number): void {
     if (!this.visible) return;
     this.frames++;
     this.sumFrame += loop.frameMs;
@@ -27,15 +27,26 @@ export class DebugOverlay {
     if (now - this.lastUpdate < UPDATE_MS) return;
 
     const avg = this.sumFrame / this.frames;
-    const b = w.enemyBullets;
-    this.el.textContent =
+    let text =
       `FPS        ${(1000 / avg).toFixed(0)}\n` +
       `Frame      ${avg.toFixed(2)} ms (max ${this.maxFrame.toFixed(1)})\n` +
       `Arbeit     ${(this.sumWork / this.frames).toFixed(2)} ms (Sim+Render)\n` +
-      `Bullets    ${b.count} / ${b.cap} (${((b.count / b.cap) * 100).toFixed(0)} %)\n` +
-      `Emitter    ${w.stressLevel}  [+/-]\n` +
-      `Treffer    ${w.totalHits}   Grazes ${w.totalGrazes}\n` +
-      `Tick       ${w.tick}`;
+      `Szene      ${ui.scene}${loop.paused ? ' (pausiert)' : ''}`;
+    const w = ui.world;
+    if (w) {
+      const b = w.enemyBullets;
+      let en = 0;
+      for (const e of w.enemies) if (e.active) en++;
+      text +=
+        `\nState      ${w.state}   Stage ${w.stageIndex + 1}  t=${w.stage ? w.stage.seconds.toFixed(1) : '-'} s\n` +
+        `Bullets    ${b.count} / ${b.cap} (${((b.count / b.cap) * 100).toFixed(0)} %)\n` +
+        `Gegner     ${en} / ${w.enemies.length}\n` +
+        `Items      ${w.items.count} / ${w.items.cap}   Schüsse ${w.playerShots.count}\n` +
+        `Emitter    ${w.stressLevel}  [+/-]\n` +
+        `Treffer    ${w.totalHits}   Grazes ${w.totalGrazes}   ×${w.scoring.mult.toFixed(2)}\n` +
+        `Tick       ${w.tick}`;
+    }
+    this.el.textContent = text;
     this.frames = this.sumFrame = this.maxFrame = this.sumWork = 0;
     this.lastUpdate = now;
   }
