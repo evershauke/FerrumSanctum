@@ -349,6 +349,99 @@ function rockLayer(g: G, seed: number, n: number, minS: number, maxS: number, al
   }
 }
 
+// ---- Extra depth for every background: a far layer (nebula + distant silhouettes) and a fast dust layer.
+// Kept dark and low-alpha; dust is short streaks in non-bullet colours, so nothing reads as a bullet.
+
+type Sil = 'ships' | 'hulks' | 'rocks' | 'spires';
+interface Extra { neb: string[]; sil: Sil; silC: string; dust: string; seed: number }
+
+const EXTRAS: Record<string, Extra> = {
+  forge: { neb: [P.rustDark, P.bronzeDark], sil: 'ships', silC: P.smoke, dust: P.bronzeLight, seed: 101 },
+  refinery: { neb: [P.rustDark, P.dusk], sil: 'ships', silC: P.smoke, dust: P.bronzeLight, seed: 111 },
+  wreckfield: { neb: [P.greenDark, P.dusk], sil: 'hulks', silC: P.smoke, dust: P.boneDark, seed: 121 },
+  wreck_core: { neb: [P.greenDark, P.night], sil: 'hulks', silC: P.green, dust: P.greenLight, seed: 131 },
+  asteroids: { neb: [P.dusk, P.smoke], sil: 'rocks', silC: P.void, dust: P.boneDark, seed: 141 },
+  fortress: { neb: [P.rustDark, P.dusk], sil: 'rocks', silC: P.void, dust: P.bronze, seed: 151 },
+  cathedral_hull: { neb: [P.dusk, P.bronzeDark], sil: 'spires', silC: P.void, dust: P.bone, seed: 161 },
+  cathedral_nave: { neb: [P.rustDark, P.dusk], sil: 'spires', silC: P.void, dust: P.bone, seed: 171 },
+};
+
+const farLayer = (g: G, e: Extra): void => {
+  const r = mk(e.seed);
+  // Nebula bands: soft blobs strung along a slow sine, wrapped so the tile stays seamless.
+  for (let i = 0; i < 9; i++) {
+    const x = (i / 9) * TW + r() * 40;
+    const y = TH * (0.3 + 0.25 * Math.sin((TAU * 2 * i) / 9) + r() * 0.2);
+    const rad = 50 + r() * 60;
+    const a = 0.22 + r() * 0.12;
+    wrap(g, () => blob(g, x, y, rad, e.neb[i % e.neb.length], a));
+  }
+  // Distant silhouettes in the upper two thirds, where the screen used to be empty.
+  const n = e.sil === 'rocks' ? 10 : 6;
+  for (let i = 0; i < n; i++) {
+    const x = r() * TW;
+    const y = 20 + r() * TH * 0.55;
+    const s = 0.6 + r() * 0.8;
+    const a = 0.25 + r() * 0.2;
+    const rot = (r() - 0.5) * 0.8;
+    wrap(g, () => {
+      g.globalAlpha = a;
+      g.fillStyle = e.silC;
+      if (e.sil === 'ships') {
+        // Cathedral ship: long hull, prow, two spires, engine glow.
+        g.fillRect(x - 22 * s, y - 2 * s, 40 * s, 4 * s);
+        g.beginPath();
+        g.moveTo(x + 18 * s, y - 2 * s);
+        g.lineTo(x + 26 * s, y);
+        g.lineTo(x + 18 * s, y + 2 * s);
+        g.fill();
+        g.fillRect(x - 10 * s, y - 7 * s, 2 * s, 5 * s);
+        g.fillRect(x - 2 * s, y - 9 * s, 2 * s, 7 * s);
+        g.globalAlpha = a * 0.8;
+        g.fillStyle = P.bronze;
+        g.fillRect(x - 23 * s, y - 1, 1, 2);
+      } else if (e.sil === 'hulks') {
+        // Broken hull: a tilted slab with a torn gap.
+        g.translate(x, y);
+        g.rotate(rot);
+        g.fillRect(-26 * s, -3 * s, 20 * s, 6 * s);
+        g.fillRect(-3 * s, -3 * s, 24 * s, 5 * s);
+        g.fillRect(4 * s, -8 * s, 2 * s, 5 * s);
+      } else if (e.sil === 'rocks') {
+        // Irregular dark rock (never a round disc: round + violet reads as a bullet).
+        g.beginPath();
+        for (let k = 0; k < 7; k++) {
+          const rr = (4 + 7 * s) * (0.7 + 0.3 * Math.sin(k * 2.3 + x));
+          g.lineTo(x + Math.cos((TAU * k) / 7) * rr * 1.3, y + Math.sin((TAU * k) / 7) * rr);
+        }
+        g.fill();
+      } else {
+        // Gothic spire with a cross-beam.
+        g.beginPath();
+        g.moveTo(x - 4 * s, TH);
+        g.lineTo(x - 3 * s, y + 10 * s);
+        g.lineTo(x, y - 6 * s);
+        g.lineTo(x + 3 * s, y + 10 * s);
+        g.lineTo(x + 4 * s, TH);
+        g.fill();
+        g.fillRect(x - 6 * s, y + 14 * s, 12 * s, 1.5 * s);
+      }
+      g.globalAlpha = 1;
+    });
+  }
+};
+
+const dustLayer = (g: G, e: Extra): void => {
+  const r = mk(e.seed + 7);
+  for (let i = 0; i < 60; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 2 + ((r() * 4) | 0), 1, e.dust, 0.12 + r() * 0.18);
+};
+
+for (const id in EXTRAS) {
+  const e = EXTRAS[id];
+  BACKGROUNDS[id].splice(1, 0, { speed: 6, draw: (g) => farLayer(g, e) });
+  BACKGROUNDS[id].push({ speed: 95, draw: (g) => dustLayer(g, e) });
+}
+
 interface Layer {
   sprite: TilingSprite;
   speed: number;
