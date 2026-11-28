@@ -2,9 +2,10 @@ import { Action, type InputState } from '../core/input';
 import { Ev } from '../core/events';
 import type { UpgradeId } from './defs';
 import {
-  BOMB_INVULN_TICKS, BOMB_TICKS, BOMBS_PER_LIFE, DRONE_OFFSET_Y, DT, FOCUS_BLEND_S, FOCUS_SHOT_DMG, H,
+  ARMOR_START, BOMB_INVULN_TICKS, BOMB_TICKS, BOMBS_PER_LIFE, DRONE_OFFSET_Y, DT, FOCUS_BLEND_S, FOCUS_SHOT_DMG, H,
   LIVES_START, PLAYER_FOCUS_SPEED, PLAYER_MARGIN_X, PLAYER_MARGIN_Y, PLAYER_SPEED, PLAYER_START_X, RESPAWN_TICKS,
   RESPAWN_X, SHOT_DMG, SHOT_EVERY_TICKS, SHOT_EVERY_TICKS_FAST, SHOT_JITTER, SHOT_SPEED, SHOT_SPREAD_STEP,
+  SHOT_SPREAD_STEP_START,
   UPGRADE_DMG_FACTOR, W,
 } from './tuning';
 import type { World } from './world';
@@ -42,8 +43,9 @@ export class Player {
   rate = 0;
   lance = 0;
   drones = 0;
-  shield = 0;
-  shieldMax = 0;
+  /** Armor: extra hits per life before the lethal one; refilled on respawn and by repair items. */
+  shield = ARMOR_START;
+  shieldMax = ARMOR_START;
 
   get alive(): boolean {
     return !this.dead && this.respawn === 0 && this.hitTimer === 0;
@@ -138,8 +140,9 @@ export class Player {
       for (let k = 0; k < lanes; k++) this.shot(w, x, this.y + (k - (lanes - 1) / 2) * 3, 0, ShotKind.Focus, FOCUS_SHOT_DMG * mul);
     } else {
       const streams = 3 + 2 * this.spread;
+      const step = this.spread > 0 ? SHOT_SPREAD_STEP : SHOT_SPREAD_STEP_START;
       for (let k = 0; k < streams; k++) {
-        this.shot(w, x, this.y, (k - (streams - 1) / 2) * SHOT_SPREAD_STEP, ShotKind.Normal, SHOT_DMG * mul);
+        this.shot(w, x, this.y, (k - (streams - 1) / 2) * step, ShotKind.Normal, SHOT_DMG * mul);
       }
     }
     for (let d = 0; d < this.drones; d++) {

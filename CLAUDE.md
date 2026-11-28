@@ -51,13 +51,13 @@ public/assets/   docs/design.md   docs/architecture.md
 
 ## Gameplay-Entscheidungen
 
-- **Steuerung:** Pfeiltasten/WASD bewegen, Feuer halten = Dauerfeuer, **Shift = Fokus** (⅔ Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional.
+- **Steuerung:** Pfeiltasten/WASD bewegen, Leertaste halten = Dauerfeuer (Standard, frei belegbar), **Shift = Fokus** (⅔ Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional.
 - **Bewegung:** gleiches Tempo auf allen Achsen, Diagonale normalisiert, **keine Trägheit**. Weichheit nur über Optik (Trails, Neigungs-Frames). Weicher Übergang beim Fokus-Tempo.
 - **Hitbox:** winziger, mittiger, leuchtender Punkt, der nicht wie ein Bullet aussieht.
-- **Leben:** 3 Leben, Extra-Leben an Punkteschwellen. Beim Tod geht **nur ein Leben** verloren, keine Upgrades.
-- **Nach Tod/Treffer:** alle Gegner-Bullets löschen, ca. 2 s Unverwundbarkeit mit Blinken.
+- **Leben:** 3 Leben, Extra-Leben an Punkteschwellen. Jedes Leben hat **Panzerung** (`ARMOR_START` = 2, +1 je Schild-Upgrade): die ersten Treffer kosten nur ein Panzer-Pip, erst der Treffer ohne Panzerung kostet das Leben. Grüne Reparatur-Kreuze (große Gegner, Boss-Phasenwechsel) geben ein Pip zurück. Beim Tod geht **nur ein Leben** verloren, keine Upgrades. Jeder Treffer zählt als Fehler und senkt den Multiplikator.
+- **Nach Tod/Treffer:** treffende Kugel kurz markieren, alle Gegner-Bullets löschen, ca. 2 s Unverwundbarkeit mit Blinken (nach Panzer-Treffer halb so lang).
 - **Bombe („Purgatio“):** 2 Ladungen pro Leben, löscht alle Gegner-Bullets, Flächenschaden, kurze Unverwundbarkeit. **Death-Bomb-Puffer:** Bombe innerhalb weniger Frames nach dem Treffer hebt den Tod auf.
-- **Eigene Schüsse:** schnell, dick, dicht, etwas chaotisch, große Hitbox, Einschlag-Splash.
+- **Eigene Schüsse:** Startschuss eher schmal (Breite kommt über Upgrades), schnell, dick, dicht, etwas chaotisch, große Hitbox, Einschlag-Splash.
 
 ## Fairness & Lesbarkeit
 
@@ -106,7 +106,7 @@ Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff 
 
 ## Stand
 
-Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Dazu: Hintergrund-Set-Pieces, Replays des besten Laufs (Eingaben pro Tick, `sim/replay.ts`), Titel-Demo (Replay oder Autopilot `sim/bot.ts`), Stage-Rang S–D, 2. Durchlauf nach sauberem Sieg (schnellere Kugeln, Rache-Schüsse), Option „Hintergrund gedimmt“. Handgepixelte Sprites (Pixel-Maps in `render/sprites.ts`, Panzerplatten für große Rümpfe), je Stage eigene Zusatzgegner (Glutdrohne/Schmelzer, Treibwrack/Enterkapsel, Felsbrocken/Mörser, Glocke/Büßerschädel), Zerfall beim Tod (`EnemyDef.split`), Set-Piece-Abschnitte und weitere Hintergrund-Kulissen, 20 Erfolge (`ui/achievements.ts`) und Seite „Rekorde“ (Highscores, Bestwerte je Stage, Statistik, Erfolge). Die früher offenen Fragen sind entschieden (siehe unten), finale Grafik ist prozeduraler Platzhalter. Soundtrack: eigene Chiptune-Kompositionen in `audio/music.ts` (Puls/Orgel/Säge-Leads, Echo und synthetischer Hall, Riser/Crash), je Stage ein Atmosphäre-Track, ein gemeinsamer Mid-Boss-Track und vier Boss-Tracks mit zweiter Stimme und Portamento.
+Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Dazu: Hintergrund-Set-Pieces, Replays des besten Laufs (Eingaben pro Tick, `sim/replay.ts`), Titel-Demo (Replay oder Autopilot `sim/bot.ts`), Stage-Rang S–D, 2. Durchlauf nach sauberem Sieg (schnellere Kugeln, Rache-Schüsse), Option „Hintergrund gedimmt“. Handgepixelte Sprites (Pixel-Maps in `render/sprites.ts`, Panzerplatten für große Rümpfe), je Stage eigene Zusatzgegner (Glutdrohne/Schmelzer, Treibwrack/Enterkapsel, Felsbrocken/Mörser, Glocke/Büßerschädel), Zerfall beim Tod (`EnemyDef.split`), Set-Piece-Abschnitte und weitere Hintergrund-Kulissen, 20 Erfolge (`ui/achievements.ts`) und Seite „Rekorde“ (Highscores, Bestwerte je Stage, Statistik, Erfolge). Die früher offenen Fragen sind entschieden (siehe unten), finale Grafik ist prozeduraler Platzhalter. Einstieg: Menüseite „So wird gespielt“ und einmalige Hinweiszeilen in Stage 1 (erste 5 Läufe, `ui/hud.ts`). Soundtrack: eigene Chiptune-Kompositionen in `audio/music.ts` (Puls/Orgel/Säge-Leads, Echo und synthetischer Hall, Riser/Crash), je Stage ein Atmosphäre-Track, ein gemeinsamer Mid-Boss-Track und vier Boss-Tracks mit zweiter Stimme und Portamento.
 
 ## Bewertung des Stands
 

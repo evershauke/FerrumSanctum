@@ -122,6 +122,8 @@ const POP_DIGITS = 8;
 export class Effects {
   readonly norm: Pool;
   readonly add: Pool;
+  /** Hit marker, drawn above everything so the cause of a death stays visible through the explosion. */
+  readonly mark: Pool;
   /** Sprite layers owned here; the renderer places them. */
   readonly popLayer = new Container();
   readonly flashSprite: Sprite;
@@ -164,6 +166,7 @@ export class Effects {
     const texs = [atlas.px, atlas.glow, atlas.ring];
     this.norm = new Pool(1024, texs, false);
     this.add = new Pool(1536, texs, true);
+    this.mark = new Pool(64, texs, false);
 
     this.flashSprite = new Sprite(atlas.px);
     this.flashSprite.width = W + 40;
@@ -187,6 +190,7 @@ export class Effects {
   clear(): void {
     this.norm.clear();
     this.add.clear();
+    this.mark.clear();
     this.pn = 0;
     this.popLife.fill(0);
     this.flash = 0;
@@ -227,6 +231,16 @@ export class Effects {
 
   private glow(x: number, y: number, s0: number, s1: number, life: number, tint: number, a: number): void {
     this.add.spawn(T_GLOW, x, y, 0, 0, life, s0, s1, tint, a, 0);
+  }
+
+  /** Shows what hit the player: a ring closing on the spot and, for bullets, the flight path it came along. */
+  private hitMarker(x: number, y: number, a: number): void {
+    const m = this.mark;
+    m.spawn(T_RING, x, y, 0, 0, 1.4, a === 99 ? 40 : 28, 7, C.boneLight, 1, 0);
+    if (a === 99) return;
+    const cx = Math.cos(a), cy = Math.sin(a);
+    m.spawn(T_GLOW, x, y, 0, 0, 1.4, 9, 6, C.white, 1, 0);
+    for (let i = 1; i <= 7; i++) m.spawn(T_PX, x - cx * i * 6, y - cy * i * 6, 0, 0, 1.4 - i * 0.08, 3 - i * 0.25, 1, i < 3 ? C.white : C.boneLight, 1 - i * 0.1, 0);
   }
 
   explode(x: number, y: number, r: number): void {
@@ -308,6 +322,9 @@ export class Effects {
           this.glow(x, y, 26, 10, 0.18, C.red, 0.8);
           this.shake(1.5);
           break;
+        case Ev.HitBy:
+          this.hitMarker(x, y, a);
+          break;
         case Ev.PlayerDeath:
           this.playerDeath(x, y);
           break;
@@ -351,6 +368,10 @@ export class Effects {
         case Ev.Respawn:
           this.ring(x, y, 4, 40, 0.35, C.boneLight, 0.8);
           this.sparks(this.add, x, y, 10, 30, 110, 0.2, 0.5, 1.5, HOLY);
+          break;
+        case Ev.Repair:
+          this.ring(x, y, 4, 30, 0.35, C.greenLight, 0.9);
+          this.sparks(this.add, x, y, 10, 30, 110, 0.2, 0.5, 1.5, GLASS);
           break;
         case Ev.ShieldBreak:
           this.ring(x, y, 8, 80, 0.4, C.greenLight, 0.9);
@@ -481,6 +502,7 @@ export class Effects {
 
     this.norm.update(dt);
     this.add.update(dt);
+    this.mark.update(dt);
 
     // flash / shake
     this.flash = Math.max(0, this.flash - dt * this.flashDecay);

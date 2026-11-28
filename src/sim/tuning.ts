@@ -34,6 +34,7 @@ export const SHOT_EVERY_TICKS = 4; // ~30 volleys/s
 export const SHOT_EVERY_TICKS_FAST = 3; // with the fire-rate upgrade
 export const SHOT_JITTER = (2 * Math.PI) / 180; // ±2°
 export const SHOT_SPREAD_STEP = (7 * Math.PI) / 180;
+export const SHOT_SPREAD_STEP_START = (3 * Math.PI) / 180; // narrow until the first spread upgrade
 export const SHOT_R = 4; // generous hitbox vs. enemies
 export const SHOT_DMG = 1;
 export const FOCUS_SHOT_DMG = 1.5;
@@ -43,6 +44,9 @@ export const UPGRADE_DMG_FACTOR = 1.1; // per ship level
 // Lives, death, bomb
 export const LIVES_START = 3;
 export const BOMBS_PER_LIFE = 2;
+export const ARMOR_START = 2; // extra hits per life before the lethal one (shown as armor pips)
+export const REPAIR_MIN_DROPS = 8; // enemies with at least this many drops also leave a repair item
+export const REPAIR_FULL_SCORE = 2000; // repair item picked up with full armor
 export const INVULN_TICKS = secToTicks(2);
 export const DEATHBOMB_TICKS = 15; // 125 ms
 export const RESPAWN_TICKS = secToTicks(0.6);

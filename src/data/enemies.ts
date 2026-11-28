@@ -240,6 +240,7 @@ const list: EnemyDef[] = [
             { pattern: 'ring', every: 0.6, count: 18, gap: 3, rot: 10, speed: 48, size: 2, telegraph: 0.3 },
             { pattern: 'ring', every: 0.6, delay: 0.3, count: 18, gap: 3, rot: -10, speed: 56, size: 1, color: 1 },
             { pattern: 'stream', every: 2.4, delay: 1.5, burst: 6, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35 },
+            { pattern: 'fan', every: 1.8, delay: 0.9, aim: true, count: 7, spread: 50, speed: 95, size: 1, color: 2, telegraph: 0.35 },
           ],
         },
         {

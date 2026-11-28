@@ -27,6 +27,8 @@ export const Ev = {
   ShieldBreak: 21,
   Upgrade: 22, // a = upgrade index
   EnemySpawn: 23, // a = radius
+  Repair: 25, // repair item picked up; a = 1 if armor was restored, 0 if it was full (points)
+  HitBy: 24, // what hit the player: bullet position, a = flight angle (rad); a = 99 for an enemy hull
 } as const;
 export type EvType = (typeof Ev)[keyof typeof Ev];
 

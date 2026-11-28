@@ -116,6 +116,7 @@ export class AudioEngine {
         case Ev.Telegraph: this.play(S.Telegraph); break;
         case Ev.EnemyFire: this.play(S.EnemyFire, 1, 1 + a * 0.12); break;
         case Ev.ShieldBreak: this.play(S.Shield); break;
+        case Ev.Repair: this.play(a ? S.Upgrade : S.Pickup, 1, a ? 1.4 : 1); break;
         case Ev.Respawn: this.play(S.Respawn); break;
         case Ev.StageClear: this.play(S.Clear); break;
         case Ev.GameOver: this.play(S.GameOver); break;

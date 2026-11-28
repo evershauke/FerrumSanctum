@@ -1,7 +1,7 @@
 import { Application, Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import type { EventQueue } from '../core/events';
 import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, PLAYER_SHOT_CAP, W } from '../sim/tuning';
-import type { World } from '../sim/world';
+import { ITEM_REPAIR, type World } from '../sim/world';
 import { buildAtlas, type Atlas } from './atlas';
 import { Effects } from './effects';
 import { num, PAL } from './palette';
@@ -115,7 +115,7 @@ export class Renderer {
     this.world.addChild(
       this.parallax.container, this.scenery.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
-      this.bullets.layer, this.focusRing, this.hitbox,
+      this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
     app.stage.addChild(this.world, this.ui);
 
@@ -279,7 +279,7 @@ export class Renderer {
       const p = parts[i];
       p.x = it.px[i] + (it.x[i] - it.px[i]) * a;
       p.y = it.py[i] + (it.y[i] - it.py[i]) * a;
-      const t = tex[(beat + i) & 1];
+      const t = it.kind[i] === ITEM_REPAIR ? tex[2] : tex[(beat + i) & 1];
       if (p.texture !== t) p.texture = t;
     }
     this.items.trim(it.count);

@@ -1,4 +1,5 @@
 import { Container, type Sprite } from 'pixi.js';
+import { TICK_HZ } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
 
@@ -12,6 +13,18 @@ const MULT_COLORS = [COL.boneDark, COL.bone, COL.boneLight, COL.bronzeLight, COL
 export function fmt(n: number): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
+
+const TIP_MS = 4500;
+/** First-run hints, each shown once per run as soon as its moment comes; texts get the current key names (fire, focus, bomb). */
+const TIPS: Array<[(w: World) => boolean, (k: string[]) => string]> = [
+  [(w) => w.tick > TICK_HZ * 3.5, (k) => k[0] + ' HALTEN: FEUER · ' + k[1] + ' HALTEN: FOKUS (LANGSAMER)'],
+  [(w) => w.tick > TICK_HZ * 9, () => 'NUR DER LEUCHTENDE PUNKT IM SCHIFF IST VERWUNDBAR'],
+  [(w) => w.scoring.grazes > 0, () => 'KUGELN KNAPP STREIFEN = GRAZE: PUNKTE + MULTIPLIKATOR'],
+  [(w) => w.scoring.mult >= 2, () => 'SCHNELLE UND NAHE ABSCHÜSSE TREIBEN DEN MULTIPLIKATOR'],
+  [(w) => w.tick > TICK_HZ * 25, (k) => k[2] + ': BOMBE LÖSCHT ALLE KUGELN · 2 PRO LEBEN'],
+  [(w) => w.totalHits > 0, () => 'PANZERUNG UNTEN LINKS · GRÜNE KREUZE REPARIEREN'],
+  [(w) => w.player.shield === 0 && w.player.respawn === 0, () => 'LETZTE PANZERUNG: BOMBE NACH TREFFER RETTET DAS LEBEN'],
+];
 
 function rep(s: string, n: number): string {
   return n > 0 ? s.repeat(n) : '';
@@ -29,6 +42,7 @@ export class Hud {
   private readonly bombsOn = new Label(this.c);
   private readonly bombsOff = new Label(this.c);
   private readonly shield = new Label(this.c);
+  private readonly shieldOff = new Label(this.c);
 
   private readonly boss = new Container();
   private readonly bossName = new Label(this.boss);
@@ -63,6 +77,11 @@ export class Hud {
   private lastPhase = -1;
   private lastTimer = -1;
   private hiShown = -1;
+  private readonly tip = new Label(this.c);
+  private tipKeys: string[] | null = null;
+  private tipDone = 0;
+  private tipCur = -1;
+  private tipT = 0;
 
   constructor() {
     this.score.scale.set(2);
@@ -86,6 +105,8 @@ export class Hud {
     this.bombsOn.set('', COL.rustLight);
     this.bombsOff.set('', COL.smoke);
     this.shield.set('', COL.greenLight);
+    this.shieldOff.position.set(6, 185);
+    this.shieldOff.set('', COL.smoke);
 
     // Boss bar
     this.bossName.position.set(192, 3);
@@ -104,6 +125,8 @@ export class Hud {
     this.phaseName.position.set(192, 30);
     this.phaseName.set('', COL.boneDark, 'center');
     this.c.addChild(this.boss);
+    this.tip.position.set(192, 196);
+    this.tip.setShadow(COL.void);
 
     // Banner / warning
     this.bannerBack = rect(this.banner, COL.void, 0, 56, 384, 52, 0.55);
@@ -119,8 +142,12 @@ export class Hud {
     this.banner.visible = this.boss.visible = false;
   }
 
-  /** Call when a new World starts. */
-  reset(): void {
+  /** Call when a new World starts; `tipKeys` (fire, focus, bomb key names) turns the first-run hints on. */
+  reset(tipKeys: string[] | null = null): void {
+    this.tipKeys = tipKeys;
+    this.tipDone = 0;
+    this.tipCur = -1;
+    this.tip.visible = false;
     this.shown = 0;
     this.lastShown = 0;
     this.hiShown = -1;
@@ -182,12 +209,14 @@ export class Hud {
       this.bombsOff.set(rep(ICON.ring, p.maxBombs - p.bombs));
       this.bombsOff.x = 6 + p.bombs * 6;
     }
-    const sh = p.shieldMax > 0 ? p.shield + 1 : 0;
+    // Armor: one pip per hit this life can take; the last one turns red.
+    const sh = p.shield * 16 + p.shieldMax;
     if (sh !== this.lastShield) {
       this.lastShield = sh;
-      this.shield.set(rep(ICON.shield, p.shieldMax));
+      this.shield.set(rep(ICON.shield, p.shield + 1), p.shield > 0 ? COL.greenLight : COL.red);
+      this.shieldOff.set(rep(ICON.shield, p.shieldMax - p.shield));
+      this.shieldOff.x = 6 + (p.shield + 1) * 6;
     }
-    this.shield.set(this.shield.text, p.shield > 0 ? COL.greenLight : COL.smoke);
 
     this.updateBoss(w, dtMs);
     // 7-digit scores at 2x would run into the centered boss name.
@@ -195,6 +224,7 @@ export class Hud {
     this.score.scale.set(small ? 1 : 2);
     this.hi.y = small ? 14 : 23;
     this.updateBanner(w, dtMs);
+    if (this.tipKeys) this.updateTips(w, dtMs);
 
     // Corner HUD fades when something it would cover is underneath (enemies at the top edge, bullets, the player).
     const fade = Math.min(1, dtMs / 120);
@@ -202,6 +232,24 @@ export class Hud {
     const sa = covered(w, 0, 0, small ? 70 : 100, 32) ? 0.25 : 1;
     this.score.alpha += (sa - this.score.alpha) * fade;
     this.hi.alpha = this.score.alpha;
+  }
+
+  private updateTips(w: World, dtMs: number): void {
+    if (this.tipCur >= 0 && (this.tipT += dtMs) > TIP_MS) this.tipCur = -1;
+    if (this.tipCur < 0) {
+      for (let i = 0; i < TIPS.length; i++) {
+        if (this.tipDone & (1 << i) || !TIPS[i][0](w)) continue;
+        this.tipDone |= 1 << i;
+        this.tipCur = i;
+        this.tipT = 0;
+        this.tip.set(TIPS[i][1](this.tipKeys ?? []), COL.boneLight, 'center');
+        break;
+      }
+    }
+    this.tip.visible = this.tipCur >= 0;
+    if (!this.tip.visible) return;
+    const fadeIn = Math.min(1, this.tipT / 250, (TIP_MS - this.tipT) / 400);
+    this.tip.alpha = fadeIn * (covered(w, 192 - this.tip.tw / 2, 190, 192 + this.tip.tw / 2, 206) ? 0.3 : 1);
   }
 
   private updateBoss(w: World, dtMs: number): void {

@@ -6,6 +6,6 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'lance', name: 'Lanze des Zorns', desc: 'Fokusschuss +1 Bahn', max: 2 },
   { id: 'drones', name: 'Reliquien-Türmchen', desc: '+1 Begleitgeschütz', max: 2 },
   { id: 'bombs', name: 'Zweites Purgatio', desc: '+1 Bombe pro Leben', max: 2 },
-  { id: 'shield', name: 'Gesegnete Panzerung', desc: 'Schild fängt 1 Treffer pro Leben ab', max: 1 },
+  { id: 'shield', name: 'Gesegnete Panzerung', desc: '+1 Panzerung pro Leben', max: 1 },
   { id: 'life', name: 'Votivkerze', desc: '+1 Leben', max: 9 },
 ];

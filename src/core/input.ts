@@ -19,7 +19,7 @@ export const DEFAULT_KEYS: string[][] = [
   ['ArrowDown', 'KeyS'],
   ['ArrowLeft', 'KeyA'],
   ['ArrowRight', 'KeyD'],
-  ['KeyJ', 'KeyZ'],
+  ['Space', 'KeyJ'],
   ['ShiftLeft', 'ShiftRight'],
   ['KeyK', 'KeyX'],
 ];

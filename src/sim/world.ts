@@ -12,10 +12,13 @@ import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import {
   BOMB_DPS, BOMB_LEFT_BONUS, BOMBS_PER_LIFE, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
-  ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, LIVES_START, NO_BOMB_BONUS,
+  REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED,
 } from './tuning';
+
+/** Item kinds in `items.kind`: 0 = score item. */
+export const ITEM_REPAIR = 1;
 
 export type WorldState = 'play' | 'clear' | 'gameover';
 
@@ -72,7 +75,7 @@ export class World {
   stressLevel = 0;
   totalHits = 0;
 
-  private readonly hitResult: BulletHitResult = { hits: 0, grazes: 0, gx: 0, gy: 0 };
+  private readonly hitResult: BulletHitResult = { hits: 0, grazes: 0, gx: 0, gy: 0, hx: 0, hy: 0, hvx: 0, hvy: 0 };
 
   constructor(seed: number) {
     this.rng = new Rng(seed);
@@ -153,6 +156,19 @@ export class World {
     return this.enemyBullets.spawn(x, y, vx * k, vy * k, kind, owner);
   }
 
+  /** Repair item: restores one armor pip (points if the armor is full). */
+  spawnRepair(x: number, y: number): void {
+    this.items.spawn(x, y, this.rng.range(-30, 30), this.rng.range(-40, 10), ITEM_REPAIR);
+  }
+
+  private repair(x: number, y: number): void {
+    const p = this.player;
+    const fixed = p.shield < p.shieldMax;
+    if (fixed) p.shield++;
+    else this.scoring.addFlat(this, REPAIR_FULL_SCORE, x, y);
+    this.events.push(Ev.Repair, x, y, fixed ? 1 : 0);
+  }
+
   spawnItem(x: number, y: number, value = 1): void {
     const i = this.items.spawn(x, y, this.rng.range(-40, 40), this.rng.range(-50, 20), 0);
     if (i >= 0) this.items.val[i] = value;
@@ -184,6 +200,7 @@ export class World {
     const p = this.player;
     if (p.shield > 0) {
       p.shield--;
+      this.scoring.onHit();
       p.invuln = INVULN_TICKS / 2;
       this.cancelBullets(0, false);
       this.events.push(Ev.ShieldBreak, p.x, p.y);
@@ -238,7 +255,9 @@ export class World {
     }
     if (collide && this.hitResult.hits === 0) this.bodyCollision();
     if (this.hitResult.hits > 0 && collide) {
+      const r = this.hitResult;
       this.totalHits++;
+      this.events.push(Ev.HitBy, r.hx, r.hy, Math.atan2(r.hvy, r.hvx));
       this.onPlayerHit();
     }
     this.updateShots();
@@ -257,6 +276,7 @@ export class World {
       const dy = e.y - p.y;
       if (dx * dx + dy * dy < r * r) {
         this.totalHits++;
+        this.events.push(Ev.HitBy, e.x, e.y, 99);
         this.onPlayerHit();
         return;
       }
@@ -307,8 +327,8 @@ export class World {
         const dy = p.y - it.y[i];
         const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
         if (d < ITEM_COLLECT_R) {
-          const pts = this.scoring.onItem(this, it.val[i]);
-          this.events.push(Ev.ItemPickup, it.x[i], it.y[i], pts);
+          if (it.kind[i] === ITEM_REPAIR) this.repair(it.x[i], it.y[i]);
+          else this.events.push(Ev.ItemPickup, it.x[i], it.y[i], this.scoring.onItem(this, it.val[i]));
           it.remove(i);
           continue;
         }

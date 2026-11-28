@@ -99,6 +99,11 @@ export interface BulletHitResult {
   /** Position of the last graze (for the spark effect). */
   gx: number;
   gy: number;
+  /** Position and velocity of the bullet that hit (for the hit marker). */
+  hx: number;
+  hy: number;
+  hvx: number;
+  hvy: number;
 }
 
 /**
@@ -161,6 +166,10 @@ export function updateEnemyBullets(
         const hitR = HIT_R[b.kind[i]] + hitboxR;
         if (d2 < hitR * hitR) {
           out.hits++;
+          out.hx = x;
+          out.hy = y;
+          out.hvx = b.vx[i];
+          out.hvy = b.vy[i];
           b.remove(i);
           continue;
         }

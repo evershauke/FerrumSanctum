@@ -19,7 +19,7 @@ import { achieved, addScore, bestReplay, bests, betterRank, offerReplay, qualifi
 import { Page } from './screens';
 
 type Scene =
-  | 'title' | 'menu' | 'practice' | 'scores' | 'settings' | 'controls'
+  | 'title' | 'menu' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
   | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name';
 
 export interface UiDeps {
@@ -44,7 +44,7 @@ interface Row {
   kind: 'n' | 'x' | 'b';
 }
 
-const MAIN_ITEMS = ['SPIEL STARTEN', 'ÜBUNGSMODUS', 'REKORDE', 'EINSTELLUNGEN', 'STEUERUNG'];
+const MAIN_ITEMS = ['SPIEL STARTEN', 'SO WIRD GESPIELT', 'ÜBUNGSMODUS', 'REKORDE', 'EINSTELLUNGEN', 'STEUERUNG'];
 const SCORE_TABS = ['HIGHSCORES', 'BESTWERTE', 'ERFOLGE'];
 const TOAST_MS = 3200;
 const ACTION_NAMES = ['HOCH', 'RUNTER', 'LINKS', 'RECHTS', 'FEUER', 'FOKUS', 'BOMBE'];
@@ -332,7 +332,8 @@ export class Ui {
     this.pendingEntry = false;
     this.winFlag = false;
     this.endT = 0;
-    this.hud.reset();
+    const tips = mode === 'play' && cfg.stage === 0 && !cfg.stress && bests.runs <= 5;
+    this.hud.reset(tips ? [4, 5, 6].map((a) => this.input.label(settings.keys[a][0])) : null);
     if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
     else w.startStage(cfg.stage, cfg.startS);
     if (mode === 'play') this.audio.playMusic(w.music || 'none');
@@ -505,7 +506,7 @@ export class Ui {
       case 'menu':
         this.setLogo(false);
         p.dim.alpha = 0.4;
-        this.menu(MAIN_ITEMS, 82, 21, 2);
+        this.menu(MAIN_ITEMS, 80, 19, 2);
         this.hint('PFEILE: WÄHLEN · ENTER: OK · ESC: ZURÜCK');
         break;
       case 'practice': {
@@ -528,6 +529,31 @@ export class Ui {
         break;
       }
       case 'scores': this.renderScores(); break;
+      case 'help': {
+        p.frame(16, 6, 352, 204);
+        this.title('SO WIRD GESPIELT', 14);
+        const k = (a: number): string => this.input.label(settings.keys[a][0]);
+        const lines: Array<[string, string]> = [
+          ['FEUER (' + k(4) + ')', 'HALTEN FÜR DAUERFEUER'],
+          ['FOKUS (' + k(5) + ')', 'LANGSAMER, GEBÜNDELTER STÄRKERER SCHUSS'],
+          ['HITBOX', 'NUR DER LEUCHTENDE PUNKT IM SCHIFF ZÄHLT'],
+          ['PANZERUNG', '3 TREFFER PRO LEBEN, GRÜNE KREUZE HEILEN'],
+          ['BOMBE (' + k(6) + ')', 'LÖSCHT ALLE KUGELN, 2 PRO LEBEN'],
+          ['LETZTE RETTUNG', 'BOMBE NACH LETZTEM TREFFER: KEIN TOD'],
+          ['GRAZE', 'KUGELN KNAPP STREIFEN: PUNKTE + MULTIPL.'],
+          ['MULTIPLIKATOR', 'BIS ×8 DURCH GRAZES UND SCHNELLE KILLS'],
+          ['', 'NAHE ABSCHÜSSE: BIS ZU DOPPELTE PUNKTE'],
+          ['', 'TREFFER HALBIERT IHN, BOMBE SENKT IHN'],
+          ['BOSS BESIEGT', 'ALLE KUGELN WERDEN ZU PUNKTEN'],
+          ['NACH STAGE', '1 VON 3 UPGRADES FÜR DEIN SCHIFF'],
+        ];
+        for (let i = 0; i < lines.length; i++) {
+          p.t(1 + i * 2, lines[i][0], 34, 36 + i * 13, 1, COL.bronzeLight);
+          p.t(2 + i * 2, lines[i][1], 122, 36 + i * 13, 1, COL.bone);
+        }
+        this.hint('ENTER / ESC: ZURÜCK');
+        break;
+      }
       case 'settings': {
         p.frame(40, 24, 304, 168);
         this.title('EINSTELLUNGEN', 36);
@@ -941,9 +967,10 @@ export class Ui {
           a.ui('select');
           switch (this.sel) {
             case 0: this.startRun({ stage: 0, startS: 0, practice: false, stress: false }); break;
-            case 1: this.go('practice'); break;
-            case 2: this.hiRow = -1; this.tab = 0; this.go('scores'); break;
-            case 3: this.settingsFrom = 'menu'; this.go('settings'); break;
+            case 1: this.go('help'); break;
+            case 2: this.go('practice'); break;
+            case 3: this.hiRow = -1; this.tab = 0; this.go('scores'); break;
+            case 4: this.settingsFrom = 'menu'; this.go('settings'); break;
             default: this.go('controls'); break;
           }
         }
@@ -980,6 +1007,9 @@ export class Ui {
           a.ui('select');
           this.startReplay(bestReplay, 'scores');
         } else if (isBack || ok) this.back('menu');
+        break;
+      case 'help':
+        if (isBack || ok) this.back('menu');
         break;
       case 'settings': this.navSettings(m, isBack, ok); break;
       case 'controls': this.navControls(m, isBack, ok); break;

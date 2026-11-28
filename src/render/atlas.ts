@@ -169,6 +169,16 @@ export function buildAtlas(): Atlas {
       }
     }
   }));
+  // Repair item (items[2]): green cross with a white core, so it never reads as a score diamond or a bullet.
+  items.push(place(7, 7, (_, ox, oy) => {
+    for (let y = -3; y <= 3; y++) {
+      for (let x = -3; x <= 3; x++) {
+        const ax = Math.abs(x), ay = Math.abs(y);
+        if (ax > 1 && ay > 1) continue;
+        pxl(ox + 3 + x, oy + 3 + y, ax === 3 || ay === 3 || (ax > 1 && ay === 1) || (ay > 1 && ax === 1) ? PAL.greenDark : ax + ay === 0 ? PAL.white : PAL.greenLight);
+      }
+    }
+  }));
 
   const digits = DIGITS.map((rows) => place(7, 9, (_, ox, oy) => {
     rows.forEach((bits, y) => {

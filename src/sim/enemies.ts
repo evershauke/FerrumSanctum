@@ -6,7 +6,7 @@ import { BulletColor, bulletKind } from './bullets';
 import { firePattern } from './patterns';
 import {
   BIG_KILL_RADIUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
-  ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REVENGE_SPEED, TICK_HZ, W, secToTicks,
+  ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, W, secToTicks,
 } from './tuning';
 import type { World } from './world';
 
@@ -186,6 +186,7 @@ function nextPhase(w: World, e: Enemy, bonus: boolean): void {
     w.cancelBullets(0, true);
     w.scoring.addFlat(w, BOSS_PHASE_BONUS * (e.phase), e.x, e.y);
     w.freezeTicks = HITSTOP_BIG * 2;
+    w.spawnRepair(e.x, e.y);
   }
 }
 
@@ -244,6 +245,7 @@ export function killEnemy(w: World, e: Enemy): void {
     }
   }
   for (let k = 0; k < (def.drops ?? 0); k++) w.spawnItem(e.x + w.rng.range(-8, 8), e.y + w.rng.range(-8, 8));
+  if ((def.drops ?? 0) >= REPAIR_MIN_DROPS) w.spawnRepair(e.x, e.y);
   if (def.split) splitEnemy(w, e, def.split);
   deactivate(w, e);
 }

@@ -46,7 +46,7 @@ describe('BulletStore', () => {
 });
 
 describe('updateEnemyBullets', () => {
-  const out = { hits: 0, grazes: 0, gx: 0, gy: 0 };
+  const out = { hits: 0, grazes: 0, gx: 0, gy: 0, hx: 0, hy: 0, hvx: 0, hvy: 0 };
   const small = bulletKind(0, 0);
 
   it('grazes a passing bullet exactly once', () => {
@@ -160,6 +160,7 @@ describe('Death bomb', () => {
   it('a bomb inside the window cancels the death', () => {
     const w = new World(1);
     w.startStage(0);
+    w.player.shield = 0; // last armor pip: the next hit is lethal
     const input = fakeInput();
     w.spawnEnemyBullet(w.player.x + 30, w.player.y, -400, 0, 0);
     let t = 0;
@@ -174,10 +175,27 @@ describe('Death bomb', () => {
   it('without a bomb the player loses exactly one life', () => {
     const w = new World(1);
     w.startStage(0);
+    w.player.shield = 0; // last armor pip: the next hit is lethal
     const input = fakeInput();
     w.spawnEnemyBullet(w.player.x + 30, w.player.y, -400, 0, 0);
     for (let t = 0; t < 60; t++) w.step(input);
     expect(w.player.lives).toBe(2);
     expect(w.enemyBullets.count).toBe(0);
+  });
+
+  it('armor takes a hit without costing a life, a repair item restores it', () => {
+    const w = new World(1);
+    w.startStage(0);
+    const input = fakeInput();
+    const armor = w.player.shield;
+    w.scoring.mult = 4;
+    w.spawnEnemyBullet(w.player.x + 30, w.player.y, -400, 0, 0);
+    for (let t = 0; t < 60; t++) w.step(input);
+    expect(w.player.shield).toBe(armor - 1);
+    expect(w.player.lives).toBe(3);
+    expect(w.scoring.mult).toBeLessThan(4);
+    w.spawnRepair(w.player.x, w.player.y);
+    for (let t = 0; t < 60; t++) w.step(input);
+    expect(w.player.shield).toBe(armor);
   });
 });
