@@ -38,11 +38,13 @@ export const STAGE4: StageDef = {
 
     // Mid-boss: the warden (3 phases)
     { t: 60, banner: 'Der Wächter erhebt sich' },
+    { t: 60, music: 'midboss' },
     { t: 63, boss: 'warden', blocking: true },
 
     // Breather + landmark: the nave
     { t: 65, bg: 'cathedral_nave' },
     { t: 65.5, banner: 'Im Langhaus' },
+    { t: 65.5, music: 'stage4' },
     { t: 68, spawn: 'seraph', n: 10, every: 0.2, path: 'arc', pos: 0.1, amp: 40, speed: 100, emitters: [] },
     { t: 70, spawn: 'seraph', n: 10, every: 0.2, path: 'arc', pos: 0.9, amp: -40, speed: 100, emitters: [] },
 

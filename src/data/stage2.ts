@@ -42,11 +42,13 @@ export const STAGE2: StageDef = {
 
     // Mid-boss (timeline waits)
     { t: 65, banner: 'Gerüstete Fregatte voraus' },
+    { t: 65, music: 'midboss' },
     { t: 68, boss: 'frigate', blocking: true },
 
     // Breather + landmark: the wreck's glowing core
     { t: 70, bg: 'wreck_core' },
     { t: 70.5, banner: 'Das Herz des Wracks' },
+    { t: 70.5, music: 'stage2' },
     { t: 73, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
     { t: 75, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },
 

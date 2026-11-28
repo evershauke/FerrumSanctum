@@ -41,11 +41,13 @@ export const STAGE3: StageDef = {
 
     // Mid-boss (timeline waits)
     { t: 66, banner: 'Belagerungspanzer rollt an' },
+    { t: 66, music: 'midboss' },
     { t: 69, boss: 'siege', blocking: true },
 
     // Breather + landmark: the fortress walls
     { t: 71, bg: 'fortress' },
     { t: 71.5, banner: 'Die Mauern von Murus' },
+    { t: 71.5, music: 'stage3' },
     { t: 74, spawn: 'rock', n: 8, every: 0.25, path: 'arc', pos: 0.15, amp: 40, speed: 90 },
     { t: 76, spawn: 'mite', n: 8, every: 0.2, path: 'arc', pos: 0.85, amp: -40, speed: 95 },
 

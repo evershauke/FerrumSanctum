@@ -46,11 +46,13 @@ export const STAGE1: StageDef = {
 
     // Mid-boss (timeline waits)
     { t: 66, banner: 'Frachtverband voraus' },
+    { t: 66, music: 'midboss' },
     { t: 69, boss: 'freighter', blocking: true },
 
     // Breather + landmark: the burning refinery
     { t: 71, bg: 'refinery' },
     { t: 71.5, banner: 'Raffinerie von Ignis' },
+    { t: 71.5, music: 'stage1' },
     { t: 74, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.1, amp: 35, speed: 90 },
     { t: 76, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.9, amp: -35, speed: 90 },
 
