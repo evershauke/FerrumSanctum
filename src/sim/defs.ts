@@ -1,0 +1,149 @@
+// Data contracts for src/data/. All times in seconds, angles in degrees, positions as screen fractions
+// unless noted. The sim converts to ticks/radians when it reads them.
+
+/**
+ * aimed  – `count` bullets in a narrow `spread` aimed at the player (red)
+ * fan    – `count` bullets over `spread` around `angle` or the player direction (pink)
+ * wave   – `count` bullets per shot; the direction swings by sin(shot·freq)·spread/2 (pink)
+ * wall   – vertical column of `count` bullets moving along `angle`, with a `gap`-bullet hole (violet)
+ * ring   – `count` bullets on a circle, rotated by `rot` per shot, optional `gap` hole (violet)
+ * stream – one bullet per shot aimed at the player; use `burst` for a stream (red)
+ */
+export type PatternId = 'aimed' | 'fan' | 'wave' | 'wall' | 'ring' | 'stream';
+
+export interface EmitterDef {
+  pattern: PatternId;
+  /** First volley after the enemy may fire (grace time already applied). */
+  delay?: number;
+  /** Seconds between volleys. */
+  every: number;
+  /** Shots per volley and seconds between them. */
+  burst?: number;
+  burstGap?: number;
+  /** Bullets per shot. */
+  count?: number;
+  /** px/s. */
+  speed: number;
+  /** Degrees. fan/aimed: total width; wave: swing amplitude; wall: ignored. */
+  spread?: number;
+  /** Base direction in degrees (180 = left). Ignored when `aim` is true. */
+  angle?: number;
+  aim?: boolean;
+  /** Degrees added to the angle per shot (spirals, rotating rings). */
+  rot?: number;
+  /** wave: swing speed (radians per shot). */
+  freq?: number;
+  /** wall/ring: size of the hole in bullets. wall: hole is placed at the player's y when `aim` is set. */
+  gap?: number;
+  /** 0 red, 1 pink, 2 violet. Defaults by pattern role. */
+  color?: number;
+  /** 0 small, 1 medium, 2 large. */
+  size?: number;
+  /** px/s² along the velocity (negative = slows down). */
+  acc?: number;
+  /** Degrees per second of curving. */
+  turn?: number;
+  /** Seconds of glowing before each volley (strong attacks). */
+  telegraph?: number;
+  /** Muzzle offset in px from the enemy center. */
+  ox?: number;
+  oy?: number;
+}
+
+export interface PhaseDef {
+  hp: number;
+  /** Seconds until the phase times out (no bonus). */
+  time: number;
+  emitters: EmitterDef[];
+  /** Hover target as screen fractions, bobbing with amplitude (px) and frequency (Hz). */
+  x?: number;
+  y?: number;
+  ampX?: number;
+  ampY?: number;
+  freqX?: number;
+  freqY?: number;
+  /** Shown in the HUD, e.g. the attack name. */
+  name?: string;
+}
+
+export interface EnemyDef {
+  id: string;
+  hp: number;
+  /** Collision radius in px; also the visual size class. */
+  radius: number;
+  /** Sprite id for the renderer. */
+  sprite: string;
+  score: number;
+  /** One-hit fodder: smaller multiplier gain, no bullet cancel. */
+  popcorn?: boolean;
+  emitters: EmitterDef[];
+  /** Number of score items dropped on death. */
+  drops?: number;
+  boss?: { name: string; phases: PhaseDef[] };
+}
+
+export type PathId = 'linear' | 'sine' | 'stop' | 'arc' | 'chase' | 'boss';
+export type From = 'right' | 'left' | 'top' | 'bottom';
+
+export interface SpawnEvent {
+  t: number;
+  spawn: string;
+  /** Group size and seconds between members. */
+  n?: number;
+  every?: number;
+  path: PathId;
+  from?: From;
+  /**
+   * Start position across the travel axis as a screen fraction (y for right/left, x for top/bottom).
+   * An array is indexed by group member.
+   */
+  pos?: number | number[];
+  /** Added per group member to `pos`. */
+  step?: number;
+  /** px/s along the travel axis. */
+  speed?: number;
+  /** sine: amplitude px; arc: curve px/s² (signed, + = down/right); chase: steering px/s. */
+  amp?: number;
+  /** sine: Hz. */
+  freq?: number;
+  /** stop: travel-axis coordinate (fraction) where the enemy stops, seconds it waits. */
+  stop?: number;
+  wait?: number;
+  leave?: 'up' | 'down' | 'left' | 'right';
+  /** Overrides the enemy's emitters for this spawn. */
+  emitters?: EmitterDef[];
+}
+
+export interface BossEvent {
+  t: number;
+  boss: string;
+  /** The stage clock waits while the boss lives. */
+  blocking?: boolean;
+}
+
+export type StageEvent =
+  | SpawnEvent
+  | BossEvent
+  | { t: number; warning: string }
+  | { t: number; bg: string }
+  | { t: number; banner: string }
+  | { t: number; music: string }
+  | { t: number; end: true };
+
+export interface StageDef {
+  id: string;
+  name: string;
+  /** Initial background and music ids. */
+  bg: string;
+  music: string;
+  events: StageEvent[];
+}
+
+export type UpgradeId = 'spread' | 'rate' | 'lance' | 'drones' | 'bombs' | 'shield' | 'life';
+export interface UpgradeDef {
+  id: UpgradeId;
+  name: string;
+  desc: string;
+  /** How often it can be taken. */
+  max: number;
+}

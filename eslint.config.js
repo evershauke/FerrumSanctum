@@ -7,8 +7,8 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     // The simulation must stay headless and deterministic.
-    files: ['src/sim/**/*.ts'],
-    ignores: ['src/sim/**/*.test.ts'],
+    files: ['src/sim/**/*.ts', 'src/data/**/*.ts'],
+    ignores: ['src/**/*.test.ts'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [

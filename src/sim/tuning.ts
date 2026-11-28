@@ -8,9 +8,17 @@ export const DT = 1 / TICK_HZ;
 export const TICK_MS = 1000 / TICK_HZ;
 export const MAX_FRAME_MS = 250; // guards against the spiral of death after stalls
 export const MAX_STEPS_PER_FRAME = 8;
+export const secToTicks = (s: number): number => Math.round(s * TICK_HZ);
 
+// Pool capacities
 export const ENEMY_BULLET_CAP = 8192;
+export const PLAYER_SHOT_CAP = 512;
+export const ITEM_CAP = 1024;
+export const ENEMY_CAP = 64;
+export const EVENT_CAP = 4096;
+export const MAX_EMITTERS = 6; // per enemy / boss phase
 
+// Player movement
 export const PLAYER_SPEED = 160;
 export const PLAYER_FOCUS_SPEED = 105;
 export const FOCUS_BLEND_S = 0.08;
@@ -18,7 +26,70 @@ export const PLAYER_MARGIN_X = 8;
 export const PLAYER_MARGIN_Y = 6;
 export const PLAYER_HITBOX_R = 1.5;
 export const GRAZE_R = 12;
+export const PLAYER_START_X = 64;
+
+// Player weapons
+export const SHOT_SPEED = 720;
+export const SHOT_EVERY_TICKS = 4; // ~30 volleys/s
+export const SHOT_EVERY_TICKS_FAST = 3; // with the fire-rate upgrade
+export const SHOT_JITTER = (2 * Math.PI) / 180; // ±2°
+export const SHOT_SPREAD_STEP = (7 * Math.PI) / 180;
+export const SHOT_R = 4; // generous hitbox vs. enemies
+export const SHOT_DMG = 1;
+export const FOCUS_SHOT_DMG = 1.5;
+export const DRONE_OFFSET_Y = 13;
+export const UPGRADE_DMG_FACTOR = 1.1; // per ship level
+
+// Lives, death, bomb
+export const LIVES_START = 3;
+export const BOMBS_PER_LIFE = 2;
+export const INVULN_TICKS = secToTicks(2);
+export const DEATHBOMB_TICKS = 15; // 125 ms
+export const RESPAWN_TICKS = secToTicks(0.6);
+export const RESPAWN_X = 56;
+export const BOMB_TICKS = secToTicks(1.6);
+export const BOMB_INVULN_TICKS = secToTicks(2.2);
+export const BOMB_DPS = 70;
+
+// Enemies & fairness
+export const GRACE_TICKS = secToTicks(0.5); // no firing right after entering the screen
+export const SPAWN_GROW_TICKS = 4; // bullets grow out of a muzzle flash
+export const ENEMY_FLASH_TICKS = 4;
+export const ENEMY_MAX_AGE_TICKS = secToTicks(60);
+export const BOSS_PHASE_PAUSE_TICKS = secToTicks(1.2);
+export const BOSS_ENTER_TICKS = secToTicks(2.5);
+export const BIG_KILL_RADIUS = 10; // kills of enemies at least this big trigger hitstop
+export const HITSTOP_BIG = secToTicks(0.04);
+export const HITSTOP_BOSS = secToTicks(0.25);
 
 export const BULLET_HIT_FACTOR = 0.6; // collision radius relative to the visible radius
 export const NO_SPAWN_R = 24; // bullets never spawn this close to the player hitbox
 export const CULL_MARGIN = 16;
+export const MIN_BULLET_SPEED = 12; // decelerating bullets never stop completely
+
+// Scoring (see docs/architecture.md 1.2)
+export const MULT_MAX = 8;
+export const MULT_KILL = 0.1;
+export const MULT_POPCORN = 0.05;
+export const MULT_GRAZE = 0.02;
+export const MULT_IDLE_TICKS = secToTicks(2);
+export const MULT_DECAY_PER_S = 0.4;
+export const BOMB_MULT_FACTOR = 0.75;
+export const GRAZE_SCORE = 40;
+export const ITEM_SCORE = 60;
+export const CLOSE_KILL_R = 48; // ×2 below this distance
+export const FAR_KILL_R = 200; // ×1 beyond this distance
+export const EXTRA_LIFE_SCORES = [1_000_000, 3_000_000, 6_000_000, 10_000_000];
+export const NO_MISS_BONUS = 200_000;
+export const NO_BOMB_BONUS = 100_000;
+export const BOMB_LEFT_BONUS = 30_000;
+export const BOSS_PHASE_BONUS = 10_000;
+
+// Items: they fly to the player on their own
+export const ITEM_COLLECT_R = 10;
+export const ITEM_HOMING_ACC = 1100;
+export const ITEM_MAX_SPEED = 420;
+export const ITEM_DELAY_TICKS = secToTicks(0.25); // brief float before homing
+
+export const STAGE_CLEAR_DELAY_TICKS = secToTicks(3);
+export const BANNER_TICKS = secToTicks(3);

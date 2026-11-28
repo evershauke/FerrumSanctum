@@ -1,35 +1,198 @@
 import type { Input } from '../core/input';
+import { Ev, EventQueue } from '../core/events';
 import { Rng } from '../core/rng';
+import { STAGES } from '../data/stages';
+import { UPGRADES } from '../data/upgrades';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
+import type { UpgradeId } from './defs';
+import { damageEnemy, Enemy, updateEnemies } from './enemies';
 import { Player } from './player';
+import { Scoring } from './scoring';
+import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
-import { DT, ENEMY_BULLET_CAP, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R } from './tuning';
+import {
+  BOMB_DPS, BOMB_LEFT_BONUS, BOMBS_PER_LIFE, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
+  ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, LIVES_START, NO_BOMB_BONUS,
+  NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, STAGE_CLEAR_DELAY_TICKS, W,
+  DEATHBOMB_TICKS,
+} from './tuning';
+
+export type WorldState = 'play' | 'clear' | 'gameover';
+
+export interface StageResult {
+  stage: number;
+  stageScore: number;
+  grazes: number;
+  maxMult: number;
+  noMissBonus: number;
+  noBombBonus: number;
+  bombBonus: number;
+}
 
 export class World {
   tick = 0;
   readonly rng: Rng;
+  readonly events = new EventQueue(EVENT_CAP);
   readonly player = new Player();
+  readonly scoring = new Scoring();
   readonly enemyBullets = new BulletStore(ENEMY_BULLET_CAP);
+  readonly playerShots = new BulletStore(PLAYER_SHOT_CAP);
+  readonly items = new BulletStore(ITEM_CAP);
+  readonly enemies: Enemy[] = [];
+  nextUid = 0;
+  /** Active boss for the HUD, or null. */
+  boss: Enemy | null = null;
+
+  state: WorldState = 'play';
+  stageIndex = 0;
+  stage: StageRunner | null = null;
+  result: StageResult | null = null;
+  /** Number of continues used (a continued run does not count for highscores). */
+  continues = 0;
+  /** Presentation hints set by the stage timeline. */
+  bg = '';
+  music = '';
+  banner = '';
+  bannerTicks = 0;
+  bannerWarning = false;
+
   /** Ticks the simulation stays frozen (hitstop). */
   freezeTicks = 0;
+  private clearTimer = -1;
 
-  /** Stress test: number of active emitters. */
-  stressLevel = 3;
+  /** Stress test (`?stress`): number of active emitters, no stage. */
+  stressLevel = 0;
   totalHits = 0;
-  totalGrazes = 0;
 
-  private readonly hitResult: BulletHitResult = { hits: 0, grazes: 0 };
+  private readonly hitResult: BulletHitResult = { hits: 0, grazes: 0, gx: 0, gy: 0 };
 
   constructor(seed: number) {
     this.rng = new Rng(seed);
+    for (let i = 0; i < ENEMY_CAP; i++) this.enemies.push(new Enemy());
+  }
+
+  get totalGrazes(): number {
+    return this.scoring.grazes;
+  }
+
+  startStage(index: number, startS = 0): void {
+    this.stageIndex = index;
+    this.stage = new StageRunner(STAGES[index], this, startS);
+    this.state = 'play';
+    this.result = null;
+    this.clearTimer = -1;
+    this.boss = null;
+    for (const e of this.enemies) e.active = false;
+    this.enemyBullets.clear();
+    this.playerShots.clear();
+    this.banner = STAGES[index].name;
+    this.bannerTicks = 240;
+    this.bannerWarning = false;
+    const s = this.scoring;
+    s.stageMisses = s.stageBombs = s.stageGrazes = 0;
+    s.stageStartScore = s.score;
+    this.player.bombs = this.player.maxBombs;
+    this.player.shield = this.player.shieldMax;
+  }
+
+  /** Three different upgrades the player can still take, from the world RNG. */
+  offerUpgrades(out: UpgradeId[]): void {
+    out.length = 0;
+    const p = this.player;
+    const taken: Record<UpgradeId, number> = {
+      spread: p.spread, rate: p.rate, lance: p.lance, drones: p.drones,
+      bombs: p.maxBombs - BOMBS_PER_LIFE, shield: p.shieldMax, life: 0,
+    };
+    const pool = UPGRADES.filter((u) => taken[u.id] < u.max);
+    while (out.length < 3 && pool.length > 0) out.push(pool.splice(Math.floor(this.rng.next() * pool.length), 1)[0].id);
+  }
+
+  chooseUpgrade(id: UpgradeId): void {
+    this.player.applyUpgrade(id);
+    this.events.push(Ev.Upgrade, this.player.x, this.player.y, UPGRADES.findIndex((u) => u.id === id));
+  }
+
+  /** Arcade continue: revive in place, score back to zero. */
+  continueRun(): void {
+    const p = this.player;
+    p.lives = LIVES_START;
+    p.bombs = p.maxBombs;
+    p.dead = false;
+    p.respawn = RESPAWN_TICKS;
+    p.invuln = RESPAWN_TICKS + INVULN_TICKS;
+    this.scoring.score = 0;
+    this.scoring.mult = 1;
+    this.scoring.nextLife = 0;
+    this.continues++;
+    this.state = 'play';
+    this.cancelBullets(0, false);
   }
 
   /** Spawns an enemy bullet unless it would appear right on top of the player (fairness rule). */
-  spawnEnemyBullet(x: number, y: number, vx: number, vy: number, kind: number): void {
+  spawnEnemyBullet(x: number, y: number, vx: number, vy: number, kind: number, owner = 0): number {
     const dx = x - this.player.x;
     const dy = y - this.player.y;
-    if (dx * dx + dy * dy < NO_SPAWN_R * NO_SPAWN_R) return;
-    this.enemyBullets.spawn(x, y, vx, vy, kind);
+    if (dx * dx + dy * dy < NO_SPAWN_R * NO_SPAWN_R) return -1;
+    return this.enemyBullets.spawn(x, y, vx, vy, kind, owner);
+  }
+
+  spawnItem(x: number, y: number, value = 1): void {
+    const i = this.items.spawn(x, y, this.rng.range(-40, 40), this.rng.range(-50, 20), 0);
+    if (i >= 0) this.items.val[i] = value;
+    else this.scoring.onItem(this, value); // pool full: award directly
+  }
+
+  /** Removes the bullets of one enemy (owner uid) or all (owner 0); optionally turns them into score items. */
+  cancelBullets(owner: number, toItems: boolean): void {
+    const b = this.enemyBullets;
+    let i = 0;
+    while (i < b.count) {
+      if (owner !== 0 && b.owner[i] !== owner) {
+        i++;
+        continue;
+      }
+      if (toItems) this.spawnItem(b.x[i], b.y[i]);
+      this.events.push(Ev.BulletCancel, b.x[i], b.y[i], toItems ? 1 : 0);
+      b.remove(i);
+    }
+  }
+
+  onBomb(): void {
+    this.scoring.onBomb();
+    this.cancelBullets(0, false); // bombed bullets give no points
+    this.events.push(Ev.Bomb, this.player.x, this.player.y);
+  }
+
+  private onPlayerHit(): void {
+    const p = this.player;
+    if (p.shield > 0) {
+      p.shield--;
+      p.invuln = INVULN_TICKS / 2;
+      this.cancelBullets(0, false);
+      this.events.push(Ev.ShieldBreak, p.x, p.y);
+      return;
+    }
+    p.hitTimer = DEATHBOMB_TICKS;
+    this.events.push(Ev.PlayerHit, p.x, p.y);
+  }
+
+  /** Called by the player when the death-bomb window ran out. */
+  onPlayerDeath(): void {
+    const p = this.player;
+    this.scoring.onHit();
+    p.lives--;
+    this.events.push(Ev.PlayerDeath, p.x, p.y, p.lives);
+    this.cancelBullets(0, false);
+    p.bombs = p.maxBombs;
+    p.shield = p.shieldMax;
+    if (p.lives <= 0) {
+      p.dead = true;
+      this.state = 'gameover';
+      this.events.push(Ev.GameOver, p.x, p.y);
+      return;
+    }
+    p.respawn = RESPAWN_TICKS;
+    p.invuln = RESPAWN_TICKS + INVULN_TICKS;
   }
 
   step(input: Input): void {
@@ -38,12 +201,137 @@ export class World {
       return;
     }
     this.tick++;
-    this.player.update(input);
-    stressStep(this);
-    updateEnemyBullets(
-      this.enemyBullets, DT, this.player.x, this.player.y, PLAYER_HITBOX_R, GRAZE_R, this.hitResult,
-    );
-    this.totalHits += this.hitResult.hits;
-    this.totalGrazes += this.hitResult.grazes;
+    if (this.bannerTicks > 0) this.bannerTicks--;
+    const p = this.player;
+    if (this.state === 'play' && this.stage) this.stage.update(this);
+    p.update(this, input);
+    updateEnemies(this);
+    if (this.stressLevel > 0) stressStep(this);
+
+    if (p.bombTicks > 0) {
+      this.cancelBullets(0, false);
+      for (const e of this.enemies) if (e.active) damageEnemy(this, e, BOMB_DPS * DT);
+    }
+
+    const collide = p.vulnerable && this.state === 'play';
+    updateEnemyBullets(this.enemyBullets, DT, p.x, p.y, PLAYER_HITBOX_R, GRAZE_R, collide, this.hitResult);
+    if (this.hitResult.grazes > 0) {
+      this.scoring.onGraze(this, this.hitResult.grazes);
+      this.events.push(Ev.Graze, this.hitResult.gx, this.hitResult.gy);
+    }
+    if (collide && this.hitResult.hits === 0) this.bodyCollision();
+    if (this.hitResult.hits > 0 && collide) {
+      this.totalHits++;
+      this.onPlayerHit();
+    }
+    this.updateShots();
+    this.updateItems();
+    if (this.state === 'play') this.scoring.update();
+    this.checkStageClear();
+  }
+
+  /** Touching an enemy hull counts as a hit. */
+  private bodyCollision(): void {
+    const p = this.player;
+    for (const e of this.enemies) {
+      if (!e.active || e.onScreen < 0) continue;
+      const r = e.def.radius * 0.7 + PLAYER_HITBOX_R;
+      const dx = e.x - p.x;
+      const dy = e.y - p.y;
+      if (dx * dx + dy * dy < r * r) {
+        this.totalHits++;
+        this.onPlayerHit();
+        return;
+      }
+    }
+  }
+
+  private updateShots(): void {
+    const s = this.playerShots;
+    let i = 0;
+    outer: while (i < s.count) {
+      s.px[i] = s.x[i];
+      s.py[i] = s.y[i];
+      const x = (s.x[i] += s.vx[i] * DT);
+      const y = (s.y[i] += s.vy[i] * DT);
+      if (x > W + 16 || y < -16 || y > H + 16) {
+        s.remove(i);
+        continue;
+      }
+      for (let k = 0; k < this.enemies.length; k++) {
+        const e = this.enemies[k];
+        if (!e.active || e.onScreen < 0) continue;
+        const r = e.def.radius + SHOT_R;
+        const dx = e.x - x;
+        const dy = e.y - y;
+        if (dx * dx + dy * dy < r * r) {
+          const dmg = damageEnemy(this, e, s.val[i]);
+          this.events.push(Ev.ShotImpact, x, y, dmg ? 1 : 0);
+          s.remove(i);
+          continue outer;
+        }
+      }
+      i++;
+    }
+  }
+
+  private updateItems(): void {
+    const it = this.items;
+    const p = this.player;
+    let i = 0;
+    while (i < it.count) {
+      it.px[i] = it.x[i];
+      it.py[i] = it.y[i];
+      if (it.age[i] < 255) it.age[i]++;
+      let vx = it.vx[i];
+      let vy = it.vy[i];
+      if (it.age[i] > ITEM_DELAY_TICKS && !p.dead) {
+        const dx = p.x - it.x[i];
+        const dy = p.y - it.y[i];
+        const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
+        if (d < ITEM_COLLECT_R) {
+          const pts = this.scoring.onItem(this, it.val[i]);
+          this.events.push(Ev.ItemPickup, it.x[i], it.y[i], pts);
+          it.remove(i);
+          continue;
+        }
+        vx += (dx / d) * ITEM_HOMING_ACC * DT;
+        vy += (dy / d) * ITEM_HOMING_ACC * DT;
+        const sp = Math.sqrt(vx * vx + vy * vy);
+        if (sp > ITEM_MAX_SPEED) {
+          vx *= ITEM_MAX_SPEED / sp;
+          vy *= ITEM_MAX_SPEED / sp;
+        }
+      } else {
+        vx *= 0.96;
+        vy *= 0.96;
+      }
+      it.vx[i] = vx;
+      it.vy[i] = vy;
+      it.x[i] += vx * DT;
+      it.y[i] += vy * DT;
+      i++;
+    }
+  }
+
+  private checkStageClear(): void {
+    if (this.state !== 'play' || !this.stage?.ended || this.boss) return;
+    if (this.clearTimer < 0) this.clearTimer = STAGE_CLEAR_DELAY_TICKS;
+    if (--this.clearTimer > 0) return;
+    const s = this.scoring;
+    const lvl = this.stageIndex + 1;
+    const r: StageResult = {
+      stage: this.stageIndex,
+      stageScore: s.score - s.stageStartScore,
+      grazes: s.stageGrazes,
+      maxMult: s.maxMult,
+      noMissBonus: s.stageMisses === 0 ? NO_MISS_BONUS * lvl : 0,
+      noBombBonus: s.stageBombs === 0 ? NO_BOMB_BONUS * lvl : 0,
+      bombBonus: this.player.bombs * BOMB_LEFT_BONUS * lvl,
+    };
+    s.add(this, r.noMissBonus + r.noBombBonus + r.bombBonus);
+    this.result = r;
+    this.state = 'clear';
+    this.events.push(Ev.StageClear, 0, 0);
   }
 }

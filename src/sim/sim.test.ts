@@ -4,6 +4,7 @@ import { Rng } from '../core/rng';
 import { BulletStore, bulletKind, updateEnemyBullets } from './bullets';
 import { DT, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, W } from './tuning';
 import { World } from './world';
+import { STAGES } from '../data/stages';
 
 function fakeInput(): Input {
   return { held: new Uint8Array(7), pressed: new Uint8Array(7), latchTick() {}, clear() {} } as unknown as Input;
@@ -42,23 +43,23 @@ describe('BulletStore', () => {
 });
 
 describe('updateEnemyBullets', () => {
-  const out = { hits: 0, grazes: 0 };
+  const out = { hits: 0, grazes: 0, gx: 0, gy: 0 };
   const small = bulletKind(0, 0);
 
   it('grazes a passing bullet exactly once', () => {
     const s = new BulletStore(8);
     s.spawn(100, 100 + GRAZE_R - 2, 0, 0, small); // inside graze ring, outside hitbox
-    updateEnemyBullets(s, DT, 100, 100, PLAYER_HITBOX_R, GRAZE_R, out);
-    expect(out).toEqual({ hits: 0, grazes: 1 });
-    updateEnemyBullets(s, DT, 100, 100, PLAYER_HITBOX_R, GRAZE_R, out);
-    expect(out).toEqual({ hits: 0, grazes: 0 });
+    updateEnemyBullets(s, DT, 100, 100, PLAYER_HITBOX_R, GRAZE_R, true, out);
+    expect([out.hits, out.grazes]).toEqual([0, 1]);
+    updateEnemyBullets(s, DT, 100, 100, PLAYER_HITBOX_R, GRAZE_R, true, out);
+    expect([out.hits, out.grazes]).toEqual([0, 0]);
     expect(s.count).toBe(1);
   });
 
   it('hits and removes a bullet on the hitbox', () => {
     const s = new BulletStore(8);
     s.spawn(100, 101, 0, 0, small);
-    updateEnemyBullets(s, DT, 100, 100, PLAYER_HITBOX_R, GRAZE_R, out);
+    updateEnemyBullets(s, DT, 100, 100, PLAYER_HITBOX_R, GRAZE_R, true, out);
     expect(out.hits).toBe(1);
     expect(s.count).toBe(0);
   });
@@ -66,7 +67,7 @@ describe('updateEnemyBullets', () => {
   it('culls bullets that leave the screen', () => {
     const s = new BulletStore(8);
     s.spawn(W + 15, 50, 1000, 0, small);
-    updateEnemyBullets(s, DT, 0, 0, PLAYER_HITBOX_R, GRAZE_R, out);
+    updateEnemyBullets(s, DT, 0, 0, PLAYER_HITBOX_R, GRAZE_R, true, out);
     expect(s.count).toBe(0);
   });
 });
@@ -83,7 +84,9 @@ describe('World', () => {
   it('is deterministic for the same seed and inputs', () => {
     const run = () => {
       const w = new World(7);
+      w.startStage(0);
       const input = fakeInput();
+      input.held[Action.Fire] = 1;
       for (let t = 0; t < 1200; t++) {
         input.held[Action.Up] = (t >> 6) & 1;
         input.held[Action.Right] = (t >> 7) & 1;
@@ -91,8 +94,67 @@ describe('World', () => {
         w.step(input);
       }
       const b = w.enemyBullets;
-      return { n: b.count, x: [...b.x.slice(0, b.count)], y: [...b.y.slice(0, b.count)], p: [w.player.x, w.player.y], g: w.totalGrazes };
+      return { n: b.count, x: [...b.x.slice(0, b.count)], y: [...b.y.slice(0, b.count)], p: [w.player.x, w.player.y], g: w.totalGrazes, s: w.scoring.score, e: w.enemies.filter((e) => e.active).length };
     };
     expect(run()).toEqual(run());
+  });
+});
+
+/** Simple bot: invulnerable, always firing, follows the nearest enemy's height. */
+function playStage(index: number, maxS = 600): World {
+  const w = new World(3);
+  w.startStage(index);
+  const input = fakeInput();
+  input.held[Action.Fire] = 1;
+  input.held[Action.Focus] = 1;
+  for (let t = 0; t < maxS * 120 && w.state === 'play'; t++) {
+    w.player.invuln = 10;
+    let ty = 108;
+    let best = 1e9;
+    for (const e of w.enemies) {
+      if (e.active && e.onScreen >= 0 && e.x - w.player.x < best && e.x > w.player.x) {
+        best = e.x - w.player.x;
+        ty = e.y;
+      }
+    }
+    input.held[Action.Up] = w.player.y > ty + 2 ? 1 : 0;
+    input.held[Action.Down] = w.player.y < ty - 2 ? 1 : 0;
+    w.step(input);
+    w.events.clear();
+  }
+  return w;
+}
+
+describe('Stages', () => {
+  it.each(STAGES.map((_, i) => i))('stage %i can be cleared by a firing bot', (i) => {
+    const w = playStage(i);
+    expect(w.state).toBe('clear');
+    expect(w.result!.stageScore).toBeGreaterThan(0);
+  });
+});
+
+describe('Death bomb', () => {
+  it('a bomb inside the window cancels the death', () => {
+    const w = new World(1);
+    w.startStage(0);
+    const input = fakeInput();
+    w.spawnEnemyBullet(w.player.x + 30, w.player.y, -400, 0, 0);
+    let t = 0;
+    while (w.player.hitTimer === 0 && t++ < 100) w.step(input);
+    expect(w.player.hitTimer).toBeGreaterThan(0);
+    input.pressed[Action.Bomb] = 1;
+    w.step(input);
+    expect(w.player.lives).toBe(3);
+    expect(w.player.hitTimer).toBe(0);
+  });
+
+  it('without a bomb the player loses exactly one life', () => {
+    const w = new World(1);
+    w.startStage(0);
+    const input = fakeInput();
+    w.spawnEnemyBullet(w.player.x + 30, w.player.y, -400, 0, 0);
+    for (let t = 0; t < 60; t++) w.step(input);
+    expect(w.player.lives).toBe(2);
+    expect(w.enemyBullets.count).toBe(0);
   });
 });

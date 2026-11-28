@@ -1,0 +1,60 @@
+/**
+ * Simulation → presentation events (renderer, audio, UI). Ring-free flat buffer: the sim pushes during the
+ * ticks of a frame, consumers read 0..count-1 after the ticks, main clears once per frame.
+ * Meaning of `a` per type is documented next to each id.
+ */
+export const Ev = {
+  PlayerShot: 1, // a = 1 if focused
+  ShotImpact: 2, // shot hit an enemy; a = 1 damaged, 0 blocked (invulnerable)
+  EnemyKilled: 3, // a = enemy radius
+  Graze: 4,
+  PlayerHit: 5, // hit taken, death-bomb window open
+  PlayerDeath: 6, // a = lives left
+  Bomb: 7,
+  ItemPickup: 8, // a = value
+  BossPhase: 9, // boss lost a phase; a = phases left
+  BossKilled: 10, // a = boss radius
+  Warning: 11, // boss warning starts
+  ExtraLife: 12,
+  EnemyFire: 13, // an enemy volley; a = bullet color (0 red, 1 pink, 2 violet)
+  StageClear: 14,
+  Score: 15, // floating score popup; a = points
+  BulletCancel: 16, // a bullet turned into an item (or vanished); a = 1 if it became an item
+  GameOver: 17,
+  Telegraph: 18, // enemy started glowing before a strong attack
+  BossEnter: 19,
+  Respawn: 20,
+  ShieldBreak: 21,
+  Upgrade: 22, // a = upgrade index
+  EnemySpawn: 23, // a = radius
+} as const;
+export type EvType = (typeof Ev)[keyof typeof Ev];
+
+export class EventQueue {
+  count = 0;
+  readonly type: Uint8Array;
+  readonly x: Float32Array;
+  readonly y: Float32Array;
+  readonly a: Float32Array;
+
+  constructor(readonly cap: number) {
+    this.type = new Uint8Array(cap);
+    this.x = new Float32Array(cap);
+    this.y = new Float32Array(cap);
+    this.a = new Float32Array(cap);
+  }
+
+  /** Drops the event when full: presentation glitches are preferable to allocations. */
+  push(type: EvType, x: number, y: number, a = 0): void {
+    if (this.count >= this.cap) return;
+    const i = this.count++;
+    this.type[i] = type;
+    this.x[i] = x;
+    this.y[i] = y;
+    this.a[i] = a;
+  }
+
+  clear(): void {
+    this.count = 0;
+  }
+}

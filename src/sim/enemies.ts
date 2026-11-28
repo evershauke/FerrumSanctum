@@ -1,0 +1,235 @@
+import { Ev } from '../core/events';
+import type { EmitterDef, EnemyDef, SpawnEvent } from './defs';
+import { initPath, updatePath } from './paths';
+import { firePattern } from './patterns';
+import {
+  BIG_KILL_RADIUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS,
+  ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, TICK_HZ, W, secToTicks,
+} from './tuning';
+import type { World } from './world';
+
+const BOSS_SPAWN: SpawnEvent = { t: 0, spawn: '', path: 'boss', from: 'right', pos: 0.5 };
+const NO_EMITTERS: EmitterDef[] = [];
+
+/** Pooled enemy (also bosses). Few and complex, so plain objects instead of SoA. */
+export class Enemy {
+  active = false;
+  uid = 0;
+  def!: EnemyDef;
+  sp: SpawnEvent = BOSS_SPAWN;
+  x = 0;
+  y = 0;
+  px = 0;
+  py = 0;
+  x0 = 0;
+  y0 = 0;
+  dirX = -1;
+  dirY = 0;
+  hp = 0;
+  /** Ticks since spawn. */
+  age = 0;
+  /** Ticks since the center entered the screen, -1 before. */
+  onScreen = -1;
+  /** Hit flash ticks left (renderer: white flash + jitter). */
+  flash = 0;
+  /** 0..1 telegraph glow before a strong volley. */
+  glow = 0;
+  leaving = false;
+  /** Boss ran out of time and flies off. */
+  fleeing = false;
+  /** Cannot be damaged right now (renderer: no flash on hit). */
+  invuln = false;
+  // Boss state
+  phase = 0;
+  phaseTicks = 0;
+  pause = 0;
+  // Emitters
+  emit: EmitterDef[] = NO_EMITTERS;
+  readonly cool = new Int32Array(MAX_EMITTERS);
+  readonly shots = new Int32Array(MAX_EMITTERS);
+  readonly burstLeft = new Int32Array(MAX_EMITTERS);
+  readonly burstCd = new Int32Array(MAX_EMITTERS);
+
+  get isBoss(): boolean {
+    return this.def.boss !== undefined;
+  }
+
+  /** Phase time left in seconds (bosses). */
+  get phaseTimeLeft(): number {
+    const ph = this.def.boss?.phases[this.phase];
+    return ph ? Math.max(0, ph.time - this.phaseTicks / TICK_HZ) : 0;
+  }
+
+  get maxHp(): number {
+    return this.def.boss ? this.def.boss.phases[this.phase].hp : this.def.hp;
+  }
+}
+
+function setEmitters(e: Enemy, list: EmitterDef[]): void {
+  e.emit = list;
+  for (let i = 0; i < list.length && i < MAX_EMITTERS; i++) {
+    e.cool[i] = secToTicks(list[i].delay ?? 0.4 + 0.15 * i);
+    e.shots[i] = 0;
+    e.burstLeft[i] = 0;
+    e.burstCd[i] = 0;
+  }
+}
+
+export function spawnEnemy(w: World, def: EnemyDef, sp: SpawnEvent | null, member: number): Enemy | null {
+  let e: Enemy | null = null;
+  for (let i = 0; i < w.enemies.length; i++) {
+    if (!w.enemies[i].active) {
+      e = w.enemies[i];
+      break;
+    }
+  }
+  if (!e) return null;
+  e.active = true;
+  w.nextUid = (w.nextUid % 65535) + 1;
+  e.uid = w.nextUid;
+  e.def = def;
+  e.sp = sp ?? BOSS_SPAWN;
+  e.hp = def.boss ? def.boss.phases[0].hp : def.hp;
+  e.age = 0;
+  e.onScreen = -1;
+  e.flash = 0;
+  e.glow = 0;
+  e.leaving = false;
+  e.fleeing = false;
+  e.invuln = false;
+  e.phase = 0;
+  e.phaseTicks = 0;
+  e.pause = 0;
+  const pos = e.sp.pos;
+  const p = (Array.isArray(pos) ? pos[member % pos.length] : (pos ?? 0.5)) + (e.sp.step ?? 0) * member;
+  initPath(e, p);
+  setEmitters(e, def.boss ? def.boss.phases[0].emitters : (e.sp.emitters ?? def.emitters));
+  if (def.boss) w.boss = e;
+  w.events.push(Ev.EnemySpawn, e.x, e.y, def.radius);
+  return e;
+}
+
+function deactivate(w: World, e: Enemy): void {
+  e.active = false;
+  if (w.boss === e) w.boss = null;
+}
+
+const inside = (e: Enemy): boolean => e.x >= 0 && e.x <= W && e.y >= 0 && e.y <= H;
+
+function fire(w: World, e: Enemy, i: number): void {
+  const ed = e.emit[i];
+  firePattern(w, e.x + (ed.ox ?? 0), e.y + (ed.oy ?? 0), ed, e.shots[i]++, e.uid);
+  w.events.push(Ev.EnemyFire, e.x, e.y, ed.color ?? 0);
+}
+
+function updateEmitters(w: World, e: Enemy): void {
+  e.glow = 0;
+  const canFire = e.onScreen >= GRACE_TICKS && inside(e) && !e.leaving && !e.invuln && w.player.lives > 0;
+  if (!canFire) return;
+  for (let i = 0; i < e.emit.length && i < MAX_EMITTERS; i++) {
+    const ed = e.emit[i];
+    if (e.burstLeft[i] > 0) {
+      if (--e.burstCd[i] <= 0) {
+        fire(w, e, i);
+        e.burstLeft[i]--;
+        e.burstCd[i] = secToTicks(ed.burstGap ?? 0.08);
+      }
+      continue;
+    }
+    if (ed.telegraph) {
+      const tele = secToTicks(ed.telegraph);
+      if (e.cool[i] === tele) w.events.push(Ev.Telegraph, e.x, e.y, e.def.radius);
+      if (e.cool[i] <= tele) e.glow = Math.max(e.glow, 1 - e.cool[i] / tele);
+    }
+    if (--e.cool[i] <= 0) {
+      e.cool[i] = secToTicks(ed.every);
+      fire(w, e, i);
+      e.burstLeft[i] = (ed.burst ?? 1) - 1;
+      e.burstCd[i] = secToTicks(ed.burstGap ?? 0.08);
+    }
+  }
+}
+
+function updateBoss(w: World, e: Enemy): void {
+  const phases = e.def.boss!.phases;
+  const entering = e.age < BOSS_ENTER_TICKS;
+  if (e.pause > 0) e.pause--;
+  else if (!entering && !e.fleeing) {
+    e.phaseTicks++;
+    if (e.phaseTicks / TICK_HZ > phases[e.phase].time) {
+      // Timed out: next phase without bonus, or fly away on the last one.
+      w.cancelBullets(e.uid, false);
+      if (e.phase + 1 < phases.length) nextPhase(w, e, false);
+      else {
+        e.fleeing = true;
+        setEmitters(e, NO_EMITTERS);
+      }
+    }
+  }
+  e.invuln = entering || e.pause > 0 || e.fleeing;
+}
+
+function nextPhase(w: World, e: Enemy, bonus: boolean): void {
+  const phases = e.def.boss!.phases;
+  e.phase++;
+  e.phaseTicks = 0;
+  e.pause = BOSS_PHASE_PAUSE_TICKS;
+  e.hp = phases[e.phase].hp;
+  setEmitters(e, phases[e.phase].emitters);
+  w.events.push(Ev.BossPhase, e.x, e.y, phases.length - e.phase);
+  if (bonus) {
+    w.cancelBullets(0, true);
+    w.scoring.addFlat(w, BOSS_PHASE_BONUS * (e.phase), e.x, e.y);
+    w.freezeTicks = HITSTOP_BIG * 2;
+  }
+}
+
+export function updateEnemies(w: World): void {
+  for (let i = 0; i < w.enemies.length; i++) {
+    const e = w.enemies[i];
+    if (!e.active) continue;
+    e.px = e.x;
+    e.py = e.y;
+    e.age++;
+    if (e.flash > 0) e.flash--;
+    updatePath(w, e);
+    if (e.def.boss) updateBoss(w, e);
+    if (e.onScreen >= 0) e.onScreen++;
+    else if (inside(e)) e.onScreen = 0;
+
+    const r = e.def.radius + 16;
+    const out = e.x < -r || e.x > W + r || e.y < -r || e.y > H + r;
+    if ((out && (e.onScreen >= 0 || e.fleeing)) || e.age > ENEMY_MAX_AGE_TICKS) {
+      deactivate(w, e); // flew away: no score
+      continue;
+    }
+    updateEmitters(w, e);
+  }
+}
+
+/** Applies damage; returns false if the enemy ignored it (invulnerable or not on screen yet). */
+export function damageEnemy(w: World, e: Enemy, dmg: number): boolean {
+  if (e.invuln || e.onScreen < 0) return false;
+  e.hp -= dmg;
+  e.flash = ENEMY_FLASH_TICKS;
+  if (e.hp > 0) return true;
+  if (e.def.boss && e.phase + 1 < e.def.boss.phases.length) nextPhase(w, e, true);
+  else killEnemy(w, e);
+  return true;
+}
+
+export function killEnemy(w: World, e: Enemy): void {
+  const def = e.def;
+  w.scoring.onKill(w, e);
+  if (def.boss) {
+    w.cancelBullets(0, true);
+    w.events.push(Ev.BossKilled, e.x, e.y, def.radius);
+    w.freezeTicks = HITSTOP_BOSS;
+  } else {
+    if (!def.popcorn) w.cancelBullets(e.uid, true);
+    w.events.push(Ev.EnemyKilled, e.x, e.y, def.radius);
+    if (def.radius >= BIG_KILL_RADIUS) w.freezeTicks = Math.max(w.freezeTicks, HITSTOP_BIG);
+  }
+  for (let k = 0; k < (def.drops ?? 0); k++) w.spawnItem(e.x + w.rng.range(-8, 8), e.y + w.rng.range(-8, 8));
+  deactivate(w, e);
+}

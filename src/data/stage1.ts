@@ -1,0 +1,78 @@
+import type { StageDef } from '../sim/defs';
+
+// Stage 1 – orbit around a burning forge world. Stage clock in seconds (pauses during blocking bosses).
+export const STAGE1: StageDef = {
+  id: 's1',
+  name: 'I · Orbit über Ignis Prime',
+  bg: 'forge',
+  music: 'stage1',
+  events: [
+    // Intro: popcorn only, feel the controls
+    { t: 2, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
+    { t: 4.5, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },
+    { t: 7, spawn: 'mite', n: 8, every: 0.2, path: 'sine', pos: 0.5, amp: 40, freq: 0.6, speed: 85 },
+    { t: 10, spawn: 'mite', n: 5, every: 0.3, path: 'arc', pos: 0.15, amp: 45, speed: 100 },
+    { t: 10.5, spawn: 'mite', n: 5, every: 0.3, path: 'arc', pos: 0.85, amp: -45, speed: 100 },
+
+    // First shooters
+    { t: 13, spawn: 'mite_shooter', n: 8, every: 0.3, path: 'sine', pos: 0.4, amp: 30, freq: 0.5, speed: 80 },
+    { t: 16, spawn: 'gunner', path: 'stop', pos: 0.3, stop: 0.78, wait: 3.5 },
+    { t: 17.5, spawn: 'gunner', path: 'stop', pos: 0.7, stop: 0.72, wait: 3.5 },
+    { t: 20, spawn: 'mite', n: 6, every: 0.25, path: 'linear', from: 'top', pos: 0.55, speed: 90 },
+    { t: 21, spawn: 'mite', n: 6, every: 0.25, path: 'linear', from: 'bottom', pos: 0.75, speed: 90 },
+    { t: 24, spawn: 'censer', path: 'stop', pos: 0.5, stop: 0.75, wait: 4.5 },
+    { t: 26, spawn: 'mite_shooter', n: 6, every: 0.3, path: 'arc', pos: 0.9, amp: -50, speed: 95 },
+    { t: 30, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.8, wait: 3 },
+    { t: 31, spawn: 'mite', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 60, freq: 0.4, speed: 100 },
+
+    // Choristers introduced alone, then combined
+    { t: 35, spawn: 'chorister', path: 'stop', pos: 0.25, stop: 0.82, wait: 4 },
+    { t: 37, spawn: 'chorister', path: 'stop', pos: 0.75, stop: 0.82, wait: 4 },
+    { t: 42, spawn: 'mite', n: 12, every: 0.18, path: 'sine', pos: 0.3, amp: 30, freq: 0.8, speed: 110 },
+    { t: 43, spawn: 'mite', n: 12, every: 0.18, path: 'sine', pos: 0.7, amp: 30, freq: 0.8, speed: 110 },
+    { t: 45, spawn: 'censer', n: 2, every: 0.6, path: 'stop', pos: [0.3, 0.7], stop: 0.7, wait: 4 },
+    { t: 49, spawn: 'mite_shooter', n: 6, every: 0.35, path: 'linear', from: 'top', pos: 0.4, speed: 75 },
+    { t: 49.5, spawn: 'mite_shooter', n: 6, every: 0.35, path: 'linear', from: 'bottom', pos: 0.6, speed: 75 },
+
+    // First reliquary alone (challenge)
+    { t: 54, spawn: 'reliquary', path: 'stop', pos: 0.5, stop: 0.76, wait: 8 },
+    { t: 58, spawn: 'mite', n: 6, every: 0.3, path: 'chase', pos: 0.15, amp: 25, speed: 90 },
+    { t: 60, spawn: 'mite', n: 6, every: 0.3, path: 'chase', pos: 0.85, amp: 25, speed: 90 },
+
+    // Mid-boss (timeline waits)
+    { t: 66, banner: 'Frachtverband voraus' },
+    { t: 69, boss: 'freighter', blocking: true },
+
+    // Breather + landmark: the burning refinery
+    { t: 71, bg: 'refinery' },
+    { t: 71.5, banner: 'Raffinerie von Ignis' },
+    { t: 74, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.1, amp: 35, speed: 90 },
+    { t: 76, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.9, amp: -35, speed: 90 },
+
+    // Escalation
+    { t: 80, spawn: 'gunner', n: 4, every: 0.4, path: 'stop', pos: 0.15, step: 0.23, stop: 0.85, wait: 2.5 },
+    { t: 82, spawn: 'mite_shooter', n: 10, every: 0.22, path: 'sine', pos: 0.5, amp: 70, freq: 0.35, speed: 95 },
+    { t: 86, spawn: 'chorister', n: 2, every: 0.3, path: 'stop', pos: [0.2, 0.8], stop: 0.8, wait: 4 },
+    { t: 87, spawn: 'censer', path: 'stop', pos: 0.5, stop: 0.65, wait: 4 },
+    { t: 92, spawn: 'mite', n: 8, every: 0.2, path: 'linear', from: 'left', pos: 0.2, speed: 120 },
+    { t: 93, spawn: 'mite', n: 8, every: 0.2, path: 'linear', from: 'left', pos: 0.8, speed: 120 },
+    { t: 96, spawn: 'reliquary', path: 'stop', pos: 0.3, stop: 0.8, wait: 7 },
+    { t: 98, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', from: 'top', pos: 0.55, step: 0.12, stop: 0.2, wait: 3 },
+    { t: 104, spawn: 'mite_shooter', n: 12, every: 0.2, path: 'sine', pos: 0.3, amp: 25, freq: 0.7, speed: 115 },
+    { t: 104.5, spawn: 'mite_shooter', n: 12, every: 0.2, path: 'sine', pos: 0.7, amp: 25, freq: 0.7, speed: 115 },
+    { t: 109, spawn: 'censer', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.78, wait: 4 },
+    { t: 110, spawn: 'chorister', path: 'stop', pos: 0.5, stop: 0.9, wait: 5 },
+    { t: 116, spawn: 'reliquary', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.78, wait: 7 },
+    { t: 118, spawn: 'mite', n: 10, every: 0.25, path: 'chase', pos: 0.5, amp: 30, speed: 100 },
+    { t: 124, spawn: 'gunner', n: 4, every: 0.35, path: 'arc', pos: 0.1, amp: 30, speed: 70 },
+    { t: 125, spawn: 'gunner', n: 4, every: 0.35, path: 'arc', pos: 0.9, amp: -30, speed: 70 },
+    { t: 129, spawn: 'mite', n: 14, every: 0.15, path: 'sine', pos: 0.5, amp: 80, freq: 0.3, speed: 120 },
+
+    // Calm before the storm, then the warning
+    { t: 136, music: 'none' },
+    { t: 139, warning: 'WARNUNG · Geschützplattform nähert sich' },
+    { t: 139, music: 'boss1' },
+    { t: 143, boss: 'platform', blocking: true },
+    { t: 144, end: true },
+  ],
+};
