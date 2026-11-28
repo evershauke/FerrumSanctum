@@ -76,6 +76,7 @@ Audio kann Claude nicht hören: E wird nur vom Menschen im Playtest bewertet.
 |---|---|---|---|---|---|---|---|
 | 2026-11-28 | 316f61d | 4,3 | 3,8 | 3,8 | 3,8 | – | 215-ms-Hänger beim ersten Tastendruck (Audio-Synthese); Multiplikator-HUD verdeckt Gegner/Boss; Spielerschiff und Felsbrocken im Graustufentest zu flau, Fenster in Stage 4 zu hell; Popup-Zahlen stapeln sich bei Schwärmen |
 | 2026-11-28 | (Fixes 1–5) | 5,0 | 4,0 | 4,0 | 4,3 | – | Stage-1-Boss letzte Phase und Stage-4-Boss bleiben die Fehlerspitzen der Probe; 60-Hz-Monitor ungetestet; Audio braucht Playtest |
+| 2026-11-28 | dbe0d21 | 5,0 | 4,0 | 4,0 | 4,3 | – | Neuer Soundtrack unbewertet (Playtest); Kurve nicht steigend (Stage 3 leichter als 1 und 2, Sprung zu Stage 4); Stage 4 Seraph-lastig; 60 Hz und Ende-zu-Ende-Latenz ungemessen |
 
 ### 2026-11-28 · 316f61d (Details)
 
@@ -104,3 +105,22 @@ Gemessen auf ca. 160-Hz-Monitor, Chrome, Dev-Build.
 - **D1 4** Spielerrumpf im Atlas um 22 % Richtung Hell angehoben; Stage-3-Felsen und Festungsmauer dunkler; Stage-4-Fenster ohne Rot und mit 45–50 % statt 70–80 % Deckkraft, Rosettenfenster 45 %.
 - **C4 4** Kurvenprobe (6 Seeds, Fehler Ø): vorher 2,0 / 1,67 / 0,83 / 3,5, nachher 1,5 / 1,67 / 1,0 / 2,5 (Grazes 50 / 60 / 48 / 117). Die einzelne D-Wertung von Stage 3 war Rauschen eines Seeds. Stage-1-Bossfächer liegt jetzt eine halbe Periode neben der gezielten Wand, Wandlücke 5; Archon Phase 1 und Kern Phase 2 etwas lichter; Stage 3 hat vier zusätzliche schießende Wellen.
 - Replay-Format auf `v: 3` (Daten geändert, alte Replays wären asynchron).
+
+### 2026-11-28 · dbe0d21 (Details)
+
+Seit der letzten Bewertung nur Audio geändert (neuer Chiptune-Soundtrack, Stage-Musik läuft nach dem Mid-Boss weiter). Gemessen auf ca. 164-Hz-Monitor, Chrome, Dev-Build, Musik-Sequencer aktiv (AudioContext ohne echte Nutzergeste suspendiert).
+
+| Szene | FPS | p99 | 1 %-Low | Sim Ø/max | Render Ø/max | Bullets max |
+|---|---|---|---|---|---|---|
+| Stage 1, t=88 | 164,4 | 6,2 ms | 133,5 | 0,02/0,3 ms | 0,54/1,3 ms | 46 |
+| Stage 2, t=45 | 164,4 | 6,2 ms | 133,3 | 0,02/0,6 ms | 0,70/1,5 ms | 35 |
+| Stage 3, t=106 | 164,4 | 6,2 ms | 133,3 | 0,02/0,4 ms | 0,62/1,3 ms | 39 |
+| Stage 4, Archon | 164,3 | 6,2 ms | 125,4 | 0,02/0,6 ms | 0,59/1,5 ms | 192 |
+| `?stress` (8 s) | 164,3 | 6,2 ms | 126,1 | 0,03/0,2 ms | 0,58/1,3 ms | 1.695 |
+
+- **A 5,0** Keine Long Tasks. Je Szene genau ein Frame von 24–36 ms direkt beim Start der Messung; 1.200 Frames ohne Mess-Setup hatten keinen Frame über 9 ms, auch nicht beim ersten Feuern. Das ist also ein Messartefakt.
+- **B 4,0 · D 4,3** unverändert (keine Änderung an Steuerung oder Grafik). 60 Hz und Ende-zu-Ende-Latenz weiter ungemessen.
+- **C 4,0** Kurvenprobe identisch zur letzten Messung (deterministisch): Fehler 1,5 / 1,67 / 1,0 / 2,5, Bomben 0,33 / 0,5 / 0,33 / 1,0. Die Kurve steigt nicht: Stage 3 ist die leichteste, Stage 4 springt auf das 2,5-Fache.
+- **E –** Neuer Soundtrack, nur offline geprüft (kein Clipping, Spitzen 0,57–0,78). Braucht Playtest.
+
+**Nächste Schritte nach Wirkung:** Playtest mit Ton (E1/E2, Boss-Tracks, Mid-Boss-Übergang) · Stage 3 auf ca. 2 Fehler anheben und Stage-4-Spitzen (Wächter, Archon) glätten, Ziel etwa 1,5 / 1,7 / 2,0 / 2,3 (C4) · Stage 4 mehr Gegnervielfalt neben den Seraphen (C3) · 60-Hz-Test (B2).
