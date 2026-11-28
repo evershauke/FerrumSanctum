@@ -11,6 +11,9 @@ const LIM: ReadonlyArray<readonly [number, number, number]> = [
   [2, 0.03, 0.8], [2, 0.03, 0.8], [2, 0.03, 0.8],
 ];
 const MAXV = 6;
+/** Shot sound per ship class (Pilger, Inquisitor, Bastion): playback rate and gain. */
+const SHOT_RATE = [1.3, 1, 0.62];
+const SHOT_GAIN = [0.8, 1, 1.35];
 
 /** Prozedurales Audio (WebAudio). Vor unlock() sind alle Methoden wirkungslos (Musikwunsch wird gemerkt). */
 export class AudioEngine {
@@ -88,6 +91,8 @@ export class AudioEngine {
     this.play(kind === 'move' ? S.Move : kind === 'select' ? S.Select : S.Back);
   }
 
+  private multStep = 1;
+
   handle(ev: EventQueue, w: World | null): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -95,7 +100,13 @@ export class AudioEngine {
     for (let i = 0; i < ev.count; i++) {
       const a = ev.a[i];
       switch (ev.type[i]) {
-        case Ev.PlayerShot: this.focus = a === 1; this.play(S.Shot, this.focus ? 1.2 : 1, this.focus ? 0.8 : 1); break;
+        case Ev.PlayerShot: {
+          // Per class: Pilger higher and lighter, Bastion deep and heavy.
+          const c = w?.player.cls ?? 1;
+          this.focus = a === 1;
+          this.play(S.Shot, (this.focus ? 1.2 : 1) * SHOT_GAIN[c], (this.focus ? 0.8 : 1) * SHOT_RATE[c]);
+          break;
+        }
         case Ev.ShotImpact: this.play(a === 1 ? S.Impact : S.Clink); break;
         case Ev.EnemyKilled: this.play(a < 9 ? S.ExpS : a < 16 ? S.ExpM : S.ExpL); break;
         case Ev.BossKilled: this.play(S.BossDie); break;
@@ -121,8 +132,13 @@ export class AudioEngine {
         case Ev.StageClear: this.play(S.Clear); break;
         case Ev.GameOver: this.play(S.GameOver); break;
         case Ev.Upgrade: this.play(S.Upgrade); break;
+        case Ev.PhaseClean: this.play(S.Extra, 1, 1.25); break;
       }
     }
+    // Audible multiplier steps: a rising chime each time the multiplier crosses a whole number.
+    const step = w ? Math.floor(w.scoring.mult) : 1;
+    if (step > this.multStep) this.play(S.Select, 0.9, 2 ** ((step - 2) / 6));
+    this.multStep = step;
     const firing = w !== null && w.player.firing && !this.paused;
     if (!firing) this.stopFire();
     else if (!this.fireSrc || this.fireFocus !== this.focus) this.startFire(this.focus);

@@ -5,7 +5,7 @@ import type { World } from './world';
 
 const DEG = Math.PI / 180;
 // Pattern color by role: red = aimed, pink = fans/waves, violet = walls/rings.
-const ROLE_COLOR: Record<PatternId, number> = { aimed: 0, stream: 0, fan: 1, wave: 1, wall: 2, ring: 2 };
+const ROLE_COLOR: Record<PatternId, number> = { aimed: 0, stream: 0, fan: 1, wave: 1, wall: 2, ring: 2, spokes: 1 };
 
 function shoot(w: World, x: number, y: number, a: number, ed: EmitterDef, kind: number, owner: number): void {
   const i = w.spawnEnemyBullet(x, y, Math.cos(a) * ed.speed, Math.sin(a) * ed.speed, kind, owner);
@@ -54,6 +54,21 @@ export function firePattern(w: World, x: number, y: number, ed: EmitterDef, shot
         if (k >= holeStart && k < holeStart + gap) continue;
         // Walls start at the emitter's x but span the screen height.
         shoot(w, x, 4 + k * stepY, a, ed, kind, owner);
+      }
+      break;
+    }
+    case 'spokes': {
+      // `count` straight arms evenly around the base angle (rot turns them per shot: a rotating cross).
+      // One aimed arm with a long `len` and a telegraph reads as a beam.
+      const len = ed.len ?? 5;
+      const step = (Math.PI * 2) / count;
+      for (let k = 0; k < count; k++) {
+        const a = base + k * step;
+        for (let j = 0; j < len; j++) {
+          const v = ed.speed * (0.55 + (0.45 * j) / Math.max(1, len - 1));
+          const i = w.spawnEnemyBullet(x, y, Math.cos(a) * v, Math.sin(a) * v, kind, owner);
+          if (i >= 0 && ed.acc) w.enemyBullets.acc[i] = ed.acc;
+        }
       }
       break;
     }

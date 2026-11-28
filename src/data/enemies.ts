@@ -172,7 +172,7 @@ const list: EnemyDef[] = [
           hp: 1500, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 18, freqY: 0.12, freqX: 0.07, name: 'Letzter Atem',
           emitters: [
             { pattern: 'ring', every: 0.38, count: 20, gap: 3, rot: 9, speed: 50, size: 2, telegraph: 0.3 },
-            { pattern: 'ring', every: 0.38, delay: 0.19, count: 20, gap: 3, rot: -9, speed: 56, size: 1, color: 1 },
+            { pattern: 'spokes', every: 0.38, delay: 0.19, count: 3, len: 5, rot: -15, speed: 60, size: 1, color: 1 },
             { pattern: 'fan', every: 1.6, delay: 0.8, aim: true, count: 7, spread: 40, speed: 110, color: 0, size: 1, acc: -30 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 130, freq: 0.3, speed: 85, size: 0, color: 0, oy: -24 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 130, freq: -0.3, speed: 85, size: 0, color: 0, oy: 24 },
@@ -246,7 +246,7 @@ const list: EnemyDef[] = [
           hp: 1700, time: 50, x: 0.76, y: 0.5, ampY: 70, freqY: 0.08, name: 'Gegenläufig',
           emitters: [
             { pattern: 'ring', every: 0.5, count: 20, gap: 3, rot: 7, speed: 50, size: 2, oy: -16 },
-            { pattern: 'ring', every: 0.5, delay: 0.25, count: 20, gap: 3, rot: -7, speed: 58, size: 1, color: 1, oy: 16 },
+            { pattern: 'spokes', every: 0.5, delay: 0.25, count: 4, len: 5, rot: -13, speed: 62, size: 1, color: 1, oy: 16 },
             { pattern: 'wall', every: 3.0, delay: 1, count: 24, gap: 5, aim: true, speed: 60, telegraph: 0.45, color: 0 },
           ],
         },
@@ -353,7 +353,7 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'wave', every: 0.14, count: 2, spread: 130, freq: 0.28, speed: 82, size: 0 },
-            { pattern: 'stream', every: 2.2, delay: 1.2, burst: 6, burstGap: 0.06, speed: 130, size: 0, telegraph: 0.35, color: 1 },
+            { pattern: 'spokes', every: 2.2, delay: 1.2, count: 1, aim: true, len: 12, speed: 170, size: 1, color: 1, telegraph: 0.6 },
             { pattern: 'ring', every: 0.7, delay: 0.2, count: 20, gap: 3, rot: 9, speed: 44, size: 2, color: 1 },
           ],
         },

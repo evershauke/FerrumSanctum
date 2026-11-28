@@ -5,7 +5,7 @@ import { initPath, updatePath } from './paths';
 import { BulletColor, bulletKind } from './bullets';
 import { firePattern } from './patterns';
 import {
-  BIG_KILL_RADIUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
+  BIG_KILL_RADIUS, BOSS_CLEAN_BONUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, CLEAN_BANNER_TICKS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
   ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, W, secToTicks,
 } from './tuning';
 import type { World } from './world';
@@ -47,6 +47,8 @@ export class Enemy {
   // Boss state
   phase = 0;
   phaseTicks = 0;
+  /** stageMisses + stageBombs when the current phase began (clean-phase bonus). */
+  phaseFaults = 0;
   pause = 0;
   // Emitters
   emit: EmitterDef[] = NO_EMITTERS;
@@ -104,6 +106,7 @@ export function spawnEnemy(w: World, def: EnemyDef, sp: SpawnEvent | null, membe
   e.invuln = false;
   e.phase = 0;
   e.phaseTicks = 0;
+  e.phaseFaults = w.scoring.stageMisses + w.scoring.stageBombs;
   e.pause = 0;
   const pos = e.sp.pos;
   const p = (Array.isArray(pos) ? pos[member % pos.length] : (pos ?? 0.5)) + (e.sp.step ?? 0) * member;
@@ -174,7 +177,7 @@ function updateBoss(w: World, e: Enemy): void {
   e.invuln = entering || e.pause > 0 || e.fleeing;
 }
 
-function nextPhase(w: World, e: Enemy, bonus: boolean): void {
+export function nextPhase(w: World, e: Enemy, bonus: boolean): void {
   const phases = e.def.boss!.phases;
   e.phase++;
   e.phaseTicks = 0;
@@ -187,7 +190,15 @@ function nextPhase(w: World, e: Enemy, bonus: boolean): void {
     w.scoring.addFlat(w, BOSS_PHASE_BONUS * (e.phase), e.x, e.y);
     w.freezeTicks = HITSTOP_BIG * 2;
     w.spawnRepair(e.x, e.y);
+    if (w.scoring.stageMisses + w.scoring.stageBombs === e.phaseFaults) {
+      w.scoring.addFlat(w, BOSS_CLEAN_BONUS * e.phase, e.x, e.y + 14);
+      w.banner = 'MAKELLOS';
+      w.bannerTicks = CLEAN_BANNER_TICKS;
+      w.bannerWarning = false;
+      w.events.push(Ev.PhaseClean, e.x, e.y, e.phase);
+    }
   }
+  e.phaseFaults = w.scoring.stageMisses + w.scoring.stageBombs;
 }
 
 export function updateEnemies(w: World): void {

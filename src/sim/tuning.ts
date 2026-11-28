@@ -90,6 +90,8 @@ export const NO_MISS_BONUS = 200_000;
 export const NO_BOMB_BONUS = 100_000;
 export const BOMB_LEFT_BONUS = 30_000;
 export const BOSS_PHASE_BONUS = 10_000;
+export const BOSS_CLEAN_BONUS = 25_000; // × phase number, extra when a phase ends without a miss or bomb
+export const CLEAN_BANNER_TICKS = 144; // about the boss phase pause
 
 // Second loop (after a win): faster enemy bullets plus one aimed revenge bullet per kill
 export const LOOP_BULLET_SPEED = 1.15;

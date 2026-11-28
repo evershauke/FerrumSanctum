@@ -9,6 +9,7 @@ import { UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
 import type { UpgradeId } from '../sim/defs';
 import { Bot } from '../sim/bot';
+import { nextPhase } from '../sim/enemies';
 import { Recorder, ReplayPlayer, type Replay } from '../sim/replay';
 import { MAX_STRESS_LEVEL } from '../sim/stress';
 import { TICK_HZ } from '../sim/tuning';
@@ -195,12 +196,18 @@ export class Ui {
     this.applySettings();
     this.input.setKeys(settings.keys);
 
-    // Debug start: ?stage=N&t=SEK or ?stress
+    // Debug start: ?stage=N&t=SEK, or ?stage=N&boss=K(1 = mid, 2 = end)&phase=P, optional &cls=0..2; or ?stress
     const q = new URLSearchParams(location.search);
     if (q.has('stress')) this.startRun({ stage: 0, startS: 0, practice: true, stress: true });
     else if (q.has('stage') || q.has('t')) {
       const st = Math.max(1, Math.min(STAGES.length, Math.floor(Number(q.get('stage') ?? 1)) || 1));
-      this.startRun({ stage: st - 1, startS: Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false });
+      const bossStart = startsOf(st - 1)[Number(q.get('boss'))]?.s;
+      this.debugPhase = Math.max(0, Number(q.get('phase') ?? 1) - 1) || 0;
+      const cls = Number(q.get('cls'));
+      this.startRun({
+        stage: st - 1, startS: bossStart ?? Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false,
+        cls: cls === 0 || cls === 2 ? cls : undefined,
+      });
     } else this.go('title');
   }
 
@@ -219,6 +226,11 @@ export class Ui {
       this.bot.update(w, f.held, f.pressed);
       w.step(f);
     } else {
+      // shortcut: debug phase skip changes sim state outside a tick; only reachable via the ?phase= URL.
+      if (this.debugPhase > 0 && w.boss?.def.boss && w.boss.phase + 1 < w.boss.def.boss.phases.length) {
+        nextPhase(w, w.boss, false);
+        this.debugPhase--;
+      }
       this.input.poll();
       this.input.steer(w.player.x, w.player.y);
       this.input.latchTick();
@@ -423,8 +435,10 @@ export class Ui {
       bests.ranks[k] = betterRank(bests.ranks[k] ?? '', r.rank);
       bests.stageBest[k] = Math.max(bests.stageBest[k] ?? 0, r.stageScore);
     }
-    saveBests();
     const s = w.scoring;
+    const c = w.player.cls;
+    if (w.continues === 0) bests.classBest[c] = Math.max(bests.classBest[c] ?? 0, s.score);
+    saveBests();
     if (s.maxMult > bests.maxMult || s.grazes > bests.grazes) {
       bests.maxMult = Math.max(bests.maxMult, s.maxMult);
       bests.grazes = Math.max(bests.grazes, s.grazes);
@@ -448,6 +462,8 @@ export class Ui {
   }
 
   private winFlag = false;
+  /** Boss phases still to skip (debug URL ?phase=). */
+  private debugPhase = 0;
 
   private pressStart(): void {
     this.audio.unlock();
@@ -551,19 +567,21 @@ export class Ui {
           ['FEUER (' + k(4) + ')', 'HALTEN FÜR DAUERFEUER'],
           ['FOKUS (' + k(5) + ')', 'LANGSAMER, GEBÜNDELTER STÄRKERER SCHUSS'],
           ['HITBOX', 'NUR DER LEUCHTENDE PUNKT IM SCHIFF ZÄHLT'],
-          ['PANZERUNG', '3 TREFFER PRO LEBEN, GRÜNE KREUZE HEILEN'],
-          ['BOMBE (' + k(6) + ')', 'LÖSCHT ALLE KUGELN, 2 PRO LEBEN'],
+          ['PANZERUNG', 'FÄNGT TREFFER AB, GRÜNE KREUZE HEILEN'],
+          ['BOMBE (' + k(6) + ')', 'LÖSCHT ALLE KUGELN, 2-3 PRO LEBEN'],
           ['LETZTE RETTUNG', 'BOMBE NACH LETZTEM TREFFER: KEIN TOD'],
           ['GRAZE', 'KUGELN KNAPP STREIFEN: PUNKTE + MULTIPL.'],
           ['MULTIPLIKATOR', 'BIS ×8 DURCH GRAZES UND SCHNELLE KILLS'],
-          ['', 'NAHE ABSCHÜSSE: BIS ZU DOPPELTE PUNKTE'],
           ['', 'TREFFER HALBIERT IHN, BOMBE SENKT IHN'],
+          ['', 'NAHE ABSCHÜSSE: BIS ZU DOPPELTE PUNKTE'],
           ['BOSS BESIEGT', 'ALLE KUGELN WERDEN ZU PUNKTEN'],
           ['NACH STAGE', '1 VON 3 UPGRADES FÜR DEIN SCHIFF'],
+          ['SCHIFFE', 'PILGER FLINK, INQUISITOR BREIT,'],
+          ['', 'BASTION SCHWER GEPANZERT, LANGSAM'],
         ];
         for (let i = 0; i < lines.length; i++) {
-          p.t(1 + i * 2, lines[i][0], 34, 36 + i * 13, 1, COL.bronzeLight);
-          p.t(2 + i * 2, lines[i][1], 122, 36 + i * 13, 1, COL.bone);
+          p.t(1 + i * 2, lines[i][0], 34, 34 + i * 12, 1, COL.bronzeLight);
+          p.t(2 + i * 2, lines[i][1], 122, 34 + i * 12, 1, COL.bone);
         }
         this.hint('ENTER / ESC: ZURÜCK');
         break;
@@ -706,12 +724,14 @@ export class Ui {
         p.t(30 + i * 2, stats[i][0], x, y, 1, COL.boneDark);
         p.t(31 + i * 2, stats[i][1], x + 152, y, 1, COL.boneLight, 'right');
       }
+      const cb = (i: number): string => SHIP_CLASSES[i].name.slice(0, 3) + ' ' + (bests.classBest[i] ? fmt(bests.classBest[i]) : '-');
+      p.t(44, cb(0) + '   ' + cb(1) + '   ' + cb(2), 192, y0 + 37, 1, COL.bronzeLight, 'center');
     } else {
       for (let i = 0; i < ACHIEVEMENTS.length; i++) {
         const a = ACHIEVEMENTS[i];
         const got = achieved.has(a.id);
         const x = i % 2 ? 196 : 18;
-        const y = 34 + (i >> 1) * 16;
+        const y = 32 + (i >> 1) * 15;
         p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + a.name, x, y, 1, got ? COL.fireLight : COL.boneDark);
         p.t(3 + i * 2, a.desc, x + 12, y + 8, 1, got ? COL.bone : COL.smoke);
       }

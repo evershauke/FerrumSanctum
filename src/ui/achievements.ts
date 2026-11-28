@@ -17,6 +17,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'onecredit', name: 'EIN LEBEN LANG', desc: 'OHNE CONTINUE GEWINNEN' },
   { id: 'loop2', name: 'NOCH EINMAL', desc: 'DEN 2. DURCHLAUF ERREICHEN' },
   { id: 'win2', name: 'UNERBITTLICH', desc: 'DEN 2. DURCHLAUF GEWINNEN' },
+  { id: 'winP', name: 'PILGERFAHRT', desc: 'MIT DEM PILGER GEWINNEN' },
+  { id: 'winB', name: 'UNERSCHÜTTERLICH', desc: 'MIT DER BASTION GEWINNEN' },
   { id: 'flawless', name: 'MAKELLOS', desc: 'STAGE OHNE TREFFER/BOMBE' },
   { id: 'rankS', name: 'HEILIGER RANG', desc: 'RANG S IN EINER STAGE' },
   { id: 'deathbomb', name: 'LETZTE RETTUNG', desc: 'BOMBE IM LETZTEN MOMENT' },
@@ -88,5 +90,7 @@ export class AchievementTracker {
     this.give('win');
     if (w.continues === 0) this.give('onecredit');
     if (w.loop >= 2) this.give('win2');
+    if (w.player.cls === 0) this.give('winP');
+    if (w.player.cls === 2) this.give('winB');
   }
 }

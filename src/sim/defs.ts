@@ -9,7 +9,7 @@
  * ring   – `count` bullets on a circle, rotated by `rot` per shot, optional `gap` hole (violet)
  * stream – one bullet per shot aimed at the player; use `burst` for a stream (red)
  */
-export type PatternId = 'aimed' | 'fan' | 'wave' | 'wall' | 'ring' | 'stream';
+export type PatternId = 'aimed' | 'fan' | 'wave' | 'wall' | 'ring' | 'stream' | 'spokes';
 
 export interface EmitterDef {
   pattern: PatternId;
@@ -37,6 +37,8 @@ export interface EmitterDef {
   arc?: number;
   /** wall/ring: size of the hole in bullets. wall: hole is placed at the player's y when `aim` is set. */
   gap?: number;
+  /** spokes: bullets per arm (default 5); the arm is a line because speeds rise along it. */
+  len?: number;
   /** 0 red, 1 pink, 2 violet. Defaults by pattern role. */
   color?: number;
   /** 0 small, 1 medium, 2 large. */
