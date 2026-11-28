@@ -88,6 +88,30 @@ export class Pix {
     });
   }
 
+  /** Small hand-pixeled detail (not mirrored) centered at (dx, dy); `flip` turns it upside down. */
+  stamp(rows: readonly string[], dx: number, dy: number, flip = false): void {
+    const g = this.ctx;
+    const w = Math.max(...rows.map((r) => r.length));
+    const h = rows.length;
+    const x0 = this.ox + dx - (w >> 1);
+    const y0 = this.oy + dy - (h >> 1);
+    for (let i = 0; i < h; i++) {
+      const row = rows[flip ? h - 1 - i : i];
+      for (let j = 0; j < row.length; j++) {
+        const c = LEG[row[j]];
+        if (!c) continue;
+        g.fillStyle = c;
+        g.fillRect(x0 + j, y0 + i, 1, 1);
+      }
+    }
+  }
+
+  /** Stamp at (dx, -dy) and its upside-down twin at (dx, dy). */
+  stamp2(rows: readonly string[], dx: number, dy: number): void {
+    this.stamp(rows, dx, -dy);
+    this.stamp(rows, dx, dy, true);
+  }
+
   cut(x0: number, y0: number, x1: number, y1: number): void {
     this.ctx.clearRect(this.ox + x0, this.oy + y0, x1 - x0 + 1, y1 - y0 + 1);
   }
@@ -150,6 +174,23 @@ export function whiteCopy(ctx: CanvasRenderingContext2D, img: ImageData, dx: num
   }
   ctx.putImageData(out, dx, dy);
 }
+
+/** Hand-pixeled details stamped onto the bigger hulls (things on the top half point up). */
+const ST = {
+  skull: ['.kWWWk.', 'kWWWWWk', 'WnnWnnW', 'WnnWnnW', 'kWWnWWk', '.kWWWk.', '.WkWkW.'],
+  skullS: ['.WWW.', 'WnWnW', 'WWWWW', '.WkW.'],
+  window: ['..k..', '.kGk.', 'kGHGk', 'kGHGk', 'kgGgk', 'kGHGk', 'kgGgk', 'kkkkk'],
+  windowR: ['..k..', '.kLk.', 'kLeLk', 'kLeLk', 'krRrk', 'kLeLk', 'krRrk', 'kkkkk'],
+  rose: ['..kkkkk..', '.kRgHgRk.', 'kRgGHGgRk', 'kgGrHrGgk', 'kHHHFHHHk', 'kgGrHrGgk', 'kRgGHGgRk', '.kRgHgRk.', '..kkkkk..'],
+  turret: ['....bbbb.', '..bbBZZBb', 'WWkkBZFBb', '..bbBBBBb', '....bbbb.'],
+  cannon: ['.......bbbb..', 'kkkkkkbBZZBb.', 'WWWWWkBZZFBbr', 'kkkkkkbBBBBb.', '.......bbbb..'],
+  engine: ['ssd..', 'sdRe.', 'sdrFf', 'sdRe.', 'ssd..'],
+  spire: ['..k..', '..K..', '.kWk.', '.kKk.', 'kKKKk', 'kKnKk', 'kKKKk'],
+  grille: ['snsnsns', 'snsnsns', 'snsnsns'],
+  eye: ['.rrr.', 'rRLRr', 'rLFLr', 'rRLRr', '.rrr.'],
+  crate: ['bbbbbb', 'bBkBkb', 'bkBkBb', 'bBkBkb', 'bbbbbb'],
+  plate: ['kKKKKKk', 'KWWWWWK', 'KWkWkWK', 'KWWWWWK', 'kKKKKKk'],
+} as const;
 
 // --- Enemies (face left, square sprites of radius R) ---------------------------------------------------
 
@@ -219,47 +260,48 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'reliquary', R: 13, draw: (S) => {
-      S.hull(-13, -7, 0, 6, P.bronze);
-      S.box(-7, -7, 11, 7, P.bronzeDark);
-      S.box(-7, -7, 11, -6, P.bronzeLight);
-      S.arch(9, 10, 8, P.night);
-      S.arch(8, 7, 4, P.green);
-      S.box(11, -5, 13, -2, P.rust);
-      S.skull(-9, 0, P.boneLight);
-      S.dot(-2, 0, P.fireLight);
-      for (let x = -6; x < 11; x += 4) S.dot(x, 6, P.rustDark);
+      S.hull(-13, -6, 1, 7, P.bronze);
+      S.box(-6, -10, 11, 10, P.bronzeDark);
+      S.box(-5, -8, 10, 8, P.bronze);
+      S.box(-5, -8, 10, -8, P.bronzeLight);
+      S.stamp2(ST.spire, -2, -12);
+      S.stamp2(ST.spire, 6, -12);
+      S.stamp(ST.rose, 3, 0);
+      S.stamp2(ST.window, -2, -4);
+      S.stamp(ST.skull, -9, 0);
+      S.stamp2(ST.engine, 12, -5);
     },
   },
   {
     id: 'freighter', R: 22, draw: (S) => {
-      S.hull(-22, -10, 0, 8, P.rust);
-      S.box(-10, -10, 20, 10, P.bronzeDark);
-      const cols = [P.rustDark, P.greenDark, P.rust, P.smoke];
-      for (let i = 0; i < 4; i++) S.box(-8 + i * 7, -9, -3 + i * 7, -4, cols[i]);
-      S.box(-6, -2, 18, 2, P.smoke);
-      S.box(13, -2, 19, 2, P.boneDark);
-      S.dot(16, 0, P.fireLight);
-      S.box(-15, 10, -6, 12, P.boneDark);
-      S.box(-18, 11, -15, 11, P.boneLight);
-      S.box(20, 4, 22, 8, P.rustLight);
-      S.arch(-11, 8, 6, P.night);
-      S.skull(-17, 0, P.bone);
+      S.hull(-22, -12, 2, 9, P.rust);
+      S.box(-12, -12, 17, 12, P.rustDark);
+      S.box(-12, -12, 17, -11, P.rustLight);
+      for (let i = 0; i < 4; i++) S.stamp2(ST.crate, -8 + i * 7, -6);
+      S.box(-11, -1, 16, 1, P.smoke);
+      S.box(9, -8, 17, 8, P.bronzeDark);
+      S.stamp(ST.windowR, 13, 0);
+      S.stamp2(ST.turret, -3, -14);
+      S.stamp2(ST.turret, 10, -13);
+      S.stamp(ST.skull, -15, 0);
+      S.stamp2(ST.engine, 20, -4);
+      S.stamp2(ST.engine, 20, -9);
     },
   },
   {
     id: 'platform', R: 28, draw: (S) => {
-      S.ell(0, 0, 27, 27, P.rustDark);
-      S.ell(0, 0, 24, 24, P.bronzeDark);
-      S.ell(0, 0, 19, 19, P.bronze);
-      S.ell(0, 0, 16, 16, P.bronzeDark);
-      for (let k = 0; k < 12; k++) {
-        const a = (k / 12) * Math.PI * 2;
-        S.box(Math.round(Math.cos(a) * 21.5) - 1, Math.round(Math.sin(a) * 21.5) - 1, Math.round(Math.cos(a) * 21.5) + 1, Math.round(Math.sin(a) * 21.5) + 1, P.rustLight, false);
+      S.ell(0, 0, 25, 25, P.rustDark);
+      S.ell(0, 0, 22, 22, P.bronzeDark);
+      S.ell(0, 0, 18, 18, P.bronze);
+      S.ell(0, 0, 15, 15, P.bronzeDark);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+        S.stamp(ST.eye, Math.round(Math.cos(a) * 20), Math.round(Math.sin(a) * 20));
       }
-      S.box(-28, 17, -13, 19, P.boneDark);
-      S.box(-28, 17, -25, 19, P.boneLight);
-      S.box(-26, 8, -14, 9, P.boneDark);
-      S.box(18, -2, 26, 2, P.rustDark);
+      S.stamp2(ST.cannon, -21, -15);
+      S.stamp2(ST.cannon, -19, -6);
+      S.stamp2(ST.spire, 0, -25);
+      S.stamp2(ST.engine, 25, -4);
       S.ell(0, 0, 11, 11, P.night);
       S.ell(0, 0, 9, 9, P.rustDark);
       S.skull(0, 0, P.boneLight, 2);
@@ -296,46 +338,53 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'bulwark', R: 14, draw: (S) => {
-      S.box(-14, -11, -9, 11, P.bone);
-      S.box(-9, -9, 10, 9, P.boneDark);
-      for (let y = -8; y <= 8; y += 4) S.dot(-12, y, P.boneDark, false);
-      S.arch(8, 10, 6, P.night);
-      S.dot(1, 0, P.fire);
-      S.box(10, -6, 13, -3, P.rustDark);
-      S.box(10, 3, 13, 6, P.rustDark);
-      S.skull(-1, -6, P.boneLight);
-      S.skull(-1, 6, P.boneLight);
+      S.box(-14, -12, -8, 12, P.bone);
+      S.box(-14, -12, -13, 12, P.boneLight);
+      for (let y = -8; y <= 8; y += 8) S.stamp(ST.plate, -11, y);
+      S.box(-8, -9, 10, 9, P.boneDark);
+      S.box(-8, -9, 10, -9, P.bone);
+      S.stamp(ST.windowR, 2, 0);
+      S.stamp2(ST.skullS, -3, -5);
+      S.stamp2(ST.grille, 6, -6);
+      S.stamp2(ST.engine, 12, -5);
     },
   },
   {
     id: 'frigate', R: 24, draw: (S) => {
-      S.hull(-24, -4, 0, 10, P.boneDark);
-      S.box(-4, -11, 22, 11, P.rustDark);
-      S.box(-4, -11, 22, -10, P.rustLight);
-      S.ell(4, 7, 5, 3, P.bronze);
-      S.box(-10, 7, 0, 7, P.boneLight);
-      S.ell(14, 7, 4, 3, P.bronze);
-      for (let i = 0; i < 3; i++) S.arch(10 + i * 4, 5, 3, P.night);
-      S.box(16, -3, 22, 3, P.bone);
-      S.skull(-12, 0, P.boneLight);
-      S.box(22, 5, 24, 8, P.rust);
+      S.hull(-24, -6, 0, 10, P.boneDark);
+      S.hull(-22, -8, 0, 6, P.bone);
+      S.box(-6, -12, 21, 12, P.rustDark);
+      S.box(-6, -12, 21, -11, P.rustLight);
+      S.box(-4, -9, 19, 9, P.rust);
+      for (let i = 0; i < 3; i++) S.stamp2(ST.windowR, 2 + i * 6, -4);
+      S.stamp2(ST.turret, 4, -13);
+      S.stamp2(ST.turret, 14, -13);
+      S.stamp2(ST.cannon, -10, -8);
+      S.stamp(ST.skull, -13, 0);
+      S.box(-5, -1, 20, 1, P.smoke);
+      S.stamp2(ST.engine, 22, -4);
+      S.stamp2(ST.engine, 22, -9);
     },
   },
   {
     id: 'battlecruiser', R: 32, draw: (S) => {
-      S.hull(-32, -6, 0, 11, P.boneDark);
-      S.box(-6, -13, 30, 13, P.rustDark);
-      for (let i = 0; i < 5; i++) S.box(-2 + i * 7, -12, -2 + i * 7, 12, P.smoke, false);
-      S.ell(14, 9, 6, 3, P.bronzeDark);
-      S.box(4, 9, 14, 9, P.boneDark);
-      S.ell(22, 9, 4, 3, P.bronzeDark);
-      S.box(-6, 11, 30, 13, P.smoke);
-      S.arch(-8, 12, 8, P.night);
-      S.skull(-18, 0, P.boneLight, 2);
-      for (let i = 0; i < 4; i++) S.dot(-2 + i * 8, 3, P.greenLight);
-      S.cut(8, -14, 14, -9);
-      S.cut(18, 8, 23, 14);
-      S.box(30, -9, 32, -4, P.rust);
+      S.hull(-32, -8, 0, 12, P.boneDark);
+      S.hull(-30, -10, 0, 8, P.bone);
+      S.box(-8, -14, 29, 14, P.rustDark);
+      S.box(-8, -14, 29, -13, P.smoke);
+      S.box(-6, -11, 27, 11, P.dusk);
+      for (let i = 0; i < 5; i++) S.stamp2(ST.window, -2 + i * 6, -5);
+      S.stamp(ST.rose, 24, 0);
+      S.stamp2(ST.spire, 2, -17);
+      S.stamp2(ST.spire, 14, -17);
+      S.stamp2(ST.turret, 8, -16);
+      S.stamp2(ST.cannon, -14, -9);
+      S.ell(-19, 0, 6, 5, P.rustDark);
+      S.skull(-19, 0, P.boneLight, 2);
+      S.cut(18, -15, 22, -11);
+      S.cut(-4, 11, 1, 15);
+      S.stamp2(ST.engine, 30, -5);
+      S.stamp2(ST.engine, 30, -10);
     },
   },
   {
@@ -373,42 +422,56 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'sentinel', R: 14, draw: (S) => {
-      S.box(-12, -12, 12, 12, P.smoke);
-      S.box(-14, 8, -4, 12, P.dusk);
-      S.ell(-2, 0, 9, 9, P.dusk);
+      S.box(-12, -13, 12, 13, P.smoke);
+      S.box(-12, -13, 12, -12, P.dusk);
+      S.box(-14, -6, -10, 6, P.dusk);
+      S.stamp2(ST.grille, 6, -9);
+      S.ell(-2, 0, 8, 8, P.dusk);
       S.skull(-2, 0, P.bone, 2);
       S.dot(-4, -1, P.fire, false);
       S.dot(-4, 1, P.fire, false);
-      S.box(8, -10, 12, -4, P.rustDark);
-      S.box(8, 4, 12, 10, P.rustDark);
+      S.stamp2(ST.cannon, -8, -10);
+      S.stamp2(ST.eye, 9, -2);
     },
   },
   {
     id: 'siege', R: 26, draw: (S) => {
-      S.box(-24, 17, 22, 24, P.smoke);
-      for (let x = -23; x < 22; x += 3) S.dot(x, 20, P.dusk);
-      S.box(-22, -16, 20, 16, P.rustDark);
-      S.box(-22, -16, 20, -15, P.rustLight);
+      S.box(-24, 15, 22, 24, P.smoke);
+      S.box(-25, 17, -23, 22, P.smoke);
+      for (let x = -22; x < 21; x += 4) {
+        S.box(x, 19, x + 1, 20, P.dusk);
+        S.dot(x + 2, 17, P.boneDark);
+      }
+      S.box(-22, -15, 20, 15, P.rustDark);
+      S.box(-22, -15, 20, -14, P.rustLight);
+      S.stamp2(ST.crate, -14, -9);
+      S.stamp2(ST.grille, 14, -9);
       S.ell(4, 0, 12, 12, P.bronzeDark);
       S.ell(4, 0, 9, 9, P.bronze);
       S.box(-26, -3, -6, 3, P.boneDark);
-      S.box(-26, -4, -24, 4, P.boneLight);
-      S.skull(4, 0, P.boneLight);
-      S.box(18, -6, 21, 6, P.rust);
+      S.box(-26, -1, -8, 1, P.boneLight);
+      S.box(-26, -4, -23, 4, P.bone);
+      S.skull(4, 0, P.boneLight, 2);
+      S.stamp2(ST.engine, 22, -6);
     },
   },
   {
     id: 'core', R: 30, draw: (S) => {
       S.ell(0, 0, 29, 29, P.smoke);
       S.ell(0, 0, 26, 26, P.dusk);
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        S.box(Math.round(Math.cos(a) * 27.5), Math.round(Math.sin(a) * 27.5), Math.round(Math.cos(a) * 27.5), Math.round(Math.sin(a) * 27.5), P.boneDark, false);
+      }
       S.ell(0, 0, 21, 21, P.rustDark);
       S.ell(0, 0, 17, 17, P.smoke);
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-        const cx = Math.round(Math.cos(a) * 24);
-        const cy = Math.round(Math.sin(a) * 24);
-        S.box(cx - 2, cy - 2, cx + 2, cy + 2, P.bronzeLight, false);
-        S.box(Math.round(Math.cos(a) * 28) - 1, Math.round(Math.sin(a) * 28) - 1, Math.round(Math.cos(a) * 28) + 1, Math.round(Math.sin(a) * 28) + 1, P.boneDark, false);
+        S.stamp(ST.eye, Math.round(Math.cos(a) * 23), Math.round(Math.sin(a) * 23));
+      }
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        S.stamp(ST.skullS, Math.round(Math.cos(a) * 14), Math.round(Math.sin(a) * 14));
       }
       S.ell(0, 0, 10, 10, P.night);
       S.ell(0, 0, 7, 7, P.rust);
@@ -449,46 +512,57 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'templar', R: 14, draw: (S) => {
-      S.hull(-14, 6, 0, 10, P.bone);
-      S.hull(-12, 4, 0, 7, P.boneDark);
-      S.box(-9, -1, 3, 1, P.rust);
-      S.box(-4, -6, -2, 6, P.rust);
-      S.box(6, -5, 12, 5, P.boneDark);
-      S.dot(10, 0, P.fireLight);
+      S.hull(-14, 4, 0, 11, P.bone);
+      S.hull(-12, 2, 0, 8, P.boneDark);
+      S.hull(-10, 0, 0, 5, P.bone);
+      S.box(-9, -1, 2, 1, P.rust);
+      S.box(-5, -6, -3, 6, P.rust);
+      S.dot(-4, 0, P.fireLight);
+      S.box(4, -7, 12, 7, P.boneDark);
+      S.box(4, -7, 12, -7, P.boneLight);
+      S.stamp(ST.windowR, 8, 0);
+      S.stamp2(ST.spire, 6, -10);
+      S.stamp2(ST.engine, 13, -4);
     },
   },
   {
     id: 'warden', R: 28, draw: (S) => {
       S.hull(-28, -14, 0, 12, P.boneDark);
-      S.box(-14, -16, 24, 16, P.dusk);
-      const glass = [P.greenDark, P.rustDark, P.green, P.rustDark];
-      for (let i = 0; i < 4; i++) {
-        S.arch(20 - i * 9, 12, 10, P.night);
-        S.arch(19 - i * 9, 9, 6, glass[i]);
-      }
-      S.box(-10, 16, 20, 19, P.boneDark);
-      S.box(14, 19, 16, 25, P.bone);
-      S.box(0, 19, 2, 24, P.bone);
+      S.hull(-26, -16, 0, 8, P.bone);
+      S.box(-14, -17, 24, 17, P.dusk);
+      S.box(-14, -17, 24, -16, P.boneDark);
+      for (let i = 0; i < 4; i++) S.stamp2(i % 2 ? ST.window : ST.windowR, -8 + i * 8, -8);
+      S.stamp(ST.rose, 18, 0);
+      S.box(-12, -1, 12, 1, P.smoke);
+      for (let i = 0; i < 4; i++) S.stamp2(ST.spire, -8 + i * 8, -20);
+      S.stamp2(ST.cannon, -16, -12);
+      S.ell(-19, 0, 6, 5, P.rustDark);
       S.skull(-19, 0, P.boneLight, 2);
-      S.box(24, -8, 26, -4, P.rust);
+      S.stamp2(ST.engine, 26, -6);
+      S.stamp2(ST.engine, 26, -12);
     },
   },
   {
     id: 'archon', R: 36, draw: (S) => {
-      S.hull(-36, -12, 0, 16, P.boneDark);
-      S.box(-12, -20, 32, 20, P.dusk);
-      S.box(-12, -20, 32, -19, P.boneDark);
-      S.hull(-4, 30, 20, 26, P.smoke);
-      S.arch(30, 38, 24, P.night);
-      S.arch(28, 32, 16, P.greenDark);
-      S.arch(26, 24, 8, P.rustDark);
-      S.ell(10, 0, 7, 7, P.rustDark);
-      S.ell(10, 0, 4, 4, P.fire);
-      S.box(10, 26, 12, 34, P.bone);
-      S.box(-2, 26, 0, 32, P.bone);
-      S.box(22, 26, 24, 34, P.bone);
-      S.skull(-23, 0, P.boneLight, 2);
-      S.box(32, -9, 36, -4, P.rustDark);
+      S.hull(-36, -14, 0, 16, P.boneDark);
+      S.hull(-34, -16, 0, 11, P.bone);
+      S.box(-14, -21, 32, 21, P.dusk);
+      S.box(-14, -21, 32, -20, P.boneDark);
+      S.box(-12, -18, 30, -17, P.smoke);
+      for (let i = 0; i < 5; i++) S.stamp2(i % 2 ? ST.windowR : ST.window, -8 + i * 7, -10);
+      for (let i = 0; i < 5; i++) S.stamp2(ST.spire, -8 + i * 7, -24);
+      S.stamp2(ST.spire, 26, -27);
+      S.stamp2(ST.cannon, -18, -16);
+      S.stamp2(ST.turret, 24, -14);
+      S.ell(10, 0, 8, 8, P.night);
+      S.stamp(ST.rose, 10, 0);
+      S.ell(24, 0, 5, 5, P.rustDark);
+      S.ell(24, 0, 3, 3, P.fire);
+      S.dot(24, 0, P.fireLight);
+      S.ell(-24, 0, 6, 5, P.rustDark);
+      S.skull(-24, 0, P.boneLight, 2);
+      S.stamp2(ST.engine, 34, -6);
+      S.stamp2(ST.engine, 34, -12);
     },
   },
   {
