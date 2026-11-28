@@ -204,11 +204,13 @@ Fertig ist Phase 1, wenn man Stage 1 mehrmals hintereinander spielen will.
 
 ## Offene Fragen
 
-- [ ] Was passiert, wenn alle Leben weg sind: Neustart der Stage oder des ganzen Spiels, Continues?
-- [ ] Eigene Signatur-Mechanik? Klassiker haben eine: R-Type die Force-Kapsel und den aufladbaren Wave Cannon. Idee: ein aufladbarer Reliquien-Schuss oder eine Drohne, die man vorne oder hinten andockt.
-- [ ] Schwierigkeitsgrade: einer oder mehrere?
-- [ ] Name des Spiels und Grundzüge der eigenen Lore
-- [ ] Welches KI-Musik-Tool, und erlaubt dessen Tarif die öffentliche Nutzung?
+Entschieden (2026-11-28):
+
+- [x] Alle Leben weg: Continue an Ort und Stelle (Punkte auf 0, nicht highscorefähig) oder Neustart.
+- [x] Keine eigene Signatur-Mechanik.
+- [x] Ein Schwierigkeitsgrad.
+- [x] Name: „Ferrum Sanctum“.
+- [x] Musik: prozeduraler Synth-Soundtrack im Code (kein KI-Tool, keine Lizenzfrage).
 
 ## Quellen
 

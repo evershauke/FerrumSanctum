@@ -133,6 +133,9 @@ export class Renderer {
     const dpr = window.devicePixelRatio || 1;
     const scale = Math.max(1, Math.floor(Math.min((innerWidth * dpr) / W, (innerHeight * dpr) / H)));
     this.app.renderer.resize((W * scale) / dpr, (H * scale) / dpr, dpr);
+    // Pixi skips the CSS update when only the DPR changes (same pixel size), so set it ourselves.
+    this.app.canvas.style.width = `${(W * scale) / dpr}px`;
+    this.app.canvas.style.height = `${(H * scale) / dpr}px`;
     this.scale = scale / dpr;
     this.world.scale.set(this.scale);
     this.ui.scale.set(this.scale);
