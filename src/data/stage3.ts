@@ -1,0 +1,72 @@
+import type { StageDef } from '../sim/defs';
+
+// Stage 3 – asteroid fortress. New: rocks (drifting fodder), turrets (wall guns), sentinels (ring tanks).
+export const STAGE3: StageDef = {
+  id: 's3',
+  name: 'III · Asteroidenfestung Murus',
+  bg: 'asteroids',
+  music: 'stage3',
+  events: [
+    // Intro: rocks and mites, no shots
+    { t: 2, spawn: 'rock', n: 6, every: 0.3, path: 'linear', pos: 0.25, speed: 90 },
+    { t: 4.5, spawn: 'rock', n: 6, every: 0.3, path: 'linear', pos: 0.75, speed: 90 },
+    { t: 7, spawn: 'mite', n: 10, every: 0.18, path: 'sine', pos: 0.5, amp: 55, freq: 0.6, speed: 110 },
+    { t: 10, spawn: 'rock', n: 5, every: 0.4, path: 'linear', from: 'top', pos: 0.4, step: 0.1, speed: 80 },
+    { t: 10.5, spawn: 'rock', n: 5, every: 0.4, path: 'linear', from: 'bottom', pos: 0.9, step: -0.1, speed: 80 },
+
+    // Turrets alone: wall guns from the top and bottom edge
+    { t: 15, spawn: 'turret', n: 3, every: 0.6, path: 'stop', from: 'top', pos: 0.4, step: 0.15, stop: 0.12, wait: 6, leave: 'up' },
+    { t: 17, spawn: 'turret', n: 3, every: 0.6, path: 'stop', from: 'bottom', pos: 0.5, step: 0.15, stop: 0.12, wait: 6, leave: 'down' },
+    { t: 24, spawn: 'mite', n: 8, every: 0.2, path: 'arc', pos: 0.1, amp: 45, speed: 100 },
+    { t: 25, spawn: 'mite', n: 8, every: 0.2, path: 'arc', pos: 0.9, amp: -45, speed: 100 },
+    { t: 28, spawn: 'rock', n: 8, every: 0.25, path: 'linear', pos: 0.5, speed: 85 },
+    { t: 29, spawn: 'wraith', n: 8, every: 0.25, path: 'sine', pos: 0.4, amp: 40, freq: 0.5, speed: 105 },
+    { t: 33, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.8, wait: 3.5 },
+
+    // First sentinel alone
+    { t: 39, spawn: 'sentinel', path: 'stop', pos: 0.5, stop: 0.74, wait: 10 },
+    { t: 43, spawn: 'mite', n: 10, every: 0.2, path: 'chase', pos: 0.2, amp: 25, speed: 95 },
+    { t: 45, spawn: 'mite', n: 10, every: 0.2, path: 'chase', pos: 0.8, amp: 25, speed: 95 },
+    { t: 52, spawn: 'turret', n: 4, every: 0.5, path: 'stop', from: 'top', pos: 0.3, step: 0.13, stop: 0.12, wait: 6, leave: 'up' },
+    { t: 53, spawn: 'rock', n: 10, every: 0.2, path: 'linear', pos: 0.6, speed: 100 },
+    { t: 58, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 4 },
+    { t: 60, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 100 },
+
+    // Mid-boss (timeline waits)
+    { t: 66, banner: 'Belagerungspanzer rollt an' },
+    { t: 69, boss: 'siege', blocking: true },
+
+    // Breather + landmark: the fortress walls
+    { t: 71, bg: 'fortress' },
+    { t: 71.5, banner: 'Die Mauern von Murus' },
+    { t: 74, spawn: 'rock', n: 8, every: 0.25, path: 'arc', pos: 0.15, amp: 40, speed: 90 },
+    { t: 76, spawn: 'mite', n: 8, every: 0.2, path: 'arc', pos: 0.85, amp: -40, speed: 95 },
+
+    // Escalation
+    { t: 80, spawn: 'turret', n: 3, every: 0.5, path: 'stop', from: 'top', pos: 0.45, step: 0.15, stop: 0.12, wait: 6, leave: 'up' },
+    { t: 80.5, spawn: 'turret', n: 3, every: 0.5, path: 'stop', from: 'bottom', pos: 0.35, step: 0.15, stop: 0.12, wait: 6, leave: 'down' },
+    { t: 84, spawn: 'wraith', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 115 },
+    { t: 88, spawn: 'sentinel', path: 'stop', pos: 0.3, stop: 0.78, wait: 9 },
+    { t: 90, spawn: 'gunner', n: 2, every: 0.5, path: 'stop', pos: [0.7, 0.85], stop: 0.84, wait: 5 },
+    { t: 95, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.2, speed: 130 },
+    { t: 96, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.8, speed: 130 },
+    { t: 99, spawn: 'lancer', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.5, step: 0.12, stop: 0.2, wait: 3.5 },
+    { t: 103, spawn: 'sentinel', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 9 },
+    { t: 105, spawn: 'turret', n: 4, every: 0.4, path: 'stop', from: 'top', pos: 0.2, step: 0.2, stop: 0.12, wait: 6, leave: 'up' },
+    { t: 108, spawn: 'rock', n: 14, every: 0.15, path: 'sine', pos: 0.5, amp: 80, freq: 0.3, speed: 110 },
+    { t: 113, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.74, wait: 7 },
+    { t: 115, spawn: 'chorister', n: 2, every: 0.4, path: 'stop', pos: [0.2, 0.8], stop: 0.86, wait: 5 },
+    { t: 119, spawn: 'wraith', n: 14, every: 0.15, path: 'sine', pos: 0.3, amp: 40, freq: 0.8, speed: 125 },
+    { t: 119.5, spawn: 'wraith', n: 14, every: 0.15, path: 'sine', pos: 0.7, amp: 40, freq: 0.8, speed: 125 },
+    { t: 124, spawn: 'sentinel', path: 'stop', pos: 0.5, stop: 0.7, wait: 8 },
+    { t: 125, spawn: 'turret', n: 3, every: 0.4, path: 'stop', from: 'bottom', pos: 0.3, step: 0.2, stop: 0.12, wait: 5, leave: 'down' },
+    { t: 129, spawn: 'mite', n: 14, every: 0.15, path: 'chase', pos: 0.5, amp: 35, speed: 110 },
+
+    // Calm before the storm, then the warning
+    { t: 136, music: 'none' },
+    { t: 139, warning: 'WARNUNG · Festungskern erwacht' },
+    { t: 139, music: 'boss3' },
+    { t: 143, boss: 'core', blocking: true },
+    { t: 144, end: true },
+  ],
+};

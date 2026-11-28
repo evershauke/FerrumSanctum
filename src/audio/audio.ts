@@ -1,0 +1,174 @@
+import { Ev, type EventQueue } from '../core/events';
+import type { World } from '../sim/world';
+import { Sequencer } from './music';
+import { Snd as S, synthSfx } from './synth';
+
+/** Pro Sound: [max. gleichzeitige Stimmen (<= MAXV), Mindestabstand s, Lautstaerke]. Reihenfolge = Snd. */
+const LIM: ReadonlyArray<readonly [number, number, number]> = [
+  [1, 0, 1], [1, 0, 1], [2, 0.07, 0.5], [3, 0.05, 0.5], [2, 0.07, 0.5], [6, 0.02, 0.8], [6, 0.04, 0.9], [4, 0.08, 1],
+  [1, 0, 1], [1, 0.2, 1], [1, 0.05, 0.6], [3, 0.03, 0.7], [1, 0.3, 1], [1, 0.1, 1], [1, 0.5, 1], [1, 0.5, 0.9],
+  [1, 2, 0.9], [3, 0.1, 0.6], [2, 0.12, 0.5], [2, 0.1, 0.8], [1, 0.3, 0.8], [1, 1, 1], [1, 1, 1], [1, 0.3, 1],
+  [2, 0.03, 0.8], [2, 0.03, 0.8], [2, 0.03, 0.8],
+];
+const MAXV = 6;
+
+/** Prozedurales Audio (WebAudio). Vor unlock() sind alle Methoden wirkungslos (Musikwunsch wird gemerkt). */
+export class AudioEngine {
+  volumes = { master: 0.8, music: 0.6, sfx: 0.8 };
+  private ctx: AudioContext | null = null;
+  private bufs: AudioBuffer[] = [];
+  private master!: GainNode;
+  private musicBus!: GainNode;
+  private musicFilter!: BiquadFilterNode;
+  private sfxBus!: GainNode;
+  private seq!: Sequencer;
+  private readonly ends = new Float64Array(LIM.length * MAXV);
+  private readonly last = new Float64Array(LIM.length).fill(-1);
+  private paused = false;
+  private pendingMusic = 'none';
+  private worldMusic = '';
+  private fireSrc: AudioBufferSourceNode | null = null;
+  private fireGain: GainNode | null = null;
+  private fireFocus = false;
+  private focus = false;
+  private pickupChain = 0;
+  private lastPickup = -9;
+
+  unlock(): void {
+    if (this.ctx) { void this.ctx.resume(); return; }
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    const ctx = (this.ctx = new Ctor({ latencyHint: 'interactive' }));
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+    comp.connect(ctx.destination);
+    this.master = ctx.createGain();
+    this.master.connect(comp);
+    this.sfxBus = ctx.createGain();
+    this.sfxBus.connect(this.master);
+    this.musicFilter = ctx.createBiquadFilter();
+    this.musicFilter.frequency.value = 20000;
+    this.musicFilter.connect(this.master);
+    this.musicBus = ctx.createGain();
+    this.musicBus.connect(this.musicFilter);
+    this.bufs = synthSfx(ctx);
+    this.seq = new Sequencer(ctx, this.musicBus);
+    setInterval(() => this.seq.tick(), 40);
+    this.applyVolumes();
+    void ctx.resume();
+    this.seq.play(this.pendingMusic);
+  }
+
+  applyVolumes(): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, v = this.volumes;
+    this.master.gain.setTargetAtTime(v.master, t, 0.02);
+    this.musicBus.gain.setTargetAtTime(v.music * (this.paused ? 0.6 : 1), t, 0.05);
+    this.sfxBus.gain.setTargetAtTime(v.sfx, t, 0.02);
+  }
+
+  setPaused(p: boolean): void {
+    this.paused = p;
+    if (!this.ctx) return;
+    this.musicFilter.frequency.setTargetAtTime(p ? 500 : 20000, this.ctx.currentTime, 0.08);
+    this.applyVolumes();
+    if (p) this.stopFire();
+  }
+
+  playMusic(id: string): void {
+    this.pendingMusic = id;
+    this.seq?.play(id);
+  }
+
+  ui(kind: 'move' | 'select' | 'back'): void {
+    this.play(kind === 'move' ? S.Move : kind === 'select' ? S.Select : S.Back);
+  }
+
+  handle(ev: EventQueue, w: World | null): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (ctx.state === 'suspended') void ctx.resume();
+    for (let i = 0; i < ev.count; i++) {
+      const a = ev.a[i];
+      switch (ev.type[i]) {
+        case Ev.PlayerShot: this.focus = a === 1; this.play(S.Shot, this.focus ? 1.2 : 1, this.focus ? 0.8 : 1); break;
+        case Ev.ShotImpact: this.play(a === 1 ? S.Impact : S.Clink); break;
+        case Ev.EnemyKilled: this.play(a < 9 ? S.ExpS : a < 16 ? S.ExpM : S.ExpL); break;
+        case Ev.BossKilled: this.play(S.BossDie); break;
+        case Ev.BossPhase: this.play(S.BossPhase); break;
+        case Ev.Graze: this.play(S.Graze, 1, 1 + Math.random() * 0.15); break;
+        case Ev.ItemPickup: {
+          const t = ctx.currentTime;
+          this.pickupChain = t - this.lastPickup < 0.35 ? Math.min(this.pickupChain + 1, 10) : 0;
+          this.lastPickup = t;
+          this.play(S.Pickup, 1, 2 ** (this.pickupChain * 0.1667));
+          break;
+        }
+        case Ev.Bomb: this.play(S.Bomb); break;
+        case Ev.PlayerHit: this.play(S.Hit); break;
+        case Ev.PlayerDeath: this.play(S.Death); break;
+        case Ev.ExtraLife: this.play(S.Extra); break;
+        case Ev.Warning: this.play(S.Warning); break;
+        case Ev.Telegraph: this.play(S.Telegraph); break;
+        case Ev.EnemyFire: this.play(S.EnemyFire, 1, 1 + a * 0.12); break;
+        case Ev.ShieldBreak: this.play(S.Shield); break;
+        case Ev.Respawn: this.play(S.Respawn); break;
+        case Ev.StageClear: this.play(S.Clear); break;
+        case Ev.GameOver: this.play(S.GameOver); break;
+        case Ev.Upgrade: this.play(S.Upgrade); break;
+      }
+    }
+    const firing = w !== null && w.player.firing && !this.paused;
+    if (!firing) this.stopFire();
+    else if (!this.fireSrc || this.fireFocus !== this.focus) this.startFire(this.focus);
+    if (w && w.music !== this.worldMusic) {
+      this.worldMusic = w.music;
+      this.playMusic(w.music || 'none');
+    }
+  }
+
+  private play(id: number, gain = 1, rate = 1): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime, l = LIM[id], base = id * MAXV;
+    if (now - this.last[id] < l[1]) return;
+    let slot = -1;
+    for (let k = 0; k < l[0]; k++) if (this.ends[base + k] <= now) { slot = k; break; }
+    if (slot < 0) return;
+    const buf = this.bufs[id];
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    g.gain.value = gain * l[2];
+    src.connect(g).connect(this.sfxBus);
+    src.start();
+    this.ends[base + slot] = now + buf.duration / rate;
+    this.last[id] = now;
+  }
+
+  private startFire(focus: boolean): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.stopFire();
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = this.bufs[focus ? S.FireF : S.Fire];
+    src.loop = true;
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(focus ? 0.55 : 0.4, ctx.currentTime + 0.02);
+    src.connect(g).connect(this.sfxBus);
+    src.start();
+    this.fireSrc = src;
+    this.fireGain = g;
+    this.fireFocus = focus;
+  }
+
+  private stopFire(): void {
+    const src = this.fireSrc, g = this.fireGain, ctx = this.ctx;
+    if (!src || !g || !ctx) return;
+    g.gain.cancelScheduledValues(ctx.currentTime);
+    g.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+    src.stop(ctx.currentTime + 0.1);
+    this.fireSrc = null;
+    this.fireGain = null;
+  }
+}

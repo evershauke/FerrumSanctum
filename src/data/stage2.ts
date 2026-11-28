@@ -1,0 +1,74 @@
+import type { StageDef } from '../sim/defs';
+
+// Stage 2 – debris field of a fallen fleet. New: wraiths (fast swarm), lancers (thin streams), bulwarks (tanks).
+export const STAGE2: StageDef = {
+  id: 's2',
+  name: 'II · Trümmerfeld der Gefallenen Flotte',
+  bg: 'wreckfield',
+  music: 'stage2',
+  events: [
+    // Intro: wraiths drift in without firing
+    { t: 2, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', pos: 0.3, speed: 120, emitters: [] },
+    { t: 4.5, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', pos: 0.7, speed: 120, emitters: [] },
+    { t: 7, spawn: 'wraith', n: 10, every: 0.18, path: 'sine', pos: 0.5, amp: 50, freq: 0.6, speed: 110, emitters: [] },
+    { t: 10, spawn: 'wraith', n: 6, every: 0.25, path: 'arc', from: 'top', pos: 0.3, amp: 40, speed: 100, emitters: [] },
+    { t: 10.5, spawn: 'wraith', n: 6, every: 0.25, path: 'arc', from: 'bottom', pos: 0.7, amp: -40, speed: 100, emitters: [] },
+
+    // Wraiths start shooting
+    { t: 14, spawn: 'wraith', n: 8, every: 0.25, path: 'sine', pos: 0.35, amp: 40, freq: 0.5, speed: 105 },
+    { t: 18, spawn: 'wraith', n: 8, every: 0.25, path: 'sine', pos: 0.65, amp: 40, freq: 0.5, speed: 105 },
+    // Lancers alone
+    { t: 22, spawn: 'lancer', path: 'stop', pos: 0.3, stop: 0.8, wait: 4.5 },
+    { t: 24, spawn: 'lancer', path: 'stop', pos: 0.7, stop: 0.75, wait: 4.5 },
+    { t: 28, spawn: 'mite', n: 8, every: 0.2, path: 'linear', from: 'top', pos: 0.6, speed: 100 },
+    { t: 29, spawn: 'mite', n: 8, every: 0.2, path: 'linear', from: 'bottom', pos: 0.4, speed: 100 },
+    { t: 33, spawn: 'lancer', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.82, wait: 3.5 },
+    { t: 35, spawn: 'wraith', n: 10, every: 0.2, path: 'chase', pos: 0.5, amp: 30, speed: 105 },
+
+    // First bulwark alone
+    { t: 40, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.76, wait: 9 },
+    { t: 44, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.1, amp: 40, speed: 95 },
+    { t: 46, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.9, amp: -40, speed: 95 },
+    { t: 52, spawn: 'wraith', n: 12, every: 0.18, path: 'sine', pos: 0.3, amp: 30, freq: 0.9, speed: 120 },
+    { t: 52.5, spawn: 'wraith', n: 12, every: 0.18, path: 'sine', pos: 0.7, amp: 30, freq: 0.9, speed: 120 },
+    { t: 55, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.25, 0.75], stop: 0.7, wait: 4 },
+    { t: 59, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', from: 'top', pos: 0.5, speed: 110 },
+    { t: 59.5, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', from: 'bottom', pos: 0.7, speed: 110 },
+
+    // Mid-boss (timeline waits)
+    { t: 65, banner: 'Gerüstete Fregatte voraus' },
+    { t: 68, boss: 'frigate', blocking: true },
+
+    // Breather + landmark: the wreck's glowing core
+    { t: 70, bg: 'wreck_core' },
+    { t: 70.5, banner: 'Das Herz des Wracks' },
+    { t: 73, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
+    { t: 75, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },
+
+    // Escalation
+    { t: 79, spawn: 'lancer', n: 4, every: 0.4, path: 'stop', pos: 0.15, step: 0.23, stop: 0.85, wait: 3 },
+    { t: 81, spawn: 'wraith', n: 12, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 110 },
+    { t: 85, spawn: 'bulwark', path: 'stop', pos: 0.3, stop: 0.78, wait: 8 },
+    { t: 87, spawn: 'chorister', path: 'stop', pos: 0.75, stop: 0.84, wait: 5 },
+    { t: 92, spawn: 'wraith', n: 10, every: 0.18, path: 'linear', from: 'left', pos: 0.2, speed: 130 },
+    { t: 93, spawn: 'wraith', n: 10, every: 0.18, path: 'linear', from: 'left', pos: 0.8, speed: 130 },
+    { t: 96, spawn: 'lancer', n: 3, every: 0.5, path: 'stop', from: 'top', pos: 0.5, step: 0.12, stop: 0.2, wait: 3.5 },
+    { t: 100, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.3, amp: 25, freq: 0.7, speed: 110 },
+    { t: 100.5, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.7, amp: 25, freq: 0.7, speed: 110 },
+    { t: 104, spawn: 'bulwark', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 8 },
+    { t: 107, spawn: 'wraith', n: 12, every: 0.2, path: 'chase', pos: 0.5, amp: 35, speed: 105 },
+    { t: 113, spawn: 'lancer', n: 2, every: 0.4, path: 'stop', from: 'bottom', pos: 0.6, step: 0.15, stop: 0.8, wait: 3.5 },
+    { t: 114, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.25, step: 0.25, stop: 0.84, wait: 3 },
+    { t: 118, spawn: 'wraith', n: 14, every: 0.15, path: 'sine', pos: 0.5, amp: 85, freq: 0.3, speed: 125 },
+    { t: 122, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.72, wait: 7 },
+    { t: 123, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.2, 0.8], stop: 0.86, wait: 4 },
+    { t: 127, spawn: 'mite', n: 14, every: 0.15, path: 'sine', pos: 0.5, amp: 80, freq: 0.3, speed: 120 },
+
+    // Calm before the storm, then the warning
+    { t: 134, music: 'none' },
+    { t: 137, warning: 'WARNUNG · Das Wrack erwacht' },
+    { t: 137, music: 'boss2' },
+    { t: 141, boss: 'battlecruiser', blocking: true },
+    { t: 142, end: true },
+  ],
+};

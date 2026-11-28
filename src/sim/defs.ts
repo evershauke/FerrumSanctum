@@ -33,6 +33,8 @@ export interface EmitterDef {
   rot?: number;
   /** wave: swing speed (radians per shot). */
   freq?: number;
+  /** ring: limits the ring to a cone of this many degrees around the base direction (default 360). */
+  arc?: number;
   /** wall/ring: size of the hole in bullets. wall: hole is placed at the player's y when `aim` is set. */
   gap?: number;
   /** 0 red, 1 pink, 2 violet. Defaults by pattern role. */

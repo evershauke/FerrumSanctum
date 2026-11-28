@@ -59,6 +59,17 @@ export function firePattern(w: World, x: number, y: number, ed: EmitterDef, shot
     }
     case 'ring': {
       const gap = ed.gap ?? 0;
+      const arc = (ed.arc ?? 360) * DEG;
+      if (arc < Math.PI * 2) {
+        // Cone: `count` bullets spread over the arc, the gap is the hole in the middle of the cone.
+        const st = arc / count;
+        for (let k = 0; k < count; k++) {
+          const off = k - (count - 1) / 2;
+          if (gap > 0 && Math.abs(off) < gap / 2) continue;
+          shoot(w, x, y, base + off * st, ed, kind, owner);
+        }
+        break;
+      }
       const step = (Math.PI * 2) / count;
       // The hole points at the player so a ring is always passable.
       const holeStart = gap > 0 ? Math.round((toPlayer - base) / step - gap / 2) : 0;
