@@ -127,6 +127,8 @@ export class Ui {
   private rebinding = false;
   private rows: Row[] = [];
   private resT = 0;
+  /** Stage best before this result (0 = none yet), for the record line. */
+  private prevBest = 0;
   private rowSnd = 0;
   private offer: UpgradeId[] = [];
   private offerText: { name: string[]; desc: string[] }[] = [];
@@ -766,6 +768,7 @@ export class Ui {
     const w = this.world;
     const r = w?.result;
     if (!w || !r) return;
+    this.prevBest = bests.stageBest[r.stage + (w.loop - 1) * STAGES.length] ?? 0;
     this.recordBests();
     this.audio.playMusic('results');
     this.resT = 0;
@@ -816,6 +819,9 @@ export class Ui {
       const col = r.rank === 'S' ? COL.fireLight : r.rank === 'A' ? COL.bronzeLight : r.rank === 'B' ? COL.bone : r.rank === 'C' ? COL.boneDark : COL.smoke;
       p.t(41, 'RANG', 172, 179, 1, COL.boneDark, 'right');
       p.t(42, r.rank, 190, 172 - (1 - k) * 12, 3 + (1 - k) * 3, col, 'center');
+      const rec = !this.runCfg.practice && r.stageScore > this.prevBest;
+      p.t(43, rec ? 'REKORD!' : '', 72, 179, 1, ((this.time / 250) | 0) % 2 ? COL.fireLight : COL.boneLight);
+      p.t(44, this.prevBest ? 'BISHER ' + fmt(this.prevBest) : '', 312, 179, 1, COL.boneDark, 'right');
     }
     if (this.resultsDone()) p.t(40, 'ENTER: WEITER', 192, 198, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
   }

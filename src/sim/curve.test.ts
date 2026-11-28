@@ -2,10 +2,11 @@ import { it } from 'vitest';
 import { Bot } from './bot';
 import { World } from './world';
 // Difficulty curve probe (review criterion C4): VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false
-// VITE_CLS=<0|1|2> picks the ship class (default 1, Inquisitor). Each stage alone, 24 seeds, bot with 15-tick reaction; a single seed is too noisy to judge one stage.
+// VITE_CLS=<0|1|2> picks the ship class (default 1, Inquisitor), VITE_STAGE=<1-4> runs one stage only. Each stage alone, 24 seeds, bot with 15-tick reaction; a single seed is too noisy to judge one stage.
 const SEEDS = 24;
 it.skipIf(!import.meta.env.VITE_CURVE)('difficulty curve', { timeout: 600_000 }, () => {
   for (let s = 0; s < 4; s++) {
+    if (import.meta.env.VITE_STAGE && Number(import.meta.env.VITE_STAGE) !== s + 1) continue;
     let m = 0, b = 0, g = 0, secs = 0;
     const at: Array<number | string> = []; // second of each miss and bomb, to find the spikes
     for (let seed = 1; seed <= SEEDS; seed++) {

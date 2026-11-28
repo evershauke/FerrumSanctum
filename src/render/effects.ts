@@ -141,6 +141,8 @@ export class Effects {
   private cancelBudget = 0;
   private fireBudget = 0;
   private trailAcc = 0;
+  private wearAcc = 0;
+  private stage = 0;
   private waveT = -1;
   private waveX = 0;
 
@@ -265,6 +267,19 @@ export class Effects {
     }
   }
 
+  /** Stage flourish for large kills: fire column, glass shards, rock chunks, holy ring. */
+  private bigKill(x: number, y: number, r: number): void {
+    const st = this.stage;
+    if (st === 0) this.sparks(this.add, x, y, 24, 60, 220, 0.5, 1.1, 2, FIRE, -Math.PI / 2, 1.2, 1.5);
+    else if (st === 1) this.sparks(this.add, x, y, 18, 40, 180, 0.6, 1.3, 2, GLASS, 0, TAU, 1);
+    else if (st === 2) {
+      for (let k = 0; k < 10; k++) this.norm.spawn(T_PX, x + rnd(-r, r) * 0.4, y + rnd(-r, r) * 0.4, rnd(-120, 80), rnd(-110, 110), rnd(0.9, 1.6), 4, 3, GREY[k % 3], 1, 1.2, rnd(0, TAU), rnd(-6, 6));
+    } else {
+      this.ring(x, y, r, r * 7, 0.7, C.boneLight, 0.7);
+      this.sparks(this.add, x, y, 16, 30, 120, 0.6, 1.2, 1.5, HOLY);
+    }
+  }
+
   private schedule(delay: number, kind: number, x: number, y: number, s: number, a = 0): void {
     if (this.pn >= this.pT.length) return;
     const i = this.pn++;
@@ -312,6 +327,7 @@ export class Effects {
         case Ev.EnemyKilled:
           this.explode(x, y, Math.max(4, a));
           if (a >= 10) this.shake(a >= 20 ? 1.5 : 1);
+          if (a >= 16) this.bigKill(x, y, a);
           break;
         case Ev.Graze:
           this.sparks(this.add, x, y, 2, 20, 70, 0.1, 0.22, 1.5, GRAZE);
@@ -340,6 +356,8 @@ export class Effects {
           this.ring(x, y, 10, 200, 0.5, C.fire, 0.8);
           this.glow(x, y, 80, 160, 0.3, C.fireLight, 0.8);
           this.sparks(this.add, x, y, 30, 60, 260, 0.3, 0.8, 1.5, FIRE);
+          // Armour plates break off.
+          for (let k = 0; k < 14; k++) this.norm.spawn(T_PX, x + rnd(-14, 14), y + rnd(-12, 12), rnd(-140, 60), rnd(-90, 90), rnd(0.8, 1.6), 3, 2, DEBRIS[k % 6], 1, 1.1, rnd(0, TAU), rnd(-12, 12));
           this.doFlash(0.5, 3, C.white);
           this.shake(2);
           break;
@@ -440,6 +458,7 @@ export class Effects {
 
   update(dt: number, w: World | null): void {
     this.clock += dt;
+    if (w) this.stage = w.stageIndex & 3;
 
     // delayed effects
     for (let i = this.pn - 1; i >= 0; i--) {
@@ -477,6 +496,20 @@ export class Effects {
         }
       }
       if (p.hitTimer > 0 && Math.random() < 0.5) this.add.spawn(T_PX, p.x, p.y, rnd(-50, 50), rnd(-50, 50), 0.15, 2, 1, C.redCore, 1, 2);
+    }
+
+    // Boss wear: smoke and sparks grow with every phase lost.
+    const bs = w?.boss;
+    if (bs && bs.active && bs.phase > 0 && dt > 0) {
+      const r = bs.def.radius;
+      this.wearAcc += dt * bs.phase * 7;
+      while (this.wearAcc >= 1) {
+        this.wearAcc -= 1;
+        const x = bs.x + rnd(-0.7, 0.7) * r;
+        const y = bs.y + rnd(-0.6, 0.6) * r;
+        this.norm.spawn(T_GLOW, x, y, rnd(-45, -15), rnd(-16, -4), rnd(0.6, 1.1), 4, 13, SMOKE[(Math.random() * 3) | 0], 0.45, 1);
+        if (Math.random() < 0.3) this.sparks(this.add, x, y, 3, 30, 110, 0.15, 0.4, 1.5, SPARK, -Math.PI / 2, 2);
+      }
     }
 
     // bomb light wave

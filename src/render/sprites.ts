@@ -866,48 +866,48 @@ export const SHIP_RY = [5, 7, 9, 11];
 
 const SHIP_MAPS = [
   [
-    '.rr..................',
-    '.rRb.................',
-    '..bBbb...............',
-    '..bBZBBbbb...........',
-    '.rbBBBkKKBBBbbb......',
-    'rLbBZBkWnHWBBZZZZbbk.',
+    '..r..................',
+    '..rb.................',
+    '...bBb...............',
+    '..rbBZBbbb...........',
+    '.dbBBZZBBBBbbkk......',
+    'rLbBZBBkWWHnBBBZZZbbk',
   ],
   [
-    '.rr....................',
-    '.rRb...................',
-    '..bBb..................',
-    '..bBBkkkkkkkkkkkkkW....',
-    '..bBBZZZbb.............',
-    '..bBZBBBBBbbb..........',
-    '.rbBBBkKKKBBBBbbb......',
-    'rLbBZBkWKnHWBBZZZZZbbk.',
+    '..kkW..................',
+    '..rKKk.................',
+    '...rBBk................',
+    '....bBBkkkkkkW.........',
+    '..r.bBBZBbb............',
+    '..rbbBZBBBBbbb.........',
+    '.dbBBBkKKKBBBBbbkk.....',
+    'rLbBZBkWKHnHWBBZZZZbbbk',
   ],
   [
-    '..rr.......................',
-    '..rRbb.....................',
-    '...bBBbb...................',
-    '...bBZBBbbkkkkkkkkkkkkW....',
-    '...bBZZBBbZZb..............',
-    '...bBBBBbbBBbkkkkkkkkkkkkW.',
-    '...bBBZZZbbb...............',
-    '...bBZBBBBBBbbbb...........',
-    '..rbBBBkKKKKBBBBBbbb.......',
-    '.rLbBZBkWKKnHWBBBZZZZZZbbk.',
+    '...kW......................',
+    '..kKKk.....................',
+    '..rRKBk....................',
+    '..rRbBBkkkkkkkW............',
+    '..rR.bBZb.........kW.......',
+    '.....bBZBb......kKKk.......',
+    '...dbBBZBBbbbbbbBBk........',
+    '..dbBBBBBBZZZBBBbbbb.......',
+    '.dbBBBkKKKKBBBBBBBbbbkk....',
+    'rLbBZBkWKKnHWBBBZZZZZZZbbbk',
   ],
   [
-    '....k............................',
-    '...rKr..........k................',
-    '...rRbb........kKk...............',
-    '...bBBbb.......kWk...............',
-    '...bBZBBbbbbbbbkKkkkkkkkkkkkW....',
-    '...bBZZBBbBBBBBBBBbb.............',
-    '...bBBBBbbBZZZBBbbkkkkkkkkkkkkW..',
-    '...bBZZZbbbBBBbbb................',
-    '...bBBBBBkkkkkkkkkkkkbb..........',
-    '...bBZBBkKnKnKnKnKnKKbbbb........',
-    '..rbBBBkKKKKKKKKKKKKKBBBBbbb.....',
-    '.rLbBZBkWWWWWWWWWnHWBBBZZZZZZZbbk',
+    '.....k...........................',
+    '....kWk.........k................',
+    '...rkKkr.......kWk...............',
+    '...rRKBr.......kKk...............',
+    '...rRbBBkkkkkkkkKkkkkkkkkW.......',
+    '....RbBZBbbbbbbBBBbb.............',
+    '....dbBZZBBbbBBBBBBbb............',
+    '...dbBBBBBBZZZBBBBBBbbkkkkkkkW...',
+    '..ddbBBBBkkkkkkkkkkkkbbb.........',
+    '..dbBBZBkKnKnKnKnKnKKbbbbb.......',
+    '.rdbBBBkKKKKKKKKKKKKKBBBBbbbb....',
+    'rLdbBZBkWWWWWWWWWnHWBBBZZZZZZZbbk',
   ],
 ];
 
@@ -917,7 +917,8 @@ const SHIP_MAPS = [
  */
 export function drawShip(S: Pix, lv: number, cls = 1): void {
   const m = SHIP_MAPS[lv];
-  if (cls === 0) S.map(m.slice(1).map((r) => r.replace(/Z/g, 'W')));
+  // Pilger fires one beam: no side barrels, slimmer, bone trim.
+  if (cls === 0) S.map(m.slice(1).map((r, i, a) => (i < a.length - 1 ? r.replace(/k{3,}W/g, (g) => '.'.repeat(g.length)) : r).replace(/Z/g, 'W')));
   else if (cls === 2) S.map([...m.slice(0, -1), m[m.length - 2], m[m.length - 1]].map((r) => r.replace(/Z/g, 'L').replace(/b/g, 'r')));
   else S.map(m);
 }

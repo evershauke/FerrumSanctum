@@ -13,6 +13,9 @@ const LIM: ReadonlyArray<readonly [number, number, number]> = [
 const MAXV = 6;
 /** Shot sound per ship class (Pilger, Inquisitor, Bastion): playback rate and gain. */
 const SHOT_RATE = [1.3, 1, 0.62];
+// Large kills get a second layer per stage: metal clang (forge), hissing wreck, cracking rock, deep bell.
+const BIG_KILL = [S.Clink, S.Shield, S.Impact, S.Telegraph];
+const BIG_KILL_RATE = [0.55, 0.6, 0.45, 0.4];
 const SHOT_GAIN = [0.8, 1, 1.35];
 
 /** Prozedurales Audio (WebAudio). Vor unlock() sind alle Methoden wirkungslos (Musikwunsch wird gemerkt). */
@@ -108,7 +111,12 @@ export class AudioEngine {
           break;
         }
         case Ev.ShotImpact: this.play(a === 1 ? S.Impact : S.Clink); break;
-        case Ev.EnemyKilled: this.play(a < 9 ? S.ExpS : a < 16 ? S.ExpM : S.ExpL); break;
+        case Ev.EnemyKilled: {
+          this.play(a < 9 ? S.ExpS : a < 16 ? S.ExpM : S.ExpL);
+          const st = w ? w.stageIndex & 3 : 0;
+          if (a >= 16) this.play(BIG_KILL[st], 1.2, BIG_KILL_RATE[st]);
+          break;
+        }
         case Ev.BossKilled: this.play(S.BossDie); break;
         case Ev.BossPhase: this.play(S.BossPhase); break;
         case Ev.Graze: this.play(S.Graze, 1, 1 + Math.random() * 0.15); break;

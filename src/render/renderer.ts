@@ -19,6 +19,11 @@ const BONE = num(PAL.boneLight);
 const GREEN = num(PAL.greenLight);
 const FIRE_LIGHT = num(PAL.fireLight);
 const TILT_THRESHOLD = 0.35;
+const EMBER = num(PAL.ember);
+// Boss body darkens with every phase lost (soot and scorch).
+const WEAR = [0xffffff, 0xece0d6, 0xd8c4b6, 0xc2a898];
+// Idle animation per sprite: 1 wing flap, 2 slow turn, 3 glowing heat pulse.
+const ANIM: Record<string, number> = { gargoyle: 1, core: 2, archon: 3, sentinel: 3, chorister: 3 };
 
 /** A ParticleContainer with one pre-created Particle per store slot; unused slots sit off-screen. */
 class Slots {
@@ -58,6 +63,7 @@ export class Renderer {
   private readonly bodies: Sprite[] = [];
   private readonly overlays: Sprite[] = [];
   private readonly slotDef: (EnemyDef | null)[] = [];
+  private readonly slotAnim: number[] = [];
   private readonly shots: Slots;
   private readonly items: Slots;
   private readonly bullets: Slots;
@@ -198,6 +204,7 @@ export class Renderer {
       this.bodies.push(b);
       this.overlays.push(o);
       this.slotDef.push(null);
+      this.slotAnim.push(0);
       this.enemyLayer.addChild(b, o);
     }
     for (let i = 0; i < w.enemies.length; i++) {
@@ -215,7 +222,13 @@ export class Renderer {
         o.texture = s.white;
         b.scale.set(e.def.radius / s.R);
         o.scale.copyFrom(b.scale);
+        b.rotation = o.rotation = 0;
+        this.slotAnim[i] = ANIM[e.def.sprite] ?? 0;
       }
+      const anim = this.slotAnim[i];
+      if (anim === 1) o.scale.y = b.scale.y = b.scale.x * (1 + 0.12 * Math.sin(this.time * 9 + i));
+      else if (anim === 2) o.rotation = b.rotation = this.time * 0.35;
+      b.tint = e.def.boss ? WEAR[Math.min(3, e.phase)] : 0xffffff;
       let x = e.px + (e.x - e.px) * a;
       let y = e.py + (e.y - e.py) * a;
       if (e.flash > 0) {
@@ -235,6 +248,10 @@ export class Renderer {
         o.visible = true;
         o.tint = PINK;
         o.alpha = e.glow * (0.4 + 0.3 * Math.sin(this.time * 38));
+      } else if (anim === 3) {
+        o.visible = true;
+        o.tint = EMBER;
+        o.alpha = 0.1 + 0.08 * Math.sin(this.time * 3 + i);
       } else o.visible = false;
     }
   }

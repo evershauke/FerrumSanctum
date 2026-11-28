@@ -213,14 +213,14 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'fan', every: 1.1, aim: true, count: 9, spread: 70, speed: 75, size: 1 },
             { pattern: 'aimed', every: 2.0, delay: 1, burst: 4, burstGap: 0.1, count: 3, spread: 16, speed: 105, size: 0, telegraph: 0.35, oy: 14 },
-            { pattern: 'ring', every: 1.8, delay: 1.6, count: 14, gap: 3, rot: 12, speed: 46, size: 2, oy: -10 },
+            { pattern: 'ring', every: 2.2, delay: 1.6, count: 12, gap: 3, rot: 12, speed: 46, size: 2, oy: -10 },
           ],
         },
         {
           hp: 1450, time: 46, x: 0.78, y: 0.5, ampY: 70, ampX: 30, freqY: 0.08, freqX: 0.07, name: 'Walzenmarsch',
           emitters: [
             { pattern: 'wall', every: 2.6, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45 },
-            { pattern: 'wave', every: 0.11, count: 3, spread: 120, freq: 0.26, speed: 80, size: 0, oy: -16 },
+            { pattern: 'wave', every: 0.13, count: 3, spread: 120, freq: 0.26, speed: 80, size: 0, oy: -16 },
             { pattern: 'stream', every: 2.4, delay: 1.2, burst: 7, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35, oy: 16 },
             { pattern: 'ring', every: 1.2, delay: 0.6, count: 16, gap: 3, rot: 8, speed: 46, size: 1, color: 1 },
           ],
@@ -236,8 +236,8 @@ const list: EnemyDef[] = [
         {
           hp: 1450, time: 44, x: 0.78, y: 0.5, ampY: 55, freqY: 0.09, name: 'Erster Ring',
           emitters: [
-            { pattern: 'ring', every: 0.6, count: 18, gap: 3, rot: 10, speed: 48, size: 2, telegraph: 0.3 },
-            { pattern: 'ring', every: 0.6, delay: 0.3, count: 18, gap: 3, rot: -10, speed: 56, size: 1, color: 1 },
+            { pattern: 'ring', every: 0.7, count: 18, gap: 3, rot: 10, speed: 48, size: 2, telegraph: 0.3 },
+            { pattern: 'ring', every: 0.7, delay: 0.35, count: 18, gap: 3, rot: -10, speed: 56, size: 1, color: 1 },
             { pattern: 'stream', every: 2.4, delay: 1.5, burst: 6, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35 },
             { pattern: 'fan', every: 1.8, delay: 0.9, aim: true, count: 7, spread: 50, speed: 95, size: 1, color: 2, telegraph: 0.35 },
           ],
@@ -246,7 +246,7 @@ const list: EnemyDef[] = [
           hp: 1700, time: 50, x: 0.76, y: 0.5, ampY: 70, freqY: 0.08, name: 'Gegenläufig',
           emitters: [
             { pattern: 'ring', every: 0.5, count: 20, gap: 3, rot: 7, speed: 50, size: 2, oy: -16 },
-            { pattern: 'spokes', every: 0.5, delay: 0.25, count: 4, len: 5, rot: -13, speed: 62, size: 1, color: 1, oy: 16 },
+            { pattern: 'spokes', every: 0.6, delay: 0.3, count: 4, len: 4, rot: -13, speed: 62, size: 1, color: 1, oy: 16 },
             { pattern: 'wall', every: 3.0, delay: 1, count: 24, gap: 5, aim: true, speed: 60, telegraph: 0.45, color: 0 },
           ],
         },
@@ -310,8 +310,8 @@ const list: EnemyDef[] = [
         {
           hp: 800, time: 44, x: 0.8, y: 0.3, ampY: 40, freqY: 0.1, name: 'Obere Klinge',
           emitters: [
-            { pattern: 'fan', every: 1.2, aim: true, count: 9, spread: 90, speed: 72, size: 1 },
-            { pattern: 'wave', every: 0.1, count: 3, spread: 100, freq: 0.26, speed: 80, size: 0 },
+            { pattern: 'fan', every: 1.4, aim: true, count: 9, spread: 90, speed: 72, size: 1 },
+            { pattern: 'wave', every: 0.13, count: 3, spread: 100, freq: 0.26, speed: 80, size: 0 },
             { pattern: 'stream', every: 2.4, delay: 1.2, burst: 6, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35, color: 2 },
           ],
         },
@@ -319,8 +319,8 @@ const list: EnemyDef[] = [
           hp: 960, time: 48, x: 0.8, y: 0.7, ampY: 40, freqY: 0.1, name: 'Untere Klinge',
           emitters: [
             { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
-            { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0 },
-            { pattern: 'ring', every: 0.8, delay: 0.4, count: 16, gap: 3, rot: 10, speed: 46, size: 2, color: 1 },
+            { pattern: 'aimed', every: 1.6, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0 },
+            { pattern: 'ring', every: 0.95, delay: 0.4, count: 16, gap: 3, rot: 10, speed: 46, size: 2, color: 1 },
           ],
         },
         {
@@ -343,9 +343,9 @@ const list: EnemyDef[] = [
           hp: 1120, time: 48, x: 0.8, y: 0.5, ampY: 60, freqY: 0.09, name: 'Erste Litanei',
           emitters: [
             { pattern: 'fan', every: 1.4, aim: true, count: 11, spread: 100, speed: 70, size: 1 },
-            { pattern: 'aimed', every: 1.0, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: -22 },
-            { pattern: 'aimed', every: 1.0, delay: 0.5, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: 22 },
-            { pattern: 'ring', every: 0.9, delay: 0.5, count: 20, gap: 3, rot: 8, speed: 44, size: 2, color: 1 },
+            { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: -22 },
+            { pattern: 'aimed', every: 1.3, delay: 0.65, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: 22 },
+            { pattern: 'ring', every: 1.0, delay: 0.5, count: 20, gap: 3, rot: 8, speed: 44, size: 2, color: 1 },
           ],
         },
         {
@@ -353,7 +353,7 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'wave', every: 0.14, count: 2, spread: 130, freq: 0.28, speed: 82, size: 0 },
-            { pattern: 'spokes', every: 2.2, delay: 1.2, count: 1, aim: true, len: 12, speed: 170, size: 1, color: 1, telegraph: 0.6 },
+            { pattern: 'spokes', every: 2.6, delay: 1.2, count: 1, aim: true, len: 9, speed: 170, size: 1, color: 1, telegraph: 0.8 },
             { pattern: 'ring', every: 0.7, delay: 0.2, count: 20, gap: 3, rot: 9, speed: 44, size: 2, color: 1 },
           ],
         },
