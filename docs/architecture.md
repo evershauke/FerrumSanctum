@@ -1,7 +1,7 @@
 # Architektur & Gameplay Loop
 
 Ergänzt `docs/design.md`. Hier steht, **wie** das Spiel gebaut wird und **warum** sich der Kern-Loop gut anfühlen soll.
-Alle Zahlen sind Startwerte für das Tuning und liegen zentral in `src/game/tuning.ts`.
+Alle Zahlen sind Startwerte für das Tuning und liegen zentral in `src/sim/tuning.ts`.
 
 ---
 
@@ -220,7 +220,7 @@ src/
   ui/                hud.ts, screens.ts (Title, Pause, Results), debug.ts (F3)
 ```
 
-Abweichung vom ursprünglichen Vorschlag: `game/` heißt jetzt `sim/` (ohne Pixi-Import, per ESLint-Regel prüfbar), und Daten liegen getrennt in `data/`.
+Abweichung vom ursprünglichen Vorschlag: `game/` heißt jetzt `sim/` (ohne Pixi-Import, per ESLint-Regel prüfbar), und Daten liegen getrennt in `data/`. Die Pattern-Bibliothek ist eine Datei `sim/patterns.ts` (ein `switch` über die Pattern-ID), damit dieselben Determinismus-Regeln greifen. Boss-Logik steckt in `sim/enemies.ts`, Kollision in `sim/world.ts` und `sim/bullets.ts`. Die Datenformate stehen in `sim/defs.ts`, die Modul-Schnittstellen in `docs/contracts.md`.
 
 ---
 
