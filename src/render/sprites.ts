@@ -475,18 +475,19 @@ export const ENEMY_ART: EnemyArt[] = [
           const r = Math.hypot(x, y);
           if (r > edge) continue;
           const lit = (-x - y) / (r + 0.01); // 1 = faces the light (top left)
-          let c: string = P.smoke;
-          if (r > edge - 1.8 && lit > 0.45) c = P.boneDark;
-          else if (r > edge - 2.5 && lit < -0.25) c = P.dusk;
+          // Lighter than the other enemies' dark metal so it still reads against the dark sky in greyscale.
+          let c: string = P.bronzeDark;
+          if (r > edge - 1.8 && lit > 0.45) c = P.bone;
+          else if (r > edge - 2.5 && lit < -0.25) c = P.smoke;
           g.fillStyle = c;
           g.fillRect(S.ox + x, S.oy + y, 1, 1);
         }
       }
-      S.ell(1, 2, 2, 2, P.dusk, false);
-      S.box(0, 1, 1, 1, P.night, false);
-      S.dot(3, 3, P.boneDark, false);
-      S.ell(-3, -2, 1, 1, P.dusk, false);
-      S.dot(-4, -3, P.night, false);
+      S.ell(1, 2, 2, 2, P.smoke, false);
+      S.box(0, 1, 1, 1, P.dusk, false);
+      S.dot(3, 3, P.bone, false);
+      S.ell(-3, -2, 1, 1, P.smoke, false);
+      S.dot(-4, -3, P.dusk, false);
       S.dot(4, -3, P.rust, false);
       S.dot(5, -2, P.rustLight, false);
       S.dot(-5, 3, P.rust, false);

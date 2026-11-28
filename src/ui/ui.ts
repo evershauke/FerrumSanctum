@@ -54,7 +54,7 @@ const TOAST_MS = 3200;
 const ACTION_NAMES = ['HOCH', 'RUNTER', 'LINKS', 'RECHTS', 'FEUER', 'FOKUS', 'BOMBE'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 420;
-const SETTING_ROWS = 8;
+const SETTING_ROWS = 9;
 const DEMO_IDLE_MS = 20_000;
 const DEMO_MS = 50_000;
 const MAX_REC_TICKS = TICK_HZ * 60 * 60;
@@ -129,6 +129,8 @@ export class Ui {
   private resT = 0;
   /** Stage best before this result (0 = none yet), for the record line. */
   private prevBest = 0;
+  /** Class best before this run (-1 = not read yet), for the class record line. */
+  private classPrev = -1;
   private rowSnd = 0;
   private offer: UpgradeId[] = [];
   private offerText: { name: string[]; desc: string[] }[] = [];
@@ -343,6 +345,7 @@ export class Ui {
 
   private startRun(cfg: RunCfg, seed = ((Date.now() ^ (performance.now() * 1000)) >>> 0) || 1): void {
     this.runCfg = cfg;
+    this.classPrev = -1;
     this.seed = seed;
     const mode = cfg.mode ?? 'play';
     this.replayer = null;
@@ -439,6 +442,7 @@ export class Ui {
     }
     const s = w.scoring;
     const c = w.player.cls;
+    if (this.classPrev < 0) this.classPrev = bests.classBest[c] ?? 0;
     if (w.continues === 0) bests.classBest[c] = Math.max(bests.classBest[c] ?? 0, s.score);
     saveBests();
     if (s.maxMult > bests.maxMult || s.grazes > bests.grazes) {
@@ -566,7 +570,7 @@ export class Ui {
         this.title('SO WIRD GESPIELT', 14);
         const k = (a: number): string => this.input.label(settings.keys[a][0]);
         const lines: Array<[string, string]> = [
-          ['FEUER (' + k(4) + ')', 'HALTEN FÜR DAUERFEUER'],
+          ['FEUER (' + k(4) + ')', settings.autoFire ? 'AUTO-FEUER AN, HALTEN = FEUERPAUSE' : 'HALTEN FÜR DAUERFEUER'],
           ['FOKUS (' + k(5) + ')', 'LANGSAMER, GEBÜNDELTER STÄRKERER SCHUSS'],
           ['HITBOX', 'NUR DER LEUCHTENDE PUNKT IM SCHIFF ZÄHLT'],
           ['PANZERUNG', 'FÄNGT TREFFER AB, GRÜNE KREUZE HEILEN'],
@@ -602,11 +606,12 @@ export class Ui {
           'SCREEN SHAKE'.padEnd(18) + (settings.shake ? 'AN' : 'AUS'),
           'BLITZE REDUZIEREN'.padEnd(18) + (settings.reduceFlash ? 'AN' : 'AUS'),
           'HINTERGRUND'.padEnd(18) + (settings.dimBg ? 'GEDIMMT' : 'NORMAL'),
+          'AUTO-FEUER'.padEnd(18) + (settings.autoFire ? 'AN' : 'AUS'),
           'STEUERUNG...',
           'ZURÜCK',
         ];
-        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 58 + i * 14, 1, i === this.sel ? COL.boneLight : COL.boneDark);
-        p.t(10, 'LINKS / RECHTS: ÄNDERN', 192, 178, 1, COL.smoke, 'center');
+        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 56 + i * 13, 1, i === this.sel ? COL.boneLight : COL.boneDark);
+        p.t(10, 'LINKS / RECHTS: ÄNDERN', 192, 180, 1, COL.smoke, 'center');
         break;
       }
       case 'controls': {
@@ -645,6 +650,7 @@ export class Ui {
         p.t(10, 'PUNKTE ' + fmt(w?.scoring.score ?? 0), 192, 70, 1, COL.boneLight, 'center');
         if (w && w.continues > 0) p.t(11, 'CREDITS GENUTZT: ' + w.continues + ' · NICHT GEWERTET', 192, 82, 1, COL.rustLight, 'center');
         else if (this.pendingEntry) p.t(11, 'NEUER HIGHSCORE!', 192, 82, 1, COL.fireLight, 'center');
+        else if (this.classRecord()) p.t(11, this.classRecord(), 192, 82, 1, COL.fireLight, 'center');
         this.endMenu(['cont', 'restart', 'name', 'title'], 100);
         break;
       }
@@ -662,6 +668,7 @@ export class Ui {
         if (w && w.continues > 0) p.t(16, 'CREDITS GENUTZT: ' + w.continues + ' · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
         else if (this.runCfg.practice) p.t(16, 'ÜBUNGSLAUF · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
         else if (this.pendingEntry) p.t(16, 'NEUER HIGHSCORE!', 192, 108, 1, COL.fireLight, 'center');
+        else if (this.classRecord()) p.t(16, this.classRecord(), 192, 108, 1, COL.fireLight, 'center');
         this.endMenu(['name', 'loop', 'restart', 'title'], 124);
         if (this.ids.includes('loop')) p.t(17, 'SCHNELLER · RACHE-SCHÜSSE', 192, 190, 1, COL.smoke, 'center');
         break;
@@ -824,6 +831,13 @@ export class Ui {
       p.t(44, this.prevBest ? 'BISHER ' + fmt(this.prevBest) : '', 312, 179, 1, COL.boneDark, 'right');
     }
     if (this.resultsDone()) p.t(40, 'ENTER: WEITER', 192, 198, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+  }
+
+  /** 'KLASSEN-REKORD …' when this ranked run beat the class best it started with, else ''. */
+  private classRecord(): string {
+    const w = this.world;
+    if (!w || w.continues > 0 || this.runCfg.practice || w.scoring.score <= this.classPrev) return '';
+    return 'KLASSEN-REKORD ' + SHIP_CLASSES[w.player.cls].name + '!';
   }
 
   private resultsDone(): boolean {
@@ -1257,6 +1271,7 @@ export class Ui {
     this.renderer.options.shake = settings.shake;
     this.renderer.options.reduceFlash = settings.reduceFlash;
     this.renderer.dimBg = settings.dimBg;
+    this.input.autoFire = settings.autoFire;
     saveSettings();
   }
 
@@ -1264,11 +1279,11 @@ export class Ui {
     if (this.move(m, SETTING_ROWS)) return;
     const lr = m === Menu.Left ? -1 : m === Menu.Right ? 1 : 0;
     const s = settings;
-    if (isBack || (ok && this.sel === 7)) {
+    if (isBack || (ok && this.sel === 8)) {
       this.back(this.settingsFrom);
       return;
     }
-    if (ok && this.sel === 6) {
+    if (ok && this.sel === 7) {
       this.audio.ui('select');
       this.go('controls');
       return;
@@ -1279,6 +1294,7 @@ export class Ui {
     } else if (this.sel === 3 && (lr || ok)) s.shake = !s.shake;
     else if (this.sel === 4 && (lr || ok)) s.reduceFlash = !s.reduceFlash;
     else if (this.sel === 5 && (lr || ok)) s.dimBg = !s.dimBg;
+    else if (this.sel === 6 && (lr || ok)) s.autoFire = !s.autoFire;
     else return;
     this.applySettings();
     this.audio.ui('move');
@@ -1289,7 +1305,7 @@ export class Ui {
     if (this.move(m, ACTION_COUNT + 2)) return;
     if (isBack || (ok && this.sel === ACTION_COUNT + 1)) {
       this.back('settings');
-      this.sel = 6;
+      this.sel = 7;
       this.render();
       return;
     }

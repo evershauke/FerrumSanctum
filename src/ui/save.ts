@@ -10,6 +10,7 @@ export interface Settings {
   shake: boolean;
   reduceFlash: boolean;
   dimBg: boolean;
+  autoFire: boolean;
   keys: string[][];
   /** Last chosen ship class (index into SHIP_CLASSES). */
   ship: number;
@@ -78,7 +79,7 @@ function cleanKeys(k: unknown): string[][] {
 const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
 export const settings: Settings = (() => {
-  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, keys: [], ship: 1 });
+  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, autoFire: true, keys: [], ship: 1 });
   return {
     master: clamp01(s.master, 0.8),
     music: clamp01(s.music, 0.7),
@@ -86,6 +87,7 @@ export const settings: Settings = (() => {
     shake: s.shake !== false,
     reduceFlash: s.reduceFlash === true,
     dimBg: s.dimBg === true,
+    autoFire: s.autoFire !== false,
     keys: cleanKeys(s.keys),
     ship: s.ship === 0 || s.ship === 2 ? s.ship : 1,
   };

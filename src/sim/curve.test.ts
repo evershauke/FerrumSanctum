@@ -8,7 +8,7 @@ it.skipIf(!import.meta.env.VITE_CURVE)('difficulty curve', { timeout: 600_000 },
   for (let s = 0; s < 4; s++) {
     if (import.meta.env.VITE_STAGE && Number(import.meta.env.VITE_STAGE) !== s + 1) continue;
     let m = 0, b = 0, g = 0, secs = 0;
-    const at: Array<number | string> = []; // second of each miss and bomb, to find the spikes
+    const at: Array<number | string> = []; // second of each miss and bomb (B = boss, p = phase from 1), to find the spikes
     for (let seed = 1; seed <= SEEDS; seed++) {
       const w = new World(seed);
       const held = new Uint8Array(7), pressed = new Uint8Array(7);
@@ -22,7 +22,7 @@ it.skipIf(!import.meta.env.VITE_CURVE)('difficulty curve', { timeout: 600_000 },
         w.step({ held, pressed });
         w.events.clear();
         if (w.boss) secs += 1 / 120;
-        if (w.scoring.stageMisses + w.scoring.stageBombs > mb) at.push(w.boss ? 'B' + Math.round(w.stage!.seconds) + 'p' + w.boss.phase : Math.round(w.stage!.seconds));
+        if (w.scoring.stageMisses + w.scoring.stageBombs > mb) at.push(w.boss ? 'B' + Math.round(w.stage!.seconds) + 'p' + (w.boss.phase + 1) : Math.round(w.stage!.seconds));
       }
       m += w.scoring.stageMisses; b += w.scoring.stageBombs; g += w.scoring.stageGrazes;
     }

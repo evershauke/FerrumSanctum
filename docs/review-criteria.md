@@ -132,6 +132,7 @@ Ab Schema 2 (neun Kategorien A–I):
 | 2026-11-28 | 497d8fe | 5,0 | 4,0 | 3,8 | 4,3 | 4,0 | 4,2 | – | 3,3 | 4,0 | Mechaniken (Graze, Multiplikator, Fokus, Death-Bomb) nirgends im Spiel erklärt; Todesursache nicht markiert; Kurve nicht steigend; Farbfehlsicht-Test fehlt; Audio-Playtest |
 | 2026-11-28 | 0a1974b | 5,0 | 4,0 | 4,0 | 4,5 | 4,0 | 4,2 | – | 4,0 | 4,0 | Kurve fällt weiter ab Stage 2 und springt zu Stage 4 (Wächter/Archon); Touch nur emuliert, nicht auf echtem Handy; Stage-1-Boss nach Umbau ungespielt; Audio-Playtest |
 | 2026-11-28 | (Klassen, Speichen, Makellos) | 5,0 | 4,0 | 3,8 | 4,8 | 4,3 | 4,2 | – | 4,0 | 4,0 | Ausweich-Probe Stage 3 mit 3 Fehlern (Grenze 2); Stage 4 bleibt Kurvenspitze (Archon, Wächter); Touch auf echtem Handy vom Nutzer bestätigt; Audio-Playtest offen; Grafik weiter prozedural |
+| 2026-11-28 | (Schiffsstufen, Auto-Feuer) | 5,0 | 4,3 | 4,0 | 5,0 | 4,5 | 4,5 | – | 4,0 | 4,3 | Bot-Fehler in Stage 3/4 fast nur durch Wände mit gezielter Lücke (eher Bot-Schwäche, Mensch prüfen); neue Abschuss-Klänge und Audio ungehört; Grafik weiter prozedural |
 
 Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
 
@@ -140,6 +141,12 @@ Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E A
 | 2026-11-28 | 316f61d | 4,3 | 3,8 | 3,8 | 3,8 | – | 215-ms-Hänger beim ersten Tastendruck (Audio-Synthese); Multiplikator-HUD verdeckt Gegner/Boss; Spielerschiff und Felsbrocken im Graustufentest zu flau, Fenster in Stage 4 zu hell; Popup-Zahlen stapeln sich bei Schwärmen |
 | 2026-11-28 | (Fixes 1–5) | 5,0 | 4,0 | 4,0 | 4,3 | – | Stage-1-Boss letzte Phase und Stage-4-Boss bleiben die Fehlerspitzen der Probe; 60-Hz-Monitor ungetestet; Audio braucht Playtest |
 | 2026-11-28 | dbe0d21 | 5,0 | 4,0 | 4,0 | 4,3 | – | Neuer Soundtrack unbewertet (Playtest); Kurve nicht steigend (Stage 3 leichter als 1 und 2, Sprung zu Stage 4); Stage 4 Seraph-lastig; 60 Hz und Ende-zu-Ende-Latenz ungemessen |
+
+### 2026-11-28 · Schiffsstufen, Auto-Feuer (Details)
+
+Seit „Klassen, Speichen, Makellos“: vier sichtbar verschiedene Ausbaustufen je Klasse, Bossschaden je Phase (Rauch, Funken, Panzerplatten), Idle-Animationen, Stage-eigener Klang und Effekt bei großen Abschüssen, Ergebnis mit Stage-Rekord, Klassen-Rekord auf Sieg/Game Over, Auto-Feuer (Standard AN, Taste halten = Feuerpause), hellerer Felsbrocken.
+- **B 4,3** Schießen hatte nie einen Nachteil, Dauerfeuer-Halten entfällt. **C 4,0** **C1 4** Ausweich-Probe 2 / 1 / 0 / 2 Fehler. **C3 3,5** Kurve 0,88 / 1,29 / 1,21 / 2,04; Auswertung der treffenden Kugel: in Stage 3 und 4 fast nur Wände mit gezielter Lücke (Belagerungspanzer P2, Festungskern P2, Wächter P2/P3, Archon P2–P4). Breitere Lücken änderten die Bot-Werte nicht, daher nicht übernommen: der Bot plant Wände schlecht. Hinweis: Die Kurvenprobe zählt Phasen jetzt ab 1 (vorher ab 0). **D 5,0** Rekord sichtbar direkt im Ergebnis. **E 4,5** Bosse zeigen Abnutzung, große Kills je Stage eigen. **F 4,5** Graustufen- und Protanopie-Test der neuen Sprites bestanden. **I 4,3** Auto-Feuer als motorische Hilfe.
+**Nächste Schritte nach Wirkung:** Wände im Playtest prüfen, ggf. Bot wandfest machen (C3) · Audio-Playtest (G) · finale Sprites (F).
 
 ### 2026-11-28 · Klassen, Speichen, Makellos (Details)
 

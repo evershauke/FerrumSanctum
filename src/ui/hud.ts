@@ -2,6 +2,7 @@ import { Container, type Sprite } from 'pixi.js';
 import { TICK_HZ } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
+import { settings } from './save';
 
 const STRIPES = 36;
 const STRIPE_W = 12;
@@ -17,7 +18,7 @@ export function fmt(n: number): string {
 const TIP_MS = 4500;
 /** First-run hints, each shown once per run as soon as its moment comes; texts get the current key names (fire, focus, bomb). */
 const TIPS: Array<[(w: World) => boolean, (k: string[]) => string]> = [
-  [(w) => w.tick > TICK_HZ * 3.5, (k) => k[0] + ' HALTEN: FEUER · ' + k[1] + ' HALTEN: FOKUS (LANGSAMER)'],
+  [(w) => w.tick > TICK_HZ * 3.5, (k) => (settings.autoFire ? 'AUTO-FEUER · ' : k[0] + ' HALTEN: FEUER · ') + k[1] + ' HALTEN: FOKUS (LANGSAMER)'],
   [(w) => w.tick > TICK_HZ * 9, () => 'NUR DER LEUCHTENDE PUNKT IM SCHIFF IST VERWUNDBAR'],
   [(w) => w.scoring.grazes > 0, () => 'KUGELN KNAPP STREIFEN = GRAZE: PUNKTE + MULTIPLIKATOR'],
   [(w) => w.scoring.mult >= 2, () => 'SCHNELLE UND NAHE ABSCHÜSSE TREIBEN DEN MULTIPLIKATOR'],

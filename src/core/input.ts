@@ -48,6 +48,8 @@ export class Input implements InputState {
   /** Real key labels learned from `KeyboardEvent.key` (layout independent display). */
   readonly labels = new Map<string, string>();
   padConnected = false;
+  /** Fire is always on; holding the fire key holds fire instead. */
+  autoFire = true;
   /** Touch (driven by ui/touch.ts): steering target in game px, last known ship position. */
   touchOn = false;
   tx = 0;
@@ -179,6 +181,7 @@ export class Input implements InputState {
       this.latched[i] = 0;
       this.held[i] = this.kdown[i] | this.pdown[i] | this.tdown[i] | this.pressed[i];
     }
+    if (this.autoFire) this.held[Action.Fire] = 1 - (this.kdown[Action.Fire] | this.pdown[Action.Fire]);
   }
 
   /** On blur no keyup arrives, so drop everything. */
