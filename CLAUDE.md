@@ -106,7 +106,7 @@ Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff 
 
 ## Stand
 
-Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Offene Fragen unten sind vorläufig entschieden (siehe Abschnitt), finale Grafik/Soundtrack sind prozedurale Platzhalter.
+Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Die früher offenen Fragen sind entschieden (siehe unten), finale Grafik/Soundtrack sind prozedurale Platzhalter.
 
 ## Ursprünglicher Auftrag: Phase 1 – Grundversion
 
@@ -122,14 +122,11 @@ Ziel: **Stage 1 komplett spielbar und so spaßig, dass man sie mehrmals hinterei
 8. Gamefeel und Scoring komplett (Multiplikator-Regeln siehe `docs/architecture.md` 1.2), Event-getriebenes Audio mit Stimmenbegrenzung
 9. Platzhaltergrafik in der Palette, Musik-Platzhalter, Press-Start-Screen, HUD, Ergebnisbildschirm, Sofort-Neustart (R)
 
-Danach (Phase 2, noch nicht anfangen): Upgrade-Auswahl und Ausbaustufen, Stages 2–4, finale Grafik, Soundtrack, Menüs, Highscores, Balancing.
+Phase 2 (umgesetzt): Upgrade-Auswahl und Ausbaustufen, Stages 2–4, finale Grafik, Soundtrack, Menüs, Highscores, Balancing.
 
-## Offene Fragen (vorläufig entschieden, Bestätigung durch den Nutzer ausstehend)
+## Entschiedene Fragen (vom Nutzer bestätigt, 2026-11-28)
 
-Vorläufig: Game Over → Continue an Ort und Stelle (Punkte auf 0, kein Highscore-Eintrag) oder Neustart; ein Schwierigkeitsgrad; keine Signatur-Mechanik; Name „Ferrum Sanctum“.
-
-
-- Alle Leben weg: Neustart der Stage oder des Spiels, Continues?
-- Ein oder mehrere Schwierigkeitsgrade?
-- Eigene Signatur-Mechanik (z. B. aufladbarer Reliquien-Schuss oder andockbare Drohne)?
-- Name des Spiels und Lore
+- Alle Leben weg: Continue an Ort und Stelle (Punkte auf 0, Lauf nicht highscorefähig) oder Neustart.
+- Ein Schwierigkeitsgrad.
+- Keine eigene Signatur-Mechanik.
+- Name: „Ferrum Sanctum“.
