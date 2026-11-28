@@ -18,7 +18,7 @@ Grazing/Kill-Ketten-Multiplikator, Bomben mit Death-Bomb-Puffer, prozedurale Gra
 **Steuerung:** Pfeiltasten/WASD bewegen, Shift Fokus, J/Z/Y Feuer, K/X Bombe, Esc Pause, R Neustart (in Pause/Game Over), F3 Debug-Overlay.
 Tasten sind im Menü umbelegbar.
 
-**Debug:** `?stage=N&t=SEK` springt in Stage N (0-basiert) zur Sekunde SEK, `?stress` startet den Bullet-Stresstest
+**Debug:** `?stage=N&t=SEK` springt in Stage N (1–4) zur Sekunde SEK, `?stress` startet den Bullet-Stresstest
 (`+` / `-` ändert die Anzahl der Emitter). Balancing-Probe: `VITE_PROBE=<stage> npx vitest run src/sim/probe.test.ts --silent=false`.
 
 Deployment läuft per GitHub Action auf GitHub Pages (Repo-Einstellung *Pages → Source: GitHub Actions*).

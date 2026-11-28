@@ -137,7 +137,9 @@ export class Ui {
     this.nameCursor = rect(this.extras, COL.fire, 0, 0, 24, 2);
 
     const ui = this.renderer.ui;
-    ui.addChild(this.hud.c, this.page.c, this.logo, this.extras);
+    ui.addChild(this.hud.c, this.page.c, this.logo);
+    // Cards and the name cursor sit between the dim/frame layers and the labels, so card text stays readable.
+    this.page.c.addChildAt(this.extras, 2); // after dim + frame graphics
 
     this.input.onMenu = (m) => this.nav(m);
     window.addEventListener('keydown', (e) => this.onKey(e));
