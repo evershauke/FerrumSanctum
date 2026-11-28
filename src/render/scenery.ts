@@ -161,6 +161,116 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
       }
     },
   },
+  // Stage 1: orbital foundry wheel, slowly turning, furnace hub glowing.
+  foundry: {
+    w: 150, h: 150, speed: 22, alpha: 0.8, spin: 0.06, draw: (g) => {
+      const c = 75;
+      disc(g, c, c, 66, P.night);
+      disc(g, c, c, 58, P.void);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * TAU;
+        const x = c + Math.cos(a) * 62, y = c + Math.sin(a) * 62;
+        box(g, x - 4, y - 4, 8, 8, P.dusk);
+        box(g, x - 1, y - 1, 2, 2, k % 3 ? P.bronzeDark : P.ember, 0.7);
+      }
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * TAU + 0.26;
+        for (let d = 16; d < 58; d += 2) box(g, c + Math.cos(a) * d - 1, c + Math.sin(a) * d - 1, 3, 3, P.night);
+      }
+      disc(g, c, c, 18, P.dusk);
+      disc(g, c, c, 12, P.rustDark);
+      glow(g, c, c, 28, P.ember, 0.4);
+      disc(g, c, c, 6, P.fire, 0.55);
+      disc(g, c, c, 3, P.fireLight, 0.6);
+    },
+  },
+  // Stage 2: the bare keel of a dead ship, ribs curving out of the dark.
+  ribs: {
+    w: 280, h: 110, speed: 26, alpha: 0.75, spin: 0, draw: (g) => {
+      const r = rnd(23);
+      box(g, 0, 52, 280, 6, P.night);
+      box(g, 0, 53, 280, 1, P.smoke, 0.6);
+      g.lineCap = 'round';
+      for (let x = 14; x < 270; x += 18) {
+        const broken = r() < 0.3;
+        const lh = broken ? 14 + r() * 16 : 40 + r() * 6;
+        g.strokeStyle = P.night;
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(x, 54);
+        g.quadraticCurveTo(x + 16, 54 - lh * 0.6, x + 6, 54 - lh);
+        g.moveTo(x, 54);
+        g.quadraticCurveTo(x + 16, 54 + lh * 0.6, x + 6, 54 + lh * (broken ? 1.6 : 1));
+        g.stroke();
+        g.strokeStyle = P.boneDark;
+        g.globalAlpha = 0.35;
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(x - 1, 53);
+        g.quadraticCurveTo(x + 15, 53 - lh * 0.6, x + 5, 53 - lh);
+        g.stroke();
+        g.globalAlpha = 1;
+      }
+      for (let i = 0; i < 4; i++) {
+        const x = 30 + r() * 220;
+        glow(g, x, 55, 7, P.ember, 0.3);
+        box(g, x, 55, 1, 1, P.fire, 0.7);
+      }
+      // the broken-off skull prow
+      disc(g, 286, 55, 14, P.night);
+    },
+  },
+  // Stage 3: fortress gun battery on a rock spur, barrels raised.
+  battery: {
+    w: 170, h: 100, speed: 30, alpha: 0.85, spin: 0, draw: (g) => {
+      poly(g, [0, 100, 20, 64, 60, 52, 120, 56, 160, 70, 170, 100], P.night);
+      poly(g, [20, 64, 60, 52, 120, 56, 116, 60, 60, 57, 24, 67], P.dusk, 0.8);
+      for (let i = 0; i < 3; i++) {
+        const x = 40 + i * 38;
+        box(g, x, 34, 22, 20, P.night);
+        box(g, x, 34, 22, 2, P.smoke, 0.7);
+        poly(g, [x + 4, 36, x - 26, 12, x - 22, 8, x + 10, 32], P.night);
+        box(g, x + 8, 42, 2, 3, P.ember, 0.6);
+        glow(g, x + 9, 43, 6, P.ember, 0.25);
+      }
+      box(g, 86, 10, 8, 26, P.night);
+      poly(g, [84, 11, 90, 0, 96, 11], P.night);
+      box(g, 89, 16, 2, 3, P.bronzeLight, 0.55);
+    },
+  },
+  // Stage 4: organ pipes of the cathedral ship rising from below.
+  organ: {
+    w: 120, h: 150, speed: 40, alpha: 0.85, spin: 0, draw: (g) => {
+      const hs = [70, 96, 118, 140, 118, 96, 70, 52];
+      for (let i = 0; i < hs.length; i++) {
+        const x = 4 + i * 14, top = 150 - hs[i];
+        box(g, x, top, 11, hs[i], P.night);
+        box(g, x + 2, top, 2, hs[i], P.dusk, 0.8);
+        poly(g, [x, top, x + 5.5, top - 7, x + 11, top], P.night);
+        box(g, x + 3, top + 18, 5, 3, P.void);
+        box(g, x + 4, top + 19, 3, 1, P.bronzeDark, 0.7);
+      }
+      box(g, 0, 132, 120, 18, P.void);
+      box(g, 0, 132, 120, 2, P.dusk);
+    },
+  },
+  // Stage 4: huge rose window far behind, glowing faintly.
+  rosewin: {
+    w: 130, h: 130, speed: 10, alpha: 0.6, spin: 0, draw: (g) => {
+      const c = 65;
+      disc(g, c, c, 62, P.night);
+      glow(g, c, c, 60, P.bronze, 0.22);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * TAU;
+        disc(g, c + Math.cos(a) * 42, c + Math.sin(a) * 42, 10, P.dusk);
+        disc(g, c + Math.cos(a) * 42, c + Math.sin(a) * 42, 6, k % 2 ? P.greenDark : P.rustDark, 0.9);
+        disc(g, c + Math.cos(a + 0.26) * 24, c + Math.sin(a + 0.26) * 24, 5, P.dusk);
+      }
+      disc(g, c, c, 13, P.dusk);
+      disc(g, c, c, 8, P.bronzeDark, 0.9);
+      disc(g, c, c, 3, P.bronzeLight, 0.6);
+    },
+  },
 };
 
 interface Ambient {

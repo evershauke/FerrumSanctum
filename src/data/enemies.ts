@@ -31,6 +31,15 @@ const list: EnemyDef[] = [
     ],
   },
 
+  // Fire drones: one hit, home in on the player, never shoot (pure movement pressure).
+  { id: 'ember', hp: 1, radius: 4, sprite: 'ember', score: 60, popcorn: true, emitters: [] },
+  // Crucible hauler: crawls across, sweeps a pink wave and bursts into embers when it dies.
+  {
+    id: 'smelter', hp: 55, radius: 11, sprite: 'smelter', score: 1800, drops: 5,
+    split: { spawn: 'ember', n: 6, speed: 70 },
+    emitters: [{ pattern: 'wave', every: 0.3, delay: 0.6, count: 2, spread: 90, freq: 0.25, speed: 66, size: 1 }],
+  },
+
   // --- Stage 1 mid-boss: armed freighter ---
   {
     id: 'freighter', hp: 0, radius: 22, sprite: 'freighter', score: 30000, drops: 20, emitters: [],
@@ -95,6 +104,17 @@ const list: EnemyDef[] = [
   {
     id: 'lancer', hp: 14, radius: 8, sprite: 'lancer', score: 600, drops: 2,
     emitters: [{ pattern: 'stream', every: 2.4, delay: 0.8, burst: 5, burstGap: 0.08, speed: 135, size: 0, telegraph: 0.4 }],
+  },
+  // Drifting derelict: soaks shots, blocks space with slow violet half rings, sheds dead wraiths.
+  {
+    id: 'husk', hp: 45, radius: 12, sprite: 'husk', score: 1500, drops: 4,
+    split: { spawn: 'wraith', n: 4, speed: 60, arc: 120 },
+    emitters: [{ pattern: 'ring', every: 2.6, delay: 1.2, count: 12, arc: 180, gap: 3, rot: 15, speed: 40, size: 1 }],
+  },
+  // Boarding pod: dives in from an edge, snaps a short pink claw fan, leaves.
+  {
+    id: 'harpy', hp: 10, radius: 7, sprite: 'harpy', score: 450, drops: 1,
+    emitters: [{ pattern: 'fan', every: 1.6, delay: 0.5, aim: true, count: 3, spread: 24, speed: 105, size: 0, telegraph: 0.25 }],
   },
   {
     id: 'bulwark', hp: 100, radius: 13, sprite: 'bulwark', score: 3000, drops: 8,
@@ -168,6 +188,14 @@ const list: EnemyDef[] = [
   {
     id: 'turret', hp: 20, radius: 8, sprite: 'turret', score: 700, drops: 2,
     emitters: [{ pattern: 'aimed', every: 1.4, burst: 2, burstGap: 0.12, count: 3, spread: 20, speed: 100, size: 0 }],
+  },
+  // Big rock: breaks into three small ones that fan out to the left.
+  { id: 'boulder', hp: 26, radius: 12, sprite: 'boulder', score: 900, drops: 3, emitters: [],
+    split: { spawn: 'rock', n: 3, speed: 72, arc: 80 } },
+  // Mortar bunker on the rim: lobs big violet shells that slow down into drifting mines.
+  {
+    id: 'mortar', hp: 22, radius: 9, sprite: 'mortar', score: 800, drops: 2,
+    emitters: [{ pattern: 'fan', every: 2.3, delay: 0.8, aim: true, count: 3, spread: 40, speed: 120, acc: -90, size: 2, color: 2, telegraph: 0.4 }],
   },
   {
     id: 'sentinel', hp: 130, radius: 13, sprite: 'sentinel', score: 3500, drops: 9,
@@ -256,6 +284,16 @@ const list: EnemyDef[] = [
       { pattern: 'aimed', every: 1.8, delay: 0.9, burst: 3, burstGap: 0.1, speed: 115, size: 0, telegraph: 0.3 },
     ],
   },
+  // Hanging bell: every toll is a telegraphed double ring with one shared hole.
+  {
+    id: 'bell', hp: 70, radius: 11, sprite: 'bell', score: 2000, drops: 5,
+    emitters: [
+      { pattern: 'ring', every: 1.9, delay: 1, count: 20, gap: 4, rot: 11, speed: 52, size: 1, color: 1, telegraph: 0.45 },
+      { pattern: 'ring', every: 1.9, delay: 1.2, count: 20, gap: 4, rot: 11, speed: 40, size: 0, color: 1 },
+    ],
+  },
+  // Burning skull of a penitent: homes in fast and has to be shot down or dodged.
+  { id: 'penitent', hp: 4, radius: 6, sprite: 'penitent', score: 200, popcorn: true, emitters: [] },
   {
     id: 'templar', hp: 150, radius: 13, sprite: 'templar', score: 4000, drops: 10,
     emitters: [

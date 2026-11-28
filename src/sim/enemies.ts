@@ -1,4 +1,5 @@
 import { Ev } from '../core/events';
+import { ENEMIES } from '../data/enemies';
 import type { EmitterDef, EnemyDef, SpawnEvent } from './defs';
 import { initPath, updatePath } from './paths';
 import { BulletColor, bulletKind } from './bullets';
@@ -11,6 +12,9 @@ import type { World } from './world';
 
 const BOSS_SPAWN: SpawnEvent = { t: 0, spawn: '', path: 'boss', from: 'right', pos: 0.5 };
 const NO_EMITTERS: EmitterDef[] = [];
+const DEG = Math.PI / 180;
+/** One shared spawn event per splitting enemy type (created on first death, never per frame). */
+const SPLIT_SP = new Map<EnemyDef, SpawnEvent>();
 
 /** Pooled enemy (also bosses). Few and complex, so plain objects instead of SoA. */
 export class Enemy {
@@ -240,5 +244,28 @@ export function killEnemy(w: World, e: Enemy): void {
     }
   }
   for (let k = 0; k < (def.drops ?? 0); k++) w.spawnItem(e.x + w.rng.range(-8, 8), e.y + w.rng.range(-8, 8));
+  if (def.split) splitEnemy(w, e, def.split);
   deactivate(w, e);
+}
+
+/** Children burst out of the dead enemy on straight 'linear' paths (see EnemyDef.split). */
+function splitEnemy(w: World, e: Enemy, sl: NonNullable<EnemyDef['split']>): void {
+  let sp = SPLIT_SP.get(e.def);
+  if (!sp) {
+    sp = { t: 0, spawn: sl.spawn, path: 'linear', speed: sl.speed, emitters: NO_EMITTERS };
+    SPLIT_SP.set(e.def, sp);
+  }
+  const child = ENEMIES[sl.spawn];
+  const arc = sl.arc ?? 360;
+  const full = arc >= 360;
+  for (let k = 0; k < sl.n; k++) {
+    const c = spawnEnemy(w, child, sp, k);
+    if (!c) return;
+    const u = full ? k / sl.n : sl.n > 1 ? k / (sl.n - 1) - 0.5 : 0;
+    const a = ((sl.angle ?? 180) + u * arc) * DEG;
+    c.dirX = Math.cos(a);
+    c.dirY = Math.sin(a);
+    c.x = c.x0 = c.px = e.x + c.dirX * 3;
+    c.y = c.y0 = c.py = e.y + c.dirY * 3;
+  }
 }

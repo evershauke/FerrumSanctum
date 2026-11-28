@@ -16,7 +16,9 @@ export function compileStage(def: StageDef): Compiled[] {
   const out: Compiled[] = [];
   for (const ev of def.events) {
     if ('spawn' in ev) {
-      if (!ENEMIES[ev.spawn]) throw new Error(`Stage ${def.id}: unknown enemy '${ev.spawn}'`);
+      const ed = ENEMIES[ev.spawn];
+      if (!ed) throw new Error(`Stage ${def.id}: unknown enemy '${ev.spawn}'`);
+      if (ed.split && !ENEMIES[ed.split.spawn]) throw new Error(`Enemy ${ed.id}: unknown split enemy '${ed.split.spawn}'`);
       const n = ev.n ?? 1;
       for (let m = 0; m < n; m++) out.push({ tick: secToTicks(ev.t + m * (ev.every ?? 0.3)), ev, member: m });
     } else {

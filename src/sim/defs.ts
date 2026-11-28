@@ -81,6 +81,11 @@ export interface EnemyDef {
   emitters: EmitterDef[];
   /** Number of score items dropped on death. */
   drops?: number;
+  /**
+   * On death, `n` enemies of type `spawn` burst out of the wreck in straight lines at `speed` px/s, spread
+   * evenly over `arc` degrees around `angle` (defaults: all around; 180 = left). They never fire.
+   */
+  split?: { spawn: string; n: number; speed: number; arc?: number; angle?: number };
   boss?: { name: string; phases: PhaseDef[] };
 }
 

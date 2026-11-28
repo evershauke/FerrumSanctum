@@ -4,6 +4,8 @@ import { Rng } from '../core/rng';
 import { BulletStore, bulletKind, updateEnemyBullets } from './bullets';
 import { DT, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, W } from './tuning';
 import { World } from './world';
+import { killEnemy, spawnEnemy } from './enemies';
+import { ENEMIES } from '../data/enemies';
 import { STAGES } from '../data/stages';
 import { SCENERY_IDS } from '../data/scenery';
 
@@ -134,6 +136,23 @@ describe('Stages', () => {
   });
   it('only uses known scenery ids', () => {
     for (const st of STAGES) for (const ev of st.events) if ('scenery' in ev) expect(SCENERY_IDS).toContain(ev.scenery);
+  });
+});
+
+describe('Split on death', () => {
+  it('bursts children out of the wreck on straight paths', () => {
+    const w = new World(5);
+    w.startStage(2);
+    const parent = spawnEnemy(w, ENEMIES.boulder, { t: 0, spawn: 'boulder', path: 'linear', pos: 0.5, speed: 0 }, 0)!;
+    parent.x = 200;
+    parent.y = 100;
+    killEnemy(w, parent);
+    const kids = w.enemies.filter((e) => e.active && e.def.id === 'rock');
+    expect(kids.length).toBe(3);
+    for (const k of kids) expect(Math.hypot(k.x - 200, k.y - 100)).toBeLessThan(4);
+    for (let t = 0; t < 120; t++) w.step(fakeInput());
+    for (const k of kids) expect(k.x).toBeLessThan(200 - 30); // fanned out to the left
+    expect(new Set(kids.map((k) => Math.round(k.y))).size).toBe(3);
   });
 });
 

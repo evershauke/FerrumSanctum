@@ -565,6 +565,166 @@ export const ENEMY_ART: EnemyArt[] = [
       S.stamp2(ST.engine, 34, -12);
     },
   },
+  // --- Stage-specific additions ---
+  {
+    id: 'ember', R: 4, draw: (S) => {
+      S.map([
+        '......b..',
+        '..eee.bB.',
+        '.eFFFebZb',
+        'eFFwFfBBr',
+        'eFwwwfBZR',
+      ]);
+    },
+  },
+  {
+    id: 'smelter', R: 11, draw: (S) => {
+      S.map([
+        '...........kk.kk.......',
+        '..........k..k..k......',
+        '.........rrrrrrrrr.....',
+        '.......rrRRRRRRRRRrr...',
+        '.....rrRLLRRRRRRRRRRr..',
+        '....rRLbbbbbbbbbbbRRr..',
+        '...rRLbBBZZBBBBBBbRRrss',
+        '..rRLbBZBBBBBkBBBbRrsdd',
+        '.rRRbBnnnnBBkWkBBbRrsde',
+        '.rRbBnfeefnBBkBBBbRrsdf',
+        'rRRbBnFFFFnBBBBBBbRrsdF',
+        'rRRbBnFwwFnBkWkBBbRrsdF',
+      ]);
+    },
+  },
+  {
+    id: 'husk', R: 12, draw: (S) => {
+      S.map([
+        '.........kk..............',
+        '........kKKk....r........',
+        '.......kKWKk...rR..r.....',
+        '......kKWKKkrrrRRrrR.r...',
+        '.....kKWKKKkRRRRRRRRrR...',
+        '....kKWKKKkRRLLRRRRRRRk.k',
+        '...kKWKKKkRRLbbbbbbRRRkKk',
+        '..kKWKKKkRRLbBBBBBBbRRRkK',
+        '.kKWKKKkRRRbBgHgBgHgbRR.k',
+        'kKWKKKKkRRRbBgGgBgGgbRRr.',
+        'kWWnnKKkRRRbBBBBBBBBbRRee',
+        'kKWKKKKkRRRbBgHgBgGgbRRrF',
+        '.kKWKKKkRRRbBgGgBgggbRR.e',
+        '..kKWKKKkRRbBBBBBBBbbRRkK',
+        '...kKWKKKkRRbbbbbbbbRRRkk',
+        '....kKWKKKkRRRRRRRRRRr.k.',
+        '.....kKWKKKkRRrRRRRr.....',
+        '......kKWKKkrr.rRRr......',
+        '.......kKWKk....rr.......',
+        '........kKKk.............',
+        '.........kk..............',
+      ], false);
+    },
+  },
+  {
+    id: 'harpy', R: 7, draw: (S) => {
+      S.map([
+        '.k.............',
+        'kK.k...........',
+        '.kKKk...rrr....',
+        '...kKkrrRRRrr..',
+        '....kRRRLLRRRr.',
+        '.k..rRLbBBBRRrs',
+        'kKkkRLbBZZBbRrd',
+        '.kKKRRbBnHnbRre',
+      ]);
+    },
+  },
+  {
+    id: 'boulder', R: 12, draw: (S) => {
+      S.map([
+        '........ddddd..........',
+        '.....ddddsssdd.........',
+        '....dssssssssddd.......',
+        '...dssddssssssssdd.....',
+        '..dssdnndsssssssssdd...',
+        '..dsdnnndsssbBssssssd..',
+        '.dssdnndssssbZBsssssd..',
+        '.dsssddsssssssbBsssssd.',
+        'dssssssssnnssssssssssd.',
+        'dsssssssnnnnsssdddsssd.',
+        'dssbbsssnnnnssdnnndssd.',
+        'dsbZBsssssnnssdnnndsssd',
+        'dssbBBssssssssdsndsssd.',
+        '.dsssbssssssssssddssssd',
+        '.dssssssssdsssssssssssd',
+        '..dssssssdndsssssbBsssd',
+        '..dsssssssdsssssbZBssd.',
+        '...dddsssssssssssssd...',
+        '.....ddssssssssssd.....',
+        '.......dddsssdddd......',
+        '..........ddd..........',
+      ], false);
+    },
+  },
+  {
+    id: 'mortar', R: 9, draw: (S) => {
+      S.map([
+        '.......sssss.......',
+        '.....ssdddddss.....',
+        '....sdrrrrrrrds....',
+        '...sdrRRLLRRRrds...',
+        '..sdrRLRRRRRRRrds..',
+        '.sdrRRRbbbbbRRRrds.',
+        'kkkkkkkbBZZBbRRrds.',
+        'KWWWWWkbBFFBbRRrds.',
+        'knnnnnkbBFwBbRRrds.',
+        'knnnnnkbBFwBbLRrds.',
+      ]);
+    },
+  },
+  {
+    id: 'bell', R: 11, draw: (S) => {
+      S.map([
+        '.........kkk.........',
+        '........kK.Kk........',
+        '........kK.Kk........',
+        '.......bbbbbbb.......',
+        '......bBZZBBBBb......',
+        '.....bBZZBBBBBBb.....',
+        '.....bBZBBBBBBBb.....',
+        '....bBZBBBBBBBBBb....',
+        '....bBZBkWWWkBBBb....',
+        '....bBBBWnWnWBBBb....',
+        '....bBBBkWWWkBBBb....',
+        '...bBZBBBkWkBBBBBb...',
+        '...bBZBBBBBBBBBBBb...',
+        '..bBZBBBBBBBBBBBBBb..',
+        '..bBBBBBBBBBBBBBBBb..',
+        '.bZZZZZZZZZZZZZZZZZb.',
+        'bBBBBBBBBBBBBBBBBBBBb',
+        'bbbbbbbbbbbbbbbbbbbbb',
+        '.......nnnnnnn.......',
+        '.........kWk.........',
+        '..........K..........',
+      ], false);
+    },
+  },
+  {
+    id: 'penitent', R: 6, draw: (S) => {
+      S.map([
+        '.............',
+        '...kkkk...e..',
+        '..kWWWWk.ef..',
+        '.kWWWWWWkfe.e',
+        'kWWWWWWWkFfe.',
+        'kWnnWWWWkFFfe',
+        'knnnWWWWkFwFf',
+        'kWnnWWWWkFFfe',
+        '.kWWWnWWkFfe.',
+        '..kWWWWWkfe.e',
+        '..WkWkWkkef..',
+        '...k.k.k..e..',
+        '.............',
+      ], false);
+    },
+  },
   {
     id: 'generic', R: 10, draw: (S) => {
       S.ell(0, 0, 10, 8, P.smoke);
