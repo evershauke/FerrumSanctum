@@ -2,9 +2,17 @@ import { Ev } from '../core/events';
 import type { Enemy } from './enemies';
 import {
   BOMB_MULT_FACTOR, CLOSE_KILL_R, DT, EXTRA_LIFE_SCORES, FAR_KILL_R, GRAZE_SCORE, ITEM_SCORE, MULT_DECAY_PER_S,
-  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN,
+  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, RANK_GRAZES, RANK_MULT, RANKS,
 } from './tuning';
 import type { World } from './world';
+
+/** Stage rank S…D from the stage statistics. */
+export function stageRank(misses: number, bombs: number, maxMult: number, grazes: number): string {
+  let pts = (misses === 0 ? 2 : 0) + (bombs === 0 ? 1 : 0);
+  for (const m of RANK_MULT) if (maxMult >= m) pts++;
+  for (const g of RANK_GRAZES) if (grazes >= g) pts++;
+  return RANKS[Math.min(RANKS.length - 1, pts)];
+}
 
 /** One multiplier ×1..×8 (docs/architecture.md 1.2) plus run statistics for the results screen. */
 export class Scoring {
@@ -20,11 +28,13 @@ export class Scoring {
   stageMisses = 0;
   stageBombs = 0;
   stageGrazes = 0;
+  stageMaxMult = 1;
   stageStartScore = 0;
 
   private bump(d: number): void {
     this.mult = Math.min(MULT_MAX, this.mult + d);
     if (this.mult > this.maxMult) this.maxMult = this.mult;
+    if (this.mult > this.stageMaxMult) this.stageMaxMult = this.mult;
     this.idleTicks = 0;
   }
 

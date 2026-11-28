@@ -28,8 +28,14 @@ export const DEFAULT_KEYS: string[][] = [
 const SWAP: Record<string, string> = { KeyY: 'KeyZ', KeyZ: 'KeyY' };
 const PAD_DEAD = 0.4;
 
+/** What the simulation reads each tick (live input, replay or demo bot). */
+export interface InputState {
+  readonly held: Uint8Array;
+  readonly pressed: Uint8Array;
+}
+
 /** Game input as seen by the simulation: `held` = state this tick, `pressed` = went down since the last tick. */
-export class Input {
+export class Input implements InputState {
   readonly held = new Uint8Array(ACTION_COUNT);
   readonly pressed = new Uint8Array(ACTION_COUNT);
   /** Menu event sink (set by the UI). */

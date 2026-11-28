@@ -1,4 +1,4 @@
-import { Action, type Input } from '../core/input';
+import { Action, type InputState } from '../core/input';
 import { Ev } from '../core/events';
 import type { UpgradeId } from './defs';
 import {
@@ -67,7 +67,7 @@ export class Player {
     }
   }
 
-  update(w: World, input: Input): void {
+  update(w: World, input: InputState): void {
     this.px = this.x;
     this.py = this.y;
     if (this.invuln > 0) this.invuln--;

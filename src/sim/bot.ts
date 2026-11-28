@@ -1,0 +1,65 @@
+import { Action } from '../core/input';
+import { HIT_R } from './bullets';
+import { DT, PLAYER_FOCUS_SPEED } from './tuning';
+import type { World } from './world';
+
+const DX = [0, 1, -1, 0, 0, 1, 1, -1, -1];
+const DY = [0, 0, 0, 1, -1, 1, -1, 1, -1];
+
+/**
+ * Autopilot for the title-screen demo and the fairness probe: every `react` ticks it picks the
+ * direction with the most clearance in a short linear lookahead, at focus speed, always firing.
+ */
+export class Bot {
+  private dir = 0;
+  private t = 0;
+
+  constructor(private readonly react: number) {}
+
+  update(w: World, held: Uint8Array, pressed: Uint8Array): void {
+    const p = w.player;
+    const b = w.enemyBullets;
+    if (this.t++ % this.react === 0) {
+      let ty = 108;
+      let best = 1e9;
+      for (const e of w.enemies) if (e.active && e.onScreen >= 0 && e.x > p.x && e.x - p.x < best) { best = e.x - p.x; ty = e.y; }
+      let bestScore = -1e9;
+      let worst = 0;
+      for (let d = 0; d < 9; d++) {
+        const n = DX[d] && DY[d] ? Math.SQRT1_2 : 1;
+        let clear = 30;
+        for (let k = 2; k <= 24; k += 2) {
+          const qx = Math.min(376, Math.max(8, p.x + DX[d] * n * PLAYER_FOCUS_SPEED * DT * k));
+          const qy = Math.min(208, Math.max(8, p.y + DY[d] * n * PLAYER_FOCUS_SPEED * DT * k));
+          for (let i = 0; i < b.count; i++) {
+            const ex = b.x[i] + b.vx[i] * DT * k - qx;
+            const ey = b.y[i] + b.vy[i] * DT * k - qy;
+            const c = Math.sqrt(ex * ex + ey * ey) - HIT_R[b.kind[i]];
+            if (c < clear) clear = c;
+          }
+          for (const e of w.enemies) {
+            if (!e.active) continue;
+            const ex = e.x - qx;
+            const ey = e.y - qy;
+            const c = Math.sqrt(ex * ex + ey * ey) - e.def.radius;
+            if (c < clear) clear = c;
+          }
+        }
+        const sc = Math.min(clear, 12) * 10 - Math.abs(p.y + DY[d] * 10 - ty) * 0.5 - Math.abs(p.x + DX[d] * 10 - 70) * 0.3;
+        if (sc > bestScore) {
+          bestScore = sc;
+          this.dir = d;
+          worst = clear;
+        }
+      }
+      held[Action.Bomb] = worst < 1 && p.bombs > 0 && !p.dead ? 1 : 0;
+    } else held[Action.Bomb] = 0;
+    pressed[Action.Bomb] = held[Action.Bomb];
+    held[Action.Right] = +(DX[this.dir] > 0);
+    held[Action.Left] = +(DX[this.dir] < 0);
+    held[Action.Down] = +(DY[this.dir] > 0);
+    held[Action.Up] = +(DY[this.dir] < 0);
+    held[Action.Fire] = 1;
+    held[Action.Focus] = 1;
+  }
+}

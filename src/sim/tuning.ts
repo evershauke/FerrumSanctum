@@ -86,6 +86,15 @@ export const NO_BOMB_BONUS = 100_000;
 export const BOMB_LEFT_BONUS = 30_000;
 export const BOSS_PHASE_BONUS = 10_000;
 
+// Second loop (after a win): faster enemy bullets plus one aimed revenge bullet per kill
+export const LOOP_BULLET_SPEED = 1.15;
+export const REVENGE_SPEED = 70;
+
+// Stage rank: points for no miss (2), no bomb (1), stage max multiplier and grazes; S >= 5 … D < 2
+export const RANK_MULT = [5, 7];
+export const RANK_GRAZES = [50, 120];
+export const RANKS = ['D', 'D', 'C', 'B', 'A', 'S'];
+
 // Items: they fly to the player on their own
 export const ITEM_COLLECT_R = 10;
 export const ITEM_HOMING_ACC = 1100;

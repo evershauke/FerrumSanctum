@@ -1,10 +1,11 @@
 import { Ev } from '../core/events';
 import type { EmitterDef, EnemyDef, SpawnEvent } from './defs';
 import { initPath, updatePath } from './paths';
+import { BulletColor, bulletKind } from './bullets';
 import { firePattern } from './patterns';
 import {
   BIG_KILL_RADIUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
-  ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, TICK_HZ, W, secToTicks,
+  ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REVENGE_SPEED, TICK_HZ, W, secToTicks,
 } from './tuning';
 import type { World } from './world';
 
@@ -230,6 +231,13 @@ export function killEnemy(w: World, e: Enemy): void {
     if (!def.popcorn) w.cancelBullets(e.uid, true);
     w.events.push(Ev.EnemyKilled, e.x, e.y, def.radius);
     if (def.radius >= BIG_KILL_RADIUS) w.freezeTicks = Math.max(w.freezeTicks, HITSTOP_BIG);
+    if (w.loop > 1) {
+      // Second loop: every kill answers with one slow aimed bullet (speed already scaled by spawnEnemyBullet).
+      const dx = w.player.x - e.x;
+      const dy = w.player.y - e.y;
+      const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
+      w.spawnEnemyBullet(e.x, e.y, (dx / d) * REVENGE_SPEED, (dy / d) * REVENGE_SPEED, bulletKind(1, BulletColor.Violet));
+    }
   }
   for (let k = 0; k < (def.drops ?? 0); k++) w.spawnItem(e.x + w.rng.range(-8, 8), e.y + w.rng.range(-8, 8));
   deactivate(w, e);

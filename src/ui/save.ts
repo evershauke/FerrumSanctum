@@ -1,4 +1,5 @@
 import { DEFAULT_KEYS } from '../core/input';
+import { isReplay, type Replay } from '../sim/replay';
 
 const P = 'fs1.';
 
@@ -8,6 +9,7 @@ export interface Settings {
   sfx: number;
   shake: boolean;
   reduceFlash: boolean;
+  dimBg: boolean;
   keys: string[][];
 }
 
@@ -17,12 +19,16 @@ export interface ScoreEntry {
   /** Stage reached (1-based). */
   stage: number;
   win: boolean;
+  /** Loop reached (2 = second loop); missing in old saves. */
+  loop?: number;
 }
 
 export interface Bests {
   maxMult: number;
   grazes: number;
   name: string;
+  /** Best stage rank per stage ('' = none yet). */
+  ranks: string[];
 }
 
 function load<T extends object>(key: string, def: T): T {
@@ -60,18 +66,36 @@ function cleanKeys(k: unknown): string[][] {
 const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
 export const settings: Settings = (() => {
-  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, keys: [] });
+  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, keys: [] });
   return {
     master: clamp01(s.master, 0.8),
     music: clamp01(s.music, 0.7),
     sfx: clamp01(s.sfx, 0.9),
     shake: s.shake !== false,
     reduceFlash: s.reduceFlash === true,
+    dimBg: s.dimBg === true,
     keys: cleanKeys(s.keys),
   };
 })();
 
-export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA' });
+export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA', ranks: [] });
+if (!Array.isArray(bests.ranks)) bests.ranks = [];
+
+const RANK_ORDER = 'DCBAS';
+/** Keeps the better of two ranks ('' counts as none). */
+export const betterRank = (a: string, b: string): string => (RANK_ORDER.indexOf(b) > RANK_ORDER.indexOf(a) ? b : a);
+
+/** Best full run (input recording), shown in the highscore list and as title demo. */
+export let bestReplay: Replay | null = (() => {
+  const r: unknown = load<{ r: unknown }>('replay', { r: null }).r;
+  return isReplay(r) ? r : null;
+})();
+
+export function offerReplay(r: Replay): void {
+  if (bestReplay && bestReplay.score >= r.score) return;
+  bestReplay = r;
+  store('replay', { r });
+}
 
 export let scores: ScoreEntry[] = (() => {
   const s = load<{ list: ScoreEntry[] }>('scores', { list: [] }).list;

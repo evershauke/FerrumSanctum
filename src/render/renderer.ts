@@ -123,6 +123,9 @@ export class Renderer {
     window.addEventListener('resize', () => this.fit());
   }
 
+  /** Accessibility: darker background and set pieces so bullets stand out more. */
+  dimBg = false;
+
   get options(): { shake: boolean; reduceFlash: boolean } {
     return this.fx.options;
   }
@@ -156,6 +159,7 @@ export class Renderer {
     }
     this.parallax.update(w?.bg || 'forge', dt);
     this.scenery.update(w, w?.bg || 'forge', dt);
+    this.parallax.container.alpha = this.scenery.container.alpha = this.dimBg ? 0.45 : 1;
     this.fx.update(dt, w);
 
     if (w) {

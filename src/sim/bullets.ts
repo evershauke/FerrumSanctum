@@ -6,7 +6,7 @@ export const BULLET_SIZES = [2, 3, 5]; // visible radius in px
 export const BULLET_KIND_COUNT = BULLET_SIZES.length * 3;
 export const bulletKind = (size: number, color: number): number => size * 3 + color;
 
-const HIT_R = new Float32Array(BULLET_KIND_COUNT);
+export const HIT_R = new Float32Array(BULLET_KIND_COUNT);
 for (let k = 0; k < BULLET_KIND_COUNT; k++) HIT_R[k] = BULLET_SIZES[(k / 3) | 0] * BULLET_HIT_FACTOR;
 
 export const FLAG_GRAZED = 1;

@@ -1,4 +1,4 @@
-import type { Input } from '../core/input';
+import type { InputState } from '../core/input';
 import { Ev, EventQueue } from '../core/events';
 import { Rng } from '../core/rng';
 import { STAGES } from '../data/stages';
@@ -7,14 +7,14 @@ import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets
 import type { UpgradeId } from './defs';
 import { damageEnemy, Enemy, updateEnemies } from './enemies';
 import { Player } from './player';
-import { Scoring } from './scoring';
+import { Scoring, stageRank } from './scoring';
 import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import {
   BOMB_DPS, BOMB_LEFT_BONUS, BOMBS_PER_LIFE, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
   ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, STAGE_CLEAR_DELAY_TICKS, W,
-  DEATHBOMB_TICKS,
+  DEATHBOMB_TICKS, LOOP_BULLET_SPEED,
 } from './tuning';
 
 export type WorldState = 'play' | 'clear' | 'gameover';
@@ -24,6 +24,8 @@ export interface StageResult {
   stageScore: number;
   grazes: number;
   maxMult: number;
+  stageMaxMult: number;
+  rank: string;
   noMissBonus: number;
   noBombBonus: number;
   bombBonus: number;
@@ -49,6 +51,8 @@ export class World {
   result: StageResult | null = null;
   /** Number of continues used (a continued run does not count for highscores). */
   continues = 0;
+  /** 1 = first run through all stages, 2 = harder second loop after a win. */
+  loop = 1;
   /** Presentation hints set by the stage timeline. */
   bg = '';
   music = '';
@@ -94,6 +98,7 @@ export class World {
     this.bannerWarning = false;
     const s = this.scoring;
     s.stageMisses = s.stageBombs = s.stageGrazes = 0;
+    s.stageMaxMult = s.mult;
     s.stageStartScore = s.score;
     this.player.bombs = this.player.maxBombs;
     this.player.shield = this.player.shieldMax;
@@ -114,6 +119,13 @@ export class World {
   chooseUpgrade(id: UpgradeId): void {
     this.player.applyUpgrade(id);
     this.events.push(Ev.Upgrade, this.player.x, this.player.y, UPGRADES.findIndex((u) => u.id === id));
+  }
+
+  /** Second loop: back to stage 1 with everything kept, enemies shoot faster and leave revenge bullets. */
+  startLoop(): void {
+    this.loop++;
+    this.startStage(0);
+    this.banner = 'DURCHLAUF ' + this.loop;
   }
 
   /** Arcade continue: revive in place, score back to zero. */
@@ -137,7 +149,8 @@ export class World {
     const dx = x - this.player.x;
     const dy = y - this.player.y;
     if (dx * dx + dy * dy < NO_SPAWN_R * NO_SPAWN_R) return -1;
-    return this.enemyBullets.spawn(x, y, vx, vy, kind, owner);
+    const k = this.loop > 1 ? LOOP_BULLET_SPEED : 1;
+    return this.enemyBullets.spawn(x, y, vx * k, vy * k, kind, owner);
   }
 
   spawnItem(x: number, y: number, value = 1): void {
@@ -199,7 +212,7 @@ export class World {
     p.invuln = RESPAWN_TICKS + INVULN_TICKS;
   }
 
-  step(input: Input): void {
+  step(input: InputState): void {
     if (this.freezeTicks > 0) {
       this.freezeTicks--;
       return;
@@ -329,6 +342,8 @@ export class World {
       stageScore: s.score - s.stageStartScore,
       grazes: s.stageGrazes,
       maxMult: s.maxMult,
+      stageMaxMult: s.stageMaxMult,
+      rank: stageRank(s.stageMisses, s.stageBombs, s.stageMaxMult, s.stageGrazes),
       noMissBonus: s.stageMisses === 0 ? NO_MISS_BONUS * lvl : 0,
       noBombBonus: s.stageBombs === 0 ? NO_BOMB_BONUS * lvl : 0,
       bombBonus: this.player.bombs * BOMB_LEFT_BONUS * lvl,

@@ -106,7 +106,7 @@ Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff 
 
 ## Stand
 
-Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Die früher offenen Fragen sind entschieden (siehe unten), finale Grafik/Soundtrack sind prozedurale Platzhalter.
+Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores, prozedurale Grafik/Audio). Dazu: Hintergrund-Set-Pieces, Replays des besten Laufs (Eingaben pro Tick, `sim/replay.ts`), Titel-Demo (Replay oder Autopilot `sim/bot.ts`), Stage-Rang S–D, 2. Durchlauf nach sauberem Sieg (schnellere Kugeln, Rache-Schüsse), Option „Hintergrund gedimmt“. Die früher offenen Fragen sind entschieden (siehe unten), finale Grafik/Soundtrack sind prozedurale Platzhalter.
 
 ## Ursprünglicher Auftrag: Phase 1 – Grundversion
 

@@ -7,11 +7,14 @@ import { STAGES } from '../data/stages';
 import { UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
 import type { UpgradeId } from '../sim/defs';
+import { Bot } from '../sim/bot';
+import { Recorder, ReplayPlayer, type Replay } from '../sim/replay';
 import { MAX_STRESS_LEVEL } from '../sim/stress';
+import { TICK_HZ } from '../sim/tuning';
 import { World } from '../sim/world';
 import { COL, ICON, Label, rect } from './font';
 import { fmt, Hud } from './hud';
-import { addScore, bests, qualifies, saveBests, saveSettings, scores, settings } from './save';
+import { addScore, bestReplay, bests, betterRank, offerReplay, qualifies, saveBests, saveSettings, scores, settings } from './save';
 import { Page } from './screens';
 
 type Scene =
@@ -30,6 +33,8 @@ interface RunCfg {
   startS: number;
   practice: boolean;
   stress: boolean;
+  /** play = live input; replay = recorded run; demo = title-screen autopilot. */
+  mode?: 'play' | 'replay' | 'demo';
 }
 
 interface Row {
@@ -42,7 +47,10 @@ const MAIN_ITEMS = ['SPIEL STARTEN', 'ÜBUNGSMODUS', 'HIGHSCORES', 'EINSTELLUNGE
 const ACTION_NAMES = ['HOCH', 'RUNTER', 'LINKS', 'RECHTS', 'FEUER', 'FOKUS', 'BOMBE'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 420;
-const SETTING_ROWS = 7;
+const SETTING_ROWS = 8;
+const DEMO_IDLE_MS = 20_000;
+const DEMO_MS = 50_000;
+const MAX_REC_TICKS = TICK_HZ * 60 * 60;
 const CARD_W = 116;
 const CARD_H = 124;
 const CARD_Y = 58;
@@ -117,6 +125,17 @@ export class Ui {
   private nameIdx = [0, 0, 0];
   private nameCur = 0;
   private unlocked = false;
+  // Replays / demo
+  private readonly rec = new Recorder(MAX_REC_TICKS);
+  private recording = false;
+  private seed = 1;
+  private replayer: ReplayPlayer | null = null;
+  private bot: Bot | null = null;
+  private readonly feed = { held: new Uint8Array(ACTION_COUNT), pressed: new Uint8Array(ACTION_COUNT) };
+  private idleT = 0;
+  private demoT = 0;
+  private demoCount = 0;
+  private replayFrom: Scene = 'title';
 
   constructor(d: UiDeps) {
     this.renderer = d.renderer;
@@ -152,6 +171,7 @@ export class Ui {
     window.addEventListener('pointerdown', () => {
       unlock();
       if (this.scene === 'title') this.pressStart();
+      else if (this.scene === 'game' && this.watching) this.endWatch();
     });
     window.addEventListener('keydown', unlock);
     this.applySettings();
@@ -170,10 +190,26 @@ export class Ui {
 
   /** Simulation tick (120 Hz) – only while playing. */
   tick(): void {
-    if (this.scene !== 'game' || !this.world) return;
-    this.input.poll();
-    this.input.latchTick();
-    this.world.step(this.input);
+    const w = this.world;
+    if (this.scene !== 'game' || !w) return;
+    const f = this.feed;
+    if (this.replayer) {
+      if (this.replayer.done) return;
+      this.replayer.next(w, f.held, f.pressed);
+      w.step(f);
+    } else if (this.bot) {
+      this.bot.update(w, f.held, f.pressed);
+      w.step(f);
+    } else {
+      this.input.poll();
+      this.input.latchTick();
+      if (this.recording) this.rec.push(this.input.held, this.input.pressed);
+      w.step(this.input);
+    }
+  }
+
+  private get watching(): boolean {
+    return this.replayer !== null || this.bot !== null;
   }
 
   /** One display frame, in the order docs/contracts.md demands. */
@@ -184,7 +220,8 @@ export class Ui {
     const w = this.world;
     const run = this.inRun && w !== null;
     if (run) this.renderer.consume(w.events);
-    this.audio.handle(run ? w.events : this.noEvents, run && this.scene === 'game' ? w : null);
+    const loud = run && !(this.watching && this.replayFrom === 'title');
+    this.audio.handle(loud ? w.events : this.noEvents, loud && this.scene === 'game' ? w : null);
     this.update(dt);
     if (run) w.events.clear();
     this.renderer.draw(run ? w : null, alpha, !run || this.scene === 'game' ? dt : 0);
@@ -193,7 +230,8 @@ export class Ui {
   /** Esc/blur: never lose a life because the tab lost focus. */
   autoPause(): void {
     this.input.clear();
-    if (this.scene === 'game') this.go('pause');
+    if (this.scene === 'game' && this.watching) this.endWatch();
+    else if (this.scene === 'game') this.go('pause');
   }
 
   private update(dt: number): void {
@@ -202,7 +240,8 @@ export class Ui {
     this.hud.c.visible = showHud;
     if (showHud) this.hud.update(w, dt, scores.length ? scores[0].score : 0);
 
-    if (this.scene === 'game' && w) {
+    if (this.scene === 'game' && w && this.watching) this.updateWatch(dt, w);
+    else if (this.scene === 'game' && w) {
       if (w.state === 'gameover' || w.state === 'clear') {
         this.endT += dt;
         if (this.endT > (w.state === 'gameover' ? 1500 : 1800)) {
@@ -220,6 +259,8 @@ export class Ui {
     switch (this.scene) {
       case 'title':
         this.page.t(0, 'DRÜCKE START', 192, 148, 2, ((t / 450) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+        this.idleT += dt;
+        if (this.idleT > DEMO_IDLE_MS) this.startDemo();
         break;
       case 'results': this.updateResults(dt); break;
       case 'name':
@@ -234,9 +275,16 @@ export class Ui {
 
   // ---------------------------------------------------------------- run control
 
-  private startRun(cfg: RunCfg): void {
+  private startRun(cfg: RunCfg, seed = ((Date.now() ^ (performance.now() * 1000)) >>> 0) || 1): void {
     this.runCfg = cfg;
-    const w = new World(((Date.now() ^ (performance.now() * 1000)) >>> 0) || 1);
+    this.seed = seed;
+    const mode = cfg.mode ?? 'play';
+    this.replayer = null;
+    this.bot = mode === 'demo' ? new Bot(6) : null;
+    this.recording = mode === 'play' && !cfg.practice && !cfg.stress;
+    this.rec.reset();
+    this.demoT = 0;
+    const w = new World(seed);
     this.world = w;
     this.inRun = true;
     this.pendingEntry = false;
@@ -245,11 +293,59 @@ export class Ui {
     this.hud.reset();
     if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
     else w.startStage(cfg.stage, cfg.startS);
-    this.audio.playMusic(w.music || 'none');
+    if (mode === 'play') this.audio.playMusic(w.music || 'none');
     this.go('game');
   }
 
+  // ---------------------------------------------------------------- replays / demo
+
+  private startReplay(r: Replay, from: Scene): void {
+    this.replayFrom = from;
+    this.startRun({ stage: 0, startS: 0, practice: true, stress: false, mode: 'replay' }, r.seed);
+    this.replayer = new ReplayPlayer(r);
+    if (from !== 'title') this.audio.playMusic(this.world?.music || 'none');
+  }
+
+  /** Title idle: alternate between the best recorded run and the autopilot on a varying stage. */
+  private startDemo(): void {
+    this.idleT = 0;
+    const r = bestReplay;
+    if (r && this.demoCount++ % 2 === 0) {
+      this.startReplay(r, 'title');
+      return;
+    }
+    this.replayFrom = 'title';
+    this.startRun({ stage: this.demoCount % STAGES.length, startS: 0, practice: true, stress: false, mode: 'demo' });
+  }
+
+  private updateWatch(dt: number, w: World): void {
+    this.demoT += dt;
+    const demo = this.replayFrom === 'title';
+    const label = demo ? 'DEMO · DRÜCKE START' : 'WIEDERHOLUNG · ESC: ENDE';
+    this.page.t(0, label, 192, 196, 1, ((this.time / 500) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+    const over = w.state === 'gameover' || (this.bot !== null && w.state === 'clear') || (this.replayer?.done ?? false);
+    if (over) this.endT += dt;
+    if (this.endT > 2000 || (demo && this.demoT > DEMO_MS)) this.endWatch();
+  }
+
+  private endWatch(): void {
+    const to = this.replayFrom;
+    this.replayer = null;
+    this.bot = null;
+    this.inRun = false;
+    this.world = null;
+    this.audio.playMusic('title');
+    this.go(to);
+  }
+
+  /** Keeps the run as best replay if it is a full, uncontinued run. */
+  private saveReplay(): void {
+    const w = this.world;
+    if (this.recording && w && w.continues === 0 && this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score));
+  }
+
   private restart(): void {
+    if (this.watching) return;
     this.autoCommit();
     this.startRun(this.runCfg);
   }
@@ -265,6 +361,12 @@ export class Ui {
   private recordBests(): void {
     const w = this.world;
     if (!w || this.runCfg.practice) return;
+    const r = w.result;
+    if (r && w.state === 'clear') {
+      const k = r.stage + (w.loop - 1) * STAGES.length;
+      bests.ranks[k] = betterRank(bests.ranks[k] ?? '', r.rank);
+      saveBests();
+    }
     const s = w.scoring;
     if (s.maxMult > bests.maxMult || s.grazes > bests.grazes) {
       bests.maxMult = Math.max(bests.maxMult, s.maxMult);
@@ -284,7 +386,7 @@ export class Ui {
     this.pendingEntry = false;
     bests.name = name;
     saveBests();
-    this.hiRow = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag });
+    this.hiRow = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop });
   }
 
   private winFlag = false;
@@ -300,6 +402,7 @@ export class Ui {
 
   private go(s: Scene, sel = 0): void {
     this.scene = s;
+    this.idleT = 0;
     this.sel = sel;
     this.col = 0;
     this.rebinding = false;
@@ -376,6 +479,8 @@ export class Ui {
         this.menu(items, 84, 20, 1);
         p.t(10, 'LINKS / RECHTS ÄNDERT DIE AUSWAHL', 192, 150, 1, COL.boneDark, 'center');
         p.t(11, 'ÜBUNGSLÄUFE ZÄHLEN NICHT FÜR HIGHSCORES', 192, 164, 1, COL.rustLight, 'center');
+        const rk = bests.ranks[this.pStage];
+        p.t(12, 'BESTER RANG: ' + (rk || '-'), 192, 66, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
         break;
       }
       case 'scores': {
@@ -384,11 +489,13 @@ export class Ui {
         if (!scores.length) p.t(1, 'NOCH KEINE EINTRÄGE', 192, 100, 1, COL.boneDark, 'center');
         for (let i = 0; i < scores.length; i++) {
           const e = scores[i];
-          const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + '  ' + fmt(e.score).padStart(11) + '  ' + (e.win ? 'SIEG' : 'ST ' + e.stage);
+          const lp = (e.loop ?? 1) > 1;
+          const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + '  ' + fmt(e.score).padStart(11) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
           p.t(1 + i, line, 70, 44 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
         }
         p.t(20, 'BESTER MULTIPLIKATOR  ×' + bests.maxMult.toFixed(1), 70, 184, 1, COL.boneDark);
         p.t(21, 'MEISTE GRAZES         ' + fmt(bests.grazes), 70, 195, 1, COL.boneDark);
+        if (bestReplay) p.t(22, 'ENTER: BESTEN LAUF ANSEHEN', 192, 172, 1, COL.bronzeLight, 'center');
         break;
       }
       case 'settings': {
@@ -404,11 +511,12 @@ export class Ui {
           'EFFEKTE'.padEnd(18) + vol(settings.sfx),
           'SCREEN SHAKE'.padEnd(18) + (settings.shake ? 'AN' : 'AUS'),
           'BLITZE REDUZIEREN'.padEnd(18) + (settings.reduceFlash ? 'AN' : 'AUS'),
+          'HINTERGRUND'.padEnd(18) + (settings.dimBg ? 'GEDIMMT' : 'NORMAL'),
           'STEUERUNG...',
           'ZURÜCK',
         ];
-        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 62 + i * 14, 1, i === this.sel ? COL.boneLight : COL.boneDark);
-        p.t(10, 'LINKS / RECHTS: ÄNDERN', 192, 176, 1, COL.smoke, 'center');
+        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 58 + i * 14, 1, i === this.sel ? COL.boneLight : COL.boneDark);
+        p.t(10, 'LINKS / RECHTS: ÄNDERN', 192, 178, 1, COL.smoke, 'center');
         break;
       }
       case 'controls': {
@@ -452,7 +560,7 @@ export class Ui {
       case 'victory': {
         p.dim.alpha = 0.7;
         p.frame(64, 12, 256, 192, COL.void, 0.9);
-        p.t(0, 'SIEG', 192, 22, 4, COL.fireLight, 'center');
+        p.t(0, w && w.loop > 1 ? 'SIEG ' + ICON.dot + ' ' + w.loop : 'SIEG', 192, 22, 4, COL.fireLight, 'center');
         const s = w?.scoring;
         p.t(10, 'GESAMTPUNKTE', 100, 66, 1, COL.bone);
         p.t(11, fmt(s?.score ?? 0), 284, 66, 1, COL.boneLight, 'right');
@@ -463,7 +571,8 @@ export class Ui {
         if (w && w.continues > 0) p.t(16, 'CREDITS GENUTZT: ' + w.continues + ' · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
         else if (this.runCfg.practice) p.t(16, 'ÜBUNGSLAUF · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
         else if (this.pendingEntry) p.t(16, 'NEUER HIGHSCORE!', 192, 108, 1, COL.fireLight, 'center');
-        this.endMenu(['name', 'restart', 'title'], 134);
+        this.endMenu(['name', 'loop', 'restart', 'title'], 124);
+        if (this.ids.includes('loop')) p.t(17, 'SCHNELLER · RACHE-SCHÜSSE', 192, 190, 1, COL.smoke, 'center');
         break;
       }
       case 'name': {
@@ -485,15 +594,22 @@ export class Ui {
     }
   }
 
+  /** The second loop is a reward for a clean (uncontinued, non-practice) first win. */
+  private canLoop(): boolean {
+    const w = this.world;
+    return !!w && w.loop === 1 && w.continues === 0 && !this.runCfg.practice;
+  }
+
   private endMenu(want: string[], y0: number): void {
     this.ids.length = 0;
     const txt: string[] = [];
     for (const id of want) {
       if (id === 'cont' && this.scene !== 'gameover') continue;
       if (id === 'name' && !this.pendingEntry) continue;
+      if (id === 'loop' && !this.canLoop()) continue;
       this.ids.push(id);
       txt.push(
-        id === 'cont' ? 'FORTSETZEN (C)' : id === 'restart' ? 'NEUSTART (R)' : id === 'name' ? 'NAMEN EINTRAGEN' : 'ZUM TITEL',
+        id === 'cont' ? 'FORTSETZEN (C)' : id === 'restart' ? 'NEUSTART (R)' : id === 'name' ? 'NAMEN EINTRAGEN' : id === 'loop' ? '2. DURCHLAUF' : 'ZUM TITEL',
       );
     }
     this.sel = Math.min(this.sel, this.ids.length - 1);
@@ -538,13 +654,26 @@ export class Ui {
         this.audio.ui('move');
       }
       const k = Math.min(1, (this.resT - t0) / 500);
-      const y = 54 + i * 17 + (i === this.rows.length - 1 ? 8 : 0);
+      const y = 52 + i * 15 + (i === this.rows.length - 1 ? 8 : 0);
       const big = i === this.rows.length - 1;
       const txt = row.kind === 'x' ? '×' + (row.target * k).toFixed(1) : row.kind === 'b' ? (row.target === 0 ? '-' : '+' + fmt(row.target * k)) : fmt(row.target * k);
       p.t(10 + i * 2, row.label, 72, y, 1, big ? COL.bronzeLight : COL.bone);
       p.t(11 + i * 2, txt, 312, y - (big ? 4 : 0), big ? 2 : 1, row.kind === 'b' && row.target === 0 ? COL.smoke : big ? COL.fireLight : COL.boneLight, 'right');
     }
-    if (this.resultsDone()) p.t(40, 'ENTER: WEITER', 192, 190, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+    // Rank stamp: slams in after the last row.
+    const r = this.world?.result;
+    const tr = this.resT - (this.rows.length * ROW_MS + 250);
+    if (r && tr >= 0) {
+      if (this.rowSnd <= this.rows.length) {
+        this.rowSnd = this.rows.length + 1;
+        this.audio.ui('select');
+      }
+      const k = Math.min(1, tr / 160);
+      const col = r.rank === 'S' ? COL.fireLight : r.rank === 'A' ? COL.bronzeLight : r.rank === 'B' ? COL.bone : r.rank === 'C' ? COL.boneDark : COL.smoke;
+      p.t(41, 'RANG', 172, 179, 1, COL.boneDark, 'right');
+      p.t(42, r.rank, 190, 172 - (1 - k) * 12, 3 + (1 - k) * 3, col, 'center');
+    }
+    if (this.resultsDone()) p.t(40, 'ENTER: WEITER', 192, 198, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
   }
 
   private resultsDone(): boolean {
@@ -561,13 +690,14 @@ export class Ui {
         this.go('upgrade');
         return;
       }
-      this.nextStage();
+      this.nextStage('');
     } else this.enterVictory();
   }
 
-  private nextStage(): void {
+  private nextStage(up: UpgradeId | ''): void {
     const w = this.world;
     if (!w) return;
+    if (this.recording) this.rec.mark('next', up);
     w.startStage(w.stageIndex + 1);
     this.audio.playMusic(w.music || 'none');
     this.go('game');
@@ -613,7 +743,8 @@ export class Ui {
       this.pendingEntry = w.continues === 0 && !this.runCfg.practice && qualifies(w.scoring.score);
     }
     this.recordBests();
-    this.audio.playMusic('results');
+    this.saveReplay();
+    this.audio.playMusic('victory');
     this.go('victory');
   }
 
@@ -623,6 +754,7 @@ export class Ui {
     this.winFlag = false;
     this.pendingEntry = w.continues === 0 && !this.runCfg.practice && !this.runCfg.stress && qualifies(w.scoring.score);
     this.recordBests();
+    this.saveReplay();
     this.audio.playMusic('gameover');
     this.go('gameover');
   }
@@ -634,6 +766,13 @@ export class Ui {
     const s = this.scene;
     if (s === 'title') {
       if (!e.repeat && !/^(Shift|Control|Alt|Meta)|^F\d/.test(e.code)) this.pressStart();
+      return;
+    }
+    if (s === 'game' && this.watching) {
+      if (!e.repeat && !/^F\d/.test(e.code)) {
+        e.preventDefault();
+        this.endWatch();
+      }
       return;
     }
     if (s === 'name' && !e.repeat) {
@@ -702,7 +841,9 @@ export class Ui {
         if (ok) this.pressStart();
         break;
       case 'game':
-        if (m === Menu.Pause) this.go('pause');
+        if (this.watching) {
+          if (ok || isBack) this.endWatch();
+        } else if (m === Menu.Pause) this.go('pause');
         break;
       case 'menu':
         if (this.move(m, MAIN_ITEMS.length)) break;
@@ -744,7 +885,10 @@ export class Ui {
         break;
       }
       case 'scores':
-        if (isBack || ok) this.back('menu');
+        if (ok && bestReplay) {
+          a.ui('select');
+          this.startReplay(bestReplay, 'scores');
+        } else if (isBack || ok) this.back('menu');
         break;
       case 'settings': this.navSettings(m, isBack, ok); break;
       case 'controls': this.navControls(m, isBack, ok); break;
@@ -779,7 +923,7 @@ export class Ui {
         } else if (ok && this.world) {
           a.ui('select');
           this.world.chooseUpgrade(this.offer[this.sel]);
-          this.nextStage();
+          this.nextStage(this.offer[this.sel]);
         }
         break;
       }
@@ -802,8 +946,17 @@ export class Ui {
     this.audio.ui('select');
     if (id === 'cont' && w && w.state === 'gameover') {
       w.continueRun();
+      this.recording = false;
       this.pendingEntry = false;
       this.endT = 0;
+      this.audio.playMusic(w.music || 'none');
+      this.go('game');
+    } else if (id === 'loop' && w && this.canLoop()) {
+      // The score keeps running; the highscore entry is offered when the second loop ends.
+      this.pendingEntry = false;
+      this.winFlag = false;
+      if (this.recording) this.rec.mark('loop');
+      w.startLoop();
       this.audio.playMusic(w.music || 'none');
       this.go('game');
     } else if (id === 'restart') this.restart();
@@ -852,6 +1005,7 @@ export class Ui {
     this.audio.applyVolumes();
     this.renderer.options.shake = settings.shake;
     this.renderer.options.reduceFlash = settings.reduceFlash;
+    this.renderer.dimBg = settings.dimBg;
     saveSettings();
   }
 
@@ -859,11 +1013,11 @@ export class Ui {
     if (this.move(m, SETTING_ROWS)) return;
     const lr = m === Menu.Left ? -1 : m === Menu.Right ? 1 : 0;
     const s = settings;
-    if (isBack || (ok && this.sel === 6)) {
+    if (isBack || (ok && this.sel === 7)) {
       this.back(this.settingsFrom);
       return;
     }
-    if (ok && this.sel === 5) {
+    if (ok && this.sel === 6) {
       this.audio.ui('select');
       this.go('controls');
       return;
@@ -873,6 +1027,7 @@ export class Ui {
       s[key] = Math.max(0, Math.min(1, Math.round((s[key] + lr * 0.1) * 10) / 10));
     } else if (this.sel === 3 && (lr || ok)) s.shake = !s.shake;
     else if (this.sel === 4 && (lr || ok)) s.reduceFlash = !s.reduceFlash;
+    else if (this.sel === 5 && (lr || ok)) s.dimBg = !s.dimBg;
     else return;
     this.applySettings();
     this.audio.ui('move');
@@ -883,7 +1038,7 @@ export class Ui {
     if (this.move(m, ACTION_COUNT + 2)) return;
     if (isBack || (ok && this.sel === ACTION_COUNT + 1)) {
       this.back('settings');
-      this.sel = 5;
+      this.sel = 6;
       this.render();
       return;
     }
