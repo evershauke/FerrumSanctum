@@ -110,7 +110,7 @@ Phase 1 und Phase 2 sind umgesetzt (alle 4 Stages, Upgrades, Menüs, Highscores,
 
 ## Bewertung des Stands
 
-Jede Bewertung des aktuellen Stands läuft nach den festen Kriterien in `docs/review-criteria.md` (Performance, Flüssigkeit, Gameplay, Visuell, Audio; je 1–5 Punkte, Messverfahren dort). Ergebnis als neue Zeile im Verlauf eintragen.
+Jede Bewertung des aktuellen Stands läuft nach den festen Kriterien in `docs/review-criteria.md` (Schema 2: Technik, Steuerung, Herausforderung, Belohnung, Abwechslung, Visuell, Audio, Einstieg, Zugänglichkeit; je 1–5 Punkte, Messverfahren dort; Playtest-Fragen benotet nur der Mensch). Ergebnis als neue Zeile im Verlauf eintragen.
 
 ## Ursprünglicher Auftrag: Phase 1 – Grundversion
 

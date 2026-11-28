@@ -7,7 +7,14 @@ die Befunde mit Beleg (Messwert, Screenshot-Szene) notieren und eine Zeile im **
 Skala: **5** vorbildlich · **4** gut, Kleinigkeiten · **3** spürbare Schwäche · **2** stört das Spielen · **1** kaputt.
 Was nicht geprüft werden konnte (z. B. Audio, echtes Spielgefühl mit Händen), wird als „–“ markiert, nicht geschätzt.
 
-## A · Performance
+**Herkunft der Kategorien (Schema 2, ab 2026-11-28):** Die Kategorien folgen den Elementen von GameFlow
+(Sweetser & Wyeth: Herausforderung, Fähigkeiten, Kontrolle, klare Ziele, Feedback, Konzentration, Immersion) und den
+Playability-Heuristiken (HEP/PLAY: Gameplay, Mechanik, Usability). Ergänzt sind Shmup-Spezifika (Scoring als
+Risiko-Belohnungs-System, Fairness der Patterns), der Einstieg neuer Spieler (FTUE) und die „Basic“-Stufe der
+Game Accessibility Guidelines. „Soziales“ aus GameFlow entfällt (kein Mehrspieler). Kriterien, die nur Spieler
+beurteilen können, stehen unter **P** und werden von Claude nie benotet.
+
+## A · Technik & Performance
 
 | # | Kriterium | Ziel / Messung |
 |---|---|---|
@@ -15,8 +22,9 @@ Was nicht geprüft werden konnte (z. B. Audio, echtes Spielgefühl mit Händen),
 | A2 | Frame-Konstanz | p99-Frametime ≤ 1,2 × Soll, 1 %-Low ≥ 75 % des Durchschnitts, keine Spikes über 50 ms im Spielbetrieb. |
 | A3 | Rechenbudget | Sim-Step + Render (F3 / `game.loop.stepMs`, `renderMs`) ≤ 25 % des Frames bei 2.000 Bullets. |
 | A4 | Hänger | Keine Long Tasks > 50 ms beim Start, Szenenwechsel, ersten Tastendruck, Boss-Auftritt (`PerformanceObserver` `longtask`). |
+| A5 | Laden | JS gesamt ≤ 300 kB gzip (`cat dist/assets/*.js \| gzip -c \| wc -c`), Titel sichtbar in ≤ 2 s. |
 
-## B · Flüssigkeit & Spielgefühl
+## B · Steuerung & Spielgefühl
 
 | # | Kriterium | Ziel / Messung |
 |---|---|---|
@@ -25,33 +33,73 @@ Was nicht geprüft werden konnte (z. B. Audio, echtes Spielgefühl mit Händen),
 | B3 | Feedback („Juice“) | Treffer blitzen, Explosionen größer als der Gegner, Hitstop bei großen Abschüssen, Screen Shake sparsam, Punkte-Popups. |
 | B4 | Juice stört nicht | Effekte, Popups und HUD verdecken keine Gefahr; im dichtesten Moment bleibt alles lesbar. |
 
-## C · Gameplay
+## C · Herausforderung & Fairness
 
 | # | Kriterium | Ziel / Messung |
 |---|---|---|
 | C1 | Fairness | Jedes Pattern hat eine Lücke, keine Schüsse von außerhalb, Schonzeit, Telegraphing bei starken Angriffen. Probe: `VITE_DODGE=15 npx vitest run src/sim/dodge.test.ts --silent=false` schafft alle Stages mit ≤ 2 Fehlern je Stage. |
-| C2 | Gefahr lesbar | Hitbox klar, Gegner-Bullets nur Rot/Pink/Violett mit hellem Kern, gleichzeitige Patterns unterscheidbar. |
-| C3 | Abwechslung | Jede Stage bringt eigene Gegner, mindestens ein Set-Piece, Intensität wechselt, Ruhe vor dem Boss. |
-| C4 | Schwierigkeitskurve | Fehler/Bomben steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. Messung: `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false` (jede Stage einzeln, 6 Seeds; ein einzelner Seed ist zu verrauscht). |
-| C5 | Belohnung & Wiederspielwert | Graze, Kette, Rang, Erfolge, Rekorde motivieren den nächsten Versuch; Sofort-Neustart. |
+| C2 | Todesursache klar | Nach einem Treffer ist erkennbar, *was* getroffen hat (Kugel markiert, kurzer Freeze oder Ähnliches), damit der Spieler daraus lernt. |
+| C3 | Schwierigkeitskurve | Fehler/Bomben steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. Messung: `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false` (jede Stage einzeln, 6 Seeds). |
+| C4 | Lernbar über Versuche | Patterns deterministisch und einprägsam, Übungsmodus je Stage/Boss, Fortschritt von Versuch zu Versuch spürbar. |
 
-## D · Visuell
+## D · Belohnung & Motivation
 
 | # | Kriterium | Ziel / Messung |
 |---|---|---|
-| D1 | Silhouette & Wertkontrast | Graustufentest (`canvas.style.filter='grayscale(1)'`): Spieler, Gegner, Bullets heben sich vom Hintergrund ab; Hintergrund bleibt dunkler und kontrastärmer als die Akteure. |
-| D2 | Hierarchie | Gegner-Bullets > Spieler/Gegner > Effekte > Hintergrund; HUD überdeckt keine Gegner oder Bosse. |
-| D3 | Stil-Konsistenz | Feste Palette, einheitliches Pixelraster, gleiche Lichtrichtung, gleiche Outline-Regeln. |
-| D4 | Stage-Identität | Jede Stage ist an einem einzelnen Screenshot erkennbar (Farbe, Kulisse, Gegner). |
+| D1 | Risiko lohnt sich | Riskantes Spiel (Grazen, nah ran, ohne Bombe) bringt deutlich mehr Punkte; Strafen spürbar, aber nicht vernichtend. |
+| D2 | Scoring verständlich | Spieler sieht, *warum* er Punkte bekommt (Multiplikator, Graze, Kette), ohne Handbuch. |
+| D3 | Ziele & Fortschritt | Kurzfristige (Kette, Rang) und langfristige Ziele (Upgrades, Erfolge, Rekorde, 2. Durchlauf). |
+| D4 | Wiederspielwert | Sofort-Neustart, Replays, Bestwerte je Stage laden zum nächsten Versuch ein. |
 
-## E · Audio
+## E · Abwechslung & Spannungsbogen
+
+| # | Kriterium | Ziel / Messung |
+|---|---|---|
+| E1 | Inhalt je Stage | Jede Stage bringt eigene Gegner und mindestens ein Set-Piece; kein Gegnertyp dominiert eine Stage. |
+| E2 | Rhythmus | Intensität wechselt, Ruhe vor dem Boss, Boss-Warnung. |
+| E3 | Bosse als Höhepunkt | Bosse haben sichtbar unterschiedliche Phasen und eigene Angriffsideen statt nur dichterer Muster. |
+
+## F · Lesbarkeit & Visuell
+
+| # | Kriterium | Ziel / Messung |
+|---|---|---|
+| F1 | Gefahr lesbar | Hitbox klar, Gegner-Bullets nur Rot/Pink/Violett mit hellem Kern, gleichzeitige Patterns unterscheidbar. |
+| F2 | Silhouette & Wertkontrast | Graustufentest (`canvas.style.filter='grayscale(1)'`): Akteure heben sich ab, Hintergrund dunkler und kontrastärmer. |
+| F3 | Hierarchie | Gegner-Bullets > Spieler/Gegner > Effekte > Hintergrund; HUD überdeckt keine Gegner oder Bosse. |
+| F4 | Stil-Konsistenz | Feste Palette, einheitliches Pixelraster, gleiche Lichtrichtung, gleiche Outline-Regeln. |
+| F5 | Stage-Identität | Jede Stage ist an einem einzelnen Screenshot erkennbar. |
+
+## G · Audio (nur Mensch)
 
 | # | Kriterium | Ziel |
 |---|---|---|
-| E1 | Klarheit | Schuss, Treffer, Explosion, eigener Tod und Boss-Warnung sind eindeutig und unterscheidbar. |
-| E2 | Mix | Musik übertönt keine wichtigen Effekte, Stimmenbegrenzung verhindert Matsch. |
+| G1 | Klarheit | Schuss, Treffer, Explosion, eigener Tod und Boss-Warnung sind eindeutig und unterscheidbar. |
+| G2 | Mix | Musik übertönt keine wichtigen Effekte, Stimmenbegrenzung verhindert Matsch. |
+| G3 | Musik | Stage-Tracks tragen Atmosphäre, Boss-Tracks heben die Spannung, Übergänge sauber. |
 
-Audio kann Claude nicht hören: E wird nur vom Menschen im Playtest bewertet.
+Claude kann nicht hören: G bewertet nur der Mensch. Claude prüft offline Pegel und Clipping.
+
+## H · Einstieg & Verständlichkeit
+
+| # | Kriterium | Ziel / Messung |
+|---|---|---|
+| H1 | Schnell im Spiel | Vom Laden bis zur ersten Steuerung ≤ 3 Tastendrücke, keine Pflicht-Menüs. |
+| H2 | Mechaniken erklärt | Fokus, Bombe, Death-Bomb, Graze und Multiplikator werden im Spiel gezeigt (kurze Hinweise, nicht nur Tastenbelegung). |
+| H3 | Menüs & Texte klar | Menüpunkte selbsterklärend, Rückweg immer möglich, Texte lesbar. |
+
+## I · Zugänglichkeit (Game Accessibility Guidelines, Basic)
+
+| # | Kriterium | Ziel / Messung |
+|---|---|---|
+| I1 | Optionen | Tasten frei belegbar, Gamepad, getrennte Lautstärken, Shake und Blitze abschaltbar, Einstellungen bleiben gespeichert. |
+| I2 | Farbunabhängig | Gefahr und gleichzeitige Patterns auch bei Farbfehlsichtigkeit unterscheidbar (Chrome DevTools › Rendering › „Emulate vision deficiencies“: Deuteranopie, Protanopie). |
+| I3 | Hilfen | Übungsmodus, Continue, Möglichkeit, schwierige Stellen gezielt zu üben. |
+
+## P · Nur im Playtest (Mensch, keine Note von Claude)
+
+- Wollte ich direkt noch einen Versuch? (Flow, Wiederspielwert)
+- Gab es Frust-Momente, bei denen ich nicht wusste, warum ich gestorben bin?
+- Hat sich das Schiff gut angefühlt, war ich „im Tunnel“? (Konzentration, Immersion)
 
 ## Messverfahren (Browser, Dev-Server)
 
@@ -61,9 +109,14 @@ Audio kann Claude nicht hören: E wird nur vom Menschen im Playtest bewertet.
    Frames > 1,5 × Durchschnitt), dazu `game.loop.stepMs`/`renderMs`, maximale Bullet- und Gegnerzahl.
    Spieler dabei unverwundbar halten (`player.invuln`, `lives`), Feuer per `KeyJ`-Event halten.
 4. Long Tasks per `PerformanceObserver({ type: 'longtask', buffered: true })` mit Zeitpunkt zuordnen.
-5. Screenshots normal und in Graustufen, Fairness-Probe in Vitest.
+5. Screenshots normal, in Graustufen und mit Farbfehlsichtigkeits-Emulation; Fairness- und Kurvenprobe in Vitest.
 
 ## Quellen
+
+- Bewertungsmodelle: [GameFlow (Sweetser & Wyeth 2005)](https://ntnu.no/wiki/download/attachments/112986425/GameFlow.pdf?api=v2), [Revisiting the GameFlow Model with Detailed Heuristics](https://ojs.aut.ac.nz/journal-of-creative-technologies/article/view/16), [HEP (Desurvire et al., CHI 2004)](https://hci.rwth-aachen.de/materials/conferences/CHI2004/2p1509.pdf), [PLAY-Heuristiken (2009)](https://doi.org/10.1007%2F978-3-642-02774-1_60), [Pinelle et al.: Usability-Heuristiken für Spiele](https://course.ccs.neu.edu/is4300f15/ssl/pinelle-chi08.pdf)
+- Einstieg: [The First Hour Experience (Microsoft Research)](https://www.microsoft.com/en-us/research/?p=167075), [Unity: FTUE-Tipps](https://unity.com/how-to/10-first-time-user-experience-tips-games)
+- Scoring: [What makes a great scoring system (itch.io)](https://itch.io/blog/810141/what-makes-a-great-scoring-system-lessons-from-the-arcade), [Scoring system design (gamedev.net)](https://ehe.gamedev.net/blogs/entry/2264181-scoring-system-design)
+- Zugänglichkeit: [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/), [Xbox Accessibility Guidelines](https://learn.microsoft.com/gaming/accessibility/guidelines)
 
 - Game Feel / Juice: [Wikipedia: Game feel](https://www.wikipedia.org/wiki/Game_feel), [Game Feel & Game Juice (EGD)](https://mycours.es/egd/game-feel-game-juice/), [Juiciness-Studie (arXiv 2011.09201)](https://arxiv.org/pdf/2011.09201)
 - Shmup-Design: [Boghog's bullet hell shmup 101](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101), [The 1-Pixel Collision Box](https://significant-bits.com/the-1-pixel-collision-box), [The Anatomy of a Shmup](https://gamedeveloper.com/design/the-anatomy-of-a-shmup)
@@ -71,6 +124,14 @@ Audio kann Claude nicht hören: E wird nur vom Menschen im Playtest bewertet.
 - Visuelle Klarheit: [Reducing Visual Confusion in Your Game](https://icewyrmgames.github.io/research/reducing-visual-confusion-in-your-game), [Readable game art: clarity beats detail](https://bugnet.io/blog/readable-game-art-why-clarity-beats-detail), [How to make pixel art that reads clearly](https://bugnet.io/blog/how-to-make-pixel-art-that-reads-clearly)
 
 ## Verlauf
+
+Ab Schema 2 (neun Kategorien A–I):
+
+| Datum | Commit | A | B | C | D | E | F | G | H | I | Wichtigste offene Punkte |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 | 497d8fe | 5,0 | 4,0 | 3,8 | 4,3 | 4,0 | 4,2 | – | 3,3 | 4,0 | Mechaniken (Graze, Multiplikator, Fokus, Death-Bomb) nirgends im Spiel erklärt; Todesursache nicht markiert; Kurve nicht steigend; Farbfehlsicht-Test fehlt; Audio-Playtest |
+
+Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
 
 | Datum | Commit | A | B | C | D | E | Wichtigste offene Punkte |
 |---|---|---|---|---|---|---|---|
@@ -124,3 +185,19 @@ Seit der letzten Bewertung nur Audio geändert (neuer Chiptune-Soundtrack, Stage
 - **E –** Neuer Soundtrack, nur offline geprüft (kein Clipping, Spitzen 0,57–0,78). Braucht Playtest.
 
 **Nächste Schritte nach Wirkung:** Playtest mit Ton (E1/E2, Boss-Tracks, Mid-Boss-Übergang) · Stage 3 auf ca. 2 Fehler anheben und Stage-4-Spitzen (Wächter, Archon) glätten, Ziel etwa 1,5 / 1,7 / 2,0 / 2,3 (C4) · Stage 4 mehr Gegnervielfalt neben den Seraphen (C3) · 60-Hz-Test (B2).
+
+### 2026-11-28 · 497d8fe (Details, Schema 2)
+
+Erste Bewertung nach Schema 2. Messwerte aus der Bewertung dbe0d21 (seitdem keine Code-Änderung), dazu Code-Durchsicht für die neuen Kriterien.
+
+- **A 5,0** A1–A4 wie zuvor 5. **A5 5** JS gesamt 216 kB gzip (inklusive der nicht geladenen WebGPU- und Canvas-Chunks).
+- **B 4,0** unverändert (4/4/4/4).
+- **C 3,8** **C1 4** Probe wie zuvor. **C2 3** Treffer zeigt Funken, Ring und Shake am Spieler, aber die Kugel, die getroffen hat, wird mit allen anderen gelöscht, ohne markiert zu werden. **C3 3** Fehler 1,5 / 1,67 / 1,0 / 2,5: Stage 3 am leichtesten, Sprung zu Stage 4. **C4 5** Patterns deterministisch, Übungsmodus je Stage, Replays.
+- **D 4,3** **D1 4** Graze und Kette erhöhen den Multiplikator, Treffer senkt ihn, Bonus ohne Bombe. **D2 3** Multiplikator und Popups sichtbar, aber Graze und Kette werden nirgends erklärt. **D3 5** Rang S–D, 4 Ausbaustufen, 20 Erfolge, 2. Durchlauf. **D4 5** Sofort-Neustart (R), Replay des besten Laufs, Bestwerte je Stage.
+- **E 4,0** **E1 4** jede Stage mit eigenen Gegnern und Set-Pieces, Stage 4 Seraph-lastig. **E2 4** Ruhe und Warnung vor Bossen. **E3 4** 2–4 Phasen mit Lebensbalken; ob sie sich unterschiedlich *anfühlen*, klärt der Playtest.
+- **F 4,2** aus der alten Bewertung übernommen: Gefahr lesbar 4, Wertkontrast 4, Hierarchie 4, Stil 4, Identität 5.
+- **G –** Playtest.
+- **H 3,3** **H1 4** Titel → Menü → Spiel starten, keine Pflicht-Menüs. **H2 2** Die Seite „Steuerung“ zeigt nur die Tasten; Fokus-Hitbox, Bombe, Death-Bomb-Puffer, Graze und Multiplikator muss man selbst entdecken. **H3 4** Menüs klar, Rückweg überall.
+- **I 4,0** (nur I1 und I3 benotet) **I1 5** zwei Belegungen je Aktion, Gamepad, drei Lautstärken, Shake, Blitze reduzieren, Hintergrund dimmen, gespeichert. **I2 –** Farbfehlsicht-Emulation noch nicht gemacht; Rot und Violett könnten bei Protanopie zusammenfallen. **I3 3** Übungsmodus und Continue vorhanden, aber nur ein Schwierigkeitsgrad (bewusst entschieden) und kein langsameres Spieltempo.
+
+**Nächste Schritte nach Wirkung:** Mechaniken im Spiel zeigen, z. B. kurze Hinweiszeilen in den ersten 30 s von Stage 1 und eine Seite „So wird gespielt“ (H2, D2) · Treffende Kugel beim Treffer kurz markieren, bevor gelöscht wird (C2) · Kurve glätten: Stage 3 dichter, Stage-4-Spitzen runter (C3) · Farbfehlsicht-Emulation durchgehen (I2) · Audio-Playtest (G).
