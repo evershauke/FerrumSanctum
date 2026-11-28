@@ -39,7 +39,7 @@ beurteilen können, stehen unter **P** und werden von Claude nie benotet.
 |---|---|---|
 | C1 | Fairness | Jedes Pattern hat eine Lücke, keine Schüsse von außerhalb, Schonzeit, Telegraphing bei starken Angriffen. Probe: `VITE_DODGE=15 npx vitest run src/sim/dodge.test.ts --silent=false` schafft alle Stages mit ≤ 2 Fehlern je Stage. |
 | C2 | Todesursache klar | Nach einem Treffer ist erkennbar, *was* getroffen hat (Kugel markiert, kurzer Freeze oder Ähnliches), damit der Spieler daraus lernt. |
-| C3 | Schwierigkeitskurve | Fehler/Bomben steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. Messung: `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false` (jede Stage einzeln, 6 Seeds). |
+| C3 | Schwierigkeitskurve | Fehler/Bomben steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. Messung: `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false` (jede Stage einzeln, 12 Seeds). |
 | C4 | Lernbar über Versuche | Patterns deterministisch und einprägsam, Übungsmodus je Stage/Boss, Fortschritt von Versuch zu Versuch spürbar. |
 
 ## D · Belohnung & Motivation
@@ -130,6 +130,7 @@ Ab Schema 2 (neun Kategorien A–I):
 | Datum | Commit | A | B | C | D | E | F | G | H | I | Wichtigste offene Punkte |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-28 | 497d8fe | 5,0 | 4,0 | 3,8 | 4,3 | 4,0 | 4,2 | – | 3,3 | 4,0 | Mechaniken (Graze, Multiplikator, Fokus, Death-Bomb) nirgends im Spiel erklärt; Todesursache nicht markiert; Kurve nicht steigend; Farbfehlsicht-Test fehlt; Audio-Playtest |
+| 2026-11-28 | 0a1974b | 5,0 | 4,0 | 4,0 | 4,5 | 4,0 | 4,2 | – | 4,0 | 4,0 | Kurve fällt weiter ab Stage 2 und springt zu Stage 4 (Wächter/Archon); Touch nur emuliert, nicht auf echtem Handy; Stage-1-Boss nach Umbau ungespielt; Audio-Playtest |
 
 Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
 
@@ -203,3 +204,22 @@ Erste Bewertung nach Schema 2. Messwerte aus der Bewertung dbe0d21 (seitdem kein
 **Nächste Schritte nach Wirkung:** Mechaniken im Spiel zeigen, z. B. kurze Hinweiszeilen in den ersten 30 s von Stage 1 und eine Seite „So wird gespielt“ (H2, D2) · Treffende Kugel beim Treffer kurz markieren, bevor gelöscht wird (C2) · Kurve glätten: Stage 3 dichter, Stage-4-Spitzen runter (C3) · Farbfehlsicht-Emulation durchgehen (I2) · Audio-Playtest (G).
 
 **Nachtrag I2 (2026-11-28):** Bullet-Farben mit Machado-2009-Matrizen (Schwere 1,0) in CIELAB geprüft. Untereinander bleiben Rot/Pink/Violett unterscheidbar (ΔE min. 40 bei Protanopie, 55 bei Deuteranopie, 34 bei Tritanopie). Schwachstelle: der Bullet-Körper Rot fällt bei Protanopie/Deuteranopie mit Rostlicht und hellem Grün zusammen (ΔE ≈ 12). Das ist tragbar, weil Kern (fast weiß) und dunkler Rand jede Kugel auch ohne Farbe vom dunklen Hintergrund trennen; die Option „Hintergrund gedimmt“ hilft zusätzlich. Vorläufig **I2 4**, Bestätigung im Playtest offen.
+
+### 2026-11-28 · 0a1974b (Details, Schema 2)
+
+Seit 497d8fe: Panzerung und Reparatur-Kreuze statt Tod beim ersten Treffer, schmaler Startschuss, Leertaste als Feuer, Hinweise in Stage 1 und Seite „So wird gespielt“, Treffer-Markierung, Touch-Steuerung, Bilder auf den Upgrade-Karten, Stage-1-Boss lesbarer, normale Gegner zäher. Gemessen auf ca. 164-Hz-Monitor, Chrome, Dev-Build.
+
+| Szene | FPS | p99 | schlimmster Frame | Sim Ø | Render Ø | Bullets max |
+|---|---|---|---|---|---|---|
+| `?stress` Stufe 5 (8 s) | 164,8 | 6,2 ms | 6,2 ms | 0,05 ms | 1,10 ms | 2.794 |
+
+- **A 5,0** Stresstest mit 2.794 Bullets ohne einen Ausreißer, Rechenzeit pro Frame unter 1,2 ms. **A5** JS 219 kB gzip.
+- **B 4,0** unverändert 4/4/4/4. Touch (relatives Ziehen, digitale Richtungen pro Tick) nur mit simulierten Pointer-Events geprüft; Gefühl auf echtem Handy offen.
+- **C 4,0** **C1 4** Ausweich-Probe: alle Stages geschafft, Fehler 2 / 0 / 2 / 0, 0 Continues. **C2 4** Treffende Kugel bekommt einen schrumpfenden Ring und eine Spur aus ihrer Flugrichtung, Rumpftreffer einen größeren Ring; im echten Spiel noch nicht beobachtet. **C3 3** Kurvenprobe jetzt mit 12 Seeds (Fehler Ø): 0,92 / 0,92 / 0,75 / 2,25, Bomben 0,25 / 0,5 / 0,25 / 1,5. Stage 1 ist durch den Boss-Umbau leichter geworden (vorher 1,17), aber Stage 3 bleibt die leichteste und Stage 4 springt auf das 2,5-Fache. Fehlerquellen Stage 4: Archon Phase 1 (19), Wächter Phase 2 (12). **C4 5** unverändert.
+- **D 4,5** **D1 4** Panzerung macht Treffer spürbar, aber nicht vernichtend; volle Panzerung macht Reparatur-Kreuze zu Punkten. **D2 4** Graze, Multiplikator und Kette werden auf der Hilfeseite und in Hinweiszeilen erklärt, sobald sie zum ersten Mal passieren. **D3 5** Upgrade-Karten zeigen das Schiff der nächsten Stufe mit dem Effekt. **D4 5**.
+- **E 4,0** unverändert. **F 4,2** unverändert (keine Änderung an der Spielgrafik außer Reparatur-Kreuz und Treffer-Markierung, beide in Grün bzw. Knochenweiß, also nicht in Bullet-Farben).
+- **G –** Playtest.
+- **H 4,0** **H1 4** unverändert. **H2 4** Hinweise zu Feuer, Fokus, Hitbox, Graze, Multiplikator, Bombe, Panzerung und Death-Bomb in den ersten fünf Läufen, dazu „So wird gespielt“ im Hauptmenü; auf Touch nennen die Hinweise die Knöpfe. **H3 4** Auf Touch gibt es in Menüs nur Wischen und Tippen, kein direktes Antippen eines Eintrags.
+- **I 4,0** **I1 5** zusätzlich Touch-Steuerung. **I2 4** siehe Nachtrag oben. **I3 3** Panzerung senkt die Einstiegshürde, sonst unverändert.
+
+**Nächste Schritte nach Wirkung:** Playtest des umgebauten Stage-1-Bosses und der Touch-Steuerung auf dem Handy (C, B) · Stage-4-Spitzen glätten (Archon Phase 1, Wächter Phase 2) und Stage 3 dichter, Ziel etwa 1,0 / 1,3 / 1,6 / 2,0 (C3) · Menüeinträge auf Touch direkt antippbar (H3) · Audio-Playtest (G) · 60-Hz-Test (B2).
