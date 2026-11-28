@@ -6,6 +6,7 @@ import { PAL } from './render/palette';
 import { Renderer } from './render/renderer';
 import { DebugOverlay } from './ui/debug';
 import { initFont } from './ui/font';
+import { initTouch } from './ui/touch';
 import { Ui } from './ui/ui';
 
 TextureSource.defaultOptions.scaleMode = 'nearest';
@@ -28,6 +29,8 @@ const loop = new Loop(
   },
 );
 const ui = new Ui({ renderer, audio, input, loop });
+initTouch(input, app.canvas);
+if (new URLSearchParams(location.search).has('debug')) debug.toggle(); // F3 for phones
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'F3') {
@@ -38,6 +41,7 @@ window.addEventListener('keydown', (e) => {
 // Auto-pause: switching tabs in a bullet hell must never kill you.
 window.addEventListener('blur', () => ui.autoPause());
 document.addEventListener('visibilitychange', () => document.hidden && ui.autoPause());
+matchMedia('(orientation: portrait)').addEventListener('change', (e) => e.matches && ui.autoPause());
 
 // Dev-only handle for console benchmarks/inspection.
 if (import.meta.env.DEV) Object.assign(window, { game: { ui, renderer, input, loop, audio } });

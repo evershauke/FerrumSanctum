@@ -27,6 +27,8 @@ export const DEFAULT_KEYS: string[][] = [
 // Y and Z swap places between QWERTY and QWERTZ; a binding on one also answers to the other.
 const SWAP: Record<string, string> = { KeyY: 'KeyZ', KeyZ: 'KeyY' };
 const PAD_DEAD = 0.4;
+/** Touch steering: closer than this (game px) to the finger target counts as arrived. */
+const STEER_DEAD = 1;
 
 /** What the simulation reads each tick (live input, replay or demo bot). */
 export interface InputState {
@@ -46,10 +48,20 @@ export class Input implements InputState {
   /** Real key labels learned from `KeyboardEvent.key` (layout independent display). */
   readonly labels = new Map<string, string>();
   padConnected = false;
+  /** Touch (driven by ui/touch.ts): steering target in game px, last known ship position. */
+  touchOn = false;
+  tx = 0;
+  ty = 0;
+  px = 0;
+  py = 0;
+  usedTouch = false;
+  onPlayChange: ((playing: boolean) => void) | null = null;
+  private playing = false;
 
   private map: Record<string, number> = {};
   private readonly kdown = new Uint8Array(ACTION_COUNT);
   private readonly pdown = new Uint8Array(ACTION_COUNT);
+  private readonly tdown = new Uint8Array(ACTION_COUNT);
   private readonly latched = new Uint8Array(ACTION_COUNT);
   private readonly padPrev = new Uint8Array(ACTION_COUNT + 3); // actions + A, B, Start
   private readonly padNow = new Uint8Array(ACTION_COUNT + 3);
@@ -132,18 +144,48 @@ export class Input implements InputState {
     this.padPrev.set(n);
   }
 
+  /** True while a live run is being played (touch steers instead of navigating menus). */
+  get touchPlay(): boolean {
+    return this.playing;
+  }
+  set touchPlay(p: boolean) {
+    if (p === this.playing) return;
+    this.playing = p;
+    this.onPlayChange?.(p);
+  }
+
+  /** Touch button / finger state for one action. */
+  touchSet(a: number, down: boolean): void {
+    if (down && !this.tdown[a]) this.latched[a] = 1;
+    this.tdown[a] = +down;
+  }
+
+  /** Turns the finger target into digital directions; call before latchTick with the ship position. */
+  steer(px: number, py: number): void {
+    this.px = px;
+    this.py = py;
+    if (!this.touchOn) return;
+    const t = this.tdown;
+    t[Action.Up] = +(this.ty < py - STEER_DEAD);
+    t[Action.Down] = +(this.ty > py + STEER_DEAD);
+    t[Action.Left] = +(this.tx < px - STEER_DEAD);
+    t[Action.Right] = +(this.tx > px + STEER_DEAD);
+  }
+
   /** Call once at the start of every simulation tick. */
   latchTick(): void {
     for (let i = 0; i < ACTION_COUNT; i++) {
       this.pressed[i] = this.latched[i];
       this.latched[i] = 0;
-      this.held[i] = this.kdown[i] | this.pdown[i] | this.pressed[i];
+      this.held[i] = this.kdown[i] | this.pdown[i] | this.tdown[i] | this.pressed[i];
     }
   }
 
   /** On blur no keyup arrives, so drop everything. */
   clear(): void {
     this.kdown.fill(0);
+    this.tdown.fill(0);
+    this.touchOn = false;
     this.latched.fill(0);
   }
 

@@ -176,8 +176,9 @@ export class Ui {
       this.audio.unlock();
       if (this.scene === 'title' || this.scene === 'menu') this.audio.playMusic('title');
     };
-    window.addEventListener('pointerdown', () => {
+    window.addEventListener('pointerdown', (e) => {
       unlock();
+      if (e.pointerType === 'touch') return; // touch taps arrive as Menu.Ok from ui/touch.ts
       if (this.scene === 'title') this.pressStart();
       else if (this.scene === 'game' && this.watching) this.endWatch();
     });
@@ -210,6 +211,7 @@ export class Ui {
       w.step(f);
     } else {
       this.input.poll();
+      this.input.steer(w.player.x, w.player.y);
       this.input.latchTick();
       if (this.recording) this.rec.push(this.input.held, this.input.pressed);
       w.step(this.input);
@@ -225,6 +227,7 @@ export class Ui {
     const dt = Math.min(frameMs, 50);
     this.time += dt;
     this.input.poll();
+    this.input.touchPlay = this.scene === 'game' && !this.watching;
     const w = this.world;
     const run = this.inRun && w !== null;
     if (run) this.renderer.consume(w.events);
@@ -333,7 +336,7 @@ export class Ui {
     this.winFlag = false;
     this.endT = 0;
     const tips = mode === 'play' && cfg.stage === 0 && !cfg.stress && bests.runs <= 5;
-    this.hud.reset(tips ? [4, 5, 6].map((a) => this.input.label(settings.keys[a][0])) : null);
+    this.hud.reset(tips ? (this.input.usedTouch ? ['FINGER', 'FOKUS-KNOPF', 'BOMBEN-KNOPF'] : [4, 5, 6].map((a) => this.input.label(settings.keys[a][0]))) : null);
     if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
     else w.startStage(cfg.stage, cfg.startS);
     if (mode === 'play') this.audio.playMusic(w.music || 'none');

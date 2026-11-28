@@ -51,7 +51,7 @@ public/assets/   docs/design.md   docs/architecture.md
 
 ## Gameplay-Entscheidungen
 
-- **Steuerung:** Pfeiltasten/WASD bewegen, Leertaste halten = Dauerfeuer (Standard, frei belegbar), **Shift = Fokus** (⅔ Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional.
+- **Steuerung:** Pfeiltasten/WASD bewegen, Leertaste halten = Dauerfeuer (Standard, frei belegbar), **Shift = Fokus** (⅔ Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional. **Touch** (`ui/touch.ts`): ein Finger steuert relativ und feuert, Knöpfe Fokus/Bombe/Pause, in Menüs Tippen = OK und Wischen = Richtung; Vollbild + Querformat-Hinweis.
 - **Bewegung:** gleiches Tempo auf allen Achsen, Diagonale normalisiert, **keine Trägheit**. Weichheit nur über Optik (Trails, Neigungs-Frames). Weicher Übergang beim Fokus-Tempo.
 - **Hitbox:** winziger, mittiger, leuchtender Punkt, der nicht wie ein Bullet aussieht.
 - **Leben:** 3 Leben, Extra-Leben an Punkteschwellen. Jedes Leben hat **Panzerung** (`ARMOR_START` = 2, +1 je Schild-Upgrade): die ersten Treffer kosten nur ein Panzer-Pip, erst der Treffer ohne Panzerung kostet das Leben. Grüne Reparatur-Kreuze (große Gegner, Boss-Phasenwechsel) geben ein Pip zurück. Beim Tod geht **nur ein Leben** verloren, keine Upgrades. Jeder Treffer zählt als Fehler und senkt den Multiplikator.
