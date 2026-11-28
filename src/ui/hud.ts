@@ -190,6 +190,10 @@ export class Hud {
     this.shield.set(this.shield.text, p.shield > 0 ? COL.greenLight : COL.smoke);
 
     this.updateBoss(w, dtMs);
+    // 7-digit scores at 2x would run into the centered boss name.
+    const small = this.boss.visible && this.lastShown >= 1_000_000;
+    this.score.scale.set(small ? 1 : 2);
+    this.hi.y = small ? 14 : 23;
     this.updateBanner(w, dtMs);
   }
 

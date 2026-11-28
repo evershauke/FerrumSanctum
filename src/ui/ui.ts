@@ -601,7 +601,8 @@ export class Ui {
   private buildOffer(): void {
     this.offerText = this.offer.map((id) => {
       const u = UPGRADES.find((x) => x.id === id);
-      return { name: wrap(u?.name ?? id, 18), desc: wrap(u?.desc ?? '', 18) };
+      // 16 glyphs (96 px) keep a margin inside the card; long names may break after a hyphen.
+      return { name: wrap((u?.name ?? id).replace(/-/g, '- '), 16), desc: wrap(u?.desc ?? '', 16) };
     });
   }
 
