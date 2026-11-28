@@ -107,6 +107,12 @@ export function buildAtlas(): Atlas {
     sg.clearRect(0, 0, w, h);
     drawShip(new Pix(sg, rx + 1, ry + 5), lv);
     finish(sg, 0, 0, w, h, true);
+    // Lift the bronze hull a step towards bone so the ship reads above every mid-tone background (grayscale test).
+    const img = sg.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] && d[i] + d[i + 1] + d[i + 2] > 150) for (let c = 0; c < 3; c++) d[i + c] += (255 - d[i + c]) * 0.22;
+    }
+    sg.putImageData(img, 0, 0);
     const row: Rectangle[] = [];
     for (let bank = -1; bank <= 1; bank++) {
       row.push(place(w, h, (_, ox, oy) => {

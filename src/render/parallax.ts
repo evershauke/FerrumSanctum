@@ -195,16 +195,17 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
     { speed: 40, draw: (g) => wreckLayer(g, 34, 7, 10, 24, 0.55) },
   ],
   asteroids: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#1a1224', 110, 41); blob(g, 300, 80, 150, P.smoke, 0.3); } },
-    { speed: 12, draw: (g) => rockLayer(g, 42, 9, 12, 30, 0.8) },
-    { speed: 36, draw: (g) => rockLayer(g, 43, 12, 4, 9, 0.6) },
+    { speed: 3, draw: (g) => { base(g, P.void, '#1a1224', 110, 41); blob(g, 300, 80, 150, P.smoke, 0.18); } },
+    { speed: 12, draw: (g) => rockLayer(g, 42, 9, 12, 30, 0.55) },
+    { speed: 36, draw: (g) => rockLayer(g, 43, 12, 4, 9, 0.4) },
   ],
   fortress: [
     { speed: 3, draw: (g) => { base(g, '#14090c', '#2a1218', 40, 51); blob(g, 256, 220, 240, P.rustDark, 0.4); } },
     {
       speed: 14, draw: (g) => {
         const r = mk(52);
-        rect(g, 0, 150, TW, 106, P.dusk, 0.95);
+        rect(g, 0, 150, TW, 106, P.night, 0.95);
+        rect(g, 0, 150, TW, 106, P.dusk, 0.45);
         for (let x = 0; x < TW; x += 16) rect(g, x, 142, 10, 10, P.dusk, 0.95);
         for (let y = 158; y < TH; y += 10) rect(g, 0, y, TW, 1, P.night, 0.7);
         for (let x = 0; x < TW; x += 20) for (let y = 158; y < TH; y += 20) rect(g, x + ((y / 10) & 1 ? 10 : 0), y, 1, 10, P.night, 0.7);
@@ -238,8 +239,8 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
           for (let y = 6; y < TH; y += 18) disc(g, x + 5, y, 1, P.smoke, 0.8);
           if (i % 2) {
             archPath(g, x + 32, 150, 26, 60);
-            g.fillStyle = [P.greenDark, P.rustDark, P.smoke][i % 3];
-            g.globalAlpha = 0.8;
+            g.fillStyle = [P.greenDark, P.dusk, P.smoke][i % 3];
+            g.globalAlpha = 0.5;
             g.fill();
             g.globalAlpha = 1;
           }
@@ -272,7 +273,7 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
     { speed: 3, draw: (g) => { base(g, '#0b0612', '#1a0f20', 0, 71); blob(g, 256, 110, 220, P.rustDark, 0.35); } },
     {
       speed: 12, draw: (g) => {
-        const glass = [P.greenDark, P.rustDark, P.smoke, P.rust];
+        const glass = [P.greenDark, P.dusk, P.smoke, P.greenDark];
         for (let i = 0; i < 6; i++) {
           const x = 43 + i * 85;
           archPath(g, x, 200, 56, 130);
@@ -280,7 +281,7 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
           g.fill();
           archPath(g, x, 192, 40, 100);
           g.fillStyle = glass[i % 4];
-          g.globalAlpha = 0.7;
+          g.globalAlpha = 0.45;
           g.fill();
           g.globalAlpha = 1;
           rect(g, x - 1, 100, 2, 92, P.night, 0.9);

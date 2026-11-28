@@ -72,10 +72,10 @@ export class Hud {
     this.hi.set('', COL.boneDark);
 
     this.multBox.position.set(379, 4);
-    this.mult.scale.set(3);
+    this.mult.scale.set(2);
     this.mult.set('×1.0', COL.boneDark, 'right');
-    rect(this.multBox, COL.void, -54, 28, 54, 3, 0.7);
-    this.multBar = rect(this.multBox, COL.bone, -54, 28, 0, 3);
+    rect(this.multBox, COL.void, -40, 18, 40, 2, 0.7);
+    this.multBar = rect(this.multBox, COL.bone, -40, 18, 0, 2);
     this.c.addChild(this.multBox);
 
     this.lives.position.set(6, 205);
@@ -168,7 +168,7 @@ export class Hud {
     this.mult.set(this.mult.text, col);
     this.multBox.scale.set(1 + 0.3 * this.pulse * this.pulse);
     this.multBar.tint = col;
-    this.multBar.width = fl >= 8 ? 54 : 54 * (m - fl);
+    this.multBar.width = fl >= 8 ? 40 : 40 * (m - fl);
 
     // Lives, bombs, shield
     if (p.lives !== this.lastLives) {
@@ -195,6 +195,13 @@ export class Hud {
     this.score.scale.set(small ? 1 : 2);
     this.hi.y = small ? 14 : 23;
     this.updateBanner(w, dtMs);
+
+    // Corner HUD fades when something it would cover is underneath (enemies at the top edge, bullets, the player).
+    const fade = Math.min(1, dtMs / 120);
+    this.multBox.alpha += ((covered(w, 334, 0, 384, 26) ? 0.25 : 1) - this.multBox.alpha) * fade;
+    const sa = covered(w, 0, 0, small ? 70 : 100, 32) ? 0.25 : 1;
+    this.score.alpha += (sa - this.score.alpha) * fade;
+    this.hi.alpha = this.score.alpha;
   }
 
   private updateBoss(w: World, dtMs: number): void {
@@ -267,4 +274,18 @@ export class Hud {
     } else this.bannerText.visible = true;
     this.bannerBack.tint = warn ? COL.redRim : COL.void;
   }
+}
+
+/** True if the player, an enemy or an enemy bullet overlaps the rectangle (game px). */
+function covered(w: World, x0: number, y0: number, x1: number, y1: number): boolean {
+  const p = w.player;
+  if (p.x > x0 - 8 && p.x < x1 + 8 && p.y > y0 - 8 && p.y < y1 + 8) return true;
+  for (const e of w.enemies) {
+    if (!e.active) continue;
+    const r = e.def.radius;
+    if (e.x + r > x0 && e.x - r < x1 && e.y + r > y0 && e.y - r < y1) return true;
+  }
+  const b = w.enemyBullets;
+  for (let i = 0; i < b.count; i++) if (b.x[i] > x0 && b.x[i] < x1 && b.y[i] > y0 && b.y[i] < y1) return true;
+  return false;
 }

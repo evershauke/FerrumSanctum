@@ -82,13 +82,43 @@ const DEFS: Array<[number, Sp[]]> = [
   [0.12, [L(0, 500, 0.1, { s: 220, v: 0.3, duty: 0.25 })]],
 ];
 
-export function synthSfx(ctx: AudioContext): AudioBuffer[] {
-  const sr = ctx.sampleRate;
-  return DEFS.map(([dur, layers]) => {
-    const buf = ctx.createBuffer(1, Math.ceil(dur * sr), sr);
-    const ch = buf.getChannelData(0);
-    for (const l of layers) layer(ch, sr, l);
+/** Fixed render rate; WebAudio resamples to the context rate on playback. */
+const SR = 48000;
+const RAW: Float32Array<ArrayBuffer>[] = [];
+let pending: Float32Array<ArrayBuffer> | null = null;
+let li = 0;
+
+/** Renders one layer (a few ms) so the work can be spread over idle time. Returns true when all sounds are done. */
+export function synthStep(): boolean {
+  const k = RAW.length;
+  if (k >= DEFS.length) return true;
+  const [dur, layers] = DEFS[k];
+  const ch = (pending ??= new Float32Array(Math.ceil(dur * SR)));
+  if (li < layers.length) layer(ch, SR, layers[li++]);
+  if (li >= layers.length) {
     for (let i = 0; i < ch.length; i++) ch[i] = Math.tanh(ch[i] * 1.1); // weicher Limiter pro Sound
+    RAW.push(ch);
+    pending = null;
+    li = 0;
+  }
+  return RAW.length >= DEFS.length;
+}
+/** Finishes whatever the idle pre-render has not done yet and wraps the samples in AudioBuffers. */
+export function synthSfx(ctx: AudioContext): AudioBuffer[] {
+  while (!synthStep());
+  return RAW.map((ch) => {
+    const buf = ctx.createBuffer(1, ch.length, SR);
+    buf.copyToChannel(ch, 0);
     return buf;
   });
+}
+
+/** Pre-renders all SFX in small slices while the title screen idles, so the first keypress does not freeze. */
+export function prerenderSfx(): void {
+  const step = (): void => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 8) if (synthStep()) return;
+    setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
 }

@@ -256,7 +256,7 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
   },
   // Stage 4: huge rose window far behind, glowing faintly.
   rosewin: {
-    w: 130, h: 130, speed: 10, alpha: 0.6, spin: 0, draw: (g) => {
+    w: 130, h: 130, speed: 10, alpha: 0.45, spin: 0, draw: (g) => {
       const c = 65;
       disc(g, c, c, 62, P.night);
       glow(g, c, c, 60, P.bronze, 0.22);

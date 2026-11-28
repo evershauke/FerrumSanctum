@@ -258,6 +258,15 @@ export class Effects {
   }
 
   private popup(x: number, y: number, v: number): void {
+    // Swarm kills close together merge into one growing number instead of a pile of small ones.
+    for (let k = 0; k < POPS; k++) {
+      if (this.popLife[k] <= 0 || this.popMax[k] - this.popLife[k] > 0.35 || Math.abs(this.popX[k] - x) > 32 || Math.abs(this.popY[k] - y) > 24) continue;
+      this.popVal[k] += v;
+      this.popX[k] = (this.popX[k] + x) * 0.5;
+      this.popY[k] = Math.min(this.popY[k], y);
+      this.popLife[k] = this.popMax[k] = 1.15;
+      return;
+    }
     const i = this.popHead;
     this.popHead = (i + 1) % POPS;
     this.popLife[i] = this.popMax[i] = 1.15;

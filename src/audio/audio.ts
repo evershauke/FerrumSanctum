@@ -1,7 +1,7 @@
 import { Ev, type EventQueue } from '../core/events';
 import type { World } from '../sim/world';
 import { Sequencer } from './music';
-import { Snd as S, synthSfx } from './synth';
+import { prerenderSfx, Snd as S, synthSfx } from './synth';
 
 /** Pro Sound: [max. gleichzeitige Stimmen (<= MAXV), Mindestabstand s, Lautstaerke]. Reihenfolge = Snd. */
 const LIM: ReadonlyArray<readonly [number, number, number]> = [
@@ -33,6 +33,10 @@ export class AudioEngine {
   private focus = false;
   private pickupChain = 0;
   private lastPickup = -9;
+
+  constructor() {
+    prerenderSfx();
+  }
 
   unlock(): void {
     if (this.ctx) { void this.ctx.resume(); return; }

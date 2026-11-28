@@ -32,7 +32,7 @@ Was nicht geprüft werden konnte (z. B. Audio, echtes Spielgefühl mit Händen),
 | C1 | Fairness | Jedes Pattern hat eine Lücke, keine Schüsse von außerhalb, Schonzeit, Telegraphing bei starken Angriffen. Probe: `VITE_DODGE=15 npx vitest run src/sim/dodge.test.ts --silent=false` schafft alle Stages mit ≤ 2 Fehlern je Stage. |
 | C2 | Gefahr lesbar | Hitbox klar, Gegner-Bullets nur Rot/Pink/Violett mit hellem Kern, gleichzeitige Patterns unterscheidbar. |
 | C3 | Abwechslung | Jede Stage bringt eigene Gegner, mindestens ein Set-Piece, Intensität wechselt, Ruhe vor dem Boss. |
-| C4 | Schwierigkeitskurve | Fehler/Bomben der Probe steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. |
+| C4 | Schwierigkeitskurve | Fehler/Bomben steigen von Stage 1 zu 4 moderat, keine Stage fällt aus der Reihe. Messung: `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false` (jede Stage einzeln, 6 Seeds; ein einzelner Seed ist zu verrauscht). |
 | C5 | Belohnung & Wiederspielwert | Graze, Kette, Rang, Erfolge, Rekorde motivieren den nächsten Versuch; Sofort-Neustart. |
 
 ## D · Visuell
@@ -75,6 +75,7 @@ Audio kann Claude nicht hören: E wird nur vom Menschen im Playtest bewertet.
 | Datum | Commit | A | B | C | D | E | Wichtigste offene Punkte |
 |---|---|---|---|---|---|---|---|
 | 2026-11-28 | 316f61d | 4,3 | 3,8 | 3,8 | 3,8 | – | 215-ms-Hänger beim ersten Tastendruck (Audio-Synthese); Multiplikator-HUD verdeckt Gegner/Boss; Spielerschiff und Felsbrocken im Graustufentest zu flau, Fenster in Stage 4 zu hell; Popup-Zahlen stapeln sich bei Schwärmen |
+| 2026-11-28 | (Fixes 1–5) | 5,0 | 4,0 | 4,0 | 4,3 | – | Stage-1-Boss letzte Phase und Stage-4-Boss bleiben die Fehlerspitzen der Probe; 60-Hz-Monitor ungetestet; Audio braucht Playtest |
 
 ### 2026-11-28 · 316f61d (Details)
 
@@ -95,3 +96,11 @@ Gemessen auf ca. 160-Hz-Monitor, Chrome, Dev-Build.
 - **E –** nicht hörbar, braucht Playtest.
 
 **Nächste Schritte nach Wirkung:** Audio-Synthese verteilen oder vor dem ersten Input erledigen (A4) · Multiplikator-HUD verkleinern oder ausblenden, wenn Gegner darunter sind (D2/B4) · Hintergrund-Werte dämpfen und Spielerschiff aufhellen (D1) · Popcorn-Popups zusammenfassen (B4) · Stage 3 Dichte prüfen (C4).
+
+### 2026-11-28 · Fixes 1–5 (Details)
+
+- **A4 5** SFX werden im Leerlauf des Titelbildschirms in 8-ms-Scheiben vorgerendert (`prerenderSfx`); erster Tastendruck: 11 ms, keine Long Tasks mehr (vorher 215–250 ms).
+- **B4 4 / D2 4** Multiplikator kleiner (Faktor 2 statt 3); Multiplikator und Punktzahl blenden auf 25 % ab, sobald Spieler, Gegner oder Gegner-Bullets darunter liegen. Schwarm-Abschüsse in 0,35 s und ±32 px fassen ihre Punkte zu einer wachsenden Zahl zusammen.
+- **D1 4** Spielerrumpf im Atlas um 22 % Richtung Hell angehoben; Stage-3-Felsen und Festungsmauer dunkler; Stage-4-Fenster ohne Rot und mit 45–50 % statt 70–80 % Deckkraft, Rosettenfenster 45 %.
+- **C4 4** Kurvenprobe (6 Seeds, Fehler Ø): vorher 2,0 / 1,67 / 0,83 / 3,5, nachher 1,5 / 1,67 / 1,0 / 2,5 (Grazes 50 / 60 / 48 / 117). Die einzelne D-Wertung von Stage 3 war Rauschen eines Seeds. Stage-1-Bossfächer liegt jetzt eine halbe Periode neben der gezielten Wand, Wandlücke 5; Archon Phase 1 und Kern Phase 2 etwas lichter; Stage 3 hat vier zusätzliche schießende Wellen.
+- Replay-Format auf `v: 3` (Daten geändert, alte Replays wären asynchron).

@@ -20,6 +20,7 @@ export const STAGE3: StageDef = {
     // Turrets alone: wall guns from the top and bottom edge
     { t: 15, spawn: 'turret', n: 3, every: 0.6, path: 'stop', from: 'top', pos: 0.4, step: 0.15, stop: 0.12, wait: 6, leave: 'up' },
     { t: 17, spawn: 'turret', n: 3, every: 0.6, path: 'stop', from: 'bottom', pos: 0.5, step: 0.15, stop: 0.12, wait: 6, leave: 'down' },
+    { t: 20, spawn: 'mite_shooter', n: 8, every: 0.22, path: 'sine', pos: 0.3, amp: 50, freq: 0.5, speed: 100 },
     // Mortars on the rim lay slow mines
     { t: 24, spawn: 'mortar', n: 2, every: 0.6, path: 'stop', from: 'top', pos: [0.5, 0.68], stop: 0.1, wait: 6, leave: 'up' },
     { t: 25, spawn: 'mortar', n: 2, every: 0.6, path: 'stop', from: 'bottom', pos: [0.7, 0.95], stop: 0.9, wait: 6, leave: 'down' },
@@ -31,9 +32,11 @@ export const STAGE3: StageDef = {
     { t: 39, spawn: 'sentinel', path: 'stop', pos: 0.5, stop: 0.74, wait: 10 },
     { t: 43, spawn: 'mite', n: 10, every: 0.2, path: 'chase', pos: 0.2, amp: 25, speed: 95 },
     { t: 45, spawn: 'mite', n: 10, every: 0.2, path: 'chase', pos: 0.8, amp: 25, speed: 95 },
+    { t: 47, spawn: 'gunner', n: 2, every: 0.6, path: 'stop', pos: [0.25, 0.75], stop: 0.85, wait: 3.5 },
     { t: 52, spawn: 'turret', n: 4, every: 0.5, path: 'stop', from: 'top', pos: 0.3, step: 0.13, stop: 0.12, wait: 6, leave: 'up' },
     { t: 53, spawn: 'rock', n: 10, every: 0.2, path: 'linear', pos: 0.6, speed: 100 },
     { t: 58, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 4 },
+    { t: 56, spawn: 'gunner', n: 2, every: 0.6, path: 'stop', from: 'top', pos: 0.6, step: 0.2, stop: 0.2, wait: 3.5 },
     { t: 60, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 100 },
 
     // Mid-boss (timeline waits)
@@ -52,6 +55,7 @@ export const STAGE3: StageDef = {
     { t: 84, spawn: 'wraith', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 115 },
     { t: 88, spawn: 'sentinel', path: 'stop', pos: 0.3, stop: 0.78, wait: 9 },
     { t: 90, spawn: 'gunner', n: 2, every: 0.5, path: 'stop', pos: [0.7, 0.85], stop: 0.84, wait: 5 },
+    { t: 92, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.6, amp: 60, freq: 0.5, speed: 105 },
     { t: 95, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.2, speed: 130 },
     { t: 96, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.8, speed: 130 },
     { t: 99, spawn: 'lancer', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.5, step: 0.12, stop: 0.2, wait: 3.5 },
@@ -61,11 +65,13 @@ export const STAGE3: StageDef = {
     { t: 107, banner: 'Meteorsturm' },
     { t: 108, spawn: 'boulder', n: 6, every: 0.55, path: 'linear', pos: [0.2, 0.6, 0.4, 0.8, 0.3, 0.7], speed: 70 },
     { t: 109, spawn: 'rock', n: 8, every: 0.3, path: 'linear', from: 'top', pos: 0.45, step: 0.07, speed: 95 },
+    { t: 110, spawn: 'mortar', n: 2, every: 0.6, path: 'stop', from: 'top', pos: [0.55, 0.8], stop: 0.1, wait: 5, leave: 'up' },
     { t: 113, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.74, wait: 7 },
     { t: 115, spawn: 'chorister', n: 2, every: 0.4, path: 'stop', pos: [0.2, 0.8], stop: 0.86, wait: 5 },
     { t: 119, spawn: 'wraith', n: 14, every: 0.15, path: 'sine', pos: 0.3, amp: 40, freq: 0.8, speed: 125 },
     { t: 119.5, spawn: 'wraith', n: 14, every: 0.15, path: 'sine', pos: 0.7, amp: 40, freq: 0.8, speed: 125 },
     { t: 124, spawn: 'sentinel', path: 'stop', pos: 0.5, stop: 0.7, wait: 8 },
+    { t: 127, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.35, amp: 60, freq: 0.5, speed: 105 },
     { t: 125, spawn: 'mortar', n: 3, every: 0.4, path: 'stop', from: 'bottom', pos: 0.3, step: 0.25, stop: 0.9, wait: 5, leave: 'down' },
     { t: 129, spawn: 'mite', n: 14, every: 0.15, path: 'chase', pos: 0.5, amp: 35, speed: 110 },
 
