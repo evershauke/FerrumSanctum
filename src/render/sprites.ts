@@ -112,6 +112,32 @@ export class Pix {
     this.stamp(rows, dx, dy, true);
   }
 
+  /** Flying buttress: filled wedge on the hull edge (x, y) rising `n` px towards -y, sloped towards the bow; mirrored. */
+  buttress(x: number, y: number, n: number, c: string): void {
+    for (let d = 0; d < n; d++) this.box(x + d, y - d, x + n, y - d, c);
+    this.box(x + n, y - n, x + n, y - n, c);
+  }
+
+  /** Vertical ribs every `step` px (hull framing), mirrored. */
+  ribs(x0: number, x1: number, y0: number, y1: number, step: number, c: string): void {
+    for (let x = x0; x <= x1; x += step) this.box(x, y0, x, y1, c);
+  }
+
+  /** Checkerboard of `c` over the box: two-tone transition without new colors. */
+  dither(x0: number, y0: number, x1: number, y1: number, c: string, sym = true): void {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (((x + y) & 1) === 0) this.dot(x, y, c, sym);
+  }
+
+  /** Tower rising from (x, y) towards -y: 5 px base, 3 px shaft, needle tip with a lit pixel; mirrored. */
+  spire(x: number, y: number, h: number, c: string, tip: string = P.boneLight): void {
+    for (let d = 0; d < h; d++) {
+      const hw = d < 2 ? 2 : d < h - 2 ? 1 : 0;
+      this.box(x - hw, y - d, x + hw, y - d, c);
+    }
+    this.box(x - 1, y - 2, x - 1, y - h + 3, P.boneLight);
+    this.dot(x, y - h, tip);
+  }
+
   cut(x0: number, y0: number, x1: number, y1: number): void {
     this.ctx.clearRect(this.ox + x0, this.oy + y0, x1 - x0 + 1, y1 - y0 + 1);
   }
@@ -138,8 +164,12 @@ export function finish(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
   const d = img.data;
   const a = new Uint8Array(w * h);
   for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
-  const plate = shade && w >= 27; // big hulls get panel seams and rivets
+  const plate = shade && w >= 27; // big hulls get panel seams, rivets and volume shading
   const at = (xx: number, yy: number): number => (xx < 0 || yy < 0 || xx >= w || yy >= h ? 0 : a[yy * w + xx]);
+  // Per column: extent of the solid run, so big hulls read as rounded (light from above, shadow below).
+  const top = new Int16Array(w).fill(-1);
+  const bot = new Int16Array(w).fill(-1);
+  for (let xx = 0; xx < w; xx++) for (let yy = 0; yy < h; yy++) if (a[yy * w + xx]) { if (top[xx] < 0) top[xx] = yy; bot[xx] = yy; }
   for (let yy = 0; yy < h; yy++) {
     for (let xx = 0; xx < w; xx++) {
       const i = (yy * w + xx) * 4;
@@ -158,6 +188,12 @@ export function finish(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
       else if (plate && lum > 90 && lum < 420 && xx % 7 === 3 && yy % 5 === 2) add = 40; // rivet
       else if (plate && lum > 90 && lum < 420 && xx % 7 === 0 && hash(xx, yy) % 4) k = 0.78; // panel seam
       else if (hash(xx, yy) % 100 < 9) k = 0.8;
+      if (plate && bot[xx] - top[xx] > 8) {
+        const t = (yy - top[xx]) / (bot[xx] - top[xx]);
+        if (t < 0.18) add += 14;
+        else if (t > 0.86) k *= 0.62;
+        else if (t > 0.68) k *= (xx + yy) & 1 ? 0.8 : 0.9; // dithered core shadow
+      }
       for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, d[i + c] * k + add);
     }
   }
@@ -274,36 +310,59 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'freighter', R: 22, draw: (S) => {
-      S.hull(-22, -12, 2, 9, P.rust);
-      S.box(-12, -12, 17, 12, P.rustDark);
-      S.box(-12, -12, 17, -11, P.rustLight);
-      for (let i = 0; i < 4; i++) S.stamp2(ST.crate, -8 + i * 7, -6);
-      S.box(-11, -1, 16, 1, P.smoke);
-      S.box(9, -8, 17, 8, P.bronzeDark);
+      S.hull(-21, -13, 4, 10, P.rustDark);
+      S.ell(-13, 0, 7, 10, P.rustDark);
+      S.box(-14, -11, 17, 11, P.rust);
+      S.box(-13, -11, 17, -11, P.rustLight);
+      S.ribs(-10, 8, -10, -3, 6, P.rustDark);
+      const cc = [P.bronze, P.green, P.rust, P.bronzeDark];
+      for (let i = 0; i < 4; i++) {
+        const x = -10 + i * 5;
+        S.box(x, -16, x + 4, -11, P.night);
+        S.box(x, -15, x + 3, -12, cc[i]);
+        S.box(x, -15, x + 3, -15, P.boneDark);
+        S.dot(x + 2, -13, P.night);
+      }
+      S.box(-12, -1, 8, 1, P.smoke);
+      for (let x = -11; x <= 7; x += 3) S.dot(x, 0, P.boneDark, false);
+      S.box(9, -10, 17, 10, P.bronzeDark);
+      S.box(9, -10, 17, -10, P.bronzeLight);
       S.stamp(ST.windowR, 13, 0);
-      S.stamp2(ST.turret, -3, -14);
-      S.stamp2(ST.turret, 10, -13);
-      S.stamp(ST.skull, -15, 0);
+      S.box(11, -15, 13, -11, P.smoke);
+      S.dot(12, -15, P.ember);
+      S.stamp2(ST.turret, -13, -9);
+      S.stamp(ST.skull, -17, 0);
       S.stamp2(ST.engine, 20, -4);
       S.stamp2(ST.engine, 20, -9);
     },
   },
   {
     id: 'platform', R: 28, draw: (S) => {
-      S.ell(0, 0, 25, 25, P.rustDark);
+      for (let k = 0; k < 20; k++) {
+        const a = (k / 20) * Math.PI * 2;
+        const x = Math.round(Math.cos(a) * 25.5);
+        const y = Math.round(Math.sin(a) * 25.5);
+        S.box(x - 1, y - 1, x + 1, y + 1, P.rustDark, false);
+      }
+      S.ell(0, 0, 24, 24, P.rustDark);
       S.ell(0, 0, 22, 22, P.bronzeDark);
-      S.ell(0, 0, 18, 18, P.bronze);
+      S.ell(0, 0, 20, 20, P.bronze);
       S.ell(0, 0, 15, 15, P.bronzeDark);
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        for (let r = 12; r <= 20; r++) S.dot(Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r), P.rustDark, false);
+      }
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-        S.stamp(ST.eye, Math.round(Math.cos(a) * 20), Math.round(Math.sin(a) * 20));
+        S.stamp(ST.eye, Math.round(Math.cos(a) * 19), Math.round(Math.sin(a) * 19));
       }
       S.stamp2(ST.cannon, -21, -15);
       S.stamp2(ST.cannon, -19, -6);
-      S.stamp2(ST.spire, 0, -25);
+      S.spire(0, -24, 4, P.bone);
       S.stamp2(ST.engine, 25, -4);
-      S.ell(0, 0, 11, 11, P.night);
-      S.ell(0, 0, 9, 9, P.rustDark);
+      S.ell(0, 0, 12, 12, P.night);
+      S.ell(0, 0, 10, 10, P.rustDark);
+      S.dither(-10, -10, 10, -8, P.night);
       S.skull(0, 0, P.boneLight, 2);
     },
   },
@@ -351,40 +410,53 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'frigate', R: 24, draw: (S) => {
-      S.hull(-24, -6, 0, 10, P.boneDark);
-      S.hull(-22, -8, 0, 6, P.bone);
-      S.box(-6, -12, 21, 12, P.rustDark);
-      S.box(-6, -12, 21, -11, P.rustLight);
-      S.box(-4, -9, 19, 9, P.rust);
-      for (let i = 0; i < 3; i++) S.stamp2(ST.windowR, 2 + i * 6, -4);
-      S.stamp2(ST.turret, 4, -13);
-      S.stamp2(ST.turret, 14, -13);
-      S.stamp2(ST.cannon, -10, -8);
+      S.arch(-8, 16, 16, P.boneDark);
+      S.arch(-9, 13, 10, P.bone);
+      S.ribs(-20, -11, -3, -1, 3, P.boneDark);
+      S.box(-8, -11, 21, 11, P.rustDark);
+      S.box(-6, -9, 19, 9, P.rust);
+      S.box(-6, -9, 19, -9, P.rustLight);
+      for (let i = 0; i < 3; i++) S.stamp2(ST.windowR, 1 + i * 6, -4);
+      S.buttress(-4, -12, 4, P.boneDark);
+      S.buttress(9, -12, 4, P.boneDark);
+      S.spire(4, -12, 5, P.bone);
+      S.spire(16, -12, 8, P.bone);
+      S.stamp2(ST.cannon, -12, -8);
       S.stamp(ST.skull, -13, 0);
-      S.box(-5, -1, 20, 1, P.smoke);
-      S.stamp2(ST.engine, 22, -4);
-      S.stamp2(ST.engine, 22, -9);
+      S.stamp2(ST.engine, 22, -3);
+      S.stamp2(ST.engine, 22, -8);
     },
   },
   {
     id: 'battlecruiser', R: 32, draw: (S) => {
       S.hull(-32, -8, 0, 12, P.boneDark);
       S.hull(-30, -10, 0, 8, P.bone);
+      S.ribs(-26, -12, -6, -3, 4, P.boneDark);
       S.box(-8, -14, 29, 14, P.rustDark);
       S.box(-8, -14, 29, -13, P.smoke);
       S.box(-6, -11, 27, 11, P.dusk);
+      S.ribs(-5, 25, -10, -1, 6, P.night);
       for (let i = 0; i < 5; i++) S.stamp2(ST.window, -2 + i * 6, -5);
       S.stamp(ST.rose, 24, 0);
-      S.stamp2(ST.spire, 2, -17);
-      S.stamp2(ST.spire, 14, -17);
-      S.stamp2(ST.turret, 8, -16);
+      S.buttress(-6, -15, 5, P.boneDark);
+      S.buttress(19, -15, 4, P.boneDark);
+      S.spire(2, -15, 6, P.bone);
+      S.spire(14, -15, 9, P.bone);
+      S.stamp2(ST.turret, 8, -17);
       S.stamp2(ST.cannon, -14, -9);
       S.ell(-19, 0, 6, 5, P.rustDark);
       S.skull(-19, 0, P.boneLight, 2);
-      S.cut(18, -15, 22, -11);
+      // Wreck damage, deliberately asymmetric: torn plating with bare ribs, a snapped spire, a dead engine, green reactor cracks.
+      S.cut(18, -15, 23, -10);
+      S.box(19, -13, 19, -10, P.smoke, false);
+      S.box(22, -12, 22, -10, P.smoke, false);
+      S.cut(13, -24, 15, -21);
       S.cut(-4, 11, 1, 15);
+      S.box(-3, 11, -3, 13, P.smoke, false);
+      S.box(0, 11, 0, 12, P.smoke, false);
+      for (const [x, y] of [[5, -9], [6, -8], [6, -7], [7, -6], [10, 6], [11, 7], [12, 7], [13, 8], [-9, 3], [-10, 4]]) S.dot(x, y, P.greenLight, false);
+      S.stamp(ST.engine, 30, -10);
       S.stamp2(ST.engine, 30, -5);
-      S.stamp2(ST.engine, 30, -10);
     },
   },
   {
@@ -436,45 +508,63 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'siege', R: 26, draw: (S) => {
-      S.box(-24, 15, 22, 24, P.smoke);
-      S.box(-25, 17, -23, 22, P.smoke);
-      for (let x = -22; x < 21; x += 4) {
-        S.box(x, 19, x + 1, 20, P.dusk);
-        S.dot(x + 2, 17, P.boneDark);
-      }
-      S.box(-22, -15, 20, 15, P.rustDark);
-      S.box(-22, -15, 20, -14, P.rustLight);
-      S.stamp2(ST.crate, -14, -9);
-      S.stamp2(ST.grille, 14, -9);
-      S.ell(4, 0, 12, 12, P.bronzeDark);
+      S.box(-25, 15, 23, 24, P.night);
+      S.box(-24, 16, 22, 23, P.smoke);
+      for (let x = -23; x <= 21; x += 3) S.box(x, 16, x, 23, P.dusk);
+      S.box(-24, 19, 22, 20, P.night);
+      for (let x = -20; x <= 18; x += 8) S.ell(x, 19, 2, 2, P.boneDark);
+      S.hull(-24, -18, 9, 15, P.rustDark);
+      S.box(-18, -15, 20, 15, P.rustDark);
+      S.box(-17, -13, 19, 13, P.rust);
+      S.box(-17, -13, 19, -13, P.rustLight);
+      S.ribs(-14, 18, -12, -9, 4, P.rustDark);
+      S.stamp2(ST.crate, -12, -8);
+      S.stamp2(ST.grille, 15, -8);
+      S.box(17, -14, 19, -11, P.smoke);
+      S.dot(18, -14, P.ember);
+      S.ell(4, 0, 12, 12, P.night);
+      S.ell(4, 0, 11, 11, P.bronzeDark);
       S.ell(4, 0, 9, 9, P.bronze);
-      S.box(-26, -3, -6, 3, P.boneDark);
-      S.box(-26, -1, -8, 1, P.boneLight);
+      S.box(-26, -3, -8, 3, P.night);
+      S.box(-25, -2, -8, 2, P.boneDark);
+      S.box(-25, -1, -8, -1, P.boneLight, false);
       S.box(-26, -4, -23, 4, P.bone);
+      S.box(-25, -4, -25, 4, P.boneDark);
       S.skull(4, 0, P.boneLight, 2);
       S.stamp2(ST.engine, 22, -6);
     },
   },
   {
     id: 'core', R: 30, draw: (S) => {
-      S.ell(0, 0, 29, 29, P.smoke);
-      S.ell(0, 0, 26, 26, P.dusk);
-      for (let k = 0; k < 16; k++) {
-        const a = (k / 16) * Math.PI * 2;
-        S.box(Math.round(Math.cos(a) * 27.5), Math.round(Math.sin(a) * 27.5), Math.round(Math.cos(a) * 27.5), Math.round(Math.sin(a) * 27.5), P.boneDark, false);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2 + Math.PI / 12;
+        for (let r = 24; r <= 29; r++) {
+          const x = Math.round(Math.cos(a) * r);
+          const y = Math.round(Math.sin(a) * r);
+          const w = r < 27 ? 1 : 0;
+          S.box(x - w, y - w, x + w, y + w, P.boneDark, false);
+        }
       }
-      S.ell(0, 0, 21, 21, P.rustDark);
+      S.ell(0, 0, 26, 26, P.smoke);
+      S.ell(0, 0, 24, 24, P.dusk);
+      for (let k = 0; k < 32; k++) {
+        const a = (k / 32) * Math.PI * 2;
+        S.dot(Math.round(Math.cos(a) * 25), Math.round(Math.sin(a) * 25), k % 2 ? P.rust : P.boneDark, false);
+      }
+      S.ell(0, 0, 20, 20, P.rustDark);
       S.ell(0, 0, 17, 17, P.smoke);
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-        S.stamp(ST.eye, Math.round(Math.cos(a) * 23), Math.round(Math.sin(a) * 23));
+        S.stamp(ST.eye, Math.round(Math.cos(a) * 21), Math.round(Math.sin(a) * 21));
       }
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * Math.PI * 2;
-        S.stamp(ST.skullS, Math.round(Math.cos(a) * 14), Math.round(Math.sin(a) * 14));
+        S.stamp(ST.skullS, Math.round(Math.cos(a) * 13), Math.round(Math.sin(a) * 13));
       }
-      S.ell(0, 0, 10, 10, P.night);
-      S.ell(0, 0, 7, 7, P.rust);
+      S.ell(0, 0, 9, 9, P.night);
+      S.box(-9, -1, 9, 1, P.bronzeDark);
+      S.box(-1, -9, 1, 9, P.bronzeDark, false);
+      S.ell(0, 0, 6, 6, P.rust);
       S.ell(0, 0, 4, 4, P.fire);
       S.ell(0, 0, 2, 2, P.fireLight);
     },
@@ -527,33 +617,46 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'warden', R: 28, draw: (S) => {
-      S.hull(-28, -14, 0, 12, P.boneDark);
-      S.hull(-26, -16, 0, 8, P.bone);
-      S.box(-14, -17, 24, 17, P.dusk);
-      S.box(-14, -17, 24, -16, P.boneDark);
-      for (let i = 0; i < 4; i++) S.stamp2(i % 2 ? ST.window : ST.windowR, -8 + i * 8, -8);
+      S.arch(-12, 15, 26, P.boneDark);
+      S.arch(-13, 12, 18, P.bone);
+      S.ribs(-23, -14, -6, -2, 3, P.boneDark);
+      S.box(-12, -17, 24, 17, P.night);
+      S.box(-11, -16, 23, 16, P.dusk);
+      S.box(-11, -16, 23, -16, P.boneDark);
+      S.ribs(-9, 21, -15, -12, 4, P.smoke);
+      S.ribs(-9, 15, -11, -2, 6, P.night);
+      S.box(-10, 0, 13, 0, P.bronzeDark);
+      for (let i = 0; i < 4; i++) S.stamp2(i % 2 ? ST.window : ST.windowR, -6 + i * 6, -6);
       S.stamp(ST.rose, 18, 0);
-      S.box(-12, -1, 12, 1, P.smoke);
-      for (let i = 0; i < 4; i++) S.stamp2(ST.spire, -8 + i * 8, -20);
+      for (let i = 0; i < 3; i++) S.buttress(-3 + i * 8, -18, 4, P.boneDark);
+      const hs = [5, 8, 6, 4];
+      for (let i = 0; i < 4; i++) S.spire(-6 + i * 8, -18, hs[i], P.bone);
       S.stamp2(ST.cannon, -16, -12);
-      S.ell(-19, 0, 6, 5, P.rustDark);
-      S.skull(-19, 0, P.boneLight, 2);
+      S.ell(-18, 0, 6, 5, P.rustDark);
+      S.skull(-18, 0, P.boneLight, 2);
       S.stamp2(ST.engine, 26, -6);
       S.stamp2(ST.engine, 26, -12);
     },
   },
   {
     id: 'archon', R: 36, draw: (S) => {
-      S.hull(-36, -14, 0, 16, P.boneDark);
-      S.hull(-34, -16, 0, 11, P.bone);
-      S.box(-14, -21, 32, 21, P.dusk);
-      S.box(-14, -21, 32, -20, P.boneDark);
-      S.box(-12, -18, 30, -17, P.smoke);
+      S.arch(-14, 21, 32, P.boneDark);
+      S.arch(-15, 18, 22, P.bone);
+      S.ribs(-31, -16, -8, -2, 4, P.boneDark);
+      S.box(-14, -21, 32, 21, P.night);
+      S.box(-13, -20, 31, 20, P.dusk);
+      S.box(-13, -20, 31, -20, P.boneDark);
+      S.box(-11, -18, 29, -17, P.smoke);
+      S.ribs(-12, 30, -16, -3, 7, P.night);
+      S.box(-12, -1, 30, 1, P.smoke);
+      S.box(-12, 0, 30, 0, P.bronzeDark);
       for (let i = 0; i < 5; i++) S.stamp2(i % 2 ? ST.windowR : ST.window, -8 + i * 7, -10);
-      for (let i = 0; i < 5; i++) S.stamp2(ST.spire, -8 + i * 7, -24);
-      S.stamp2(ST.spire, 26, -27);
+      for (let i = 0; i < 4; i++) S.buttress(-5 + i * 7, -22, 4, P.boneDark);
+      const hs = [5, 7, 10, 7, 5];
+      for (let i = 0; i < 5; i++) S.spire(-8 + i * 7, -22, hs[i], P.bone);
+      S.spire(27, -22, 6, P.bone);
       S.stamp2(ST.cannon, -18, -16);
-      S.stamp2(ST.turret, 24, -14);
+      S.stamp2(ST.turret, 22, -14);
       S.ell(10, 0, 8, 8, P.night);
       S.stamp(ST.rose, 10, 0);
       S.ell(24, 0, 5, 5, P.rustDark);
