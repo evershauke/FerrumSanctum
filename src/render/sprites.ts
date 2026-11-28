@@ -67,10 +67,41 @@ export class Pix {
     }
   }
 
+  /**
+   * Hand-pixeled map, one char per pixel (see LEG). With `mirror`, rows are the top half down to and
+   * including the center row and get reflected below it. Centered at (dx, dy).
+   */
+  map(rows: string[], mirror = true, dx = 0, dy = 0): void {
+    const g = this.ctx;
+    const w = Math.max(...rows.map((r) => r.length));
+    const x0 = this.ox + dx - (w >> 1);
+    const y0 = this.oy + dy - (mirror ? rows.length - 1 : rows.length >> 1);
+    const cy = this.oy + dy;
+    rows.forEach((row, i) => {
+      for (let j = 0; j < row.length; j++) {
+        const c = LEG[row[j]];
+        if (!c) continue;
+        g.fillStyle = c;
+        g.fillRect(x0 + j, y0 + i, 1, 1);
+        if (mirror && y0 + i !== cy) g.fillRect(x0 + j, 2 * cy - (y0 + i), 1, 1);
+      }
+    });
+  }
+
   cut(x0: number, y0: number, x1: number, y1: number): void {
     this.ctx.clearRect(this.ox + x0, this.oy + y0, x1 - x0 + 1, y1 - y0 + 1);
   }
 }
+
+/** Pixel-map legend: lower case = dark shade, upper case = mid, special letters for highlights. */
+const LEG: Record<string, string> = {
+  r: P.rustDark, R: P.rust, L: P.rustLight,
+  b: P.bronzeDark, B: P.bronze, Z: P.bronzeLight,
+  k: P.boneDark, K: P.bone, W: P.boneLight,
+  g: P.greenDark, G: P.green, H: P.greenLight,
+  n: P.night, d: P.dusk, s: P.smoke, v: P.void,
+  f: P.fire, F: P.fireLight, e: P.ember, w: P.white,
+};
 
 // --- Post-processing ----------------------------------------------------------------------------------
 
@@ -83,6 +114,7 @@ export function finish(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
   const d = img.data;
   const a = new Uint8Array(w * h);
   for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+  const plate = shade && w >= 27; // big hulls get panel seams and rivets
   const at = (xx: number, yy: number): number => (xx < 0 || yy < 0 || xx >= w || yy >= h ? 0 : a[yy * w + xx]);
   for (let yy = 0; yy < h; yy++) {
     for (let xx = 0; xx < w; xx++) {
@@ -96,8 +128,11 @@ export function finish(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
       if (!shade) continue;
       let k = 1;
       let add = 0;
+      const lum = d[i] + d[i + 1] + d[i + 2];
       if (!at(xx, yy - 1)) add = 34;
       else if (!at(xx, yy + 1)) k = 0.68;
+      else if (plate && lum > 90 && lum < 420 && xx % 7 === 3 && yy % 5 === 2) add = 40; // rivet
+      else if (plate && lum > 90 && lum < 420 && xx % 7 === 0 && hash(xx, yy) % 4) k = 0.78; // panel seam
       else if (hash(xx, yy) % 100 < 9) k = 0.8;
       for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, d[i + c] * k + add);
     }
@@ -124,49 +159,62 @@ export interface EnemyArt {
   draw: (S: Pix) => void;
 }
 
-const trim = (S: Pix, x: number, y: number, c: string): void => S.dot(x, y, c, false);
-
 export const ENEMY_ART: EnemyArt[] = [
   {
     id: 'mite', R: 5, draw: (S) => {
-      S.box(0, 2, 4, 5, P.rust);
-      S.box(2, 3, 5, 5, P.rustDark);
-      S.hull(-4, 4, 1, 3, P.boneDark);
-      S.hull(-5, -3, 0, 1, P.bone);
-      S.dot(-2, 1, P.greenLight);
+      S.map([
+        '.......rr..',
+        '......rRRr.',
+        '...kk.rRLRr',
+        '..kKKkbRRRr',
+        '.kKWWKkbBBr',
+        'kWWHWKkbBZR',
+      ]);
     },
   },
   {
     id: 'gunner', R: 8, draw: (S) => {
-      S.hull(-8, 7, 0, 3, P.bronzeDark);
-      S.hull(-1, 8, 3, 6, P.bronze);
-      S.box(-8, 2, -2, 2, P.boneDark);
-      S.box(-8, 2, -7, 2, P.boneLight);
-      S.box(3, 4, 7, 5, P.rustDark);
-      S.box(2, 0, 6, 0, P.rust);
-      S.dot(-2, 0, P.boneLight);
-      S.dot(-1, 0, P.greenLight);
+      S.map([
+        '..........rr.....',
+        '.........rRLr....',
+        '........rRRRr....',
+        '......bbrRRRrb...',
+        '.....bBBBbbbbBb..',
+        '....bBZZBBBBBBBb.',
+        '...bBZBBBkKKkBBBb',
+        'kkkbBBBBkWWWWkBBr',
+        'WWWkbBBBkWnHWkBbR',
+      ]);
     },
   },
   {
     id: 'censer', R: 9, draw: (S) => {
-      S.ell(0, 0, 9, 7, P.bronzeDark);
-      S.ell(0, 0, 7, 5, P.bronze);
-      S.box(-1, 8, 1, 9, P.boneDark);
-      S.arch(5, 9, 6, P.night);
-      S.arch(4, 6, 4, P.rust);
-      S.dot(0, 0, P.fireLight);
-      S.dot(-1, 0, P.fire);
-      S.box(6, -1, 8, 1, P.rustDark);
+      S.map([
+        '........k.k........',
+        '.......k...k.......',
+        '......bbbbbbb......',
+        '....bbBBZZZBBbb....',
+        '...bBZZBBBBBBBBb...',
+        '..bBZBBrrrrrBBBBb..',
+        '.bBBBrnneeennrBBBbr',
+        '.bBBrnefFFFfenrBBbR',
+        'bBBBrnfFwwwFfnrBBbR',
+        'bZBBrnfFwwwFfnrBBbL',
+      ]);
     },
   },
   {
     id: 'chorister', R: 7, draw: (S) => {
-      S.hull(-7, 6, 1, 5, P.greenDark);
-      S.hull(2, 7, 3, 6, P.green);
-      S.box(1, 3, 5, 6, P.greenDark);
-      S.skull(-3, 0, P.boneLight);
-      S.dot(5, 0, P.greenLight);
+      S.map([
+        '......gggg.....',
+        '....ggGGGGgg...',
+        '...gGGHHGGGGg..',
+        '..gGGggggggGGg.',
+        '..gGgnnnnnngGGg',
+        '.gGgnWWWKnnngGg',
+        '.gGnWnWWWKnngGG',
+        'gGGnWWWWWKnngHG',
+      ]);
     },
   },
   {
@@ -219,22 +267,31 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'wraith', R: 7, draw: (S) => {
-      S.hull(-7, 3, 1, 3, P.boneDark);
-      S.box(3, 2, 7, 3, P.greenDark);
-      S.box(1, -5, 6, -4, P.green);
-      S.hull(0, 6, 3, 5, P.greenDark);
-      S.skull(-3, 0, P.boneLight);
-      trim(S, 6, 5, P.greenLight);
+      S.map([
+        '........g...g..',
+        '.......gGg.gG.g',
+        '......gGGGgGGgG',
+        '....kkGGHGGGGGg',
+        '..kKKKkgGGGGGg.',
+        '.kWWWKKkgGGGGGg',
+        'kWnnWKKkggGGg.g',
+        'kWWWKKKkgGGGGGg',
+      ]);
     },
   },
   {
     id: 'lancer', R: 8, draw: (S) => {
-      S.box(-8, 0, 2, 0, P.boneLight);
-      S.hull(-6, 2, 0, 1, P.bone);
-      S.hull(0, 8, 2, 5, P.rustDark);
-      S.box(2, -1, 8, 1, P.bronzeDark);
-      S.dot(4, 0, P.fireLight);
-      S.dot(7, 4, P.rustLight);
+      S.map([
+        '..............rr.',
+        '.............rRr.',
+        '............rRRr.',
+        '..........rrRRLr.',
+        '.........rRRRRRr.',
+        '.......rrRRbbbbRr',
+        '......kkrRbBBBBbr',
+        '....kKKkRRbBZZBbR',
+        'WWWWWWKkRRbBFfBbL',
+      ]);
     },
   },
   {
@@ -302,11 +359,16 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'turret', R: 8, draw: (S) => {
-      S.ell(0, 0, 7, 7, P.smoke);
-      S.ell(0, 0, 5, 5, P.bronzeDark);
-      S.box(-8, -1, -1, 1, P.boneDark);
-      S.box(-8, -1, -7, 1, P.boneLight);
-      S.dot(1, 0, P.rustLight);
+      S.map([
+        '......sssss......',
+        '....ssdddddss....',
+        '...sdbbbbbbbds...',
+        '..sdbBBBBBBBbds..',
+        '..sdbBZZBBBBbds..',
+        '.sdbBZBBBBBBBbds.',
+        'kkkkkkkkBBBBBbds.',
+        'WWWWWWkkBLBBBbds.',
+      ]);
     },
   },
   {
@@ -356,22 +418,33 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   {
     id: 'seraph', R: 8, draw: (S) => {
-      S.hull(-1, 6, 1, 7, P.boneLight);
-      S.hull(-1, 8, 1, 4, P.bone);
-      S.ell(-2, 0, 5, 2, P.bronzeLight);
-      S.dot(-5, 0, P.fireLight);
-      S.box(4, -1, 7, 1, P.boneDark);
+      S.map([
+        '...........WK....',
+        '.........WWKk....',
+        '........WKKk.....',
+        '.......WKKk..k...',
+        '......WKKkk.kK...',
+        '.....WKKkkkKKk...',
+        '....ZZZbbkKKk....',
+        '..ZBBBBBBbk......',
+        'FZBwBBBBBBbkk....',
+      ]);
     },
   },
   {
     id: 'gargoyle', R: 9, draw: (S) => {
-      S.hull(0, 9, 3, 8, P.smoke);
-      S.cut(4, -9, 5, -5);
-      S.cut(8, 7, 9, 9);
-      S.ell(-2, 0, 6, 3, P.boneDark);
-      S.box(-6, 3, -4, 5, P.bone);
-      S.skull(-4, 0, P.bone);
-      S.dot(-5, 0, P.greenLight);
+      S.map([
+        '..........s.....s..',
+        '.........sds...sd..',
+        '..kk.....sdds.sdds.',
+        '...kk...sddddsdddds',
+        '....kKkksdddddddddd',
+        '...kKKKKKsdddddddds',
+        '..kKWWKKKKsddddddd.',
+        '.kKWHWKKKKKsddddds.',
+        'kKKWWKKkkKKKsddds..',
+        'WkKKKKkrrkKKKsds...',
+      ]);
     },
   },
   {
@@ -433,45 +506,56 @@ export const ENEMY_ART: EnemyArt[] = [
 export const SHIP_RX = [10, 11, 13, 16];
 export const SHIP_RY = [5, 7, 9, 11];
 
-/** Level 0 basic hull; each level adds side cannons, wings with relic turrets, the cathedral frigate. */
+const SHIP_MAPS = [
+  [
+    '.rr..................',
+    '.rRb.................',
+    '..bBbb...............',
+    '..bBZBBbbb...........',
+    '.rbBBBkKKBBBbbb......',
+    'rLbBZBkWnHWBBZZZZbbk.',
+  ],
+  [
+    '.rr....................',
+    '.rRb...................',
+    '..bBb..................',
+    '..bBBkkkkkkkkkkkkkW....',
+    '..bBBZZZbb.............',
+    '..bBZBBBBBbbb..........',
+    '.rbBBBkKKKBBBBbbb......',
+    'rLbBZBkWKnHWBBZZZZZbbk.',
+  ],
+  [
+    '..rr.......................',
+    '..rRbb.....................',
+    '...bBBbb...................',
+    '...bBZBBbbkkkkkkkkkkkkW....',
+    '...bBZZBBbZZb..............',
+    '...bBBBBbbBBbkkkkkkkkkkkkW.',
+    '...bBBZZZbbb...............',
+    '...bBZBBBBBBbbbb...........',
+    '..rbBBBkKKKKBBBBBbbb.......',
+    '.rLbBZBkWKKnHWBBBZZZZZZbbk.',
+  ],
+  [
+    '....k............................',
+    '...rKr..........k................',
+    '...rRbb........kKk...............',
+    '...bBBbb.......kWk...............',
+    '...bBZBBbbbbbbbkKkkkkkkkkkkkW....',
+    '...bBZZBBbBBBBBBBBbb.............',
+    '...bBBBBbbBZZZBBbbkkkkkkkkkkkkW..',
+    '...bBZZZbbbBBBbbb................',
+    '...bBBBBBkkkkkkkkkkkkbb..........',
+    '...bBZBBkKnKnKnKnKnKKbbbb........',
+    '..rbBBBkKKKKKKKKKKKKKBBBBbbb.....',
+    '.rLbBZBkWWWWWWWWWnHWBBBZZZZZZZbbk',
+  ],
+];
+
+/** Level 0 dart; each level adds side cannons, relic wings and finally the cathedral frigate nave. */
 export function drawShip(S: Pix, lv: number): void {
-  const RX = SHIP_RX[lv];
-  const T = -RX;
-  // wings and hull
-  S.hull(T, 0, 1 + lv, SHIP_RY[lv] - 1, P.bronzeDark);
-  S.hull(T + 1, RX, 2 + (lv >> 1), 0, P.bronze);
-  S.box(T + 2, 0, RX - 3, 0, P.boneLight);
-  S.dot(RX - 5 - lv, 0, P.white);
-  S.box(T, 1, T + 1, 2 + lv, P.rustDark);
-  if (lv === 0) S.arch(3, 4, 3, P.night);
-  if (lv >= 1) {
-    // side cannons
-    S.box(-3, 4, RX - 1, 4, P.boneDark);
-    S.box(RX - 2, 4, RX, 4, P.boneLight);
-    S.box(-3, 5, 1, 5, P.bronzeLight);
-    S.skull(-1 - lv, 0, P.bone);
-  }
-  if (lv >= 2) {
-    // wings with relic turrets
-    S.hull(T + 2, 2, 3, SHIP_RY[lv], P.bronzeDark);
-    S.hull(T + 3, 0, 2, SHIP_RY[lv] - 2, P.bronze);
-    S.ell(2, SHIP_RY[lv] - 2, 3, 2, P.bronzeLight);
-    S.box(3, SHIP_RY[lv] - 2, RX - 2, SHIP_RY[lv] - 2, P.boneLight);
-    S.dot(T + 5, SHIP_RY[lv] - 1, P.rustLight);
-    S.arch(RX - 5, 5, 4, P.night);
-  }
-  if (lv >= 3) {
-    // cathedral frigate: nave with windows, buttress spires
-    S.box(T + 3, -2, RX - 7, 2, P.boneDark);
-    for (let i = 0; i < 3; i++) {
-      S.arch(RX - 8 - i * 4, 4, 3, P.night);
-      S.dot(RX - 10 - i * 4, 0, P.greenLight);
-    }
-    S.box(-6, 8, -4, 11, P.bone);
-    S.box(4, 8, 6, 10, P.bone);
-    S.box(T, 3, T + 2, 5, P.rustLight);
-    S.dot(RX, 0, P.fireLight);
-  }
+  S.map(SHIP_MAPS[lv]);
 }
 
 export const FLAME_W = 12;

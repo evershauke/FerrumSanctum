@@ -27,8 +27,14 @@ export interface Bests {
   maxMult: number;
   grazes: number;
   name: string;
-  /** Best stage rank per stage ('' = none yet). */
+  /** Best stage rank per stage ('' = none yet); index = stage + (loop - 1) * stage count. */
   ranks: string[];
+  /** Best stage score per stage, same index as `ranks`. */
+  stageBest: number[];
+  runs: number;
+  wins: number;
+  kills: number;
+  playMs: number;
 }
 
 function load<T extends object>(key: string, def: T): T {
@@ -78,8 +84,17 @@ export const settings: Settings = (() => {
   };
 })();
 
-export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA', ranks: [] });
+export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA', ranks: [], stageBest: [], runs: 0, wins: 0, kills: 0, playMs: 0 });
 if (!Array.isArray(bests.ranks)) bests.ranks = [];
+if (!Array.isArray(bests.stageBest)) bests.stageBest = [];
+for (const k of ['runs', 'wins', 'kills', 'playMs'] as const) if (typeof bests[k] !== 'number') bests[k] = 0;
+
+/** Unlocked achievement ids. */
+export const achieved: Set<string> = (() => {
+  const l: unknown = load<{ list: unknown }>('ach', { list: [] }).list;
+  return new Set(Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string') : []);
+})();
+export const saveAchieved = (): void => store('ach', { list: [...achieved] });
 
 const RANK_ORDER = 'DCBAS';
 /** Keeps the better of two ranks ('' counts as none). */

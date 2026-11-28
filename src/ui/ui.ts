@@ -2,7 +2,7 @@ import { Container, type Sprite } from 'pixi.js';
 import type { AudioEngine } from '../audio/audio';
 import { ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/input';
 import type { Loop } from '../core/loop';
-import { EventQueue } from '../core/events';
+import { Ev, EventQueue } from '../core/events';
 import { STAGES } from '../data/stages';
 import { UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
@@ -14,7 +14,8 @@ import { TICK_HZ } from '../sim/tuning';
 import { World } from '../sim/world';
 import { COL, ICON, Label, rect } from './font';
 import { fmt, Hud } from './hud';
-import { addScore, bestReplay, bests, betterRank, offerReplay, qualifies, saveBests, saveSettings, scores, settings } from './save';
+import { ACHIEVEMENTS, AchievementTracker } from './achievements';
+import { achieved, addScore, bestReplay, bests, betterRank, offerReplay, qualifies, saveAchieved, saveBests, saveSettings, scores, settings } from './save';
 import { Page } from './screens';
 
 type Scene =
@@ -43,7 +44,9 @@ interface Row {
   kind: 'n' | 'x' | 'b';
 }
 
-const MAIN_ITEMS = ['SPIEL STARTEN', 'ÜBUNGSMODUS', 'HIGHSCORES', 'EINSTELLUNGEN', 'STEUERUNG'];
+const MAIN_ITEMS = ['SPIEL STARTEN', 'ÜBUNGSMODUS', 'REKORDE', 'EINSTELLUNGEN', 'STEUERUNG'];
+const SCORE_TABS = ['HIGHSCORES', 'BESTWERTE', 'ERFOLGE'];
+const TOAST_MS = 3200;
 const ACTION_NAMES = ['HOCH', 'RUNTER', 'LINKS', 'RECHTS', 'FEUER', 'FOKUS', 'BOMBE'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 420;
@@ -136,6 +139,11 @@ export class Ui {
   private demoT = 0;
   private demoCount = 0;
   private replayFrom: Scene = 'title';
+  // Achievements / records
+  private readonly ach = new AchievementTracker(achieved);
+  private toastT = 0;
+  private toastName = '';
+  private tab = 0;
 
   constructor(d: UiDeps) {
     this.renderer = d.renderer;
@@ -240,6 +248,9 @@ export class Ui {
     this.hud.c.visible = showHud;
     if (showHud) this.hud.update(w, dt, scores.length ? scores[0].score : 0);
 
+    if (w && this.inRun && this.ranked) this.track(w, dt);
+    this.updateToast(dt);
+
     if (this.scene === 'game' && w && this.watching) this.updateWatch(dt, w);
     else if (this.scene === 'game' && w) {
       if (w.state === 'gameover' || w.state === 'clear') {
@@ -273,6 +284,35 @@ export class Ui {
     }
   }
 
+  // ---------------------------------------------------------------- achievements / stats
+
+  /** Live, non-practice run: the only kind that counts for achievements and stats. */
+  private get ranked(): boolean {
+    return !this.watching && !this.runCfg.practice && !this.runCfg.stress;
+  }
+
+  private track(w: World, dt: number): void {
+    if (this.scene === 'game') bests.playMs += dt;
+    const ev = w.events;
+    for (let i = 0; i < ev.count; i++) if (ev.type[i] === Ev.EnemyKilled) bests.kills++;
+    this.ach.update(w, ev);
+  }
+
+  private updateToast(dt: number): void {
+    if (this.toastT <= 0 && this.ach.fresh.length) {
+      const id = this.ach.fresh.shift();
+      this.toastName = ACHIEVEMENTS.find((a) => a.id === id)?.name ?? '';
+      this.toastT = TOAST_MS;
+      saveAchieved();
+      this.audio.ui('select');
+    }
+    if (this.toastT <= 0) return;
+    this.toastT -= dt;
+    const on = this.toastT > 0;
+    const blink = this.toastT > TOAST_MS - 600 && ((this.time / 80) | 0) % 2 === 0;
+    this.page.t(60, on ? ICON.dot + ' ERFOLG: ' + this.toastName + ' ' + ICON.dot : '', 192, 30, 1, blink ? COL.white : COL.fireLight, 'center');
+  }
+
   // ---------------------------------------------------------------- run control
 
   private startRun(cfg: RunCfg, seed = ((Date.now() ^ (performance.now() * 1000)) >>> 0) || 1): void {
@@ -283,6 +323,8 @@ export class Ui {
     this.bot = mode === 'demo' ? new Bot(6) : null;
     this.recording = mode === 'play' && !cfg.practice && !cfg.stress;
     this.rec.reset();
+    this.ach.reset();
+    if (mode === 'play' && !cfg.practice && !cfg.stress) bests.runs++;
     this.demoT = 0;
     const w = new World(seed);
     this.world = w;
@@ -365,8 +407,9 @@ export class Ui {
     if (r && w.state === 'clear') {
       const k = r.stage + (w.loop - 1) * STAGES.length;
       bests.ranks[k] = betterRank(bests.ranks[k] ?? '', r.rank);
-      saveBests();
+      bests.stageBest[k] = Math.max(bests.stageBest[k] ?? 0, r.stageScore);
     }
+    saveBests();
     const s = w.scoring;
     if (s.maxMult > bests.maxMult || s.grazes > bests.grazes) {
       bests.maxMult = Math.max(bests.maxMult, s.maxMult);
@@ -377,6 +420,7 @@ export class Ui {
 
   /** Stores a pending highscore with the last used name (instant restart must not block on name entry). */
   private autoCommit(): void {
+    saveBests(); // play time and kill count of an abandoned run
     if (this.pendingEntry) this.commit(bests.name);
   }
 
@@ -483,21 +527,7 @@ export class Ui {
         p.t(12, 'BESTER RANG: ' + (rk || '-'), 192, 66, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
         break;
       }
-      case 'scores': {
-        p.frame(40, 8, 304, 200);
-        this.title('HIGHSCORES', 18);
-        if (!scores.length) p.t(1, 'NOCH KEINE EINTRÄGE', 192, 100, 1, COL.boneDark, 'center');
-        for (let i = 0; i < scores.length; i++) {
-          const e = scores[i];
-          const lp = (e.loop ?? 1) > 1;
-          const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + '  ' + fmt(e.score).padStart(11) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
-          p.t(1 + i, line, 70, 44 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
-        }
-        p.t(20, 'BESTER MULTIPLIKATOR  ×' + bests.maxMult.toFixed(1), 70, 184, 1, COL.boneDark);
-        p.t(21, 'MEISTE GRAZES         ' + fmt(bests.grazes), 70, 195, 1, COL.boneDark);
-        if (bestReplay) p.t(22, 'ENTER: BESTEN LAUF ANSEHEN', 192, 172, 1, COL.bronzeLight, 'center');
-        break;
-      }
+      case 'scores': this.renderScores(); break;
       case 'settings': {
         p.frame(40, 24, 304, 168);
         this.title('EINSTELLUNGEN', 36);
@@ -591,6 +621,59 @@ export class Ui {
       case 'game':
         p.dim.alpha = 0;
         break;
+    }
+  }
+
+  private renderScores(): void {
+    const p = this.page;
+    p.frame(8, 8, 368, 200);
+    const cnt = this.tab === 2 ? ' ' + achieved.size + '/' + ACHIEVEMENTS.length : '';
+    this.title(ICON.left + ' ' + SCORE_TABS[this.tab] + cnt + ' ' + ICON.right, 14);
+    p.t(59, 'LINKS / RECHTS: SEITE · ESC: ZURÜCK', 192, 198, 1, COL.smoke, 'center');
+    if (this.tab === 0) {
+      if (!scores.length) p.t(1, 'NOCH KEINE EINTRÄGE', 192, 100, 1, COL.boneDark, 'center');
+      for (let i = 0; i < scores.length; i++) {
+        const e = scores[i];
+        const lp = (e.loop ?? 1) > 1;
+        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + '  ' + fmt(e.score).padStart(11) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
+        p.t(1 + i, line, 90, 40 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
+      }
+      if (bestReplay) p.t(22, 'ENTER: BESTEN LAUF ANSEHEN', 192, 178, 1, COL.bronzeLight, 'center');
+    } else if (this.tab === 1) {
+      const n = STAGES.length;
+      const loops = bests.stageBest.length > n || bests.ranks.length > n ? 2 : 1;
+      p.t(1, 'STAGE', 40, 38, 1, COL.boneDark);
+      p.t(2, 'BESTE STAGE-PUNKTE', 280, 38, 1, COL.boneDark, 'right');
+      p.t(3, 'RANG', 320, 38, 1, COL.boneDark, 'center');
+      for (let k = 0; k < n * loops; k++) {
+        const y = 50 + k * 11;
+        const rk = bests.ranks[k] || '-';
+        p.t(4 + k * 3, 'STAGE ' + STAGES[k % n].name.split(' · ')[0] + (k >= n ? '  (2. DURCHLAUF)' : ''), 40, y, 1, COL.bone);
+        p.t(5 + k * 3, bests.stageBest[k] ? fmt(bests.stageBest[k]) : '-', 280, y, 1, COL.boneLight, 'right');
+        p.t(6 + k * 3, rk, 320, y, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
+      }
+      const min = Math.floor(bests.playMs / 60000);
+      const stats = [
+        ['LÄUFE', fmt(bests.runs)], ['SIEGE', fmt(bests.wins)],
+        ['ABSCHÜSSE', fmt(bests.kills)], ['SPIELZEIT', Math.floor(min / 60) + ' H ' + String(min % 60).padStart(2, '0') + ' MIN'],
+        ['BESTER MULTIPL.', '×' + bests.maxMult.toFixed(1)], ['MEISTE GRAZES', fmt(bests.grazes)],
+      ];
+      const y0 = 58 + n * loops * 11;
+      for (let i = 0; i < stats.length; i++) {
+        const x = i % 2 ? 200 : 24;
+        const y = y0 + (i >> 1) * 12;
+        p.t(30 + i * 2, stats[i][0], x, y, 1, COL.boneDark);
+        p.t(31 + i * 2, stats[i][1], x + 152, y, 1, COL.boneLight, 'right');
+      }
+    } else {
+      for (let i = 0; i < ACHIEVEMENTS.length; i++) {
+        const a = ACHIEVEMENTS[i];
+        const got = achieved.has(a.id);
+        const x = i % 2 ? 196 : 18;
+        const y = 34 + (i >> 1) * 16;
+        p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + a.name, x, y, 1, got ? COL.fireLight : COL.boneDark);
+        p.t(3 + i * 2, a.desc, x + 12, y + 8, 1, got ? COL.bone : COL.smoke);
+      }
     }
   }
 
@@ -740,6 +823,10 @@ export class Ui {
     const w = this.world;
     if (w) {
       this.winFlag = true;
+      if (this.ranked) {
+        bests.wins++;
+        this.ach.victory(w);
+      }
       this.pendingEntry = w.continues === 0 && !this.runCfg.practice && qualifies(w.scoring.score);
     }
     this.recordBests();
@@ -855,7 +942,7 @@ export class Ui {
           switch (this.sel) {
             case 0: this.startRun({ stage: 0, startS: 0, practice: false, stress: false }); break;
             case 1: this.go('practice'); break;
-            case 2: this.hiRow = -1; this.go('scores'); break;
+            case 2: this.hiRow = -1; this.tab = 0; this.go('scores'); break;
             case 3: this.settingsFrom = 'menu'; this.go('settings'); break;
             default: this.go('controls'); break;
           }
@@ -885,7 +972,11 @@ export class Ui {
         break;
       }
       case 'scores':
-        if (ok && bestReplay) {
+        if (m === Menu.Left || m === Menu.Right) {
+          this.tab = (this.tab + (m === Menu.Right ? 1 : SCORE_TABS.length - 1)) % SCORE_TABS.length;
+          a.ui('move');
+          this.go('scores');
+        } else if (ok && bestReplay && this.tab === 0) {
           a.ui('select');
           this.startReplay(bestReplay, 'scores');
         } else if (isBack || ok) this.back('menu');
@@ -990,6 +1081,7 @@ export class Ui {
         this.inRun = false;
         this.world = null;
         this.audio.playMusic('title');
+        this.tab = 0;
         this.go('scores');
       }
     } else if (isBack) {
