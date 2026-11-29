@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Boss-Rush übernommen, Stand ausgelagert
+- Geliefert: 1 Runde (Boss-Rush). Subagent: 182k Token, 76 Werkzeugaufrufe, 15 min.
+- Verschwendung/Beinahe-Fehler: Der Subagent hat per `reset --soft main` zusammengefasst, während main weiterlief; der erste Commit hätte das Grafik-Paket zurückgenommen.
+- Geändert: Subagent-Auftrag verbietet das Zusammenfassen auf einen bewegten main. `CLAUDE.md` "Stand" liegt jetzt in `docs/status.md` (Vormerkung erledigt).
+
 ## 2026-11-29, Grafik-Paket übernommen
 - Geliefert: 1 Runde (Schiffe, Hintergründe). Subagent: 149k Token, 47 Werkzeugaufrufe, 8 min; zum Übernehmen nur Build, Netzwerk-Suche im Diff und 3 Bilder.
 - Verschwendung: Dev-Server lief nach `TaskStop` weiter, der nächste Start im selben Ordner scheiterte (vite:command-lock).

@@ -24,7 +24,7 @@ Eine Zahl ist die Rundenzahl (Standard 1, höchstens 5), übriger Text ist der S
 
 Neben Fehlern und Feinschliff sind ausdrücklich erwünscht: neue Funktionen, Gegner, Level und Modi sowie bessere Grafik und Musik (alles im Code erzeugt). Story-Ablauf und Finale baust du dabei nicht ohne Rücksprache um.
 
-Du darfst die Arbeit auf Subagents verteilen: je ein abgeschlossenes Paket in einem eigenen Worktree (`isolation: "worktree"`), mit möglichst getrennten Dateien. Sie committen nur lokal und pushen nie. Du übernimmst die Commits einzeln, prüfst jeden selbst nach Abschnitt 3 und pushst. Danach entfernst du ihre Worktrees und Branches. Läuft ein Paket, wartet der Wecker in `/loop` lang (1800 s), weil sich der Subagent selbst meldet. Dann zählt jedes übernommene Paket als Runde.
+Du darfst die Arbeit auf Subagents verteilen: je ein abgeschlossenes Paket in einem eigenen Worktree (`isolation: "worktree"`), mit möglichst getrennten Dateien. Sie committen nur lokal und pushen nie. Zum Zusammenfassen nie `reset` auf `main` (er läuft weiter), nur auf die eigene Abzweigstelle, danach Rebase. Du übernimmst die Commits einzeln, prüfst jeden selbst nach Abschnitt 3 und pushst. Danach entfernst du ihre Worktrees und Branches. Läuft ein Paket, wartet der Wecker in `/loop` lang (1800 s), weil sich der Subagent selbst meldet. Dann zählt jedes übernommene Paket als Runde.
 
 ## Mix aus Ergebnis, Tempo und Verbrauch
 
@@ -78,7 +78,7 @@ Was sich nicht prüfen ließ (Audio, Spielgefühl, Touch, Gamepad, echter 60-Hz-
 
 ### 4. Festhalten und veröffentlichen
 - `docs/playtest-todo.md`: neuer Eintrag mit Debug-Link und konkreten Fragen, veraltete Bot-Werte ersetzen.
-- `CLAUDE.md`, Abschnitt "Stand": nur ändern, wenn sich am Beschriebenen etwas ändert.
+- `docs/status.md`: nur ändern, wenn sich am Beschriebenen etwas ändert.
 - Ein Commit je Runde mit deutscher Beschreibung, dann Push. Prüfe, dass das Pages-Deployment durchläuft (`gh run list`; ohne `gh`-Login über `https://api.github.com/repos/<owner>/<repo>/actions/runs?per_page=1`).
 
 ## Bewertung
