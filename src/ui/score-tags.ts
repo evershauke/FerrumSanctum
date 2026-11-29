@@ -52,6 +52,9 @@ export class ScoreTags {
       l.visible = this.age[k] < SHOW_MS;
       l.alpha = Math.min(1, (SHOW_MS - this.age[k]) / 250);
     }
+    // A point-blank kill has its own callout; two words for one kill would be noise.
+    let blank = false;
+    for (let i = 0; i < ev.count; i++) if (ev.type[i] === Ev.PointBlank) blank = true;
     for (let i = 0; i < ev.count; i++) {
       if (ev.type[i] === Ev.Graze) this.show(Tag.Graze, w.player.x, w.player.y - 18);
       if (ev.type[i] !== Ev.EnemyKilled) continue;
@@ -60,7 +63,9 @@ export class ScoreTags {
       this.chain = w.tick - this.lastKill <= CHAIN_TICKS ? this.chain + 1 : 1;
       this.lastKill = w.tick;
       // Just below the point popup, which starts above the wreck and rises.
-      if (Math.hypot(x - w.player.x, y - w.player.y) <= NEAR_R) this.show(Tag.Close, x, y + 2);
+      if (Math.hypot(x - w.player.x, y - w.player.y) <= NEAR_R) {
+        if (!blank) this.show(Tag.Close, x, y + 2);
+      }
       else if (this.chain >= CHAIN_KILLS) this.show(Tag.Chain, x, y + 2);
     }
   }

@@ -14,6 +14,7 @@ const parse = (r: object): unknown => parseReplayFile(toReplayFile(r as Replay))
 it('reads back a saved replay and keeps only known fields', () => {
   const r = sample([next('rate')]);
   expect(parseReplayFile(toReplayFile({ ...r, extra: 1 } as Replay))).toEqual({ r });
+  expect(parseReplayFile(toReplayFile({ ...r, vows: 5 })).r?.vows).toBe(5);
 });
 
 it('names what is wrong with a foreign file', () => {

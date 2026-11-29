@@ -46,8 +46,8 @@ export function parseReplayFile(text: string): FileResult {
   if (typeof f.r.v === 'number' && f.r.v !== SIM_V) return { error: 'ui.rep.err.version' };
   const r: unknown = f.r;
   if (!isReplay(r) || r.seed > 0xffffffff || !marksFit(r)) return { error: 'ui.rep.err.data' };
-  const { seed, cls, score, ticks, data } = r;
-  return { r: { v: r.v, seed, cls, score, ticks, data, marks: r.marks.map(({ at, kind, up }) => ({ at, kind, up })) } };
+  const { seed, cls, vows, score, ticks, data } = r;
+  return { r: { v: r.v, seed, cls, vows, score, ticks, data, marks: r.marks.map(({ at, kind, up }) => ({ at, kind, up })) } };
 }
 
 export function downloadReplay(r: Replay): void {
