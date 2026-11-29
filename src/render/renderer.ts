@@ -52,6 +52,8 @@ class Slots {
 export class Renderer {
   /** Top layer in game pixels (384×216); never shaken. */
   readonly ui = new Container();
+  /** Radio/dialogue box: in the world below enemy bullets, so it never covers them. */
+  readonly radio = new Container();
 
   private readonly world = new Container();
   readonly atlas: Atlas;
@@ -117,11 +119,11 @@ export class Renderer {
     this.hitbox.anchor.set(0.5);
 
     // Layers, bottom → top: parallax, enemies, own shots, explosions/particles, items, player, flash,
-    // popups, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
+    // popups, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
     this.world.addChild(
       this.parallax.container, this.scenery.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
-      this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
+      this.radio, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
     app.stage.addChild(this.world, this.ui);
 

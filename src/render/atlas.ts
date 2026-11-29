@@ -1,7 +1,7 @@
 import { Rectangle, Texture } from 'pixi.js';
 import { BULLET_KIND_COUNT, BULLET_SIZES } from '../sim/bullets';
 import { BULLET_COLORS, PAL } from './palette';
-import { drawFlame, drawShip, ENEMY_ART, finish, FLAME_H, FLAME_W, Pix, SHIP_RX, SHIP_RY, whiteCopy } from './sprites';
+import { drawFlame, drawShip, ENEMY_ART, finish, LEG, PORTRAIT_ART, FLAME_H, FLAME_W, Pix, SHIP_RX, SHIP_RY, whiteCopy } from './sprites';
 
 const HITBOX = ['.ccc.', 'cwwwc', 'cwwwc', 'cwwwc', '.ccc.'];
 const HITBOX_COLORS: Record<string, string> = { c: PAL.hitbox, w: PAL.white };
@@ -34,6 +34,8 @@ export interface Atlas {
   ring: Texture; // crisp 64×64 ring
   px: Texture; // 2×2 white
   enemy(id: string): EnemySprite;
+  /** 24×24 dialogue portrait; unknown ids fall back to the choir. */
+  portrait(id: string): Texture;
 }
 
 /** Draws every sprite into one canvas so everything shares a single texture source. */
@@ -231,6 +233,8 @@ export function buildAtlas(): Atlas {
     enemyRects.set(art.id, { a, w, R: art.R });
   }
 
+  const portraits = new Map<string, Rectangle | Texture>(PORTRAIT_ART.map((p) => [p.id, place(24, 24, map(p.rows, LEG))]));
+
   const source = Texture.from(canvas).source;
   const tex = (frame: Rectangle): Texture => new Texture({ source, frame });
   const enemies = new Map<string, EnemySprite>();
@@ -250,5 +254,11 @@ export function buildAtlas(): Atlas {
     ring: tex(ring),
     px: tex(px),
     enemy: (id) => enemies.get(id) ?? generic,
+    portrait: (id) => {
+      const key = portraits.has(id) ? id : 'choir';
+      let t = portraits.get(key)!;
+      if (t instanceof Rectangle) portraits.set(key, (t = tex(t)));
+      return t as Texture;
+    },
   };
 }

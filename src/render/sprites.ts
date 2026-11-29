@@ -144,13 +144,14 @@ export class Pix {
 }
 
 /** Pixel-map legend: lower case = dark shade, upper case = mid, special letters for highlights. */
-const LEG: Record<string, string> = {
+export const LEG: Record<string, string> = {
   r: P.rustDark, R: P.rust, L: P.rustLight,
   b: P.bronzeDark, B: P.bronze, Z: P.bronzeLight,
   k: P.boneDark, K: P.bone, W: P.boneLight,
   g: P.greenDark, G: P.green, H: P.greenLight,
   n: P.night, d: P.dusk, s: P.smoke, v: P.void,
   f: P.fire, F: P.fireLight, e: P.ember, w: P.white,
+  p: P.violetRim, P: P.violet, q: P.violetCore,
 };
 
 // --- Post-processing ----------------------------------------------------------------------------------
@@ -934,3 +935,127 @@ export function drawFlame(S: Pix, f: number): void {
   S.hull(-L + 4, 0, 0, 0, P.fireLight);
   S.dot(-1, 0, P.white);
 }
+
+// --- Dialogue portraits (24×24, framed in void, front view) --------------------------------------------
+
+export interface PortraitArt {
+  id: string;
+  rows: string[];
+}
+
+const FR = 'vvvvvvvvvvvvvvvvvvvvvvvv';
+/** Wraps 22 interior rows (22 chars each) in the 1 px void frame. */
+const frame = (inner: string[]): string[] => [FR, ...inner.map((r) => `v${r}v`), FR];
+
+export const PORTRAIT_ART: PortraitArt[] = [
+  {
+    // Mother Ysolde: old hooded confessor, gentle sad face.
+    id: 'ysolde', rows: frame([
+      'nnnnnnnnnnnnnnnnnnnnnn',
+      'nnnnnnnkkKKKKkknnnnnnn',
+      'nnnnnkKKWWWWWWKKknnnnn',
+      'nnnnkKWWWWWWWWWWKknnnn',
+      'nnnkKWWkkkkkkkkWWKknnn',
+      'nnkKWWkddddddddkWWKknn',
+      'nkKWkdWWWWWWWWWWdkWKkn',
+      'nkKWkdWWWWWWWWWWdkWKkn',
+      'nkKWkdWWvWWWWvWWdkWKkn',
+      'nkKWkdWWkWWWWkWWdkWKkn',
+      'nkKWkdWWWWkkWWWWdkWKkn',
+      'nkKWkdWWWWWWWWWWdkWKkn',
+      'nkKWkdWWWWkkWWWWdkWKkn',
+      'nkKWkdWWWkWWkWWWdkWKkn',
+      'nkKWkddWWWWWWWWddkWKkn',
+      'nkKKkkddWWWWWWddkkKKkn',
+      'nkKKKkkkkWWWWkkkkKKKkn',
+      'nkKKKKKkkkkkkkkkkKKKKn',
+      'nkKKKKKKKKkkKKKKKKKKkn',
+      'kKKKKKKKKKkkKKKKKKKKKk',
+      'kKKKKKKKKKkkKKKKKKKKKk',
+      'kkkkkkkkkkkkkkkkkkkkkk',
+    ]),
+  },
+  {
+    // Lord Confessor Hask: gaunt, iron-mask face, thin cruel mouth, bronze high collar.
+    id: 'hask', rows: frame([
+      'nnnnnnnnnnnnnnnnnnnnnn',
+      'nnnnnnnnvvvvvvvvnnnnnn',
+      'nnnnnnvssssssssvnnnnnn',
+      'nnnnnvsKKKKKKKKsvnnnnn',
+      'nnnnnvKKKKKKKKKKvnnnnn',
+      'nnnnnvKKKKKKKKKKvnnnnn',
+      'nnnnnvkkKKKKKKkkvnnnnn',
+      'nnnnnvKvWKKKKWvKvnnnnn',
+      'nnnnnvKkKKKKKKkKvnnnnn',
+      'nnnnnvKKKKkkKKKKvnnnnn',
+      'nnnnnvKkKKkkKKkKvnnnnn',
+      'nnnnnvKKkvvvvkKKvnnnnn',
+      'nnnnnvKKKkKKkKKKvnnnnn',
+      'nnnnnnvKKKKKKKKvnnnnnn',
+      'nnnnnvvRRKKKKRRvvnnnnn',
+      'nnnnbBBBRbKKKKbRBBBbnn',
+      'nnbBZZBRRbbbbbbRRBZZBb',
+      'bBZZBBRRRrrrrRRRBBZZBb',
+      'bBZBBRRRRrrrrRRRRBBZBb',
+      'bBBBRRRRRrrrrRRRRRBBBb',
+      'bbbbbbbbbbbbbbbbbbbbbb',
+      'bbbbbbbbbbbbbbbbbbbbbb',
+    ]),
+  },
+  {
+    // Castellan Oren: scarred veteran, helmet with raised visor, bitter frown.
+    id: 'oren', rows: frame([
+      'nnnnnnnnnnnnnnnnnnnnnn',
+      'nnnnnnnggGGGGGGggnnnnn',
+      'nnnnnggGGHHHHHGGggnnnn',
+      'nnnnggGGHHHHHHHHGGggnn',
+      'nnnngGGGGGGGGGGGGGGgnn',
+      'nnngkkkkkkkkkkkkkkkkgn',
+      'nngGkKKkkkkkkKKkGgnnnn',
+      'nngGkKkkkKKKKkkkGgnnnn',
+      'nngGkKKvWKKKKWvKkGgnnn',
+      'nngGkKKKKKKKKLKKkGgnnn',
+      'nngGkKKKKKkkKKLKkGgnnn',
+      'nngGkKKKKKKKKKKLkGgnnn',
+      'nngGkKKKkvvvvkKKkGgnnn',
+      'nngGkkKKKKKKKKKkkGgnnn',
+      'nnngGkkKKKKKKKKkkGgnnn',
+      'nnnngGGKKkkkkKKGGgnnnn',
+      'ngggGGGkkkkkkkkkkGGGgn',
+      'gggGGGGGGkkkkGGGGGGggg',
+      'gGGGGGGGGGkkGGGGGGGGGg',
+      'gGGHHGGGGGGGGGGGGHHGGg',
+      'gggggggggggggggggggggg',
+      'gggggggggggggggggggggg',
+    ]),
+  },
+  {
+    // The Iron Choir: fused skulls in rusted iron, violet glowing eyes.
+    id: 'choir', rows: [
+      'vvvvvvvvvvvvvvvvvvvvvvvv',
+      'vnnnnnnnnnvvvvnnnnnnnnnv',
+      'vnnnnnnnvvWWWWvvnnnnnnnv',
+      'vnnnvvvvWWWWWWWWvnnnnnnv',
+      'vnnvWWWvWWWWWWWWvnnnnnnv',
+      'vnvWWWvWWWWWWWWWWvvvnnnv',
+      'vnvKKKvWWWWWWWWWWvWWvnnv',
+      'vvkKKvkWWWWWWWWWWkvWWvnv',
+      'vvkvPvkWvqWWWvqWWkvKKvnv',
+      'vvkvvvkWvvWWWvvWWkvKKkvv',
+      'vvkKKvkWWWWWWWWWWkvPKkvv',
+      'vnvvKKvvWWWWvWWWvvvvKkvv',
+      'vnnvKvKvWWWWvWWWvvKKKkvv',
+      'vnnvkkkvWWWWWWWWvvKKvvnv',
+      'vsdsvvvvWWvWvWWWvKvKvsdv',
+      'vdsdsdsvkkkkkkkkvkkkvdsv',
+      'vsdsdsdsvvvvvvvvvvvvdsdv',
+      'vdsdsdsdsdsdsdsdsdsdsdsv',
+      'vsdsdsdsdsdsdsdsdsdsdsdv',
+      'vdsRsdRdsRsdRdsRsdRdsdsv',
+      'vsdrdsrsdrdsrsdrdsrsdsdv',
+      'vkkkkkkkkkkkkkkkkkkkkkkv',
+      'vrrrrrrrrrrrrrrrrrrrrrrv',
+      'vvvvvvvvvvvvvvvvvvvvvvvv',
+    ],
+  },
+];

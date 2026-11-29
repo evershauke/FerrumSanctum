@@ -3,7 +3,7 @@ import type { StageDef } from '../sim/defs';
 // Stage 2 – debris field of a fallen fleet. New: wraiths (fast swarm), lancers (thin streams), bulwarks (tanks).
 export const STAGE2: StageDef = {
   id: 's2',
-  name: 'II · Trümmerfeld der Gefallenen Flotte',
+  name: 'stage.s2.name',
   bg: 'wreckfield',
   music: 'stage2',
   events: [
@@ -32,7 +32,7 @@ export const STAGE2: StageDef = {
     // First bulwark alone
     { t: 40, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.76, wait: 9 },
     // Drifting derelicts block the lanes
-    { t: 45, banner: 'Treibgut' },
+    { t: 45, banner: 'banner.s2.1' },
     { t: 46, spawn: 'husk', n: 3, every: 2.2, path: 'linear', pos: [0.25, 0.75, 0.5], speed: 34 },
     { t: 52, spawn: 'wraith', n: 12, every: 0.18, path: 'sine', pos: 0.3, amp: 30, freq: 0.9, speed: 120 },
     { t: 52.5, spawn: 'wraith', n: 12, every: 0.18, path: 'sine', pos: 0.7, amp: 30, freq: 0.9, speed: 120 },
@@ -41,13 +41,13 @@ export const STAGE2: StageDef = {
     { t: 59.5, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', from: 'bottom', pos: 0.7, speed: 110 },
 
     // Mid-boss (timeline waits)
-    { t: 65, banner: 'Gerüstete Fregatte voraus' },
+    { t: 65, banner: 'banner.s2.2' },
     { t: 65, music: 'midboss' },
     { t: 68, boss: 'frigate', blocking: true },
 
     // Breather + landmark: the wreck's glowing core
     { t: 70, bg: 'wreck_core' },
-    { t: 70.5, banner: 'Das Herz des Wracks' },
+    { t: 70.5, banner: 'banner.s2.3' },
     { t: 70.5, music: 'stage2' },
     { t: 73, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
     { t: 75, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },
@@ -75,7 +75,8 @@ export const STAGE2: StageDef = {
 
     // Calm before the storm, then the warning
     { t: 134, music: 'none' },
-    { t: 137, warning: 'WARNUNG · Das Wrack erwacht' },
+    { t: 134.5, say: 's2.choir1' },
+    { t: 137, warning: 'warn.s2' },
     { t: 137, music: 'boss2' },
     { t: 141, boss: 'battlecruiser', blocking: true },
     { t: 142, end: true },

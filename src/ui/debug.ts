@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n';
 import type { Loop } from '../core/loop';
 import type { Ui } from './ui';
 
@@ -30,8 +31,8 @@ export class DebugOverlay {
     let text =
       `FPS        ${(1000 / avg).toFixed(0)}\n` +
       `Frame      ${avg.toFixed(2)} ms (max ${this.maxFrame.toFixed(1)})\n` +
-      `Arbeit     ${(this.sumWork / this.frames).toFixed(2)} ms (Sim+Render)\n` +
-      `Szene      ${ui.scene}${loop.paused ? ' (pausiert)' : ''}`;
+      tf('debug.work', (this.sumWork / this.frames).toFixed(2)) + '\n' +
+      tf('debug.scene', ui.scene, loop.paused ? t('debug.paused') : '');
     const w = ui.world;
     if (w) {
       const b = w.enemyBullets;
@@ -40,10 +41,10 @@ export class DebugOverlay {
       text +=
         `\nState      ${w.state}   Stage ${w.stageIndex + 1}  t=${w.stage ? w.stage.seconds.toFixed(1) : '-'} s\n` +
         `Bullets    ${b.count} / ${b.cap} (${((b.count / b.cap) * 100).toFixed(0)} %)\n` +
-        `Gegner     ${en} / ${w.enemies.length}\n` +
-        `Items      ${w.items.count} / ${w.items.cap}   Schüsse ${w.playerShots.count}\n` +
+        tf('debug.enemies', en, w.enemies.length) + '\n' +
+        tf('debug.items', w.items.count, w.items.cap, w.playerShots.count) + '\n' +
         `Emitter    ${w.stressLevel}  [+/-]\n` +
-        `Treffer    ${w.totalHits}   Grazes ${w.totalGrazes}   ×${w.scoring.mult.toFixed(2)}\n` +
+        tf('debug.hits', w.totalHits, w.totalGrazes, w.scoring.mult.toFixed(2)) + '\n' +
         `Tick       ${w.tick}`;
     }
     this.el.textContent = text;

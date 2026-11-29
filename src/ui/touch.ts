@@ -1,4 +1,5 @@
 import { Action, Menu, type Input } from '../core/input';
+import { t } from '../i18n';
 import { H, PLAYER_MARGIN_X, PLAYER_MARGIN_Y, W } from '../sim/tuning';
 
 /** Below this movement (CSS px) a touch counts as a tap, above as a swipe. */
@@ -39,8 +40,8 @@ export function initTouch(input: Input, canvas: HTMLCanvasElement): void {
   const setup = (): void => {
     ready = true;
     document.body.classList.add('touch');
-    button('FOKUS', 'focus', (d) => input.touchSet(Action.Focus, d));
-    button('BOMBE', 'bomb', (d) => input.touchSet(Action.Bomb, d));
+    button(t('touch.focus'), 'focus', (d) => input.touchSet(Action.Focus, d));
+    button(t('touch.bomb'), 'bomb', (d) => input.touchSet(Action.Bomb, d));
     button('II', 'pause', (d) => d && input.onMenu?.(Menu.Pause));
     input.onPlayChange = (p) => document.body.classList.toggle('play', p);
     document.body.classList.toggle('play', input.touchPlay);

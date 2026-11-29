@@ -3,7 +3,7 @@ import type { StageDef } from '../sim/defs';
 // Stage 1 – orbit around a burning foundry world Calyx. Stage clock in seconds (pauses during blocking bosses).
 export const STAGE1: StageDef = {
   id: 's1',
-  name: 'I · Orbit über Ignis Prime',
+  name: 'stage.s1.name',
   bg: 'forge',
   music: 'stage1',
   events: [
@@ -45,13 +45,13 @@ export const STAGE1: StageDef = {
     { t: 60, spawn: 'mite', n: 6, every: 0.3, path: 'chase', pos: 0.85, amp: 25, speed: 90 },
 
     // Mid-boss (timeline waits)
-    { t: 66, banner: 'Frachtverband voraus' },
+    { t: 66, banner: 'banner.s1.1' },
     { t: 66, music: 'midboss' },
     { t: 69, boss: 'freighter', blocking: true },
 
     // Breather + landmark: the burning refinery
     { t: 71, bg: 'refinery' },
-    { t: 71.5, banner: 'Raffinerie von Ignis' },
+    { t: 71.5, banner: 'banner.s1.2' },
     { t: 71.5, music: 'stage1' },
     { t: 74, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.1, amp: 35, speed: 90 },
     { t: 76, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.9, amp: -35, speed: 90 },
@@ -62,7 +62,7 @@ export const STAGE1: StageDef = {
     { t: 86, spawn: 'chorister', n: 2, every: 0.3, path: 'stop', pos: [0.2, 0.8], stop: 0.8, wait: 4 },
     { t: 87, spawn: 'censer', path: 'stop', pos: 0.5, stop: 0.65, wait: 4 },
     // Smelting convoy
-    { t: 90, banner: 'Schmelzkonvoi' },
+    { t: 90, banner: 'banner.s1.3' },
     { t: 91, spawn: 'smelter', n: 2, every: 1.5, path: 'linear', pos: [0.28, 0.72], speed: 42 },
     { t: 93, spawn: 'ember', n: 10, every: 0.15, path: 'chase', from: 'left', pos: 0.5, amp: 30, speed: 110 },
     { t: 96, spawn: 'reliquary', path: 'stop', pos: 0.3, stop: 0.8, wait: 7 },
@@ -80,7 +80,7 @@ export const STAGE1: StageDef = {
 
     // Calm before the storm, then the warning
     { t: 136, music: 'none' },
-    { t: 139, warning: 'WARNUNG · Geschützplattform nähert sich' },
+    { t: 139, warning: 'warn.s1' },
     { t: 139, music: 'boss1' },
     { t: 143, boss: 'platform', blocking: true },
     { t: 144, end: true },

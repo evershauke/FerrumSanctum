@@ -192,7 +192,7 @@ export function nextPhase(w: World, e: Enemy, bonus: boolean): void {
     w.spawnRepair(e.x, e.y);
     if (w.scoring.stageMisses + w.scoring.stageBombs === e.phaseFaults) {
       w.scoring.addFlat(w, BOSS_CLEAN_BONUS * e.phase, e.x, e.y + 14);
-      w.banner = 'MAKELLOS';
+      w.banner = 'banner.clean';
       w.bannerTicks = CLEAN_BANNER_TICKS;
       w.bannerWarning = false;
       w.events.push(Ev.PhaseClean, e.x, e.y, e.phase);

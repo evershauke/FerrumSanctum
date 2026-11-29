@@ -94,6 +94,11 @@ export class AudioEngine {
     this.play(kind === 'move' ? S.Move : kind === 'select' ? S.Select : S.Back);
   }
 
+  /** Typewriter tick of a dialogue voice; `rate` gives each speaker its own pitch. */
+  voice(rate: number): void {
+    this.play(S.Move, 0.45, rate);
+  }
+
   private multStep = 1;
 
   handle(ev: EventQueue, w: World | null): void {

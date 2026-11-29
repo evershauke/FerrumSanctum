@@ -24,16 +24,16 @@ export interface ShipClass {
 
 export const SHIP_CLASSES: ShipClass[] = [
   {
-    name: 'PILGER', desc: ['1 SCHNELLER STRAHL', 'SEHR WENDIG', '3 BOMBEN'],
+    name: 'ship.1.name', desc: ['ship.1.d1', 'ship.1.d2', 'ship.1.d3'],
     speed: 180, focusSpeed: 115, streams: 1, every: 3, everyFast: 2, shotDmg: 1.5, focusDmg: 1.1, heavy: false, armor: 2, bombs: 3,
   },
   {
-    name: 'ZELOT', desc: ['3ER-FÄCHER', 'AUSGEWOGEN', '2 BOMBEN'],
+    name: 'ship.2.name', desc: ['ship.2.d1', 'ship.2.d2', 'ship.2.d3'],
     speed: PLAYER_SPEED, focusSpeed: PLAYER_FOCUS_SPEED, streams: 3, every: SHOT_EVERY_TICKS, everyFast: SHOT_EVERY_TICKS_FAST,
     shotDmg: SHOT_DMG, focusDmg: FOCUS_SHOT_DMG, heavy: false, armor: ARMOR_START, bombs: BOMBS_PER_LIFE,
   },
   {
-    name: 'BASTION', desc: ['SCHWERE GESCHOSSE', 'LANGSAM', '+1 PANZERUNG'],
+    name: 'ship.3.name', desc: ['ship.3.d1', 'ship.3.d2', 'ship.3.d3'],
     speed: 140, focusSpeed: 95, streams: 1, every: 6, everyFast: 5, shotDmg: 3.5, focusDmg: 2.25, heavy: true, armor: 3, bombs: 2,
   },
 ];

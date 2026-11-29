@@ -2,6 +2,7 @@ import { Container, type Sprite } from 'pixi.js';
 import { TICK_HZ } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
+import { lang, t, tf, tk } from '../i18n';
 import { settings } from './save';
 
 const STRIPES = 36;
@@ -18,13 +19,13 @@ export function fmt(n: number): string {
 const TIP_MS = 4500;
 /** First-run hints, each shown once per run as soon as its moment comes; texts get the current key names (fire, focus, bomb). */
 const TIPS: Array<[(w: World) => boolean, (k: string[]) => string]> = [
-  [(w) => w.tick > TICK_HZ * 3.5, (k) => (settings.autoFire ? 'AUTO-FEUER · ' : k[0] + ' HALTEN: FEUER · ') + k[1] + ' HALTEN: FOKUS (LANGSAMER)'],
-  [(w) => w.tick > TICK_HZ * 9, () => 'NUR DER LEUCHTENDE PUNKT IM SCHIFF IST VERWUNDBAR'],
-  [(w) => w.scoring.grazes > 0, () => 'KUGELN KNAPP STREIFEN = GRAZE: PUNKTE + MULTIPLIKATOR'],
-  [(w) => w.scoring.mult >= 2, () => 'SCHNELLE UND NAHE ABSCHÜSSE TREIBEN DEN MULTIPLIKATOR'],
-  [(w) => w.tick > TICK_HZ * 25, (k) => k[2] + ': BOMBE LÖSCHT ALLE KUGELN · 2 PRO LEBEN'],
-  [(w) => w.totalHits > 0, () => 'PANZERUNG UNTEN LINKS · GRÜNE KREUZE REPARIEREN'],
-  [(w) => w.player.shield === 0 && w.player.respawn === 0, () => 'LETZTE PANZERUNG: BOMBE NACH TREFFER RETTET DAS LEBEN'],
+  [(w) => w.tick > TICK_HZ * 3.5, (k) => (settings.autoFire ? tf('hud.tip.fireAuto', k[1]) : tf('hud.tip.fireHold', k[0], k[1]))],
+  [(w) => w.tick > TICK_HZ * 9, () => t('hud.tip.hitbox')],
+  [(w) => w.scoring.grazes > 0, () => t('hud.tip.graze')],
+  [(w) => w.scoring.mult >= 2, () => t('hud.tip.mult')],
+  [(w) => w.tick > TICK_HZ * 25, (k) => tf('hud.tip.bomb', k[2])],
+  [(w) => w.totalHits > 0, () => t('hud.tip.armor')],
+  [(w) => w.player.shield === 0 && w.player.respawn === 0, () => t('hud.tip.last')],
 ];
 
 function rep(s: string, n: number): string {
@@ -78,6 +79,7 @@ export class Hud {
   private lastPhase = -1;
   private lastTimer = -1;
   private hiShown = -1;
+  private lang = lang;
   private readonly tip = new Label(this.c);
   private tipKeys: string[] | null = null;
   private tipDone = 0;
@@ -162,6 +164,12 @@ export class Hud {
   update(w: World, dtMs: number, bestScore: number): void {
     const p = w.player;
     const s = w.scoring;
+    if (this.lang !== lang) {
+      // language switched: force the cached texts to rebuild
+      this.lang = lang;
+      this.hiShown = this.lastPhase = -1;
+      this.lastBanner = '';
+    }
 
     // Score rolls up, text refreshed at ~25 Hz at most.
     const diff = s.score - this.shown;
@@ -176,7 +184,7 @@ export class Hud {
     const hiV = Math.max(bestScore, this.lastShown);
     if (hiV !== this.hiShown) {
       this.hiShown = hiV;
-      this.hi.set('REKORD ' + fmt(hiV));
+      this.hi.set(tf('hud.best', fmt(hiV)));
     }
 
     // Multiplier
@@ -265,14 +273,14 @@ export class Hud {
     if (b.phase !== this.lastPhase) {
       this.lastPhase = b.phase;
       this.ghost = 1;
-      this.bossName.set(def.name, COL.bone);
+      this.bossName.set(tk(def.name), COL.bone);
       const left = total - b.phase;
       this.dotsOn.set(rep(ICON.dot, left));
       this.dotsOff.set(rep(ICON.ring, b.phase));
       const x0 = 192 - Math.floor((total * 6 - 1) / 2);
       this.dotsOn.x = x0;
       this.dotsOff.x = x0 + left * 6;
-      this.phaseName.set(def.phases[b.phase].name ?? '');
+      this.phaseName.set(tk(def.phases[b.phase].name ?? ''));
     }
     const r = Math.max(0, Math.min(1, b.hp / b.maxHp));
     this.ghost = Math.max(r, this.ghost - dtMs / 1200);
@@ -298,7 +306,7 @@ export class Hud {
       this.lastBanner = w.banner;
       this.bannerAge = 0;
       const warn = w.bannerWarning;
-      this.bannerText.set(w.banner, warn ? COL.red : COL.boneLight);
+      this.bannerText.set(tk(w.banner).replace('{0}', String(w.loop)), warn ? COL.red : COL.boneLight);
       this.bannerText.scale.set(Math.max(1, Math.min(warn ? 3 : 2, Math.floor(360 / this.bannerText.tw))));
       this.bannerText.setShadow(warn ? COL.redRim : COL.void);
       for (let i = 0; i < STRIPES; i++) this.stripesA[i].visible = this.stripesB[i].visible = warn;

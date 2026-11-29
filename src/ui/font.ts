@@ -148,6 +148,28 @@ export class Label extends Container {
     }
     this.color = -1;
   }
+
+  /** Typewriter: only the first `n` characters are visible (no allocation). */
+  reveal(n: number): void {
+    for (let i = 0; i < this.n; i++) {
+      const c = this.text.charCodeAt(i);
+      this.fgs[i].visible = this.shs[i].visible = i < n && c !== 32 && TEX.has(norm(c));
+    }
+  }
+}
+
+/** Greedy word wrap to lines of at most `n` characters. */
+export function wrap(s: string, n: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  for (const w of s.split(' ')) {
+    if (line && line.length + 1 + w.length > n) {
+      out.push(line);
+      line = w;
+    } else line = line ? line + ' ' + w : w;
+  }
+  if (line) out.push(line);
+  return out;
 }
 
 export function mix(a: number, b: number, k: number): number {

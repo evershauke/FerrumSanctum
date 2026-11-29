@@ -1,11 +1,11 @@
 import type { UpgradeDef } from '../sim/defs';
 
 export const UPGRADES: UpgradeDef[] = [
-  { id: 'spread', name: 'Fächer der Buße', desc: 'Normalschuss +2 Ströme, breiter', max: 2 },
-  { id: 'rate', name: 'Eiserne Litanei', desc: 'Feuerrate +33 %', max: 1 },
-  { id: 'lance', name: 'Lanze des Zorns', desc: 'Fokusschuss +1 Bahn', max: 2 },
-  { id: 'drones', name: 'Reliquien-Türmchen', desc: '+1 Begleitgeschütz', max: 2 },
-  { id: 'bombs', name: 'Zweites Purgatio', desc: '+1 Bombe pro Leben', max: 2 },
-  { id: 'shield', name: 'Gesegnete Panzerung', desc: '+1 Panzerung pro Leben', max: 1 },
-  { id: 'life', name: 'Votivkerze', desc: '+1 Leben', max: 9 },
+  { id: 'spread', name: 'upgrade.spread.name', desc: 'upgrade.spread.desc', max: 2 },
+  { id: 'rate', name: 'upgrade.rate.name', desc: 'upgrade.rate.desc', max: 1 },
+  { id: 'lance', name: 'upgrade.lance.name', desc: 'upgrade.lance.desc', max: 2 },
+  { id: 'drones', name: 'upgrade.drones.name', desc: 'upgrade.drones.desc', max: 2 },
+  { id: 'bombs', name: 'upgrade.bombs.name', desc: 'upgrade.bombs.desc', max: 2 },
+  { id: 'shield', name: 'upgrade.shield.name', desc: 'upgrade.shield.desc', max: 1 },
+  { id: 'life', name: 'upgrade.life.name', desc: 'upgrade.life.desc', max: 9 },
 ];

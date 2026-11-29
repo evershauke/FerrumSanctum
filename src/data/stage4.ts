@@ -3,7 +3,7 @@ import type { StageDef } from '../sim/defs';
 // Stage 4 – inside the cathedral ship. Feels like one long boss battle: short gauntlets between guardians.
 export const STAGE4: StageDef = {
   id: 's4',
-  name: 'IV · Kathedralenschiff Sanctum Ferri',
+  name: 'stage.s4.name',
   bg: 'cathedral_hull',
   music: 'stage4',
   events: [
@@ -37,20 +37,20 @@ export const STAGE4: StageDef = {
     { t: 54.5, spawn: 'seraph', n: 10, every: 0.2, path: 'linear', from: 'bottom', pos: 0.5, speed: 110 },
 
     // Mid-boss: the Excubitor (3 phases)
-    { t: 60, banner: 'Der Excubitor erhebt sich' },
+    { t: 60, banner: 'banner.s4.1' },
     { t: 60, music: 'midboss' },
     { t: 63, boss: 'warden', blocking: true },
 
     // Breather + landmark: the nave
     { t: 65, bg: 'cathedral_nave' },
-    { t: 65.5, banner: 'Im Langhaus' },
+    { t: 65.5, banner: 'banner.s4.2' },
     { t: 65.5, music: 'stage4' },
     { t: 68, spawn: 'seraph', n: 10, every: 0.2, path: 'arc', pos: 0.1, amp: 40, speed: 100, emitters: [] },
     { t: 70, spawn: 'seraph', n: 10, every: 0.2, path: 'arc', pos: 0.9, amp: -40, speed: 100, emitters: [] },
 
     // Escalation: gauntlet of guardians
     { t: 74, spawn: 'gargoyle', n: 4, every: 0.4, path: 'stop', pos: 0.15, step: 0.23, stop: 0.85, wait: 3 },
-    { t: 76, banner: 'Die Glocken läuten' },
+    { t: 76, banner: 'banner.s4.3' },
     { t: 77, spawn: 'bell', path: 'stop', from: 'top', pos: 0.7, stop: 0.32, wait: 7, leave: 'up' },
     { t: 79, spawn: 'penitent', n: 8, every: 0.3, path: 'chase', from: 'bottom', pos: 0.3, amp: 40, speed: 100 },
     { t: 80, spawn: 'templar', path: 'stop', pos: 0.3, stop: 0.78, wait: 9 },
@@ -74,7 +74,7 @@ export const STAGE4: StageDef = {
 
     // Calm before the storm, then the warning
     { t: 136, music: 'none' },
-    { t: 139, warning: 'WARNUNG · Der Pontifex tritt vor den Altar' },
+    { t: 139, warning: 'warn.s4' },
     { t: 139, music: 'boss4' },
     { t: 143, boss: 'pontifex', blocking: true },
     { t: 144, end: true },

@@ -129,7 +129,7 @@ export class World {
   startLoop(): void {
     this.loop++;
     this.startStage(0);
-    this.banner = 'DURCHLAUF ' + this.loop;
+    this.banner = 'banner.loop';
   }
 
   /** Arcade continue: revive in place, score back to zero. */

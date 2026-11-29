@@ -1,4 +1,5 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
+import { LANGS, lang, setLang, t, tf, tk, type Key } from '../i18n';
 import type { AudioEngine } from '../audio/audio';
 import { ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/input';
 import type { Loop } from '../core/loop';
@@ -48,13 +49,17 @@ interface Row {
   kind: 'n' | 'x' | 'b';
 }
 
-const MAIN_ITEMS = ['SPIEL STARTEN', 'SO WIRD GESPIELT', 'ÜBUNGSMODUS', 'REKORDE', 'EINSTELLUNGEN', 'STEUERUNG'];
-const SCORE_TABS = ['HIGHSCORES', 'BESTWERTE', 'ERFOLGE'];
+const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls'];
+const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach'];
 const TOAST_MS = 3200;
-const ACTION_NAMES = ['HOCH', 'RUNTER', 'LINKS', 'RECHTS', 'FEUER', 'FOKUS', 'BOMBE'];
+const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 420;
-const SETTING_ROWS = 9;
+const SETTING_ROWS = 10;
+/** Settings row indices (the others are volume/toggle rows 0-6). */
+const ROW_LANG = 7;
+const ROW_CONTROLS = 8;
+const ROW_BACK = 9;
 const DEMO_IDLE_MS = 20_000;
 const DEMO_MS = 50_000;
 const MAX_REC_TICKS = TICK_HZ * 60 * 60;
@@ -78,12 +83,12 @@ function wrap(s: string, n: number): string[] {
 }
 
 function startsOf(i: number): { label: string; s: number }[] {
-  const out = [{ label: 'ANFANG', s: 0 }];
+  const out = [{ label: t('ui.start.begin'), s: 0 }];
   let n = 0;
   for (const ev of STAGES[i].events) {
     if ('boss' in ev) {
       n++;
-      out.push({ label: n === 1 ? 'MID-BOSS' : n === 2 ? 'END-BOSS' : 'BOSS ' + n, s: Math.max(0, ev.t - 4) });
+      out.push({ label: n === 1 ? t('ui.start.mid') : n === 2 ? t('ui.start.end') : tf('ui.start.boss', n), s: Math.max(0, ev.t - 4) });
     }
   }
   return out;
@@ -290,23 +295,23 @@ export class Ui {
       } else this.endT = 0;
     }
 
-    const t = this.time;
+    const tm = this.time;
     if (this.logo.visible) {
-      this.logoA.shine(COL.bronzeLight, COL.white, ((t / 70) % 24) - 4);
-      this.logoB.shine(COL.bronzeLight, COL.white, ((t / 70) % 24) - 5);
+      this.logoA.shine(COL.bronzeLight, COL.white, ((tm / 70) % 24) - 4);
+      this.logoB.shine(COL.bronzeLight, COL.white, ((tm / 70) % 24) - 5);
     }
     switch (this.scene) {
       case 'title':
-        this.page.t(0, 'DRÜCKE START', 192, 148, 2, ((t / 450) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+        this.page.t(0, t('ui.title.press'), 192, 148, 2, ((tm / 450) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
         this.idleT += dt;
         if (this.idleT > DEMO_IDLE_MS) this.startDemo();
         break;
       case 'results': this.updateResults(dt); break;
       case 'name':
-        this.nameCursor.visible = ((t / 300) | 0) % 2 === 0;
+        this.nameCursor.visible = ((tm / 300) | 0) % 2 === 0;
         break;
       case 'controls':
-        if (this.rebinding) this.page.t(30, 'TASTE DRÜCKEN...  (ENTF = LEEREN, ESC = ABBRECHEN)', 192, 190, 1, ((t / 250) | 0) % 2 ? COL.fire : COL.boneLight, 'center');
+        if (this.rebinding) this.page.t(30, t('ui.ctl.rebind'), 192, 190, 1, ((tm / 250) | 0) % 2 ? COL.fire : COL.boneLight, 'center');
         break;
       default: break;
     }
@@ -329,7 +334,7 @@ export class Ui {
   private updateToast(dt: number): void {
     if (this.toastT <= 0 && this.ach.fresh.length) {
       const id = this.ach.fresh.shift();
-      this.toastName = ACHIEVEMENTS.find((a) => a.id === id)?.name ?? '';
+      this.toastName = tk(ACHIEVEMENTS.find((a) => a.id === id)?.name ?? '');
       this.toastT = TOAST_MS;
       saveAchieved();
       this.audio.ui('select');
@@ -338,7 +343,7 @@ export class Ui {
     this.toastT -= dt;
     const on = this.toastT > 0;
     const blink = this.toastT > TOAST_MS - 600 && ((this.time / 80) | 0) % 2 === 0;
-    this.page.t(60, on ? ICON.dot + ' ERFOLG: ' + this.toastName + ' ' + ICON.dot : '', 192, 30, 1, blink ? COL.white : COL.fireLight, 'center');
+    this.page.t(60, on ? ICON.dot + ' ' + tf('ui.toast.ach', this.toastName) + ' ' + ICON.dot : '', 192, 30, 1, blink ? COL.white : COL.fireLight, 'center');
   }
 
   // ---------------------------------------------------------------- run control
@@ -363,7 +368,7 @@ export class Ui {
     this.winFlag = false;
     this.endT = 0;
     const tips = mode === 'play' && cfg.stage === 0 && !cfg.stress && bests.runs <= 5;
-    this.hud.reset(tips ? (this.input.usedTouch ? ['FINGER', 'FOKUS-KNOPF', 'BOMBEN-KNOPF'] : [4, 5, 6].map((a) => this.input.label(settings.keys[a][0]))) : null);
+    this.hud.reset(tips ? (this.input.usedTouch ? [t('ui.tip.finger'), t('ui.tip.focus'), t('ui.tip.bomb')] : [4, 5, 6].map((a) => this.input.label(settings.keys[a][0]))) : null);
     if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
     else w.startStage(cfg.stage, cfg.startS);
     if (mode === 'play') this.audio.playMusic(w.music || 'none');
@@ -394,7 +399,7 @@ export class Ui {
   private updateWatch(dt: number, w: World): void {
     this.demoT += dt;
     const demo = this.replayFrom === 'title';
-    const label = demo ? 'DEMO · DRÜCKE START' : 'WIEDERHOLUNG · ESC: ENDE';
+    const label = demo ? t('ui.demo') : t('ui.replay');
     this.page.t(0, label, 192, 196, 1, ((this.time / 500) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
     const over = w.state === 'gameover' || (this.bot !== null && w.state === 'clear') || (this.replayer?.done ?? false);
     if (over) this.endT += dt;
@@ -536,109 +541,112 @@ export class Ui {
       case 'title':
         this.setLogo(true);
         p.dim.alpha = 0.35;
-        p.t(1, 'ENTER · LEERTASTE · KLICK', 192, 176, 1, COL.boneDark, 'center');
-        p.t(2, 'FRÜHE FASSUNG', 192, 204, 1, COL.smoke, 'center');
+        p.t(1, t('ui.title.keys'), 192, 176, 1, COL.boneDark, 'center');
+        p.t(2, t('ui.title.early'), 192, 204, 1, COL.smoke, 'center');
         break;
       case 'menu':
         this.setLogo(false);
         p.dim.alpha = 0.4;
-        this.menu(MAIN_ITEMS, 80, 19, 2);
-        this.hint('PFEILE: WÄHLEN · ENTER: OK · ESC: ZURÜCK');
+        this.menu(MAIN_KEYS.map(t), 80, 19, 2);
+        this.hint(t('ui.hint.nav'));
         break;
       case 'practice': {
         p.frame(40, 24, 304, 168);
-        this.title('ÜBUNGSMODUS', 36);
+        this.title(t('ui.practice.title'), 36);
         const st = startsOf(this.pStage);
         if (this.pStart >= st.length) this.pStart = 0;
-        const stageTxt = 'STAGE ' + (this.pStage + 1) + ': ' + STAGES[this.pStage].name;
+        const stageTxt = tf('ui.practice.stage', this.pStage + 1, tk(STAGES[this.pStage].name));
         const items = [
           stageTxt,
-          'START: ' + st[this.pStart].label,
-          'LOS!',
-          'ZURÜCK',
+          tf('ui.practice.start', st[this.pStart].label),
+          t('ui.practice.go'),
+          t('ui.back'),
         ];
         this.menu(items, 84, 20, 1);
-        p.t(10, 'LINKS / RECHTS ÄNDERT DIE AUSWAHL', 192, 150, 1, COL.boneDark, 'center');
-        p.t(11, 'ÜBUNGSLÄUFE ZÄHLEN NICHT FÜR HIGHSCORES', 192, 164, 1, COL.rustLight, 'center');
+        p.t(10, t('ui.practice.lr'), 192, 150, 1, COL.boneDark, 'center');
+        p.t(11, t('ui.practice.nocount'), 192, 164, 1, COL.rustLight, 'center');
         const rk = bests.ranks[this.pStage];
-        p.t(12, 'BESTER RANG: ' + (rk || '-'), 192, 66, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
+        p.t(12, tf('ui.practice.rank', rk || '-'), 192, 66, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
         break;
       }
       case 'scores': this.renderScores(); break;
       case 'help': {
         p.frame(16, 6, 352, 204);
-        this.title('SO WIRD GESPIELT', 14);
+        this.title(t('ui.help.title'), 14);
         const k = (a: number): string => this.input.label(settings.keys[a][0]);
         const lines: Array<[string, string]> = [
-          ['FEUER (' + k(4) + ')', settings.autoFire ? 'AUTO-FEUER AN, HALTEN = FEUERPAUSE' : 'HALTEN FÜR DAUERFEUER'],
-          ['FOKUS (' + k(5) + ')', 'LANGSAMER, GEBÜNDELTER STÄRKERER SCHUSS'],
-          ['HITBOX', 'NUR DER LEUCHTENDE PUNKT IM SCHIFF ZÄHLT'],
-          ['PANZERUNG', 'FÄNGT TREFFER AB, GRÜNE KREUZE HEILEN'],
-          ['BOMBE (' + k(6) + ')', 'LÖSCHT ALLE KUGELN, 2-3 PRO LEBEN'],
-          ['LETZTE RETTUNG', 'BOMBE NACH LETZTEM TREFFER: KEIN TOD'],
-          ['GRAZE', 'KUGELN KNAPP STREIFEN: PUNKTE + MULTIPL.'],
-          ['MULTIPLIKATOR', 'BIS ×8 DURCH GRAZES UND SCHNELLE KILLS'],
-          ['', 'TREFFER HALBIERT IHN, BOMBE SENKT IHN'],
-          ['', 'NAHE ABSCHÜSSE: BIS ZU DOPPELTE PUNKTE'],
-          ['BOSS BESIEGT', 'ALLE KUGELN WERDEN ZU PUNKTEN'],
-          ['NACH STAGE', '1 VON 3 UPGRADES FÜR DEIN SCHIFF'],
-          ['SCHIFFE', 'PILGER FLINK, ZELOT BREIT,'],
-          ['', 'BASTION SCHWER GEPANZERT, LANGSAM'],
+          [tf('ui.help.fire', k(4)), t(settings.autoFire ? 'ui.help.fire.auto' : 'ui.help.fire.hold')],
+          [tf('ui.help.focus', k(5)), t('ui.help.focus.t')],
+          [t('ui.help.hitbox'), t('ui.help.hitbox.t')],
+          [t('ui.help.armor'), t('ui.help.armor.t')],
+          [tf('ui.help.bomb', k(6)), t('ui.help.bomb.t')],
+          [t('ui.help.last'), t('ui.help.last.t')],
+          [t('ui.help.graze'), t('ui.help.graze.t')],
+          [t('ui.help.mult'), t('ui.help.mult.t')],
+          ['', t('ui.help.mult.t2')],
+          ['', t('ui.help.mult.t3')],
+          [t('ui.help.boss'), t('ui.help.boss.t')],
+          [t('ui.help.after'), t('ui.help.after.t')],
+          [t('ui.help.ships'), t('ui.help.ships.t')],
+          ['', t('ui.help.ships.t2')],
         ];
         for (let i = 0; i < lines.length; i++) {
           p.t(1 + i * 2, lines[i][0], 34, 34 + i * 12, 1, COL.bronzeLight);
           p.t(2 + i * 2, lines[i][1], 122, 34 + i * 12, 1, COL.bone);
         }
-        this.hint('ENTER / ESC: ZURÜCK');
+        this.hint(t('ui.help.hint'));
         break;
       }
       case 'settings': {
         p.frame(40, 24, 304, 168);
-        this.title('EINSTELLUNGEN', 36);
+        this.title(t('ui.set.title'), 36);
         const vol = (v: number): string => {
           const n = Math.round(v * 10);
           return rep(ICON.dot, n) + rep(ICON.ring, 10 - n) + ' ' + String(n * 10).padStart(3) + '%';
         };
+        const lbl = (k: Key): string => t(k).padEnd(18);
+        const onOff = (v: boolean): string => t(v ? 'ui.on' : 'ui.off');
         const rows = [
-          'GESAMT'.padEnd(18) + vol(settings.master),
-          'MUSIK'.padEnd(18) + vol(settings.music),
-          'EFFEKTE'.padEnd(18) + vol(settings.sfx),
-          'SCREEN SHAKE'.padEnd(18) + (settings.shake ? 'AN' : 'AUS'),
-          'BLITZE REDUZIEREN'.padEnd(18) + (settings.reduceFlash ? 'AN' : 'AUS'),
-          'HINTERGRUND'.padEnd(18) + (settings.dimBg ? 'GEDIMMT' : 'NORMAL'),
-          'AUTO-FEUER'.padEnd(18) + (settings.autoFire ? 'AN' : 'AUS'),
-          'STEUERUNG...',
-          'ZURÜCK',
+          lbl('ui.set.master') + vol(settings.master),
+          lbl('ui.set.music') + vol(settings.music),
+          lbl('ui.set.sfx') + vol(settings.sfx),
+          lbl('ui.set.shake') + onOff(settings.shake),
+          lbl('ui.set.flash') + onOff(settings.reduceFlash),
+          lbl('ui.set.bg') + t(settings.dimBg ? 'ui.bg.dim' : 'ui.bg.norm'),
+          lbl('ui.set.autofire') + onOff(settings.autoFire),
+          lbl('ui.set.lang') + t('lang.name'),
+          t('ui.set.controls'),
+          t('ui.back'),
         ];
         for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 56 + i * 13, 1, i === this.sel ? COL.boneLight : COL.boneDark);
-        p.t(10, 'LINKS / RECHTS: ÄNDERN', 192, 180, 1, COL.smoke, 'center');
+        p.t(10, t('ui.set.hint'), 192, 186, 1, COL.smoke, 'center');
         break;
       }
       case 'controls': {
         p.frame(24, 8, 336, 200);
-        this.title('STEUERUNG', 18);
+        this.title(t('ui.ctl.title'), 18);
         const k = settings.keys;
         for (let a = 0; a < ACTION_COUNT; a++) {
           const y = 42 + a * 13;
-          p.t(1 + a * 3, ACTION_NAMES[a], 50, y, 1, this.sel === a ? COL.boneLight : COL.bone);
+          p.t(1 + a * 3, t(ACTION_KEYS[a]), 50, y, 1, this.sel === a ? COL.boneLight : COL.bone);
           for (let s = 0; s < SLOTS; s++) {
             const on = this.sel === a && this.col === s;
             const txt = on && this.rebinding ? '...' : this.input.label(k[a][s]);
             p.t(2 + a * 3 + s, (on ? ICON.right + ' ' : '  ') + txt, 130 + s * 110, y, 1, on ? COL.fire : COL.boneDark);
           }
         }
-        p.t(25, (this.sel === 7 ? ICON.right + ' ' : '  ') + 'STANDARD', 50, 138, 1, this.sel === 7 ? COL.boneLight : COL.bone);
-        p.t(26, (this.sel === 8 ? ICON.right + ' ' : '  ') + 'ZURÜCK', 50, 151, 1, this.sel === 8 ? COL.boneLight : COL.bone);
-        p.t(27, 'GAMEPAD: ' + (this.input.padConnected ? 'ERKANNT' : 'NICHT ERKANNT'), 50, 170, 1, COL.boneDark);
-        p.t(28, 'STICK / KREUZ BEWEGEN · A FEUER · B BOMBE', 50, 181, 1, COL.smoke);
-        p.t(29, 'LB / RB FOKUS · START PAUSE', 50, 192, 1, COL.smoke);
+        p.t(25, (this.sel === 7 ? ICON.right + ' ' : '  ') + t('ui.ctl.default'), 50, 138, 1, this.sel === 7 ? COL.boneLight : COL.bone);
+        p.t(26, (this.sel === 8 ? ICON.right + ' ' : '  ') + t('ui.back'), 50, 151, 1, this.sel === 8 ? COL.boneLight : COL.bone);
+        p.t(27, tf('ui.ctl.pad', t(this.input.padConnected ? 'ui.ctl.pad.yes' : 'ui.ctl.pad.no')), 50, 170, 1, COL.boneDark);
+        p.t(28, t('ui.ctl.pad1'), 50, 181, 1, COL.smoke);
+        p.t(29, t('ui.ctl.pad2'), 50, 192, 1, COL.smoke);
         break;
       }
       case 'pause':
         p.dim.alpha = 0.55;
         p.frame(104, 50, 176, 120);
-        this.title('PAUSE', 62, COL.bronzeLight);
-        this.menu(['FORTSETZEN', 'NEUSTART (R)', 'EINSTELLUNGEN', 'ZUM TITEL'], 92, 16, 1);
+        this.title(t('ui.pause.title'), 62, COL.bronzeLight);
+        this.menu([t('ui.pause.resume'), t('ui.restart'), t('ui.menu.settings'), t('ui.totitle')], 92, 16, 1);
         break;
       case 'results': this.renderResults(); break;
       case 'upgrade': this.renderUpgrade(); break;
@@ -646,10 +654,10 @@ export class Ui {
       case 'gameover': {
         p.dim.alpha = 0.7;
         p.frame(84, 36, 216, 144, COL.void, 0.9);
-        this.title('SCHIFF VERLOREN', 46, COL.red);
-        p.t(10, 'PUNKTE ' + fmt(w?.scoring.score ?? 0), 192, 70, 1, COL.boneLight, 'center');
-        if (w && w.continues > 0) p.t(11, 'CREDITS GENUTZT: ' + w.continues + ' · NICHT GEWERTET', 192, 82, 1, COL.rustLight, 'center');
-        else if (this.pendingEntry) p.t(11, 'NEUER HIGHSCORE!', 192, 82, 1, COL.fireLight, 'center');
+        this.title(t('ui.over.title'), 46, COL.red);
+        p.t(10, tf('ui.score', fmt(w?.scoring.score ?? 0)), 192, 70, 1, COL.boneLight, 'center');
+        if (w && w.continues > 0) p.t(11, tf('ui.credits', w.continues), 192, 82, 1, COL.rustLight, 'center');
+        else if (this.pendingEntry) p.t(11, t('ui.newhigh'), 192, 82, 1, COL.fireLight, 'center');
         else if (this.classRecord()) p.t(11, this.classRecord(), 192, 82, 1, COL.fireLight, 'center');
         this.endMenu(['cont', 'restart', 'name', 'title'], 100);
         break;
@@ -657,33 +665,33 @@ export class Ui {
       case 'victory': {
         p.dim.alpha = 0.7;
         p.frame(64, 12, 256, 192, COL.void, 0.9);
-        p.t(0, w && w.loop > 1 ? 'SIEG ' + ICON.dot + ' ' + w.loop : 'SIEG', 192, 22, 4, COL.fireLight, 'center');
+        p.t(0, w && w.loop > 1 ? t('ui.win') + ' ' + ICON.dot + ' ' + w.loop : t('ui.win'), 192, 22, 4, COL.fireLight, 'center');
         const s = w?.scoring;
-        p.t(10, 'GESAMTPUNKTE', 100, 66, 1, COL.bone);
+        p.t(10, t('ui.win.total'), 100, 66, 1, COL.bone);
         p.t(11, fmt(s?.score ?? 0), 284, 66, 1, COL.boneLight, 'right');
-        p.t(12, 'GRAZES', 100, 79, 1, COL.bone);
+        p.t(12, t('ui.grazes'), 100, 79, 1, COL.bone);
         p.t(13, fmt(s?.grazes ?? 0), 284, 79, 1, COL.boneLight, 'right');
-        p.t(14, 'MAX. MULTIPLIKATOR', 100, 92, 1, COL.bone);
+        p.t(14, t('ui.maxmult'), 100, 92, 1, COL.bone);
         p.t(15, '×' + (s?.maxMult ?? 1).toFixed(1), 284, 92, 1, COL.boneLight, 'right');
-        if (w && w.continues > 0) p.t(16, 'CREDITS GENUTZT: ' + w.continues + ' · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
-        else if (this.runCfg.practice) p.t(16, 'ÜBUNGSLAUF · NICHT GEWERTET', 192, 108, 1, COL.rustLight, 'center');
-        else if (this.pendingEntry) p.t(16, 'NEUER HIGHSCORE!', 192, 108, 1, COL.fireLight, 'center');
+        if (w && w.continues > 0) p.t(16, tf('ui.credits', w.continues), 192, 108, 1, COL.rustLight, 'center');
+        else if (this.runCfg.practice) p.t(16, t('ui.win.practice'), 192, 108, 1, COL.rustLight, 'center');
+        else if (this.pendingEntry) p.t(16, t('ui.newhigh'), 192, 108, 1, COL.fireLight, 'center');
         else if (this.classRecord()) p.t(16, this.classRecord(), 192, 108, 1, COL.fireLight, 'center');
         this.endMenu(['name', 'loop', 'restart', 'title'], 124);
-        if (this.ids.includes('loop')) p.t(17, 'SCHNELLER · RACHE-SCHÜSSE', 192, 190, 1, COL.smoke, 'center');
+        if (this.ids.includes('loop')) p.t(17, t('ui.win.loophint'), 192, 190, 1, COL.smoke, 'center');
         break;
       }
       case 'name': {
         p.dim.alpha = 0.8;
         p.frame(84, 40, 216, 136, COL.void, 0.92);
-        this.title('NAME EINGEBEN', 52, COL.fireLight);
-        p.t(1, 'PUNKTE ' + fmt(w?.scoring.score ?? 0), 192, 76, 1, COL.boneLight, 'center');
+        this.title(t('ui.name.title'), 52, COL.fireLight);
+        p.t(1, tf('ui.score', fmt(w?.scoring.score ?? 0)), 192, 76, 1, COL.boneLight, 'center');
         for (let i = 0; i < 3; i++) p.t(2 + i, CHARS[this.nameIdx[i]], 192 - 48 + i * 48, 96, 4, i === this.nameCur ? COL.boneLight : COL.boneDark, 'center');
         this.extras.visible = true;
         this.nameCursor.visible = true;
         this.nameCursor.position.set(192 - 48 + this.nameCur * 48 - 12, 130);
-        p.t(6, 'HOCH / RUNTER: BUCHSTABE', 192, 146, 1, COL.boneDark, 'center');
-        p.t(7, 'LINKS / RECHTS: STELLE · ENTER: OK', 192, 158, 1, COL.boneDark, 'center');
+        p.t(6, t('ui.name.ud'), 192, 146, 1, COL.boneDark, 'center');
+        p.t(7, t('ui.name.lr'), 192, 158, 1, COL.boneDark, 'center');
         break;
       }
       case 'game':
@@ -696,35 +704,35 @@ export class Ui {
     const p = this.page;
     p.frame(8, 8, 368, 200);
     const cnt = this.tab === 2 ? ' ' + achieved.size + '/' + ACHIEVEMENTS.length : '';
-    this.title(ICON.left + ' ' + SCORE_TABS[this.tab] + cnt + ' ' + ICON.right, 14);
-    p.t(59, 'LINKS / RECHTS: SEITE · ESC: ZURÜCK', 192, 198, 1, COL.smoke, 'center');
+    this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 14);
+    p.t(59, t('ui.sc.hint'), 192, 198, 1, COL.smoke, 'center');
     if (this.tab === 0) {
-      if (!scores.length) p.t(1, 'NOCH KEINE EINTRÄGE', 192, 100, 1, COL.boneDark, 'center');
+      if (!scores.length) p.t(1, t('ui.sc.empty'), 192, 100, 1, COL.boneDark, 'center');
       for (let i = 0; i < scores.length; i++) {
         const e = scores[i];
         const lp = (e.loop ?? 1) > 1;
-        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + 'PZB'[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
+        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + t('ui.sc.letters')[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? t(lp ? 'ui.sc.win2' : 'ui.sc.win') : tf(lp ? 'ui.sc.st2' : 'ui.sc.st', e.stage));
         p.t(1 + i, line, 90, 40 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
       }
-      if (bestReplay) p.t(22, 'ENTER: BESTEN LAUF ANSEHEN', 192, 178, 1, COL.bronzeLight, 'center');
+      if (bestReplay) p.t(22, t('ui.sc.replay'), 192, 178, 1, COL.bronzeLight, 'center');
     } else if (this.tab === 1) {
       const n = STAGES.length;
       const loops = bests.stageBest.length > n || bests.ranks.length > n ? 2 : 1;
-      p.t(1, 'STAGE', 40, 38, 1, COL.boneDark);
-      p.t(2, 'BESTE STAGE-PUNKTE', 280, 38, 1, COL.boneDark, 'right');
-      p.t(3, 'RANG', 320, 38, 1, COL.boneDark, 'center');
+      p.t(1, t('ui.sc.stage'), 40, 38, 1, COL.boneDark);
+      p.t(2, t('ui.sc.best'), 280, 38, 1, COL.boneDark, 'right');
+      p.t(3, t('ui.sc.rank'), 320, 38, 1, COL.boneDark, 'center');
       for (let k = 0; k < n * loops; k++) {
         const y = 50 + k * 11;
         const rk = bests.ranks[k] || '-';
-        p.t(4 + k * 3, 'STAGE ' + STAGES[k % n].name.split(' · ')[0] + (k >= n ? '  (2. DURCHLAUF)' : ''), 40, y, 1, COL.bone);
+        p.t(4 + k * 3, tf('ui.sc.stagen', tk(STAGES[k % n].name).split(' · ')[0]) + (k >= n ? t('ui.sc.loop2') : ''), 40, y, 1, COL.bone);
         p.t(5 + k * 3, bests.stageBest[k] ? fmt(bests.stageBest[k]) : '-', 280, y, 1, COL.boneLight, 'right');
         p.t(6 + k * 3, rk, 320, y, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
       }
       const min = Math.floor(bests.playMs / 60000);
       const stats = [
-        ['LÄUFE', fmt(bests.runs)], ['SIEGE', fmt(bests.wins)],
-        ['ABSCHÜSSE', fmt(bests.kills)], ['SPIELZEIT', Math.floor(min / 60) + ' H ' + String(min % 60).padStart(2, '0') + ' MIN'],
-        ['BESTER MULTIPL.', '×' + bests.maxMult.toFixed(1)], ['MEISTE GRAZES', fmt(bests.grazes)],
+        [t('ui.sc.runs'), fmt(bests.runs)], [t('ui.sc.wins'), fmt(bests.wins)],
+        [t('ui.sc.kills'), fmt(bests.kills)], [t('ui.sc.time'), tf('ui.sc.time.fmt', Math.floor(min / 60), String(min % 60).padStart(2, '0'))],
+        [t('ui.sc.bestmult'), '×' + bests.maxMult.toFixed(1)], [t('ui.sc.mostgraze'), fmt(bests.grazes)],
       ];
       const y0 = 58 + n * loops * 11;
       for (let i = 0; i < stats.length; i++) {
@@ -733,7 +741,7 @@ export class Ui {
         p.t(30 + i * 2, stats[i][0], x, y, 1, COL.boneDark);
         p.t(31 + i * 2, stats[i][1], x + 152, y, 1, COL.boneLight, 'right');
       }
-      const cb = (i: number): string => SHIP_CLASSES[i].name.slice(0, 3) + ' ' + (bests.classBest[i] ? fmt(bests.classBest[i]) : '-');
+      const cb = (i: number): string => tk(SHIP_CLASSES[i].name).slice(0, 3) + ' ' + (bests.classBest[i] ? fmt(bests.classBest[i]) : '-');
       p.t(44, cb(0) + '   ' + cb(1) + '   ' + cb(2), 192, y0 + 37, 1, COL.bronzeLight, 'center');
     } else {
       for (let i = 0; i < ACHIEVEMENTS.length; i++) {
@@ -741,8 +749,8 @@ export class Ui {
         const got = achieved.has(a.id);
         const x = i % 2 ? 196 : 18;
         const y = 32 + (i >> 1) * 15;
-        p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + a.name, x, y, 1, got ? COL.fireLight : COL.boneDark);
-        p.t(3 + i * 2, a.desc, x + 12, y + 8, 1, got ? COL.bone : COL.smoke);
+        p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + tk(a.name), x, y, 1, got ? COL.fireLight : COL.boneDark);
+        p.t(3 + i * 2, tk(a.desc), x + 12, y + 8, 1, got ? COL.bone : COL.smoke);
       }
     }
   }
@@ -762,7 +770,7 @@ export class Ui {
       if (id === 'loop' && !this.canLoop()) continue;
       this.ids.push(id);
       txt.push(
-        id === 'cont' ? 'FORTSETZEN (C)' : id === 'restart' ? 'NEUSTART (R)' : id === 'name' ? 'NAMEN EINTRAGEN' : id === 'loop' ? '2. DURCHLAUF' : 'ZUM TITEL',
+        t(id === 'cont' ? 'ui.end.cont' : id === 'restart' ? 'ui.restart' : id === 'name' ? 'ui.end.name' : id === 'loop' ? 'ui.end.loop' : 'ui.totitle'),
       );
     }
     this.sel = Math.min(this.sel, this.ids.length - 1);
@@ -781,19 +789,19 @@ export class Ui {
     this.resT = 0;
     this.rowSnd = 0;
     this.rows = [
-      { label: 'STAGE-PUNKTE', target: r.stageScore, kind: 'n' },
-      { label: 'GRAZES', target: r.grazes, kind: 'n' },
-      { label: 'MAX. MULTIPLIKATOR', target: r.maxMult, kind: 'x' },
-      { label: 'KEINE TREFFER', target: r.noMissBonus, kind: 'b' },
-      { label: 'KEINE BOMBE', target: r.noBombBonus, kind: 'b' },
-      { label: 'BOMBEN-BONUS', target: r.bombBonus, kind: 'b' },
-      { label: 'GESAMT', target: w.scoring.score, kind: 'n' },
+      { label: t('ui.res.stagescore'), target: r.stageScore, kind: 'n' },
+      { label: t('ui.grazes'), target: r.grazes, kind: 'n' },
+      { label: t('ui.maxmult'), target: r.maxMult, kind: 'x' },
+      { label: t('ui.res.nohit'), target: r.noMissBonus, kind: 'b' },
+      { label: t('ui.res.nobomb'), target: r.noBombBonus, kind: 'b' },
+      { label: t('ui.res.bombbonus'), target: r.bombBonus, kind: 'b' },
+      { label: t('ui.res.total'), target: w.scoring.score, kind: 'n' },
     ];
     const p = this.page;
     p.dim.alpha = 0.75;
     p.frame(48, 8, 288, 200, COL.void, 0.9);
-    p.t(0, 'STAGE ' + (r.stage + 1) + ' BESIEGT', 192, 18, 2, COL.fireLight, 'center');
-    p.t(1, STAGES[r.stage].name, 192, 38, 1, COL.boneDark, 'center');
+    p.t(0, tf('ui.res.cleared', r.stage + 1), 192, 18, 2, COL.fireLight, 'center');
+    p.t(1, tk(STAGES[r.stage].name), 192, 38, 1, COL.boneDark, 'center');
   }
 
   private updateResults(dt: number): void {
@@ -824,20 +832,20 @@ export class Ui {
       }
       const k = Math.min(1, tr / 160);
       const col = r.rank === 'S' ? COL.fireLight : r.rank === 'A' ? COL.bronzeLight : r.rank === 'B' ? COL.bone : r.rank === 'C' ? COL.boneDark : COL.smoke;
-      p.t(41, 'RANG', 172, 179, 1, COL.boneDark, 'right');
+      p.t(41, t('ui.sc.rank'), 172, 179, 1, COL.boneDark, 'right');
       p.t(42, r.rank, 190, 172 - (1 - k) * 12, 3 + (1 - k) * 3, col, 'center');
       const rec = !this.runCfg.practice && r.stageScore > this.prevBest;
-      p.t(43, rec ? 'REKORD!' : '', 72, 179, 1, ((this.time / 250) | 0) % 2 ? COL.fireLight : COL.boneLight);
-      p.t(44, this.prevBest ? 'BISHER ' + fmt(this.prevBest) : '', 312, 179, 1, COL.boneDark, 'right');
+      p.t(43, rec ? t('ui.res.record') : '', 72, 179, 1, ((this.time / 250) | 0) % 2 ? COL.fireLight : COL.boneLight);
+      p.t(44, this.prevBest ? tf('ui.res.prev', fmt(this.prevBest)) : '', 312, 179, 1, COL.boneDark, 'right');
     }
-    if (this.resultsDone()) p.t(40, 'ENTER: WEITER', 192, 198, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+    if (this.resultsDone()) p.t(40, t('ui.res.continue'), 192, 198, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
   }
 
-  /** 'KLASSEN-REKORD …' when this ranked run beat the class best it started with, else ''. */
+  /** 'CLASS RECORD' line when this ranked run beat the class best it started with, else ''. */
   private classRecord(): string {
     const w = this.world;
     if (!w || w.continues > 0 || this.runCfg.practice || w.scoring.score <= this.classPrev) return '';
-    return 'KLASSEN-REKORD ' + SHIP_CLASSES[w.player.cls].name + '!';
+    return tf('ui.rec.class', tk(SHIP_CLASSES[w.player.cls].name));
   }
 
   private resultsDone(): boolean {
@@ -872,9 +880,9 @@ export class Ui {
     const w = this.world;
     p.dim.alpha = 0.8;
     this.extras.visible = true;
-    this.title('AUSBAU WÄHLEN', 14, COL.fireLight);
+    this.title(t('ui.up.title'), 14, COL.fireLight);
     const lv = (w?.player.level ?? 0) + 1;
-    p.t(1, 'SCHIFF: STUFE ' + lv + ' > STUFE ' + Math.min(4, lv + 1), 192, 34, 1, COL.boneDark, 'center');
+    p.t(1, tf('ui.up.level', lv, Math.min(4, lv + 1)), 192, 34, 1, COL.boneDark, 'center');
     for (let i = 0; i < this.offer.length; i++) {
       const on = i === this.sel;
       const x = 12 + i * (CARD_W + 6);
@@ -893,7 +901,7 @@ export class Ui {
       art.alpha = on ? 1 : 0.6;
       for (let l = 0; l < 4; l++) p.t(10 + i * 12 + 3 + l, t.desc[l] ?? '', cx, y + 80 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
     }
-    this.hint('PFEILE: WÄHLEN · ENTER: ANNEHMEN');
+    this.hint(t('ui.up.hint'));
   }
 
   /** Class selection before a run: the three level-0 ships on the upgrade cards. */
@@ -902,8 +910,8 @@ export class Ui {
     const a = this.renderer.atlas;
     p.dim.alpha = 0.8;
     this.extras.visible = true;
-    this.title('SCHIFF WÄHLEN', 14, COL.fireLight);
-    p.t(1, 'AUSBAU UND PUNKTE GELTEN FÜR ALLE', 192, 34, 1, COL.boneDark, 'center');
+    this.title(t('ui.ship.title'), 14, COL.fireLight);
+    p.t(1, t('ui.ship.note'), 192, 34, 1, COL.boneDark, 'center');
     for (let i = 0; i < 3; i++) {
       const c = SHIP_CLASSES[i];
       const on = i === this.sel;
@@ -915,7 +923,7 @@ export class Ui {
       this.cardEdge[i].tint = on ? COL.boneLight : COL.bronzeDark;
       this.cardBack[i].tint = on ? COL.dusk : COL.night;
       const cx = x + CARD_W / 2;
-      p.t(10 + i * 12, c.name, cx, y + 14, 1, on ? COL.bronzeLight : COL.bronze, 'center');
+      p.t(10 + i * 12, tk(c.name), cx, y + 14, 1, on ? COL.bronzeLight : COL.bronze, 'center');
       const art = this.cardArt[i];
       art.visible = true;
       art.position.set(cx, y + 52);
@@ -929,16 +937,16 @@ export class Ui {
         s.scale.set(1.5);
         s.tint = 0xffffff;
       });
-      for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, c.desc[l], cx, y + 84 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
+      for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, tk(c.desc[l]), cx, y + 84 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
     }
-    this.hint('PFEILE: WÄHLEN · ENTER: STARTEN · ESC: ZURÜCK');
+    this.hint(t('ui.ship.hint'));
   }
 
   private buildOffer(): void {
     this.offerText = this.offer.map((id) => {
       const u = UPGRADES.find((x) => x.id === id);
       // 16 glyphs (96 px) keep a margin inside the card; long names may break after a hyphen.
-      return { name: wrap((u?.name ?? id).replace(/-/g, '- '), 16), desc: wrap(u?.desc ?? '', 16) };
+      return { name: wrap(tk(u?.name ?? id).replace(/-/g, '- '), 16), desc: wrap(tk(u?.desc ?? ''), 16) };
     });
     const lv = Math.min(3, (this.world?.player.level ?? 0) + 1);
     this.offer.forEach((id, i) => {
@@ -1089,7 +1097,7 @@ export class Ui {
         } else if (m === Menu.Pause) this.go('pause');
         break;
       case 'menu':
-        if (this.move(m, MAIN_ITEMS.length)) break;
+        if (this.move(m, MAIN_KEYS.length)) break;
         if (isBack) {
           this.go('title');
           a.ui('back');
@@ -1143,7 +1151,7 @@ export class Ui {
       }
       case 'scores':
         if (m === Menu.Left || m === Menu.Right) {
-          this.tab = (this.tab + (m === Menu.Right ? 1 : SCORE_TABS.length - 1)) % SCORE_TABS.length;
+          this.tab = (this.tab + (m === Menu.Right ? 1 : TAB_KEYS.length - 1)) % TAB_KEYS.length;
           a.ui('move');
           this.go('scores');
         } else if (ok && bestReplay && this.tab === 0) {
@@ -1279,11 +1287,11 @@ export class Ui {
     if (this.move(m, SETTING_ROWS)) return;
     const lr = m === Menu.Left ? -1 : m === Menu.Right ? 1 : 0;
     const s = settings;
-    if (isBack || (ok && this.sel === 8)) {
+    if (isBack || (ok && this.sel === ROW_BACK)) {
       this.back(this.settingsFrom);
       return;
     }
-    if (ok && this.sel === 7) {
+    if (ok && this.sel === ROW_CONTROLS) {
       this.audio.ui('select');
       this.go('controls');
       return;
@@ -1295,6 +1303,10 @@ export class Ui {
     else if (this.sel === 4 && (lr || ok)) s.reduceFlash = !s.reduceFlash;
     else if (this.sel === 5 && (lr || ok)) s.dimBg = !s.dimBg;
     else if (this.sel === 6 && (lr || ok)) s.autoFire = !s.autoFire;
+    else if (this.sel === ROW_LANG && (lr || ok)) {
+      s.lang = LANGS[(LANGS.indexOf(lang) + (lr || 1) + LANGS.length) % LANGS.length];
+      setLang(s.lang);
+    }
     else return;
     this.applySettings();
     this.audio.ui('move');
@@ -1305,7 +1317,7 @@ export class Ui {
     if (this.move(m, ACTION_COUNT + 2)) return;
     if (isBack || (ok && this.sel === ACTION_COUNT + 1)) {
       this.back('settings');
-      this.sel = 7;
+      this.sel = ROW_CONTROLS;
       this.render();
       return;
     }

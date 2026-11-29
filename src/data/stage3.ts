@@ -3,7 +3,7 @@ import type { StageDef } from '../sim/defs';
 // Stage 3 – asteroid fortress. New: rocks (drifting fodder), turrets (wall guns), sentinels (ring tanks).
 export const STAGE3: StageDef = {
   id: 's3',
-  name: 'III · Asteroidenfestung Murus',
+  name: 'stage.s3.name',
   bg: 'asteroids',
   music: 'stage3',
   events: [
@@ -40,13 +40,13 @@ export const STAGE3: StageDef = {
     { t: 60, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 100 },
 
     // Mid-boss (timeline waits)
-    { t: 66, banner: 'Belagerungspanzer rollt an' },
+    { t: 66, banner: 'banner.s3.1' },
     { t: 66, music: 'midboss' },
     { t: 69, boss: 'siege', blocking: true },
 
     // Breather + landmark: the fortress walls
     { t: 71, bg: 'fortress' },
-    { t: 71.5, banner: 'Die Mauern von Murus' },
+    { t: 71.5, banner: 'banner.s3.2' },
     { t: 71.5, music: 'stage3' },
     { t: 74, spawn: 'rock', n: 8, every: 0.25, path: 'arc', pos: 0.15, amp: 40, speed: 90 },
     { t: 76, spawn: 'mite', n: 8, every: 0.2, path: 'arc', pos: 0.85, amp: -40, speed: 95 },
@@ -64,7 +64,7 @@ export const STAGE3: StageDef = {
     { t: 103, spawn: 'sentinel', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 9 },
     { t: 105, spawn: 'turret', n: 4, every: 0.4, path: 'stop', from: 'top', pos: 0.2, step: 0.2, stop: 0.12, wait: 6, leave: 'up' },
     // Meteor storm
-    { t: 107, banner: 'Meteorsturm' },
+    { t: 107, banner: 'banner.s3.3' },
     { t: 108, spawn: 'boulder', n: 6, every: 0.55, path: 'linear', pos: [0.2, 0.6, 0.4, 0.8, 0.3, 0.7], speed: 70 },
     { t: 109, spawn: 'rock', n: 8, every: 0.3, path: 'linear', from: 'top', pos: 0.45, step: 0.07, speed: 95 },
     { t: 110, spawn: 'mortar', n: 2, every: 0.6, path: 'stop', from: 'top', pos: [0.55, 0.8], stop: 0.1, wait: 5, leave: 'up' },
@@ -79,7 +79,8 @@ export const STAGE3: StageDef = {
 
     // Calm before the storm, then the warning
     { t: 136, music: 'none' },
-    { t: 139, warning: 'WARNUNG · Festungskern erwacht' },
+    { t: 136.5, say: 's3.choir1' },
+    { t: 139, warning: 'warn.s3' },
     { t: 139, music: 'boss3' },
     { t: 143, boss: 'core', blocking: true },
     { t: 144, end: true },

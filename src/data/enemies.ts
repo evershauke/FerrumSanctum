@@ -44,7 +44,7 @@ const list: EnemyDef[] = [
   {
     id: 'freighter', hp: 0, radius: 22, sprite: 'freighter', score: 30000, drops: 20, emitters: [],
     boss: {
-      name: 'Frachter „Ferrovia“',
+      name: 'boss.freighter.name',
       phases: [
         {
           hp: 545, time: 32, y: 0.5, ampY: 55, freqY: 0.12,
@@ -54,7 +54,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 715, time: 36, y: 0.5, ampY: 70, freqY: 0.09, name: 'Ladungssturz',
+          hp: 715, time: 36, y: 0.5, ampY: 70, freqY: 0.09, name: 'boss.freighter.p1',
           emitters: [
             { pattern: 'wave', every: 0.1, count: 3, spread: 110, freq: 0.22, speed: 78, size: 0, oy: -10 },
             { pattern: 'wall', every: 3.4, delay: 1.5, count: 22, gap: 4, aim: true, speed: 60, telegraph: 0.5 },
@@ -68,10 +68,10 @@ const list: EnemyDef[] = [
   {
     id: 'platform', hp: 0, radius: 28, sprite: 'platform', score: 100000, drops: 40, emitters: [],
     boss: {
-      name: 'Geschützplattform „Bastion Ignis“',
+      name: 'boss.platform.name',
       phases: [
         {
-          hp: 885, time: 38, x: 0.8, y: 0.5, ampY: 50, freqY: 0.1, name: 'Vorhut-Batterien',
+          hp: 885, time: 38, x: 0.8, y: 0.5, ampY: 50, freqY: 0.1, name: 'boss.platform.p1',
           emitters: [
             { pattern: 'aimed', every: 1.1, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: -18 },
             { pattern: 'aimed', every: 1.1, delay: 0.95, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: 18 },
@@ -79,14 +79,14 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1090, time: 44, x: 0.75, y: 0.5, ampY: 70, freqY: 0.08, name: 'Glutregen',
+          hp: 1090, time: 44, x: 0.75, y: 0.5, ampY: 70, freqY: 0.08, name: 'boss.platform.p2',
           emitters: [
             { pattern: 'ring', every: 0.42, count: 12, rot: 8, speed: 55, size: 1, color: 1 },
             { pattern: 'stream', every: 2.0, delay: 1, burst: 8, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35 },
           ],
         },
         {
-          hp: 1360, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 20, freqY: 0.13, freqX: 0.07, name: 'Letzte Liturgie',
+          hp: 1360, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 20, freqY: 0.13, freqX: 0.07, name: 'boss.platform.p3',
           emitters: [
             { pattern: 'wall', every: 2.6, count: 24, gap: 6, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'wave', every: 0.16, count: 2, spread: 120, freq: 0.3, speed: 85, size: 0 },
@@ -125,17 +125,17 @@ const list: EnemyDef[] = [
   {
     id: 'frigate', hp: 0, radius: 22, sprite: 'frigate', score: 40000, drops: 24, emitters: [],
     boss: {
-      name: 'Fregatte „Mortifera“',
+      name: 'boss.frigate.name',
       phases: [
         {
-          hp: 800, time: 36, x: 0.8, y: 0.5, ampY: 60, freqY: 0.1, name: 'Breitseite',
+          hp: 800, time: 36, x: 0.8, y: 0.5, ampY: 60, freqY: 0.1, name: 'boss.frigate.p1',
           emitters: [
             { pattern: 'fan', every: 1.5, aim: true, count: 9, spread: 90, speed: 68, size: 1 },
             { pattern: 'aimed', every: 2.2, delay: 1.1, burst: 4, burstGap: 0.1, count: 3, spread: 14, speed: 105, size: 0, telegraph: 0.35, oy: -12 },
           ],
         },
         {
-          hp: 1150, time: 40, x: 0.78, y: 0.5, ampY: 70, freqY: 0.08, name: 'Rammbock',
+          hp: 1150, time: 40, x: 0.78, y: 0.5, ampY: 70, freqY: 0.08, name: 'boss.frigate.p2',
           emitters: [
             { pattern: 'wall', every: 3.3, delay: 1.2, count: 22, gap: 4, aim: true, speed: 60, telegraph: 0.5, size: 1 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 100, freq: 0.24, speed: 78, size: 0, oy: -14 },
@@ -148,10 +148,10 @@ const list: EnemyDef[] = [
   {
     id: 'battlecruiser', hp: 0, radius: 30, sprite: 'battlecruiser', score: 120000, drops: 44, emitters: [],
     boss: {
-      name: 'Schlachtkreuzer „Resurrectio“',
+      name: 'boss.battlecruiser.name',
       phases: [
         {
-          hp: 1100, time: 42, x: 0.8, y: 0.5, ampY: 55, freqY: 0.1, name: 'Erwachen',
+          hp: 1100, time: 42, x: 0.8, y: 0.5, ampY: 55, freqY: 0.1, name: 'boss.battlecruiser.p1',
           emitters: [
             { pattern: 'fan', every: 1.7, aim: true, count: 11, spread: 100, speed: 62, size: 2 },
             { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: -20 },
@@ -159,7 +159,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1300, time: 48, x: 0.76, y: 0.5, ampY: 75, freqY: 0.08, name: 'Kielholen',
+          hp: 1300, time: 48, x: 0.76, y: 0.5, ampY: 75, freqY: 0.08, name: 'boss.battlecruiser.p2',
           emitters: [
             { pattern: 'wall', every: 2.8, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 120, freq: 0.28, speed: 82, size: 0, oy: -22 },
@@ -169,7 +169,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1500, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 18, freqY: 0.12, freqX: 0.07, name: 'Letzter Atem',
+          hp: 1500, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 18, freqY: 0.12, freqX: 0.07, name: 'boss.battlecruiser.p3',
           emitters: [
             { pattern: 'ring', every: 0.38, count: 20, gap: 3, rot: 9, speed: 50, size: 2, telegraph: 0.3 },
             { pattern: 'spokes', every: 0.38, delay: 0.19, count: 3, len: 5, rot: -15, speed: 60, size: 1, color: 1 },
@@ -206,10 +206,10 @@ const list: EnemyDef[] = [
   {
     id: 'siege', hp: 0, radius: 24, sprite: 'siege', score: 50000, drops: 26, emitters: [],
     boss: {
-      name: 'Belagerungspanzer „Murus Ferri“',
+      name: 'boss.siege.name',
       phases: [
         {
-          hp: 1200, time: 42, x: 0.8, y: 0.5, ampY: 60, freqY: 0.09, name: 'Mörserfeuer',
+          hp: 1200, time: 42, x: 0.8, y: 0.5, ampY: 60, freqY: 0.09, name: 'boss.siege.p1',
           emitters: [
             { pattern: 'fan', every: 1.1, aim: true, count: 9, spread: 70, speed: 75, size: 1 },
             { pattern: 'aimed', every: 2.0, delay: 1, burst: 4, burstGap: 0.1, count: 3, spread: 16, speed: 105, size: 0, telegraph: 0.35, oy: 14 },
@@ -217,7 +217,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1450, time: 46, x: 0.78, y: 0.5, ampY: 70, ampX: 30, freqY: 0.08, freqX: 0.07, name: 'Walzenmarsch',
+          hp: 1450, time: 46, x: 0.78, y: 0.5, ampY: 70, ampX: 30, freqY: 0.08, freqX: 0.07, name: 'boss.siege.p2',
           emitters: [
             { pattern: 'wall', every: 2.6, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'wave', every: 0.13, count: 3, spread: 120, freq: 0.26, speed: 80, size: 0, oy: -16 },
@@ -231,10 +231,10 @@ const list: EnemyDef[] = [
   {
     id: 'core', hp: 0, radius: 30, sprite: 'core', score: 150000, drops: 50, emitters: [],
     boss: {
-      name: 'Festungskern „Cor Adamantis“',
+      name: 'boss.core.name',
       phases: [
         {
-          hp: 1450, time: 44, x: 0.78, y: 0.5, ampY: 55, freqY: 0.09, name: 'Erster Ring',
+          hp: 1450, time: 44, x: 0.78, y: 0.5, ampY: 55, freqY: 0.09, name: 'boss.core.p1',
           emitters: [
             { pattern: 'ring', every: 0.7, count: 18, gap: 3, rot: 10, speed: 48, size: 2, telegraph: 0.3 },
             { pattern: 'ring', every: 0.7, delay: 0.35, count: 18, gap: 3, rot: -10, speed: 56, size: 1, color: 1 },
@@ -243,7 +243,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1700, time: 50, x: 0.76, y: 0.5, ampY: 70, freqY: 0.08, name: 'Gegenläufig',
+          hp: 1700, time: 50, x: 0.76, y: 0.5, ampY: 70, freqY: 0.08, name: 'boss.core.p2',
           emitters: [
             { pattern: 'ring', every: 0.5, count: 20, gap: 3, rot: 7, speed: 50, size: 2, oy: -16 },
             { pattern: 'spokes', every: 0.6, delay: 0.3, count: 4, len: 4, rot: -13, speed: 62, size: 1, color: 1, oy: 16 },
@@ -251,7 +251,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1600, time: 54, x: 0.78, y: 0.5, ampY: 75, ampX: 16, freqY: 0.11, freqX: 0.06, name: 'Geschützkranz',
+          hp: 1600, time: 54, x: 0.78, y: 0.5, ampY: 75, ampX: 16, freqY: 0.11, freqX: 0.06, name: 'boss.core.p3',
           emitters: [
             { pattern: 'ring', every: 0.3, count: 20, gap: 3, rot: 8, speed: 46, size: 2 },
             { pattern: 'ring', every: 0.6, delay: 0.3, count: 16, gap: 3, rot: -12, speed: 60, size: 1, color: 1, oy: 14 },
@@ -261,7 +261,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1800, time: 60, x: 0.8, y: 0.5, ampY: 80, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'Kernschmelze',
+          hp: 1800, time: 60, x: 0.8, y: 0.5, ampY: 80, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'boss.core.p4',
           emitters: [
             { pattern: 'ring', every: 0.22, count: 24, gap: 4, rot: 9, speed: 46, size: 2, oy: -18 },
             { pattern: 'ring', every: 0.22, delay: 0.11, count: 24, gap: 4, rot: -9, speed: 52, size: 1, color: 1, oy: 18 },
@@ -305,10 +305,10 @@ const list: EnemyDef[] = [
   {
     id: 'warden', hp: 0, radius: 26, sprite: 'warden', score: 60000, drops: 30, emitters: [],
     boss: {
-      name: 'Excubitor „Vigil Aeterna“',
+      name: 'boss.warden.name',
       phases: [
         {
-          hp: 800, time: 44, x: 0.8, y: 0.3, ampY: 40, freqY: 0.1, name: 'Obere Klinge',
+          hp: 800, time: 44, x: 0.8, y: 0.3, ampY: 40, freqY: 0.1, name: 'boss.warden.p1',
           emitters: [
             { pattern: 'fan', every: 1.4, aim: true, count: 9, spread: 90, speed: 72, size: 1 },
             { pattern: 'wave', every: 0.13, count: 3, spread: 100, freq: 0.26, speed: 80, size: 0 },
@@ -316,7 +316,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 960, time: 48, x: 0.8, y: 0.7, ampY: 40, freqY: 0.1, name: 'Untere Klinge',
+          hp: 960, time: 48, x: 0.8, y: 0.7, ampY: 40, freqY: 0.1, name: 'boss.warden.p2',
           emitters: [
             { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'aimed', every: 1.6, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0 },
@@ -324,7 +324,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1120, time: 52, x: 0.78, y: 0.5, ampY: 80, freqY: 0.09, name: 'Siegel der Vigil',
+          hp: 1120, time: 52, x: 0.78, y: 0.5, ampY: 80, freqY: 0.09, name: 'boss.warden.p3',
           emitters: [
             { pattern: 'ring', every: 0.48, count: 20, gap: 3, rot: 8, speed: 48, size: 2, oy: -18 },
             { pattern: 'ring', every: 0.48, delay: 0.24, count: 20, gap: 3, rot: -8, speed: 54, size: 1, color: 1, oy: 18 },
@@ -337,10 +337,10 @@ const list: EnemyDef[] = [
   {
     id: 'pontifex', hp: 0, radius: 32, sprite: 'pontifex', score: 250000, drops: 60, emitters: [],
     boss: {
-      name: 'Der Pontifex „Cinis Aeterna“',
+      name: 'boss.pontifex.name',
       phases: [
         {
-          hp: 1120, time: 48, x: 0.8, y: 0.5, ampY: 60, freqY: 0.09, name: 'Erste Litanei',
+          hp: 1120, time: 48, x: 0.8, y: 0.5, ampY: 60, freqY: 0.09, name: 'boss.pontifex.p1',
           emitters: [
             { pattern: 'fan', every: 1.4, aim: true, count: 11, spread: 100, speed: 70, size: 1 },
             { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: -22 },
@@ -349,7 +349,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1360, time: 54, x: 0.78, y: 0.5, ampY: 75, freqY: 0.08, name: 'Zweite Litanei',
+          hp: 1360, time: 54, x: 0.78, y: 0.5, ampY: 75, freqY: 0.08, name: 'boss.pontifex.p2',
           emitters: [
             { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'wave', every: 0.14, count: 2, spread: 130, freq: 0.28, speed: 82, size: 0 },
@@ -358,7 +358,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1520, time: 58, x: 0.78, y: 0.5, ampY: 80, ampX: 18, freqY: 0.11, freqX: 0.06, name: 'Dritte Litanei',
+          hp: 1520, time: 58, x: 0.78, y: 0.5, ampY: 80, ampX: 18, freqY: 0.11, freqX: 0.06, name: 'boss.pontifex.p3',
           emitters: [
             { pattern: 'ring', every: 0.22, count: 24, gap: 4, rot: 9, speed: 44, size: 2, oy: -18 },
             { pattern: 'ring', every: 0.22, delay: 0.11, count: 24, gap: 4, rot: -9, speed: 50, size: 1, color: 1, oy: 18 },
@@ -367,7 +367,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1600, time: 62, x: 0.8, y: 0.5, ampY: 85, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'Aschenes Requiem',
+          hp: 1600, time: 62, x: 0.8, y: 0.5, ampY: 85, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'boss.pontifex.p4',
           emitters: [
             { pattern: 'ring', every: 0.18, count: 26, gap: 4, rot: 10, speed: 42, size: 2, oy: -20 },
             { pattern: 'ring', every: 0.18, delay: 0.09, count: 26, gap: 4, rot: -10, speed: 48, size: 1, color: 1, oy: 20 },

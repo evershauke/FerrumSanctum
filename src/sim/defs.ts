@@ -139,6 +139,8 @@ export type StageEvent =
   | { t: number; music: string }
   /** Background set piece drifting past (render only); y = 0..1 of screen height. */
   | { t: number; scenery: string; y?: number }
+  /** Radio line (UI only, the sim ignores it): dialogue slot id, e.g. 's2.choir1'. */
+  | { t: number; say: string }
   | { t: number; end: true };
 
 export interface StageDef {
