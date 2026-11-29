@@ -26,11 +26,16 @@ Neben Fehlern und Feinschliff sind ausdrücklich erwünscht: neue Funktionen, Ge
 
 Du darfst die Arbeit auf Subagents verteilen: je ein abgeschlossenes Paket in einem eigenen Worktree (`isolation: "worktree"`), mit möglichst getrennten Dateien. Sie committen nur lokal und pushen nie. Du übernimmst die Commits einzeln, prüfst jeden selbst nach Abschnitt 3 und pushst. Danach entfernst du ihre Worktrees und Branches. Läuft ein Paket, wartet der Wecker in `/loop` lang (1800 s), weil sich der Subagent selbst meldet. Dann zählt jedes übernommene Paket als Runde.
 
-## Sparsam arbeiten
+## Mix aus Ergebnis, Tempo und Verbrauch
+
+Der Nutzer will alle drei zusammen, keines auf Kosten der anderen:
+- **Ergebnis:** Jede Runde ist für Spieler spürbar und geprüft. Weniger Token ist kein Grund für kleinere oder ungeprüfte Ergebnisse.
+- **Tempo:** Standard ist eine eigene Runde, dazu höchstens ein Subagent für ein zweites, unabhängiges Paket. Ein zweiter Subagent nur bei zwei großen Paketen mit getrennten Dateien.
+- **Verbrauch:** Prüfe einmal und passend zum Risiko. Was ein Subagent belegt hat (Screenshots, Messwerte), wiederholst du nicht: Build, Diff auf Auffälliges und Stichproben genügen. Das gehört auch in seinen Auftrag (nur das Geänderte ansehen).
 
 - Lies gezielt: erst `git diff --stat`, dann nur die nötigen Dateien oder Abschnitte, jeden nur einmal. Aus `docs/playtest-todo.md` und dem Bewertungsverlauf (sehr lange Zeilen) nur die Treffer per Suche bzw. die letzte Zeile.
 - Lange Ausgaben filtern: beim Build nur Testsumme und Fehler (`| grep -E "Tests|error|FAIL"`), bei der Kurvenprobe nur `grep "STAT stage"`.
-- Ein Subagent lohnt sich nur für ein Paket, das Arbeit parallel erledigt (mehrere Dateien, über etwa 20 Minuten). Er startet ohne Kontext und kostet insgesamt mehr Token. Höchstens 2 gleichzeitig. Der Auftrag nennt die betroffenen Dateien, verlangt Zwischen-Commits und einen Bericht von höchstens 15 Zeilen.
+- Ein Subagent lohnt sich nur für ein Paket, das Arbeit parallel erledigt (mehrere Dateien, über etwa 20 Minuten). Er startet ohne Kontext und kostet insgesamt mehr Token. Der Auftrag nennt die betroffenen Dateien, verlangt Zwischen-Commits und einen Bericht von höchstens 15 Zeilen.
 - `TaskStop` beendet unter Windows den Vite-Prozess nicht: nach Prüfung der Befehlszeile über den Port beenden, sonst scheitert der nächste Start im selben Ordner.
 - Erst liegengebliebene Pakete abschließen (`git worktree list`), dann neue beginnen.
 - Wirst du in `/loop` nur wegen laufender Subagents geweckt, lies nichts: Wecker neu stellen (`noop: true`), ein Satz, fertig.
@@ -89,7 +94,7 @@ Am Ende ist der Working Tree sauber, `main` entspricht `origin/main`, selbst ang
 ## Retrospektive
 
 Nach jedem Durchlauf mit eigener Arbeit (nicht nach reinem Warten), höchstens ein paar Minuten und ohne Subagent:
-1. Trage oben in `retro.md` (neben dieser Datei) eine kurze Zeile je Punkt ein: geliefert (Runden, Commits), Subagent-Token laut Abschlussmeldungen, größte Verschwendung, was ein Fehler oder eine Nacharbeit war. Lies dazu nur die letzten drei Einträge.
+1. Trage oben in `retro.md` (neben dieser Datei) eine kurze Zeile je Punkt ein: geliefert (Runden, Commits), Dauer, Subagent-Token laut Abschlussmeldungen, was davon den Mix am meisten verschlechtert hat, größte Verschwendung, was ein Fehler oder eine Nacharbeit war. Lies dazu nur die letzten drei Einträge.
 2. Ändere in dieser Datei höchstens zwei Dinge, und nur aus etwas wirklich Beobachtetem. Gibt es nichts, ändere nichts. Prüfe auch, ob die letzte Änderung geholfen hat, sonst nimm sie zurück.
 3. Die Datei bleibt unter 110 Zeilen: Für Neues wird etwas gekürzt oder gestrichen. Wiederkehrende Handgriffe werden ein Skript neben dieser Datei statt Text.
 4. Ohne Zustimmung des Nutzers änderst du nichts an "Grenzen", an den Push-Regeln oder an dem, was vor einem Push geprüft sein muss (eine Prüfung billiger machen ist erlaubt, sie streichen oder lockern nicht). Solche Vorschläge kommen in den Bericht.
