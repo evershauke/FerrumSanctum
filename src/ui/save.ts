@@ -1,4 +1,5 @@
 import { DEFAULT_KEYS } from '../core/input';
+import { browserLang, type Lang } from '../i18n';
 import { isReplay, type Replay } from '../sim/replay';
 
 const P = 'fs1.';
@@ -14,6 +15,8 @@ export interface Settings {
   keys: string[][];
   /** Last chosen ship class (index into SHIP_CLASSES). */
   ship: number;
+  /** UI language; missing in old saves (= browser language). */
+  lang: Lang;
 }
 
 export interface ScoreEntry {
@@ -79,7 +82,7 @@ function cleanKeys(k: unknown): string[][] {
 const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
 export const settings: Settings = (() => {
-  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, autoFire: true, keys: [], ship: 1 });
+  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, autoFire: true, keys: [], ship: 1, lang: browserLang() });
   return {
     master: clamp01(s.master, 0.8),
     music: clamp01(s.music, 0.7),
@@ -90,6 +93,7 @@ export const settings: Settings = (() => {
     autoFire: s.autoFire !== false,
     keys: cleanKeys(s.keys),
     ship: s.ship === 0 || s.ship === 2 ? s.ship : 1,
+    lang: s.lang === 'de' || s.lang === 'en' ? s.lang : browserLang(),
   };
 })();
 

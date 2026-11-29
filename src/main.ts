@@ -1,11 +1,13 @@
 import { Application, TextureSource } from 'pixi.js';
 import { AudioEngine } from './audio/audio';
 import { Input } from './core/input';
+import { setLang } from './i18n';
 import { Loop } from './core/loop';
 import { PAL } from './render/palette';
 import { Renderer } from './render/renderer';
 import { DebugOverlay } from './ui/debug';
 import { initFont } from './ui/font';
+import { settings } from './ui/save';
 import { initTouch } from './ui/touch';
 import { Ui } from './ui/ui';
 
@@ -15,6 +17,7 @@ const app = new Application();
 await app.init({ preference: 'webgl', background: PAL.void, antialias: false, autoDensity: true, autoStart: false });
 document.body.appendChild(app.canvas);
 
+setLang(settings.lang);
 initFont();
 const input = new Input();
 const audio = new AudioEngine();
