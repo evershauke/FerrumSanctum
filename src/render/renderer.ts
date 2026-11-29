@@ -130,11 +130,10 @@ export class Renderer {
     this.hitbox = new Sprite(a.hitbox);
     this.hitbox.anchor.set(0.5);
 
-    // Layers, bottom → top: parallax, wrecks, enemies, own shots, explosions/particles, items, player, flash,
+    // Layers, bottom → top: parallax, wrecks, enemies, ghost, own shots, explosions/particles, items, player, flash,
     // popups, HUD, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
     this.world.addChild(
-      this.parallax.container, this.scenery.container, this.wrecks.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
-      this.parallax.container, this.scenery.container, this.enemyLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.wrecks.container, this.enemyLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
