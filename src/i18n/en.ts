@@ -42,6 +42,8 @@ export const en: Record<keyof typeof de, string> = {
   'ui.practice.title': 'PRACTICE',
   'ui.practice.stage': 'STAGE {0}: {1}',
   'ui.practice.start': 'START: {0}',
+  'ui.practice.phase': 'PHASE: {0}/{1}',
+  'ui.practice.phase.none': 'PHASE: -',
   'ui.practice.go': 'GO!',
   'ui.practice.lr': 'LEFT / RIGHT CHANGES THE CHOICE',
   'ui.practice.nocount': 'PRACTICE RUNS DO NOT COUNT FOR HIGH SCORES',

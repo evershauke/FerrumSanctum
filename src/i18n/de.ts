@@ -40,6 +40,8 @@ export const de = {
   'ui.practice.title': 'ÜBUNGSMODUS',
   'ui.practice.stage': 'STAGE {0}: {1}',
   'ui.practice.start': 'START: {0}',
+  'ui.practice.phase': 'PHASE: {0}/{1}',
+  'ui.practice.phase.none': 'PHASE: -',
   'ui.practice.go': 'LOS!',
   'ui.practice.lr': 'LINKS / RECHTS ÄNDERT DIE AUSWAHL',
   'ui.practice.nocount': 'ÜBUNGSLÄUFE ZÄHLEN NICHT FÜR HIGHSCORES',

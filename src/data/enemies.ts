@@ -130,8 +130,8 @@ const list: EnemyDef[] = [
         {
           hp: 800, time: 36, x: 0.8, y: 0.5, ampY: 60, freqY: 0.1, name: 'boss.frigate.p1',
           emitters: [
-            { pattern: 'fan', every: 1.5, aim: true, count: 9, spread: 90, speed: 68, size: 1 },
-            { pattern: 'aimed', every: 2.2, delay: 1.1, burst: 4, burstGap: 0.1, count: 3, spread: 14, speed: 105, size: 0, telegraph: 0.35, oy: -12 },
+            { pattern: 'fan', every: 1.4, aim: true, count: 11, spread: 90, speed: 68, size: 1 },
+            { pattern: 'aimed', every: 2.0, delay: 1.1, burst: 4, burstGap: 0.1, count: 3, spread: 14, speed: 105, size: 0, telegraph: 0.35, oy: -12 },
           ],
         },
         {

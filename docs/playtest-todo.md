@@ -7,6 +7,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 - [ ] Schwierigkeitskurve: Fühlt sich Stage 3 schwerer an als Stage 2, und ist Stage 4 ein fairer Höhepunkt oder eine Wand? Besonders: Wände mit gezielter Lücke (Belagerungspanzer P2, Festungskern P2, Excubitor P2/P3, Pontifex P2–P4).
   - Bot-Messung (2026-11-29, Vorausblick 0,6 s, Zelot, 24 Seeds, Fehler/Bomben): S1 1,13/0,13 · S2 1,13/0,54 · S3 1,71/0,75 · S4 1,79/0,29 (vorher mit 0,2 s Vorausblick: 0,88 · 1,29 · 1,21 · 2,04). Daten unverändert, nur der Bot sieht weiter. Stage 3 ist laut Bot jetzt knapp schwerer als Stage 2.
+  - Stage 2 bewusst schwerer gemacht (2026-11-29): vier zusätzliche schießende Gruppen bei t=89/94/106/116 s, Fregatte Phase 1 Fächer 9→11 Kugeln alle 1,4 statt 1,5 s, Salve alle 2,0 statt 2,2 s. Bot Stage 2: 1,13/0,54 → 1,25/0,83. Fühlt sich der Mittelteil von Stage 2 und die Fregatte noch fair an?
+- [ ] Übung: Bossphase wählbar. Hilft das beim gezielten Üben? (Der Boss-Dialog von Phase 1 läuft trotzdem vorher.)
 - [ ] Touch auf dem Handy: Menüeinträge antippen (erstes Tippen wählt, zweites bestätigt), Wischen, Steuerung im Spiel.
 - [ ] Steuerung allgemein: Fühlt sich das Schiff gut an, war ich „im Tunnel“? Wollte ich direkt noch einen Versuch?
 - [ ] Frust-Momente, bei denen unklar war, was getroffen hat?

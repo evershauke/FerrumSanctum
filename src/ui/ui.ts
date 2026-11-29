@@ -5,6 +5,7 @@ import { Action, ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../
 import type { Loop } from '../core/loop';
 import { Ev, EventQueue } from '../core/events';
 import { STAGES } from '../data/stages';
+import { ENEMIES } from '../data/enemies';
 import { SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
@@ -82,13 +83,13 @@ const CARD_Y = 58;
 const rep = (s: string, n: number): string => (n > 0 ? s.repeat(n) : '');
 
 
-function startsOf(i: number): { label: string; s: number }[] {
-  const out = [{ label: t('ui.start.begin'), s: 0 }];
+function startsOf(i: number): { label: string; s: number; phases: number }[] {
+  const out = [{ label: t('ui.start.begin'), s: 0, phases: 0 }];
   let n = 0;
   for (const ev of STAGES[i].events) {
     if ('boss' in ev) {
       n++;
-      out.push({ label: n === 1 ? t('ui.start.mid') : n === 2 ? t('ui.start.end') : tf('ui.start.boss', n), s: Math.max(0, ev.t - 4) });
+      out.push({ label: n === 1 ? t('ui.start.mid') : n === 2 ? t('ui.start.end') : tf('ui.start.boss', n), s: Math.max(0, ev.t - 4), phases: ENEMIES[ev.boss].boss?.phases.length ?? 0 });
     }
   }
   return out;
@@ -128,6 +129,7 @@ export class Ui {
   private settingsFrom: Scene = 'menu';
   private pStage = 0;
   private pStart = 0;
+  private pPhase = 0;
   private col = 0;
   private rebinding = false;
   private rows: Row[] = [];
@@ -303,6 +305,7 @@ export class Ui {
     const w = this.world;
     const showHud = this.inRun && w !== null && (this.scene === 'game' || this.scene === 'pause' || this.scene === 'gameover');
     this.hud.c.visible = showHud;
+    this.hud.tipHold = this.dlg.active;
     if (showHud) this.hud.update(w, dt, scores.length ? scores[0].score : 0);
 
     if (w && this.inRun && this.ranked) this.track(w, dt);
@@ -655,14 +658,15 @@ export class Ui {
         const items = [
           stageTxt,
           tf('ui.practice.start', st[this.pStart].label),
+          st[this.pStart].phases ? tf('ui.practice.phase', this.pPhase + 1, st[this.pStart].phases) : t('ui.practice.phase.none'),
           t('ui.practice.go'),
           t('ui.back'),
         ];
-        this.menu(items, 84, 20, 1);
+        this.menu(items, 72, 14, 1);
         p.t(10, t('ui.practice.lr'), 192, 150, 1, COL.boneDark, 'center');
         p.t(11, t('ui.practice.nocount'), 192, 164, 1, COL.rustLight, 'center');
         const rk = bests.ranks[this.pStage];
-        p.t(12, tf('ui.practice.rank', rk || '-'), 192, 66, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
+        p.t(12, tf('ui.practice.rank', rk || '-'), 192, 56, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
         break;
       }
       case 'scores': this.renderScores(); break;
@@ -1301,28 +1305,39 @@ export class Ui {
           a.ui('select');
           settings.ship = this.sel;
           saveSettings();
+          this.debugPhase = 0;
           this.startRun({ stage: 0, startS: 0, practice: false, stress: false });
         }
         break;
       case 'practice': {
-        if (this.move(m, 4)) break;
+        if (this.move(m, 5)) break;
         const lr = m === Menu.Left ? -1 : m === Menu.Right ? 1 : 0;
         if (lr && this.sel === 0 && STAGES.length > 1) {
           this.pStage = (this.pStage + lr + STAGES.length) % STAGES.length;
           this.pStart = 0;
+          this.pPhase = 0;
           a.ui('move');
           this.render();
         } else if (lr && this.sel === 1) {
           const n = startsOf(this.pStage).length;
           this.pStart = (this.pStart + lr + n) % n;
+          this.pPhase = 0;
           a.ui('move');
           this.render();
-        } else if (isBack || (ok && this.sel === 3)) this.back('menu');
-        else if (ok && this.sel === 2) {
+        } else if (lr && this.sel === 2) {
+          const n = startsOf(this.pStage)[this.pStart].phases;
+          if (n) {
+            this.pPhase = (this.pPhase + lr + n) % n;
+            a.ui('move');
+            this.render();
+          }
+        } else if (isBack || (ok && this.sel === 4)) this.back('menu');
+        else if (ok && this.sel === 3) {
           a.ui('select');
+          this.debugPhase = this.pPhase;
           this.startRun({ stage: this.pStage, startS: startsOf(this.pStage)[this.pStart].s, practice: true, stress: false });
         } else if (ok) {
-          this.sel = 2;
+          this.sel = 3;
           this.render();
         }
         break;

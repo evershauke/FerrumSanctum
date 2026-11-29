@@ -134,6 +134,7 @@ Ab Schema 2 (neun Kategorien A–I):
 | 2026-11-28 | (Klassen, Speichen, Makellos) | 5,0 | 4,0 | 3,8 | 4,8 | 4,3 | 4,2 | – | 4,0 | 4,0 | Ausweich-Probe Stage 3 mit 3 Fehlern (Grenze 2); Stage 4 bleibt Kurvenspitze (Pontifex, Excubitor); Touch auf echtem Handy vom Nutzer bestätigt; Audio-Playtest offen; Grafik weiter prozedural |
 | 2026-11-28 | (Schiffsstufen, Auto-Feuer) | 5,0 | 4,3 | 4,0 | 5,0 | 4,5 | 4,5 | – | 4,0 | 4,3 | Bot-Fehler in Stage 3/4 fast nur durch Wände mit gezielter Lücke (eher Bot-Schwäche, Mensch prüfen); neue Abschuss-Klänge und Audio ungehört; Grafik weiter prozedural |
 | 2026-11-29 | a100ee6 | 5,0 | 4,3 | 4,0 | 5,0 | 4,5 | 4,5 | – | 4,0 | 4,3 | Kurve weiter nicht steigend (Stage 3 = Stage 2, Stage 4 doppelt so hoch); Ausweich-Probe Stage 1 und 4 mit 2 Fehlern am Limit; Dialogkasten liegt im unteren Spielfeld (Boss-Intro Stage 4); Dialog, Sprachdateien und Ende nur Code/Sicht, Audio und Gefühl ungeprüft; Grafik weiter prozedural |
+| 2026-11-29 | 283d890 | 5,0 | 4,3 | 4,3 | 5,0 | 4,5 | 4,5 | – | 4,2 | 4,3 | Kurve 1,13 / 1,13 / 1,71 / 1,79 steigt fast (Stage 1 = 2), Bot jetzt mit Vorausblick, also nicht mit früheren Werten vergleichbar; Ausweich-Probe 0 / 2 / 1 / 1 Fehler; Frame-Messung im Browser nicht wiederholt (seit a100ee6 keine Sim-/Render-Änderung, nur UI/Input/Bot); Touch-Menü-Tippen nur Code, nicht auf Handy; Dialogkasten-Ausweichen ungesehen; Audio-Playtest, Farbfehlsicht im Playtest; Grafik weiter prozedural |
 
 Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
 

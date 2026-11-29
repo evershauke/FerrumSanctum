@@ -85,6 +85,8 @@ export class Hud {
   private tipDone = 0;
   private tipCur = -1;
   private tipT = 0;
+  /** Set while a dialogue box sits over the hint line; the hint waits instead of overlapping it. */
+  tipHold = false;
 
   constructor() {
     this.score.scale.set(2);
@@ -244,6 +246,7 @@ export class Hud {
   }
 
   private updateTips(w: World, dtMs: number): void {
+    if (this.tipHold) { this.tip.visible = false; return; }
     if (this.tipCur >= 0 && (this.tipT += dtMs) > TIP_MS) this.tipCur = -1;
     if (this.tipCur < 0) {
       for (let i = 0; i < TIPS.length; i++) {
