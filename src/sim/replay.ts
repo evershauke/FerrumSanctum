@@ -15,7 +15,7 @@ export interface ReplayMark {
 export interface Replay {
   v: 4;
   seed: number;
-  /** Ship class; missing in older replays (= 1, Inquisitor). */
+  /** Ship class; missing in older replays (= 1, Zealot). */
   cls?: number;
   score: number;
   ticks: number;

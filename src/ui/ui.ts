@@ -582,7 +582,7 @@ export class Ui {
           ['', 'NAHE ABSCHÜSSE: BIS ZU DOPPELTE PUNKTE'],
           ['BOSS BESIEGT', 'ALLE KUGELN WERDEN ZU PUNKTEN'],
           ['NACH STAGE', '1 VON 3 UPGRADES FÜR DEIN SCHIFF'],
-          ['SCHIFFE', 'PILGER FLINK, INQUISITOR BREIT,'],
+          ['SCHIFFE', 'PILGER FLINK, ZELOT BREIT,'],
           ['', 'BASTION SCHWER GEPANZERT, LANGSAM'],
         ];
         for (let i = 0; i < lines.length; i++) {
@@ -703,7 +703,7 @@ export class Ui {
       for (let i = 0; i < scores.length; i++) {
         const e = scores[i];
         const lp = (e.loop ?? 1) > 1;
-        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + 'PIB'[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
+        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + 'PZB'[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? (lp ? 'SIEG 2' : 'SIEG') : lp ? 'ST 2-' + e.stage : 'ST ' + e.stage);
         p.t(1 + i, line, 90, 40 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
       }
       if (bestReplay) p.t(22, 'ENTER: BESTEN LAUF ANSEHEN', 192, 178, 1, COL.bronzeLight, 'center');

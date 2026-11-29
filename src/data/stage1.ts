@@ -1,6 +1,6 @@
 import type { StageDef } from '../sim/defs';
 
-// Stage 1 – orbit around a burning forge world. Stage clock in seconds (pauses during blocking bosses).
+// Stage 1 – orbit around a burning foundry world Calyx. Stage clock in seconds (pauses during blocking bosses).
 export const STAGE1: StageDef = {
   id: 's1',
   name: 'I · Orbit über Ignis Prime',

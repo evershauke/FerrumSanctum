@@ -23,7 +23,7 @@ export class Player {
   tilt = 0;
   firing = false;
 
-  /** Ship class (index into SHIP_CLASSES); 1 = Inquisitor, the original ship. Set via setClass before the run. */
+  /** Ship class (index into SHIP_CLASSES); 1 = Zealot, the original ship. Set via setClass before the run. */
   cls = 1;
   lives = LIVES_START;
   bombs = SHIP_CLASSES[1].bombs;

@@ -130,8 +130,8 @@ Ab Schema 2 (neun Kategorien A–I):
 | Datum | Commit | A | B | C | D | E | F | G | H | I | Wichtigste offene Punkte |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-28 | 497d8fe | 5,0 | 4,0 | 3,8 | 4,3 | 4,0 | 4,2 | – | 3,3 | 4,0 | Mechaniken (Graze, Multiplikator, Fokus, Death-Bomb) nirgends im Spiel erklärt; Todesursache nicht markiert; Kurve nicht steigend; Farbfehlsicht-Test fehlt; Audio-Playtest |
-| 2026-11-28 | 0a1974b | 5,0 | 4,0 | 4,0 | 4,5 | 4,0 | 4,2 | – | 4,0 | 4,0 | Kurve fällt weiter ab Stage 2 und springt zu Stage 4 (Wächter/Archon); Touch nur emuliert, nicht auf echtem Handy; Stage-1-Boss nach Umbau ungespielt; Audio-Playtest |
-| 2026-11-28 | (Klassen, Speichen, Makellos) | 5,0 | 4,0 | 3,8 | 4,8 | 4,3 | 4,2 | – | 4,0 | 4,0 | Ausweich-Probe Stage 3 mit 3 Fehlern (Grenze 2); Stage 4 bleibt Kurvenspitze (Archon, Wächter); Touch auf echtem Handy vom Nutzer bestätigt; Audio-Playtest offen; Grafik weiter prozedural |
+| 2026-11-28 | 0a1974b | 5,0 | 4,0 | 4,0 | 4,5 | 4,0 | 4,2 | – | 4,0 | 4,0 | Kurve fällt weiter ab Stage 2 und springt zu Stage 4 (Excubitor/Pontifex); Touch nur emuliert, nicht auf echtem Handy; Stage-1-Boss nach Umbau ungespielt; Audio-Playtest |
+| 2026-11-28 | (Klassen, Speichen, Makellos) | 5,0 | 4,0 | 3,8 | 4,8 | 4,3 | 4,2 | – | 4,0 | 4,0 | Ausweich-Probe Stage 3 mit 3 Fehlern (Grenze 2); Stage 4 bleibt Kurvenspitze (Pontifex, Excubitor); Touch auf echtem Handy vom Nutzer bestätigt; Audio-Playtest offen; Grafik weiter prozedural |
 | 2026-11-28 | (Schiffsstufen, Auto-Feuer) | 5,0 | 4,3 | 4,0 | 5,0 | 4,5 | 4,5 | – | 4,0 | 4,3 | Bot-Fehler in Stage 3/4 fast nur durch Wände mit gezielter Lücke (eher Bot-Schwäche, Mensch prüfen); neue Abschuss-Klänge und Audio ungehört; Grafik weiter prozedural |
 
 Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
@@ -145,13 +145,13 @@ Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E A
 ### 2026-11-28 · Schiffsstufen, Auto-Feuer (Details)
 
 Seit „Klassen, Speichen, Makellos“: vier sichtbar verschiedene Ausbaustufen je Klasse, Bossschaden je Phase (Rauch, Funken, Panzerplatten), Idle-Animationen, Stage-eigener Klang und Effekt bei großen Abschüssen, Ergebnis mit Stage-Rekord, Klassen-Rekord auf Sieg/Game Over, Auto-Feuer (Standard AN, Taste halten = Feuerpause), hellerer Felsbrocken.
-- **B 4,3** Schießen hatte nie einen Nachteil, Dauerfeuer-Halten entfällt. **C 4,0** **C1 4** Ausweich-Probe 2 / 1 / 0 / 2 Fehler. **C3 3,5** Kurve 0,88 / 1,29 / 1,21 / 2,04; Auswertung der treffenden Kugel: in Stage 3 und 4 fast nur Wände mit gezielter Lücke (Belagerungspanzer P2, Festungskern P2, Wächter P2/P3, Archon P2–P4). Breitere Lücken änderten die Bot-Werte nicht, daher nicht übernommen: der Bot plant Wände schlecht. Hinweis: Die Kurvenprobe zählt Phasen jetzt ab 1 (vorher ab 0). **D 5,0** Rekord sichtbar direkt im Ergebnis. **E 4,5** Bosse zeigen Abnutzung, große Kills je Stage eigen. **F 4,5** Graustufen- und Protanopie-Test der neuen Sprites bestanden. **I 4,3** Auto-Feuer als motorische Hilfe.
+- **B 4,3** Schießen hatte nie einen Nachteil, Dauerfeuer-Halten entfällt. **C 4,0** **C1 4** Ausweich-Probe 2 / 1 / 0 / 2 Fehler. **C3 3,5** Kurve 0,88 / 1,29 / 1,21 / 2,04; Auswertung der treffenden Kugel: in Stage 3 und 4 fast nur Wände mit gezielter Lücke (Belagerungspanzer P2, Festungskern P2, Excubitor P2/P3, Pontifex P2–P4). Breitere Lücken änderten die Bot-Werte nicht, daher nicht übernommen: der Bot plant Wände schlecht. Hinweis: Die Kurvenprobe zählt Phasen jetzt ab 1 (vorher ab 0). **D 5,0** Rekord sichtbar direkt im Ergebnis. **E 4,5** Bosse zeigen Abnutzung, große Kills je Stage eigen. **F 4,5** Graustufen- und Protanopie-Test der neuen Sprites bestanden. **I 4,3** Auto-Feuer als motorische Hilfe.
 **Nächste Schritte nach Wirkung:** Wände im Playtest prüfen, ggf. Bot wandfest machen (C3) · Audio-Playtest (G) · finale Sprites (F).
 
 ### 2026-11-28 · Klassen, Speichen, Makellos (Details)
 
-Seit 0a1974b: Hintergründe mit Ferne- und Staub-Ebene, drei Schiffsklassen (Pilger, Inquisitor, Bastion) mit eigenem Schuss-Klang, Erfolgen und Bestwert je Klasse, neues Pattern „Speichen“ (rotierende Kugelarme) bei Festungskern, Archon und Schlachtkreuzer, Bonus „MAKELLOS“ für Bossphasen ohne Fehler, hörbare Multiplikator-Stufen, Debug-Sprung `?stage=N&boss=K&phase=P&cls=C`. Messung nur in Vitest und per Sichtprüfung, Frame-Messung nicht wiederholt (keine Render-Änderung außer Hintergrund).
-- **A 5,0** JS 216 kB gzip. **C 3,8** **C1 3** Ausweich-Probe 2 / 1 / 3 / 2 Fehler, 0 Continues; Stage 3 knapp über der Grenze. **C3 3,5** Kurve (Inquisitor, 24 Seeds) 0,88 / 1,29 / 1,13 / 2,25 Fehler, Bomben 0,25 / 0,33 / 0,5 / 0,83: Stage 1–3 nah beieinander, Stage 4 springt weiter. **D 4,8** Zwischenwertung nach jeder Bossphase, Ketten-Stufen hörbar, Ziele je Klasse. **E 4,3** Bosse bekommen eine neue Angriffsform statt nur dichterer Ringe.
+Seit 0a1974b: Hintergründe mit Ferne- und Staub-Ebene, drei Schiffsklassen (Pilger, Zelot, Bastion) mit eigenem Schuss-Klang, Erfolgen und Bestwert je Klasse, neues Pattern „Speichen“ (rotierende Kugelarme) bei Festungskern, Pontifex und Schlachtkreuzer, Bonus „MAKELLOS“ für Bossphasen ohne Fehler, hörbare Multiplikator-Stufen, Debug-Sprung `?stage=N&boss=K&phase=P&cls=C`. Messung nur in Vitest und per Sichtprüfung, Frame-Messung nicht wiederholt (keine Render-Änderung außer Hintergrund).
+- **A 5,0** JS 216 kB gzip. **C 3,8** **C1 3** Ausweich-Probe 2 / 1 / 3 / 2 Fehler, 0 Continues; Stage 3 knapp über der Grenze. **C3 3,5** Kurve (Zelot, 24 Seeds) 0,88 / 1,29 / 1,13 / 2,25 Fehler, Bomben 0,25 / 0,33 / 0,5 / 0,83: Stage 1–3 nah beieinander, Stage 4 springt weiter. **D 4,8** Zwischenwertung nach jeder Bossphase, Ketten-Stufen hörbar, Ziele je Klasse. **E 4,3** Bosse bekommen eine neue Angriffsform statt nur dichterer Ringe.
 **Nächste Schritte nach Wirkung:** Stage 3 in der Ausweich-Probe unter 3 Fehler (C1) · Stage-4-Spitze glätten (C3) · Touch auf dem Handy und Audio im Playtest (B, G) · finale Sprites (F).
 
 ### 2026-11-28 · 316f61d (Details)
@@ -163,13 +163,13 @@ Gemessen auf ca. 160-Hz-Monitor, Chrome, Dev-Build.
 | Stage 1, t=88 | 161,6 | 6,2 ms | 0,02/0,5 ms | 0,45/1,4 ms | 106 |
 | Stage 2, t=45 | 159,3 | 6,2 ms | 0,01/0,5 ms | 0,45/1,1 ms | 27 |
 | Stage 3, t=106 | 158,6 | 6,2 ms | 0,02/0,4 ms | 0,46/1,1 ms | 18 |
-| Stage 4, Archon | 162,9 | 6,2 ms | 0,01/0,4 ms | 0,42/1,3 ms | 222 |
+| Stage 4, Pontifex | 162,9 | 6,2 ms | 0,01/0,4 ms | 0,42/1,3 ms | 222 |
 | `?stress` | 164,8 | 6,2 ms | 0,03/0,2 ms | 0,44/1,2 ms | 2.053 |
 
 - **A1 5** Bildrate überall auf Monitor-Hz. **A2 4** p99 überall im Soll, aber ein Spike. **A3 5** unter 2 ms pro Frame selbst bei 2.053 Bullets. **A4 3** Einmaliger Long Task von 215–250 ms beim ersten Tastendruck: `synthSfx` rendert alle Effekte synchron auf dem Main-Thread.
 - **B1 4** 120-Hz-Logik mit Input-Latch, keine Trägheit (nicht Ende-zu-Ende gemessen). **B2 4** Interpolation vorhanden, 60 Hz nicht getestet. **B3 4** Blitz, Explosionen, Hitstop, Popups vorhanden. **B4 3** Bei Schwärmen stapeln sich Punkte-Popups (Stage 2), großes `×`-Multiplikator-HUD oben rechts.
 - **C1 4** Probe: Stage 1–4 geschafft mit 0/0/1/2 Fehlern, Ringe haben sichtbare Lücken. **C2 4** Farbregeln eingehalten. **C3 4** jede Stage mit eigenen Gegnern und Set-Piece; Stage 4 noch sehr Seraph-lastig. **C4 3** Stage 3 fällt aus der Reihe (Probe: Rang D, nur 19 Grazes, 1 Bombe). **C5 4** Graze, Kette, Rang, Erfolge, Rekorde, Replay.
-- **D1 3** Graustufen: Spielerschiff und Felsbrocken liegen im Mittelton des Hintergrunds, Glasfenster in Stage 4 so hell wie die Akteure. **D2 3** Multiplikator-HUD überdeckt Geschütze am oberen Rand und den Archon. **D3 4** Palette und Outlines einheitlich. **D4 5** Stages klar unterscheidbar.
+- **D1 3** Graustufen: Spielerschiff und Felsbrocken liegen im Mittelton des Hintergrunds, Glasfenster in Stage 4 so hell wie die Akteure. **D2 3** Multiplikator-HUD überdeckt Geschütze am oberen Rand und den Pontifex. **D3 4** Palette und Outlines einheitlich. **D4 5** Stages klar unterscheidbar.
 - **E –** nicht hörbar, braucht Playtest.
 
 **Nächste Schritte nach Wirkung:** Audio-Synthese verteilen oder vor dem ersten Input erledigen (A4) · Multiplikator-HUD verkleinern oder ausblenden, wenn Gegner darunter sind (D2/B4) · Hintergrund-Werte dämpfen und Spielerschiff aufhellen (D1) · Popcorn-Popups zusammenfassen (B4) · Stage 3 Dichte prüfen (C4).
@@ -179,7 +179,7 @@ Gemessen auf ca. 160-Hz-Monitor, Chrome, Dev-Build.
 - **A4 5** SFX werden im Leerlauf des Titelbildschirms in 8-ms-Scheiben vorgerendert (`prerenderSfx`); erster Tastendruck: 11 ms, keine Long Tasks mehr (vorher 215–250 ms).
 - **B4 4 / D2 4** Multiplikator kleiner (Faktor 2 statt 3); Multiplikator und Punktzahl blenden auf 25 % ab, sobald Spieler, Gegner oder Gegner-Bullets darunter liegen. Schwarm-Abschüsse in 0,35 s und ±32 px fassen ihre Punkte zu einer wachsenden Zahl zusammen.
 - **D1 4** Spielerrumpf im Atlas um 22 % Richtung Hell angehoben; Stage-3-Felsen und Festungsmauer dunkler; Stage-4-Fenster ohne Rot und mit 45–50 % statt 70–80 % Deckkraft, Rosettenfenster 45 %.
-- **C4 4** Kurvenprobe (6 Seeds, Fehler Ø): vorher 2,0 / 1,67 / 0,83 / 3,5, nachher 1,5 / 1,67 / 1,0 / 2,5 (Grazes 50 / 60 / 48 / 117). Die einzelne D-Wertung von Stage 3 war Rauschen eines Seeds. Stage-1-Bossfächer liegt jetzt eine halbe Periode neben der gezielten Wand, Wandlücke 5; Archon Phase 1 und Kern Phase 2 etwas lichter; Stage 3 hat vier zusätzliche schießende Wellen.
+- **C4 4** Kurvenprobe (6 Seeds, Fehler Ø): vorher 2,0 / 1,67 / 0,83 / 3,5, nachher 1,5 / 1,67 / 1,0 / 2,5 (Grazes 50 / 60 / 48 / 117). Die einzelne D-Wertung von Stage 3 war Rauschen eines Seeds. Stage-1-Bossfächer liegt jetzt eine halbe Periode neben der gezielten Wand, Wandlücke 5; Pontifex Phase 1 und Kern Phase 2 etwas lichter; Stage 3 hat vier zusätzliche schießende Wellen.
 - Replay-Format auf `v: 3` (Daten geändert, alte Replays wären asynchron).
 
 ### 2026-11-28 · dbe0d21 (Details)
@@ -191,7 +191,7 @@ Seit der letzten Bewertung nur Audio geändert (neuer Chiptune-Soundtrack, Stage
 | Stage 1, t=88 | 164,4 | 6,2 ms | 133,5 | 0,02/0,3 ms | 0,54/1,3 ms | 46 |
 | Stage 2, t=45 | 164,4 | 6,2 ms | 133,3 | 0,02/0,6 ms | 0,70/1,5 ms | 35 |
 | Stage 3, t=106 | 164,4 | 6,2 ms | 133,3 | 0,02/0,4 ms | 0,62/1,3 ms | 39 |
-| Stage 4, Archon | 164,3 | 6,2 ms | 125,4 | 0,02/0,6 ms | 0,59/1,5 ms | 192 |
+| Stage 4, Pontifex | 164,3 | 6,2 ms | 125,4 | 0,02/0,6 ms | 0,59/1,5 ms | 192 |
 | `?stress` (8 s) | 164,3 | 6,2 ms | 126,1 | 0,03/0,2 ms | 0,58/1,3 ms | 1.695 |
 
 - **A 5,0** Keine Long Tasks. Je Szene genau ein Frame von 24–36 ms direkt beim Start der Messung; 1.200 Frames ohne Mess-Setup hatten keinen Frame über 9 ms, auch nicht beim ersten Feuern. Das ist also ein Messartefakt.
@@ -199,7 +199,7 @@ Seit der letzten Bewertung nur Audio geändert (neuer Chiptune-Soundtrack, Stage
 - **C 4,0** Kurvenprobe identisch zur letzten Messung (deterministisch): Fehler 1,5 / 1,67 / 1,0 / 2,5, Bomben 0,33 / 0,5 / 0,33 / 1,0. Die Kurve steigt nicht: Stage 3 ist die leichteste, Stage 4 springt auf das 2,5-Fache.
 - **E –** Neuer Soundtrack, nur offline geprüft (kein Clipping, Spitzen 0,57–0,78). Braucht Playtest.
 
-**Nächste Schritte nach Wirkung:** Playtest mit Ton (E1/E2, Boss-Tracks, Mid-Boss-Übergang) · Stage 3 auf ca. 2 Fehler anheben und Stage-4-Spitzen (Wächter, Archon) glätten, Ziel etwa 1,5 / 1,7 / 2,0 / 2,3 (C4) · Stage 4 mehr Gegnervielfalt neben den Seraphen (C3) · 60-Hz-Test (B2).
+**Nächste Schritte nach Wirkung:** Playtest mit Ton (E1/E2, Boss-Tracks, Mid-Boss-Übergang) · Stage 3 auf ca. 2 Fehler anheben und Stage-4-Spitzen (Excubitor, Pontifex) glätten, Ziel etwa 1,5 / 1,7 / 2,0 / 2,3 (C4) · Stage 4 mehr Gegnervielfalt neben den Seraphen (C3) · 60-Hz-Test (B2).
 
 ### 2026-11-28 · 497d8fe (Details, Schema 2)
 
@@ -229,11 +229,11 @@ Seit 497d8fe: Panzerung und Reparatur-Kreuze statt Tod beim ersten Treffer, schm
 
 - **A 5,0** Stresstest mit 2.794 Bullets ohne einen Ausreißer, Rechenzeit pro Frame unter 1,2 ms. **A5** JS 219 kB gzip.
 - **B 4,0** unverändert 4/4/4/4. Touch (relatives Ziehen, digitale Richtungen pro Tick) nur mit simulierten Pointer-Events geprüft; Gefühl auf echtem Handy offen.
-- **C 4,0** **C1 4** Ausweich-Probe: alle Stages geschafft, Fehler 2 / 0 / 2 / 0, 0 Continues. **C2 4** Treffende Kugel bekommt einen schrumpfenden Ring und eine Spur aus ihrer Flugrichtung, Rumpftreffer einen größeren Ring; im echten Spiel noch nicht beobachtet. **C3 3** Kurvenprobe jetzt mit 12 Seeds (Fehler Ø): 0,92 / 0,92 / 0,75 / 2,25, Bomben 0,25 / 0,5 / 0,25 / 1,5. Stage 1 ist durch den Boss-Umbau leichter geworden (vorher 1,17), aber Stage 3 bleibt die leichteste und Stage 4 springt auf das 2,5-Fache. Fehlerquellen Stage 4: Archon Phase 1 (19), Wächter Phase 2 (12). **C4 5** unverändert.
+- **C 4,0** **C1 4** Ausweich-Probe: alle Stages geschafft, Fehler 2 / 0 / 2 / 0, 0 Continues. **C2 4** Treffende Kugel bekommt einen schrumpfenden Ring und eine Spur aus ihrer Flugrichtung, Rumpftreffer einen größeren Ring; im echten Spiel noch nicht beobachtet. **C3 3** Kurvenprobe jetzt mit 12 Seeds (Fehler Ø): 0,92 / 0,92 / 0,75 / 2,25, Bomben 0,25 / 0,5 / 0,25 / 1,5. Stage 1 ist durch den Boss-Umbau leichter geworden (vorher 1,17), aber Stage 3 bleibt die leichteste und Stage 4 springt auf das 2,5-Fache. Fehlerquellen Stage 4: Pontifex Phase 1 (19), Excubitor Phase 2 (12). **C4 5** unverändert.
 - **D 4,5** **D1 4** Panzerung macht Treffer spürbar, aber nicht vernichtend; volle Panzerung macht Reparatur-Kreuze zu Punkten. **D2 4** Graze, Multiplikator und Kette werden auf der Hilfeseite und in Hinweiszeilen erklärt, sobald sie zum ersten Mal passieren. **D3 5** Upgrade-Karten zeigen das Schiff der nächsten Stufe mit dem Effekt. **D4 5**.
 - **E 4,0** unverändert. **F 4,2** unverändert (keine Änderung an der Spielgrafik außer Reparatur-Kreuz und Treffer-Markierung, beide in Grün bzw. Knochenweiß, also nicht in Bullet-Farben).
 - **G –** Playtest.
 - **H 4,0** **H1 4** unverändert. **H2 4** Hinweise zu Feuer, Fokus, Hitbox, Graze, Multiplikator, Bombe, Panzerung und Death-Bomb in den ersten fünf Läufen, dazu „So wird gespielt“ im Hauptmenü; auf Touch nennen die Hinweise die Knöpfe. **H3 4** Auf Touch gibt es in Menüs nur Wischen und Tippen, kein direktes Antippen eines Eintrags.
 - **I 4,0** **I1 5** zusätzlich Touch-Steuerung. **I2 4** siehe Nachtrag oben. **I3 3** Panzerung senkt die Einstiegshürde, sonst unverändert.
 
-**Nächste Schritte nach Wirkung:** Playtest des umgebauten Stage-1-Bosses und der Touch-Steuerung auf dem Handy (C, B) · Stage-4-Spitzen glätten (Archon Phase 1, Wächter Phase 2) und Stage 3 dichter, Ziel etwa 1,0 / 1,3 / 1,6 / 2,0 (C3) · Menüeinträge auf Touch direkt antippbar (H3) · Audio-Playtest (G) · 60-Hz-Test (B2).
+**Nächste Schritte nach Wirkung:** Playtest des umgebauten Stage-1-Bosses und der Touch-Steuerung auf dem Handy (C, B) · Stage-4-Spitzen glätten (Pontifex Phase 1, Excubitor Phase 2) und Stage 3 dichter, Ziel etwa 1,0 / 1,3 / 1,6 / 2,0 (C3) · Menüeinträge auf Touch direkt antippbar (H3) · Audio-Playtest (G) · 60-Hz-Test (B2).

@@ -11,7 +11,7 @@ const LIM: ReadonlyArray<readonly [number, number, number]> = [
   [2, 0.03, 0.8], [2, 0.03, 0.8], [2, 0.03, 0.8],
 ];
 const MAXV = 6;
-/** Shot sound per ship class (Pilger, Inquisitor, Bastion): playback rate and gain. */
+/** Shot sound per ship class (Pilger, Zealot, Bastion): playback rate and gain. */
 const SHOT_RATE = [1.3, 1, 0.62];
 // Large kills get a second layer per stage: metal clang (forge), hissing wreck, cracking rock, deep bell.
 const BIG_KILL = [S.Clink, S.Shield, S.Impact, S.Telegraph];

@@ -136,7 +136,7 @@ export const MUSIC: Record<string, MusicDef> = {
     [8, '0062', '4.4.7.4.5.5.7.5. 4.4.7.9.a.9.7.5. 6.6.8.6.a.a.8.6. 2.4.5.4.2.0.2---', B.pump, A.rapid, CRASHB + BLAST + BOSS + FILL, PAD, '9.......7.......'],
   ] },
 
-  // Boss 4: Archon. Orgel gegen Saege, Phrygisch, Choral mit Doppelzeit-Drums.
+  // Boss 4: Pontifex. Orgel gegen Saege, Phrygisch, Choral mit Doppelzeit-Drums.
   boss4: { bpm: 176, root: 29, sc: 'phr', lead: 'organ', harm: -2, glide: true, echo: 0.25, rev: 0.5, padAtk: 0.4, secs: [
     [4, '0100', '7-------8------- 7-------4------- 7-------8------- 9-------a-------', B.slow, '', '.'.repeat(48) + RISE, PAD, '7...............'],
     [8, '0165', '7.7.8.7.6.4.6.7. 9.9.a.9.7.8.7.6. 7.7.8.7.6.4.6.7. 4.4.5.4.3.1.0---', B.boct, A.fast, CRASHB + BOSS + BOSS + FILL, '', ''],

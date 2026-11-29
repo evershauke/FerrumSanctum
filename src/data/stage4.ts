@@ -36,8 +36,8 @@ export const STAGE4: StageDef = {
     { t: 54, spawn: 'seraph', n: 10, every: 0.2, path: 'linear', from: 'top', pos: 0.5, speed: 110 },
     { t: 54.5, spawn: 'seraph', n: 10, every: 0.2, path: 'linear', from: 'bottom', pos: 0.5, speed: 110 },
 
-    // Mid-boss: the warden (3 phases)
-    { t: 60, banner: 'Der Wächter erhebt sich' },
+    // Mid-boss: the Excubitor (3 phases)
+    { t: 60, banner: 'Der Excubitor erhebt sich' },
     { t: 60, music: 'midboss' },
     { t: 63, boss: 'warden', blocking: true },
 
@@ -74,9 +74,9 @@ export const STAGE4: StageDef = {
 
     // Calm before the storm, then the warning
     { t: 136, music: 'none' },
-    { t: 139, warning: 'WARNUNG · Der Archon tritt vor den Altar' },
+    { t: 139, warning: 'WARNUNG · Der Pontifex tritt vor den Altar' },
     { t: 139, music: 'boss4' },
-    { t: 143, boss: 'archon', blocking: true },
+    { t: 143, boss: 'pontifex', blocking: true },
     { t: 144, end: true },
   ],
 };

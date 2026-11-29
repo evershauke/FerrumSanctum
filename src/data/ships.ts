@@ -1,6 +1,6 @@
 import { ARMOR_START, BOMBS_PER_LIFE, FOCUS_SHOT_DMG, PLAYER_FOCUS_SPEED, PLAYER_SPEED, SHOT_DMG, SHOT_EVERY_TICKS, SHOT_EVERY_TICKS_FAST } from '../sim/tuning';
 
-// Starting ship classes. Index 1 (Inquisitor) is the original ship and the balance baseline of the probes.
+// Starting ship classes. Index 1 (Zealot) is the original ship and the balance baseline of the probes.
 // Same upgrades for all; classes differ only in the start: speed, shot pattern, damage, armor and bombs.
 
 export interface ShipClass {
@@ -28,7 +28,7 @@ export const SHIP_CLASSES: ShipClass[] = [
     speed: 180, focusSpeed: 115, streams: 1, every: 3, everyFast: 2, shotDmg: 1.5, focusDmg: 1.1, heavy: false, armor: 2, bombs: 3,
   },
   {
-    name: 'INQUISITOR', desc: ['3ER-FÄCHER', 'AUSGEWOGEN', '2 BOMBEN'],
+    name: 'ZELOT', desc: ['3ER-FÄCHER', 'AUSGEWOGEN', '2 BOMBEN'],
     speed: PLAYER_SPEED, focusSpeed: PLAYER_FOCUS_SPEED, streams: 3, every: SHOT_EVERY_TICKS, everyFast: SHOT_EVERY_TICKS_FAST,
     shotDmg: SHOT_DMG, focusDmg: FOCUS_SHOT_DMG, heavy: false, armor: ARMOR_START, bombs: BOMBS_PER_LIFE,
   },

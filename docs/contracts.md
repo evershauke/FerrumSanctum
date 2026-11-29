@@ -45,7 +45,7 @@ Events: `src/core/events.ts` (`Ev.*`, Bedeutung von `a` steht dort).
 
 - **Hintergründe:** `forge`, `refinery` (S1) · `wreckfield`, `wreck_core` (S2) · `asteroids`, `fortress` (S3) · `cathedral_hull`, `cathedral_nave` (S4)
 - **Musik:** `title`, `stage1..4`, `boss1..4`, `results`, `gameover`, `none` (Stille)
-- **Sprites:** S1 `mite`, `gunner`, `censer`, `chorister`, `reliquary`, Bosse `freighter`, `platform` · S2 `wraith`, `lancer`, `bulwark`, Bosse `frigate`, `battlecruiser` · S3 `rock`, `turret`, `sentinel`, Bosse `siege`, `core` · S4 `seraph`, `gargoyle`, `templar`, Bosse `warden`, `archon`. Unbekannte IDs → generischer Platzhalter nach Radius.
+- **Sprites:** S1 `mite`, `gunner`, `censer`, `chorister`, `reliquary`, Bosse `freighter`, `platform` · S2 `wraith`, `lancer`, `bulwark`, Bosse `frigate`, `battlecruiser` · S3 `rock`, `turret`, `sentinel`, Bosse `siege`, `core` · S4 `seraph`, `gargoyle`, `templar`, Bosse `warden`, `pontifex`. Unbekannte IDs → generischer Platzhalter nach Radius.
 
 ## Renderer (`src/render/`)
 

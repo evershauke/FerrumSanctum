@@ -661,7 +661,7 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
-    id: 'archon', R: 36, draw: (S) => {
+    id: 'pontifex', R: 36, draw: (S) => {
       S.arch(-14, 21, 32, P.boneDark);
       S.arch(-15, 18, 22, P.bone);
       S.ribs(-31, -16, -8, -2, 4, P.boneDark);

@@ -23,7 +23,7 @@ const EMBER = num(PAL.ember);
 // Boss body darkens with every phase lost (soot and scorch).
 const WEAR = [0xffffff, 0xece0d6, 0xd8c4b6, 0xc2a898];
 // Idle animation per sprite: 1 wing flap, 2 slow turn, 3 glowing heat pulse.
-const ANIM: Record<string, number> = { gargoyle: 1, core: 2, archon: 3, sentinel: 3, chorister: 3 };
+const ANIM: Record<string, number> = { gargoyle: 1, core: 2, pontifex: 3, sentinel: 3, chorister: 3 };
 
 /** A ParticleContainer with one pre-created Particle per store slot; unused slots sit off-screen. */
 class Slots {

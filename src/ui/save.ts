@@ -24,7 +24,7 @@ export interface ScoreEntry {
   win: boolean;
   /** Loop reached (2 = second loop); missing in old saves. */
   loop?: number;
-  /** Ship class; missing in old saves (= Inquisitor). */
+  /** Ship class; missing in old saves (= Zealot). */
   cls?: number;
 }
 
@@ -40,7 +40,7 @@ export interface Bests {
   wins: number;
   kills: number;
   playMs: number;
-  /** Best run score per ship class (Pilger, Inquisitor, Bastion). */
+  /** Best run score per ship class (Pilger, Zealot, Bastion). */
   classBest: number[];
 }
 

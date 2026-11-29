@@ -305,7 +305,7 @@ const list: EnemyDef[] = [
   {
     id: 'warden', hp: 0, radius: 26, sprite: 'warden', score: 60000, drops: 30, emitters: [],
     boss: {
-      name: 'Wächter „Custos Aeternus“',
+      name: 'Excubitor „Vigil Aeterna“',
       phases: [
         {
           hp: 800, time: 44, x: 0.8, y: 0.3, ampY: 40, freqY: 0.1, name: 'Obere Klinge',
@@ -324,7 +324,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1120, time: 52, x: 0.78, y: 0.5, ampY: 80, freqY: 0.09, name: 'Siegel des Wächters',
+          hp: 1120, time: 52, x: 0.78, y: 0.5, ampY: 80, freqY: 0.09, name: 'Siegel der Vigil',
           emitters: [
             { pattern: 'ring', every: 0.48, count: 20, gap: 3, rot: 8, speed: 48, size: 2, oy: -18 },
             { pattern: 'ring', every: 0.48, delay: 0.24, count: 20, gap: 3, rot: -8, speed: 54, size: 1, color: 1, oy: 18 },
@@ -335,9 +335,9 @@ const list: EnemyDef[] = [
     },
   },
   {
-    id: 'archon', hp: 0, radius: 32, sprite: 'archon', score: 250000, drops: 60, emitters: [],
+    id: 'pontifex', hp: 0, radius: 32, sprite: 'pontifex', score: 250000, drops: 60, emitters: [],
     boss: {
-      name: 'Archon „Imperator Cinerum“',
+      name: 'Der Pontifex „Cinis Aeterna“',
       phases: [
         {
           hp: 1120, time: 48, x: 0.8, y: 0.5, ampY: 60, freqY: 0.09, name: 'Erste Litanei',
