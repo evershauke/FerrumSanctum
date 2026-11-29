@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { ALL_SCRIPTS, dialogue } from '../data/dialogue';
 import { wrap } from '../ui/font';
 import { ENEMIES } from '../data/enemies';
+import { RUSH } from '../data/rush';
 import { SHIP_CLASSES } from '../data/ships';
 import { STAGES } from '../data/stages';
 import { UPGRADES } from '../data/upgrades';
@@ -22,7 +23,7 @@ it('de and en have the same keys, no empty texts, same placeholders', () => {
 
 it('every text key used in data exists', () => {
   const used: string[] = ['banner.clean', 'banner.loop'];
-  for (const s of STAGES) {
+  for (const s of [...STAGES, ...RUSH]) {
     used.push(s.name);
     for (const ev of s.events) {
       if ('banner' in ev) used.push(ev.banner);

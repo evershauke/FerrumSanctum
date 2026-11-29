@@ -107,7 +107,7 @@ describe('Ui navigation & state flows', () => {
     const nav = (ui as unknown as { nav: (m: number) => void }).nav;
 
     nav(Menu.Ok); // title -> menu
-    nav(Menu.Down); nav(Menu.Down); nav(Menu.Down); // menu item 3: records
+    for (let i = 0; i < 4; i++) nav(Menu.Down); // menu item 4: records
     nav(Menu.Ok);
     expect(ui.scene).toBe('scores');
     expect(page.labels[3].visible).toBe(true);
@@ -131,7 +131,7 @@ describe('Ui navigation & state flows', () => {
     const { settings } = await import('./save');
 
     nav(Menu.Ok); // title -> menu
-    for (let i = 0; i < 4; i++) nav(Menu.Down); // settings
+    for (let i = 0; i < 5; i++) nav(Menu.Down); // settings
     nav(Menu.Ok);
     expect(ui.scene).toBe('settings');
 
@@ -150,13 +150,13 @@ describe('Ui navigation & state flows', () => {
     expect(input.capture).toBeNull();
     expect(settings.keys[Action.Up][0]).toBe('KeyI');
 
-    // Esc from controls returns to settings (row 9), Esc from settings returns to menu (row 4)
+    // Esc from controls returns to settings (row 9), Esc from settings returns to menu (row 5)
     nav(Menu.Pause);
     expect(ui.scene).toBe('settings');
     expect((ui as unknown as { sel: number }).sel).toBe(9);
     nav(Menu.Pause);
     expect(ui.scene).toBe('menu');
-    expect((ui as unknown as { sel: number }).sel).toBe(4);
+    expect((ui as unknown as { sel: number }).sel).toBe(5);
   });
 
   it('returns to the main menu entry a subpage was opened from', async () => {
@@ -169,9 +169,9 @@ describe('Ui navigation & state flows', () => {
     nav(Menu.Pause);
     expect(ui.scene).toBe('menu');
     expect(sel()).toBe(1);
-    nav(Menu.Down); nav(Menu.Ok); // practice
+    nav(Menu.Down); nav(Menu.Down); nav(Menu.Ok); // practice
     nav(Menu.Pause);
-    expect(sel()).toBe(2);
+    expect(sel()).toBe(3);
   });
 
   it('keeps the highscore when the player continues or quits the second loop', async () => {
@@ -257,5 +257,99 @@ describe('Ui navigation & state flows', () => {
     state.updateDialogue(world, 0);
 
     expect(state.say).not.toHaveBeenCalled();
+  });
+});
+
+interface RushState {
+  world: import('../sim/world').World;
+  scene: string;
+  time: number;
+  rushKills: number;
+  rushTicks: number;
+  ids: string[];
+  nav(m: number): void;
+  tick(): void;
+  update(dt: number): void;
+  onKey(e: object): void;
+  startRun(c: object): void;
+  enterGameOver(): void;
+}
+
+describe('boss rush', () => {
+  it('runs all eight bosses with three upgrades and leaves every campaign record alone', async () => {
+    const { ui } = await setupUi();
+    const state = ui as unknown as RushState;
+    const save = await import('./save');
+    const { damageEnemy } = await import('../sim/enemies');
+    const { RUSH_BOSSES } = await import('../data/rush');
+    const records = (): string => JSON.stringify([save.bests, save.scores, save.classScores, [...save.achieved], save.bestReplay]);
+    const before = records();
+
+    state.nav(Menu.Ok); // title -> menu
+    state.nav(Menu.Down);
+    state.nav(Menu.Down);
+    state.nav(Menu.Ok); // rush -> ship selection
+    expect(state.scene).toBe('ship');
+    state.nav(Menu.Ok);
+
+    let upgrades = 0;
+    const seen = new Set<string>();
+    for (let i = 0; i < 60_000 && state.scene !== 'victory'; i++) {
+      if (state.scene === 'upgrade') {
+        state.nav(Menu.Ok); // locked right after the fight
+        expect(state.scene).toBe('upgrade');
+        state.time += 1000;
+        upgrades++;
+        state.nav(Menu.Ok);
+      }
+      const w = state.world;
+      w.player.invuln = 100;
+      if (w.boss) {
+        seen.add(w.boss.def.id);
+        damageEnemy(w, w.boss, 100_000);
+      }
+      state.tick();
+      state.tick();
+      state.update(16);
+      w.events.clear();
+    }
+    expect(state.scene).toBe('victory');
+    expect(upgrades).toBe(3);
+    expect(state.world.player.level).toBe(3);
+    expect(seen.size).toBe(RUSH_BOSSES);
+    expect(state.rushKills).toBe(RUSH_BOSSES);
+    expect(state.ids).toEqual(['restart', 'title']);
+    expect(save.rushBests.bosses).toEqual([0, RUSH_BOSSES, 0]);
+    expect(save.rushBests.time[1]).toBeGreaterThan(0);
+    expect(save.rushBests.time[1]).toBe(state.rushTicks); // the result screen shows the record time
+    expect(records()).toBe(before);
+  });
+
+  it('has no continue after a game over, and a restart starts the trial again', async () => {
+    const { ui } = await setupUi();
+    const state = ui as unknown as RushState;
+    const save = await import('./save');
+    const key = (code: string): void => state.onKey({ code, repeat: false, preventDefault() {} });
+
+    state.startRun({ stage: 0, startS: 0, practice: true, stress: false, rush: true });
+    state.world.scoring.score = 5000;
+    state.world.state = 'gameover';
+    state.enterGameOver();
+    key('KeyC');
+    expect(state.scene).toBe('gameover');
+    expect(state.ids).toEqual(['restart', 'title']);
+    key('KeyR');
+    expect(state.scene).toBe('game');
+    expect(state.world.stages[0].id).toBe('rush1');
+    expect(state.world.scoring.score).toBe(0);
+    expect(state.rushTicks).toBe(0);
+    expect(save.scores).toEqual([]);
+  });
+
+  it('sanitizes damaged rush records', async () => {
+    await setupUi();
+    const { cleanRush } = await import('./save');
+    expect(cleanRush({})).toEqual({ bosses: [0, 0, 0], time: [0, 0, 0] });
+    expect(cleanRush({ bosses: [99, -1, 3.5], time: 'x' as never })).toEqual({ bosses: [8, 0, 0], time: [0, 0, 0] });
   });
 });

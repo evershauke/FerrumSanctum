@@ -188,7 +188,7 @@ export class Hud {
     const hiV = Math.max(bestScore, this.lastShown);
     if (hiV !== this.hiShown) {
       this.hiShown = hiV;
-      this.hi.set(tf('hud.best', fmt(hiV)));
+      this.hi.set(bestScore < 0 ? '' : tf('hud.best', fmt(hiV))); // negative = no high score to chase
     }
 
     // Multiplier

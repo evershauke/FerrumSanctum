@@ -1,4 +1,5 @@
 import { DEFAULT_KEYS, isBindableKey } from '../core/input';
+import { RUSH_BOSSES } from '../data/rush';
 import { STAGES } from '../data/stages';
 import { browserLang, type Lang } from '../i18n';
 import { isReplay, type Replay } from '../sim/replay';
@@ -134,6 +135,36 @@ export function cleanBests(v: Partial<Bests>): Bests {
 }
 
 export const bests = cleanBests(load<Bests>('bests', DEFAULT_BESTS));
+
+/** Boss rush records per ship class, stored apart from every campaign record. */
+export interface RushBests {
+  /** Most bosses beaten in one run. */
+  bosses: number[];
+  /** Fastest run that beat all bosses, in sim ticks; 0 = none yet. */
+  time: number[];
+}
+
+export function cleanRush(v: Partial<RushBests>): RushBests {
+  const per = (xs: unknown, max: number): number[] => [0, 1, 2].map((i) => Math.min(max, savedInt(Array.isArray(xs) ? xs[i] : 0)));
+  return { bosses: per(v.bosses, RUSH_BOSSES), time: per(v.time, Number.MAX_SAFE_INTEGER) };
+}
+
+export const rushBests = cleanRush(load<RushBests>('rush', { bosses: [], time: [] }));
+
+/** Applies a rush run's progress; returns true (and saves) if a record fell. */
+export function offerRush(cls: number, bosses: number, ticks: number): boolean {
+  let better = false;
+  if (bosses > rushBests.bosses[cls]) {
+    rushBests.bosses[cls] = bosses;
+    better = true;
+  }
+  if (bosses === RUSH_BOSSES && (rushBests.time[cls] === 0 || ticks < rushBests.time[cls])) {
+    rushBests.time[cls] = ticks;
+    better = true;
+  }
+  if (better) store('rush', rushBests);
+  return better;
+}
 
 /** Unlocked achievement ids. */
 const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map((a) => a.id));

@@ -6,7 +6,7 @@ import { SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
 import { Beam, BEAM_CAP, BEAM_HIT_FACTOR, cancelBeams, rayDistance, updateBeams } from './beams';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
-import type { UpgradeId } from './defs';
+import type { StageDef, UpgradeId } from './defs';
 import { damageEnemy, Enemy, orbitAngle, segmentDistance, tetherLive, updateEnemies } from './enemies';
 import { Player, ShotKind } from './player';
 import { Scoring, stageRank } from './scoring';
@@ -55,6 +55,8 @@ export class World {
   state: WorldState = 'play';
   stageIndex = 0;
   stage: StageRunner | null = null;
+  /** Timelines this run plays through: the campaign, or the boss rush. */
+  stages: readonly StageDef[] = STAGES;
   result: StageResult | null = null;
   /** Number of continues used (a continued run does not count for highscores). */
   continues = 0;
@@ -93,7 +95,7 @@ export class World {
 
   startStage(index: number, startS = 0): void {
     this.stageIndex = index;
-    this.stage = new StageRunner(STAGES[index], this, startS);
+    this.stage = new StageRunner(this.stages[index], this, startS);
     this.state = 'play';
     this.result = null;
     this.clearTimer = -1;
@@ -102,7 +104,7 @@ export class World {
     this.enemyBullets.clear();
     this.playerShots.clear();
     cancelBeams(this, 0);
-    this.banner = STAGES[index].name;
+    this.banner = this.stages[index].name;
     this.bannerTicks = 240;
     this.bannerWarning = false;
     const s = this.scoring;
