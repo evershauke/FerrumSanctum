@@ -1,7 +1,7 @@
 import { bulletKind } from './bullets';
 import type { World } from './world';
 
-// shortcut: temporary stress-test emitters, replaced by real emitters/patterns in step 5.
+// shortcut: synthetic emitters measure bullet throughput, not real pattern mixes; extend only if benchmarks need production-pattern coverage.
 const RING = 14;
 const EVERY_TICKS = 8;
 export const MAX_STRESS_LEVEL = 16;

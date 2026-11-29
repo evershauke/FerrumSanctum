@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { Bot } from './bot';
 import type { UpgradeId } from './defs';
-import { Recorder, ReplayPlayer } from './replay';
+import { isReplay, Recorder, ReplayPlayer } from './replay';
 import { World } from './world';
 
 /** Bot plays stage 1 → upgrade → stage 2 → straight into loop 2 while recording; the replay must end identically. */
@@ -30,6 +30,10 @@ it('replays a recorded run tick-exactly', () => {
   w.startLoop();
   for (let t = 0; t < 120 * 30; t++) tick();
   const r = JSON.parse(JSON.stringify(rec.finish(seed, w.scoring.score, 1)));
+  expect(isReplay(r)).toBe(true);
+  expect(isReplay({ ...r, score: 1.5 })).toBe(false);
+  expect(isReplay({ ...r, score: Number.MAX_SAFE_INTEGER + 1 })).toBe(false);
+  expect(isReplay({ ...r, marks: [...r.marks].reverse() })).toBe(false);
 
   const v = new World(r.seed);
   v.startStage(0);

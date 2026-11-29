@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { Action, type Input } from '../core/input';
+import { Ev } from '../core/events';
 import { Rng } from '../core/rng';
 import { BulletStore, bulletKind, updateEnemyBullets } from './bullets';
-import { DT, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, W } from './tuning';
+import { DT, ENEMY_BULLET_CAP, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, W } from './tuning';
 import { World } from './world';
 import { killEnemy, spawnEnemy } from './enemies';
 import { ENEMIES } from '../data/enemies';
@@ -27,6 +28,24 @@ describe('Rng', () => {
 });
 
 describe('BulletStore', () => {
+  it('keeps the bomb event when clearing a full bullet pool', () => {
+    const w = new World(1);
+    for (let i = 0; i < ENEMY_BULLET_CAP; i++) w.spawnEnemyBullet(200, 20, 0, 0, bulletKind(0, 0));
+    expect(w.enemyBullets.count).toBe(ENEMY_BULLET_CAP);
+    w.onBomb();
+    expect(w.enemyBullets.count).toBe(0);
+    expect(Array.from(w.events.type.subarray(0, w.events.count))).toEqual([Ev.Bomb]);
+  });
+
+  it('keeps the boss-kill event when converting a full bullet pool to items', () => {
+    const w = new World(1);
+    for (let i = 0; i < ENEMY_BULLET_CAP; i++) w.spawnEnemyBullet(200, 20, 0, 0, bulletKind(0, 0));
+    w.cancelBullets(0, true);
+    w.events.push(Ev.BossKilled, 200, 20, 32);
+    expect(w.enemyBullets.count).toBe(0);
+    expect(w.events.type[w.events.count - 1]).toBe(Ev.BossKilled);
+  });
+
   it('swap-removes and keeps the remaining bullets intact', () => {
     const s = new BulletStore(4);
     s.spawn(1, 0, 0, 0, 0);

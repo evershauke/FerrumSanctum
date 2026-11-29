@@ -56,7 +56,7 @@ export const STAGE4: StageDef = {
     { t: 80, spawn: 'templar', path: 'stop', pos: 0.3, stop: 0.78, wait: 9 },
     { t: 82, spawn: 'gargoyle', n: 2, every: 0.5, path: 'stop', pos: [0.7, 0.85], stop: 0.86, wait: 5 },
     { t: 87, spawn: 'seraph', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.2, speed: 130 },
-    { t: 88, spawn: 'seraph', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.8, speed: 130 },
+    { t: 88, spawn: 'gargoyle', path: 'stop', pos: 0.5, stop: 0.82, wait: 5 },
     { t: 92, spawn: 'lancer', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.5, step: 0.12, stop: 0.2, wait: 3.5 },
     { t: 95, spawn: 'templar', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 9 },
     { t: 98, spawn: 'mite_shooter', n: 12, every: 0.18, path: 'sine', pos: 0.5, amp: 80, freq: 0.35, speed: 110 },

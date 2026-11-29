@@ -1,5 +1,7 @@
 import { Action, ACTION_COUNT } from '../core/input';
+import { UPGRADES } from '../data/upgrades';
 import type { UpgradeId } from './defs';
+import { TICK_HZ } from './tuning';
 import type { World } from './world';
 
 /** Run transitions that happen outside a tick, at tick index `at` (before that tick runs). */
@@ -13,7 +15,7 @@ export interface ReplayMark {
 /** Bump `v` whenever sim rules or stage/enemy data change: old replays would desync. */
 /** A whole run as seed + one input byte per tick (run-length encoded as [byte, count, ...]). */
 export interface Replay {
-  v: 6;
+  v: 7;
   seed: number;
   /** Ship class; missing in older replays (= 1, Zealot). */
   cls?: number;
@@ -65,7 +67,7 @@ export class Recorder {
       data.push(b, k);
       i += k;
     }
-    return { v: 6, seed, cls, score, ticks: this.n, data, marks: this.marks.slice() };
+    return { v: 7, seed, cls, score, ticks: this.n, data, marks: this.marks.slice() };
   }
 }
 
@@ -111,8 +113,36 @@ export function applyMark(w: World, m: ReplayMark, offer: UpgradeId[]): void {
   w.startStage(w.stageIndex + 1);
 }
 
-/** Loose shape check for data read back from storage. */
+/** Longest run the recorder can hold (one hour at 120 Hz). */
+const MAX_REPLAY_TICKS = TICK_HZ * 60 * 60;
+const UPGRADE_IDS = new Set(UPGRADES.map((u) => u.id));
+
+/** Strict shape check for data read back from storage. */
 export function isReplay(v: unknown): v is Replay {
-  const r = v as Replay;
-  return !!r && r.v === 6 && typeof r.seed === 'number' && typeof r.ticks === 'number' && Array.isArray(r.data) && Array.isArray(r.marks);
+  if (!v || typeof v !== 'object') return false;
+  const r = v as Partial<Replay>;
+  if (r.v !== 7) return false;
+  if (typeof r.seed !== 'number' || !Number.isSafeInteger(r.seed) || r.seed < 0) return false;
+  if (typeof r.ticks !== 'number' || !Number.isSafeInteger(r.ticks) || r.ticks <= 0 || r.ticks > MAX_REPLAY_TICKS) return false;
+  if (typeof r.score !== 'number' || !Number.isSafeInteger(r.score) || r.score < 0) return false;
+  if (r.cls !== undefined && r.cls !== 0 && r.cls !== 1 && r.cls !== 2) return false;
+  if (!Array.isArray(r.data) || r.data.length === 0 || r.data.length % 2 !== 0 || r.data.length > MAX_REPLAY_TICKS * 2) return false;
+  let total = 0;
+  for (let i = 0; i < r.data.length; i += 2) {
+    const byte = r.data[i], count = r.data[i + 1];
+    if (!Number.isInteger(byte) || byte < 0 || byte > 255) return false;
+    if (!Number.isInteger(count) || count <= 0) return false;
+    total += count;
+  }
+  if (total !== r.ticks) return false;
+  if (!Array.isArray(r.marks) || r.marks.length > 64) return false;
+  let lastMark = 0;
+  for (const m of r.marks) {
+    if (!m || typeof m !== 'object') return false;
+    if (!Number.isInteger(m.at) || m.at < lastMark || m.at > r.ticks) return false;
+    lastMark = m.at;
+    if (m.kind !== 'next' && m.kind !== 'loop') return false;
+    if (m.up !== '' && !UPGRADE_IDS.has(m.up)) return false;
+  }
+  return true;
 }

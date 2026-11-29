@@ -185,8 +185,10 @@ export class World {
         i++;
         continue;
       }
-      if (toItems) this.spawnItem(b.x[i], b.y[i]);
-      this.events.push(Ev.BulletCancel, b.x[i], b.y[i], toItems ? 1 : 0);
+      if (toItems) {
+        this.spawnItem(b.x[i], b.y[i]);
+        this.events.push(Ev.BulletCancel, b.x[i], b.y[i], 1);
+      }
       b.remove(i);
     }
   }

@@ -137,9 +137,10 @@ const list: EnemyDef[] = [
         {
           hp: 1150, time: 40, x: 0.78, y: 0.5, ampY: 70, freqY: 0.08, name: 'boss.frigate.p2',
           emitters: [
-            { pattern: 'wall', every: 3.3, delay: 1.2, count: 22, gap: 4, aim: true, speed: 60, telegraph: 0.5, size: 1 },
-            { pattern: 'wave', every: 0.12, count: 2, spread: 100, freq: 0.24, speed: 78, size: 0, oy: -14 },
-            { pattern: 'stream', every: 2.6, delay: 2, burst: 6, burstGap: 0.07, speed: 130, size: 0, telegraph: 0.4 },
+            { pattern: 'spokes', every: 1.5, delay: 0.8, count: 1, aim: true, len: 8, speed: 145, size: 1, color: 0, telegraph: 0.4 },
+            { pattern: 'fan', every: 1.1, delay: 0.3, aim: true, count: 13, spread: 100, speed: 84, size: 1, oy: -12 },
+            { pattern: 'ring', every: 1.3, delay: 0.7, count: 16, gap: 3, rot: 12, speed: 54, size: 2, oy: 12 },
+            { pattern: 'aimed', every: 1.6, delay: 1.0, burst: 4, burstGap: 0.08, count: 3, spread: 18, speed: 120, size: 0, oy: 10 },
           ],
         },
       ],
@@ -161,11 +162,10 @@ const list: EnemyDef[] = [
         {
           hp: 1300, time: 48, x: 0.76, y: 0.5, ampY: 75, freqY: 0.08, name: 'boss.battlecruiser.p2',
           emitters: [
-            { pattern: 'wall', every: 2.8, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45 },
-            { pattern: 'wave', every: 0.12, count: 2, spread: 120, freq: 0.28, speed: 82, size: 0, oy: -22 },
-            { pattern: 'wave', every: 0.12, count: 2, spread: 120, freq: -0.28, speed: 82, size: 0, oy: 22 },
-            { pattern: 'stream', every: 2.4, delay: 1.2, burst: 8, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35 },
-            { pattern: 'ring', every: 0.9, delay: 0.5, count: 16, gap: 3, rot: 6, speed: 46, size: 1, color: 0 },
+            { pattern: 'wall', every: 2.7, count: 24, gap: 4, aim: true, speed: 64, telegraph: 0.45 },
+            { pattern: 'wave', every: 0.13, count: 2, spread: 120, freq: 0.27, speed: 82, size: 0, oy: -22 },
+            { pattern: 'stream', every: 2.2, delay: 1.1, burst: 7, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35, oy: 22 },
+            { pattern: 'ring', every: 1.4, delay: 0.5, count: 16, gap: 3, rot: 8, speed: 46, size: 1, color: 1 },
           ],
         },
         {
@@ -220,9 +220,9 @@ const list: EnemyDef[] = [
           hp: 1450, time: 46, x: 0.78, y: 0.5, ampY: 70, ampX: 30, freqY: 0.08, freqX: 0.07, name: 'boss.siege.p2',
           emitters: [
             { pattern: 'wall', every: 2.6, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45 },
-            { pattern: 'wave', every: 0.13, count: 3, spread: 120, freq: 0.26, speed: 80, size: 0, oy: -16 },
-            { pattern: 'stream', every: 2.4, delay: 1.2, burst: 7, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35, oy: 16 },
-            { pattern: 'ring', every: 1.2, delay: 0.6, count: 16, gap: 3, rot: 8, speed: 46, size: 1, color: 1 },
+            { pattern: 'fan', every: 1.5, delay: 0.8, aim: true, count: 7, spread: 64, speed: 122, acc: -75, size: 2, color: 1, telegraph: 0.35, oy: -16 },
+            { pattern: 'stream', every: 2.2, delay: 1.1, burst: 7, burstGap: 0.07, speed: 138, size: 0, telegraph: 0.35, oy: 16 },
+            { pattern: 'ring', every: 1.15, delay: 0.5, count: 18, gap: 3, rot: 9, speed: 48, size: 1, color: 1 },
           ],
         },
       ],
@@ -367,7 +367,7 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1600, time: 62, x: 0.8, y: 0.5, ampY: 85, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'boss.pontifex.p4',
+          hp: 1850, time: 62, x: 0.8, y: 0.5, ampY: 85, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'boss.pontifex.p4',
           emitters: [
             { pattern: 'ring', every: 0.18, count: 26, gap: 4, rot: 10, speed: 42, size: 2, oy: -20 },
             { pattern: 'ring', every: 0.18, delay: 0.09, count: 26, gap: 4, rot: -10, speed: 48, size: 1, color: 1, oy: 20 },

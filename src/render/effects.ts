@@ -1,5 +1,5 @@
 import { Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
-import { Ev, type EventQueue } from '../core/events';
+import { BULLET_CANCEL_EVENT_CAP, Ev, type EventQueue } from '../core/events';
 import { H, W } from '../sim/tuning';
 import type { World } from '../sim/world';
 import type { Atlas } from './atlas';
@@ -305,7 +305,7 @@ export class Effects {
   // --- events ---------------------------------------------------------------------------------------
 
   consume(ev: EventQueue): void {
-    this.cancelBudget = 40;
+    this.cancelBudget = BULLET_CANCEL_EVENT_CAP;
     this.fireBudget = 20;
     for (let i = 0; i < ev.count; i++) {
       const x = ev.x[i];

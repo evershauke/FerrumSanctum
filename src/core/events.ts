@@ -33,8 +33,12 @@ export const Ev = {
 } as const;
 export type EvType = (typeof Ev)[keyof typeof Ev];
 
+/** Renderer draws at most this many bullet-cancel bursts per frame. */
+export const BULLET_CANCEL_EVENT_CAP = 40;
+
 export class EventQueue {
   count = 0;
+  private cancelCount = 0;
   readonly type: Uint8Array;
   readonly x: Float32Array;
   readonly y: Float32Array;
@@ -49,6 +53,7 @@ export class EventQueue {
 
   /** Drops the event when full: presentation glitches are preferable to allocations. */
   push(type: EvType, x: number, y: number, a = 0): void {
+    if (type === Ev.BulletCancel && this.cancelCount++ >= BULLET_CANCEL_EVENT_CAP) return;
     if (this.count >= this.cap) return;
     const i = this.count++;
     this.type[i] = type;
@@ -59,5 +64,6 @@ export class EventQueue {
 
   clear(): void {
     this.count = 0;
+    this.cancelCount = 0;
   }
 }
