@@ -370,6 +370,10 @@ export class Effects {
         case Ev.Telegraph:
           this.ring(x, y, a * 5, a * 1.2, 0.4, C.pink, 0.7);
           break;
+        case Ev.BeamFire:
+          this.glow(x, y, 40, 14, 0.25, C.pink, 0.9);
+          this.shake(1);
+          break;
         case Ev.BossEnter:
           this.ring(x, y, 10, 160, 0.6, C.rustLight, 0.6);
           this.shake(1.5);

@@ -1,4 +1,5 @@
 import { Action } from '../core/input';
+import { rayDistance } from './beams';
 import { HIT_R } from './bullets';
 import { DT } from './tuning';
 import { SHIP_CLASSES } from '../data/ships';
@@ -39,6 +40,11 @@ export class Bot {
             const ex = b.x[i] + b.vx[i] * DT * k - qx;
             const ey = b.y[i] + b.vy[i] * DT * k - qy;
             const c = Math.sqrt(ex * ex + ey * ey) - HIT_R[b.kind[i]];
+            if (c < clear) clear = c;
+          }
+          for (const m of w.beams) {
+            if (!m.active || k < m.warn || k >= m.warn + m.live) continue;
+            const c = rayDistance(qx, qy, m.x, m.y, m.angle + m.turn * DT * (k - m.warn)) - m.half;
             if (c < clear) clear = c;
           }
           for (const e of w.enemies) {

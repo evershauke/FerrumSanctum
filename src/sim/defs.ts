@@ -9,7 +9,7 @@
  * ring   – `count` bullets on a circle, rotated by `rot` per shot, optional `gap` hole (violet)
  * stream – one bullet per shot aimed at the player; use `burst` for a stream (red)
  */
-export type PatternId = 'aimed' | 'fan' | 'wave' | 'wall' | 'ring' | 'stream' | 'spokes';
+export type PatternId = 'aimed' | 'fan' | 'wave' | 'wall' | 'ring' | 'stream' | 'spokes' | 'beam';
 
 export interface EmitterDef {
   pattern: PatternId;
@@ -39,6 +39,9 @@ export interface EmitterDef {
   gap?: number;
   /** spokes: bullets per arm (default 5); the arm is a line because speeds rise along it. */
   len?: number;
+  /** beam: seconds of warning line and seconds it stays lethal. `turn` sweeps it, `size` sets the width. */
+  warn?: number;
+  hold?: number;
   /** 0 red, 1 pink, 2 violet. Defaults by pattern role. */
   color?: number;
   /** 0 small, 1 medium, 2 large. */

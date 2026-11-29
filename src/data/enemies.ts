@@ -90,7 +90,7 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'wall', every: 2.6, count: 24, gap: 6, aim: true, speed: 62, telegraph: 0.45 },
             { pattern: 'wave', every: 0.16, count: 2, spread: 120, freq: 0.3, speed: 85, size: 0 },
-            { pattern: 'fan', every: 2.6, delay: 1.3, aim: true, count: 5, spread: 24, speed: 105, color: 0, size: 2 },
+            { pattern: 'beam', every: 4.2, delay: 2, aim: true, warn: 1.2, hold: 0.8, speed: 0 },
           ],
         },
       ],
@@ -172,7 +172,8 @@ const list: EnemyDef[] = [
           hp: 1500, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 18, freqY: 0.12, freqX: 0.07, name: 'boss.battlecruiser.p3',
           emitters: [
             { pattern: 'ring', every: 0.38, count: 20, gap: 3, rot: 9, speed: 50, size: 2, telegraph: 0.3 },
-            { pattern: 'spokes', every: 0.38, delay: 0.19, count: 3, len: 5, rot: -15, speed: 60, size: 1, color: 1 },
+            { pattern: 'beam', every: 5.0, delay: 2, warn: 1.1, hold: 0.9, speed: 0, oy: -30 },
+            { pattern: 'beam', every: 5.0, delay: 2, warn: 1.1, hold: 0.9, speed: 0, oy: 30 },
             { pattern: 'fan', every: 1.6, delay: 0.8, aim: true, count: 7, spread: 40, speed: 110, color: 0, size: 1, acc: -30 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 130, freq: 0.3, speed: 85, size: 0, color: 0, oy: -24 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 130, freq: -0.3, speed: 85, size: 0, color: 0, oy: 24 },
@@ -265,7 +266,7 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'ring', every: 0.22, count: 24, gap: 4, rot: 9, speed: 46, size: 2, oy: -18 },
             { pattern: 'ring', every: 0.22, delay: 0.11, count: 24, gap: 4, rot: -9, speed: 52, size: 1, color: 1, oy: 18 },
-            { pattern: 'wall', every: 2.6, delay: 0.8, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45, color: 0 },
+            { pattern: 'beam', every: 4.0, delay: 1.5, aim: true, count: 3, spread: 52, warn: 1.1, hold: 0.9, speed: 0 },
             { pattern: 'stream', every: 2.2, delay: 1.4, burst: 8, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35, color: 1 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 140, freq: 0.3, speed: 80, size: 0, color: 0, oy: 0 },
           ],
@@ -328,7 +329,7 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'ring', every: 0.48, count: 20, gap: 3, rot: 8, speed: 48, size: 2, oy: -18 },
             { pattern: 'ring', every: 0.48, delay: 0.24, count: 20, gap: 3, rot: -8, speed: 54, size: 1, color: 1, oy: 18 },
-            { pattern: 'wall', every: 4.0, delay: 1, count: 24, gap: 5, aim: true, speed: 60, telegraph: 0.45, color: 0 },
+            { pattern: 'beam', every: 4.2, delay: 1.5, aim: true, count: 2, spread: 34, warn: 1.1, hold: 1.2, speed: 0 },
           ],
         },
       ],
@@ -363,7 +364,7 @@ const list: EnemyDef[] = [
             { pattern: 'ring', every: 0.22, count: 24, gap: 4, rot: 9, speed: 44, size: 2, oy: -18 },
             { pattern: 'ring', every: 0.22, delay: 0.11, count: 24, gap: 4, rot: -9, speed: 50, size: 1, color: 1, oy: 18 },
             { pattern: 'fan', every: 1.4, delay: 0.7, aim: true, count: 7, spread: 40, speed: 110, color: 0, size: 1, telegraph: 0.35 },
-            { pattern: 'wall', every: 3.2, delay: 1.2, count: 24, gap: 5, aim: true, speed: 60, telegraph: 0.45, color: 0, size: 0 },
+            { pattern: 'beam', every: 3.0, delay: 1.5, aim: true, warn: 1.0, hold: 0.9, speed: 0, size: 2 },
           ],
         },
         {
@@ -372,8 +373,8 @@ const list: EnemyDef[] = [
             { pattern: 'ring', every: 0.18, count: 26, gap: 4, rot: 10, speed: 42, size: 2, oy: -20 },
             { pattern: 'ring', every: 0.18, delay: 0.09, count: 26, gap: 4, rot: -10, speed: 48, size: 1, color: 1, oy: 20 },
             { pattern: 'wave', every: 0.1, count: 3, spread: 140, freq: 0.3, speed: 84, size: 0, color: 0 },
-            { pattern: 'wall', every: 2.4, delay: 0.8, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45, color: 0 },
-            { pattern: 'stream', every: 2.0, delay: 1.4, burst: 9, burstGap: 0.06, speed: 145, size: 0, telegraph: 0.35, color: 1 },
+            { pattern: 'beam', every: 5.2, delay: 2, angle: 145, turn: 8, warn: 1.2, hold: 2.0, speed: 0 },
+            { pattern: 'beam', every: 5.2, delay: 2, angle: 215, turn: -8, warn: 1.2, hold: 2.0, speed: 0 },
             { pattern: 'fan', every: 1.3, delay: 0.6, aim: true, count: 9, spread: 60, speed: 100, size: 1, color: 2, telegraph: 0.35 },
           ],
         },

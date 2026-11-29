@@ -3,6 +3,7 @@ import type { EventQueue } from '../core/events';
 import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, PLAYER_SHOT_CAP, W } from '../sim/tuning';
 import { ITEM_REPAIR, type World } from '../sim/world';
 import { buildAtlas, type Atlas } from './atlas';
+import { BeamLayer } from './beams';
 import { Effects } from './effects';
 import { num, PAL } from './palette';
 import { Parallax } from './parallax';
@@ -62,6 +63,7 @@ export class Renderer {
   private readonly scenery = new Scenery();
 
   private readonly enemyLayer = new Container();
+  private readonly beams = new BeamLayer();
   private readonly bodies: Sprite[] = [];
   private readonly overlays: Sprite[] = [];
   private readonly slotDef: (EnemyDef | null)[] = [];
@@ -124,7 +126,7 @@ export class Renderer {
     this.world.addChild(
       this.parallax.container, this.scenery.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
-      this.radio, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
+      this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
     app.stage.addChild(this.world, this.ui);
 
@@ -175,6 +177,7 @@ export class Renderer {
       // During hitstop the sim does not advance px/x, so interpolating would jitter: show the latest state.
       const a = w.freezeTicks > 0 ? 1 : alpha;
       this.syncEnemies(w, a);
+      this.beams.sync(w, a, this.time);
       this.syncBullets(w, a);
       this.syncShots(w, a);
       this.syncItems(w, a);
@@ -188,6 +191,7 @@ export class Renderer {
   }
 
   private hideAll(): void {
+    this.beams.container.visible = false;
     this.bullets.trim(0);
     this.shots.trim(0);
     this.items.trim(0);

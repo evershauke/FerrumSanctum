@@ -1,3 +1,4 @@
+import { spawnBeam } from './beams';
 import { bulletKind } from './bullets';
 import type { EmitterDef, PatternId } from './defs';
 import { H } from './tuning';
@@ -5,7 +6,7 @@ import type { World } from './world';
 
 const DEG = Math.PI / 180;
 // Pattern color by role: red = aimed, pink = fans/waves, violet = walls/rings.
-const ROLE_COLOR: Record<PatternId, number> = { aimed: 0, stream: 0, fan: 1, wave: 1, wall: 2, ring: 2, spokes: 1 };
+const ROLE_COLOR: Record<PatternId, number> = { aimed: 0, stream: 0, fan: 1, wave: 1, wall: 2, ring: 2, spokes: 1, beam: 1 };
 
 function shoot(w: World, x: number, y: number, a: number, ed: EmitterDef, kind: number, owner: number): void {
   const i = w.spawnEnemyBullet(x, y, Math.cos(a) * ed.speed, Math.sin(a) * ed.speed, kind, owner);
@@ -69,6 +70,14 @@ export function firePattern(w: World, x: number, y: number, ed: EmitterDef, shot
           const i = w.spawnEnemyBullet(x, y, Math.cos(a) * v, Math.sin(a) * v, kind, owner);
           if (i >= 0 && ed.acc) w.enemyBullets.acc[i] = ed.acc;
         }
+      }
+      break;
+    }
+    case 'beam': {
+      // `count` lances fanned over `spread`; with `aim` the middle one points at the player.
+      for (let k = 0; k < count; k++) {
+        const a = count === 1 ? base : base - spread / 2 + (spread * k) / (count - 1);
+        spawnBeam(w, owner, ed.ox ?? 0, ed.oy ?? 0, a, ed);
       }
       break;
     }

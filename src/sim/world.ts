@@ -4,6 +4,7 @@ import { Rng } from '../core/rng';
 import { STAGES } from '../data/stages';
 import { SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
+import { Beam, BEAM_CAP, BEAM_HIT_FACTOR, cancelBeams, rayDistance, updateBeams } from './beams';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
 import type { UpgradeId } from './defs';
 import { damageEnemy, Enemy, updateEnemies } from './enemies';
@@ -45,6 +46,7 @@ export class World {
   readonly playerShots = new BulletStore(PLAYER_SHOT_CAP);
   readonly items = new BulletStore(ITEM_CAP);
   readonly enemies: Enemy[] = [];
+  readonly beams: Beam[] = [];
   nextUid = 0;
   /** Active boss for the HUD, or null. */
   boss: Enemy | null = null;
@@ -81,6 +83,7 @@ export class World {
   constructor(seed: number) {
     this.rng = new Rng(seed);
     for (let i = 0; i < ENEMY_CAP; i++) this.enemies.push(new Enemy());
+    for (let i = 0; i < BEAM_CAP; i++) this.beams.push(new Beam());
   }
 
   get totalGrazes(): number {
@@ -97,6 +100,7 @@ export class World {
     for (const e of this.enemies) e.active = false;
     this.enemyBullets.clear();
     this.playerShots.clear();
+    cancelBeams(this, 0);
     this.banner = STAGES[index].name;
     this.bannerTicks = 240;
     this.bannerWarning = false;
@@ -178,6 +182,7 @@ export class World {
 
   /** Removes the bullets of one enemy (owner uid) or all (owner 0); optionally turns them into score items. */
   cancelBullets(owner: number, toItems: boolean): void {
+    cancelBeams(this, owner);
     const b = this.enemyBullets;
     let i = 0;
     while (i < b.count) {
@@ -256,7 +261,8 @@ export class World {
       this.scoring.onGraze(this, this.hitResult.grazes);
       this.events.push(Ev.Graze, this.hitResult.gx, this.hitResult.gy);
     }
-    if (collide && this.hitResult.hits === 0) this.bodyCollision();
+    updateBeams(this);
+    if (collide && this.hitResult.hits === 0 && !this.beamCollision()) this.bodyCollision();
     if (this.hitResult.hits > 0 && collide) {
       const r = this.hitResult;
       this.totalHits++;
@@ -267,6 +273,28 @@ export class World {
     this.updateItems();
     if (this.state === 'play') this.scoring.update();
     this.checkStageClear();
+  }
+
+  /** Hit and (once per lance) graze test against the lethal beams. */
+  private beamCollision(): boolean {
+    const p = this.player;
+    for (let i = 0; i < this.beams.length; i++) {
+      const b = this.beams[i];
+      if (!b.active || b.warn > 0) continue;
+      const d = rayDistance(p.x, p.y, b.x, b.y, b.angle);
+      if (d < b.half * BEAM_HIT_FACTOR + PLAYER_HITBOX_R) {
+        this.totalHits++;
+        this.events.push(Ev.HitBy, p.x, p.y, Math.atan2(Math.sin(b.angle), Math.cos(b.angle)));
+        this.onPlayerHit();
+        return true;
+      }
+      if (!b.grazed && d < b.half + GRAZE_R) {
+        b.grazed = true;
+        this.scoring.onGraze(this, 1);
+        this.events.push(Ev.Graze, p.x, p.y);
+      }
+    }
+    return false;
   }
 
   /** Touching an enemy hull counts as a hit. */

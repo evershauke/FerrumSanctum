@@ -1,3 +1,4 @@
+import { hasBeam } from './beams';
 import type { Enemy } from './enemies';
 import { DT, H, TICK_HZ, W } from './tuning';
 import type { World } from './world';
@@ -82,6 +83,8 @@ export function updatePath(w: World, e: Enemy): void {
       break;
     }
     case 'boss': {
+      // Holds still while a lance is out, so the warning line shows exactly where it will burn.
+      if (!e.fleeing && hasBeam(w, e.uid)) break;
       const ph = e.def.boss!.phases[e.phase];
       const tx = (ph.x ?? 0.78) * W + (ph.ampX ?? 0) * Math.sin(Math.PI * 2 * (ph.freqX ?? 0.1) * t);
       const ty = (ph.y ?? 0.5) * H + (ph.ampY ?? 40) * Math.sin(Math.PI * 2 * (ph.freqY ?? 0.15) * t);
