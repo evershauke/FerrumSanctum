@@ -785,8 +785,8 @@ export class Ui {
         p.t(25, (this.sel === 7 ? ICON.right + ' ' : '  ') + t('ui.ctl.default'), 50, 138, 1, this.sel === 7 ? COL.boneLight : COL.bone);
         p.t(26, (this.sel === 8 ? ICON.right + ' ' : '  ') + t('ui.back'), 50, 151, 1, this.sel === 8 ? COL.boneLight : COL.bone);
         p.t(27, tf('ui.ctl.pad', t(this.input.padConnected ? 'ui.ctl.pad.yes' : 'ui.ctl.pad.no')), 50, 170, 1, COL.boneDark);
-        p.t(28, t('ui.ctl.pad1'), 50, 181, 1, COL.bone);
-        p.t(29, t('ui.ctl.pad2'), 50, 192, 1, COL.bone);
+        p.t(28, this.rebinding ? '' : t('ui.ctl.pad1'), 50, 181, 1, COL.bone);
+        p.t(29, this.rebinding ? '' : t('ui.ctl.pad2'), 50, 192, 1, COL.bone);
         break;
       }
       case 'pause':
