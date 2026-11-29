@@ -88,7 +88,8 @@ export class Dialogue {
   update(dtMs: number, ok: boolean, skip: boolean, playerY = -1): void {
     this.py = playerY;
     if (!this.active) return;
-    if (!this.blocking) this.root.alpha += ((playerY > COVER_Y ? 0.3 : 1) - this.root.alpha) * Math.min(1, dtMs / 120);
+    if (this.blocking) this.root.y = playerY > COVER_Y ? TOP_SHIFT : 0;
+    else this.root.alpha += ((playerY > COVER_Y ? 0.3 : 1) - this.root.alpha) * Math.min(1, dtMs / 120);
     if (this.blocking && skip) return this.close();
     const typed = this.shown >= this.len;
     if (this.blocking && ok) {
