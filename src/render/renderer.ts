@@ -79,6 +79,8 @@ export class Renderer {
   private readonly bullets: Slots;
 
   private readonly playerLayer = new Container();
+  /** Filled by the UI (best-run ghost): under own shots, ship and every bullet. */
+  readonly ghost = new Container();
   private readonly aura: Sprite;
   private readonly flame: Sprite;
   private readonly ship: Sprite;
@@ -132,6 +134,7 @@ export class Renderer {
     // popups, HUD, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
     this.world.addChild(
       this.parallax.container, this.scenery.container, this.wrecks.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.enemyLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
@@ -181,6 +184,7 @@ export class Renderer {
     this.fx.update(dt, w);
     this.wrecks.container.alpha = this.dimBg ? 0.7 : 1;
 
+    this.ghost.visible = w !== null;
     if (w) {
       this.wrecks.update(w, dt);
       // During hitstop the sim does not advance px/x, so interpolating would jitter: show the latest state.

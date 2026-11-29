@@ -27,6 +27,8 @@ import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
 import { retrySpot } from './retry';
+import { GhostTrack } from './ghost';
+import { GhostView } from './ghost-view';
 import { ScoreTags } from './score-tags';
 
 type Scene =
@@ -71,12 +73,13 @@ const TOAST_MS = 3200;
 const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 420;
-const SETTING_ROWS = 11;
+const SETTING_ROWS = 12;
 /** Settings row indices (the others are volume/toggle rows 0-6). */
 const ROW_LANG = 7;
 const ROW_DLG = 8;
-const ROW_CONTROLS = 9;
-const ROW_BACK = 10;
+const ROW_GHOST = 9;
+const ROW_CONTROLS = 10;
+const ROW_BACK = 11;
 const DLG_KEYS: readonly Key[] = ['ui.dlg.all', 'ui.dlg.boss', 'ui.dlg.off'];
 /** Delay between a boss kill and its after-dialogue, so the explosion plays first. */
 const DLG_POST_MS = 1200;
@@ -133,6 +136,8 @@ export class Ui {
   private readonly loop: Loop;
   private readonly hud = new Hud();
   private readonly tags = new ScoreTags();
+  private readonly ghost = new GhostTrack();
+  private readonly ghostView: GhostView;
   private readonly page = new Page();
   private readonly logo = new Container();
   private readonly logoA = new Label(this.logo);
@@ -248,6 +253,7 @@ export class Ui {
 
     const ui = this.renderer.ui;
     this.hud.c.addChild(this.tags.c);
+    this.ghostView = new GhostView(this.renderer.ghost, this.hud.c, this.renderer.atlas);
     this.renderer.hud.addChild(this.hud.c);
     ui.addChild(this.page.c, this.logo);
     // Cards and the name cursor sit between the dim/frame layers and the labels, so card text stays readable.
@@ -326,6 +332,7 @@ export class Ui {
       if (this.recording) this.rec.push(this.input.held, this.input.pressed);
       const before = w.tick;
       w.step(this.input);
+      this.ghost.step(w);
       // Stops at the last warden (that is the record time) and at the clear: how long that lasts depends on the frame rate.
       if (w.state === 'play' && this.rushKills < RUSH_BOSSES) this.rushTicks += w.tick - before;
     }
@@ -347,6 +354,7 @@ export class Ui {
     const loud = run && !(this.watching && this.replayFrom === 'title');
     this.audio.handle(loud ? w.events : this.noEvents, loud && this.scene === 'game' ? w : null);
     this.update(dt);
+    this.ghostView.draw(this.ghost, run ? w : null, this.scene === 'game' ? alpha : 1, settings.ghost);
     if (run) w.events.clear();
     // A blocking dialogue holds the sim but not the picture: explosions and flashes play out, nothing jitters.
     const held = this.scene === 'game' && this.dlg.blocking;
@@ -468,6 +476,7 @@ export class Ui {
     this.bot = mode === 'demo' ? new Bot(6) : null;
     this.recording = mode === 'play' && !cfg.practice && !cfg.stress;
     this.rec.reset();
+    this.ghost.start(this.recording && !cfg.rush);
     this.ach.reset();
     if (mode === 'play' && !cfg.practice && !cfg.stress) bests.runs++;
     this.demoT = 0;
@@ -625,7 +634,9 @@ export class Ui {
   /** Keeps the run as best replay if it is a full, uncontinued run. */
   private saveReplay(): void {
     const w = this.world;
-    if (this.recording && w && w.continues === 0 && this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score, w.player.cls));
+    if (!this.recording || !w || w.continues > 0) return;
+    this.ghost.offer(w.scoring.score, w.player.cls);
+    if (this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score, w.player.cls));
   }
 
   private restart(): void {
@@ -854,12 +865,13 @@ export class Ui {
           lbl('ui.set.autofire') + onOff(settings.autoFire),
           lbl('ui.set.lang') + t('lang.name'),
           lbl('ui.set.dlg') + t(DLG_KEYS[settings.dlg]),
+          lbl('ui.set.ghost') + onOff(settings.ghost),
           t('ui.set.controls'),
           t('ui.back'),
         ];
-        this.tapRows(48, 12, 1, SETTING_ROWS);
-        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 48 + i * 12, 1, i === this.sel ? COL.boneLight : COL.boneDark);
-        p.t(20, t('ui.set.hint'), 192, 184, 1, COL.bone, 'center');
+        this.tapRows(45, 12, 1, SETTING_ROWS);
+        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 45 + i * 12, 1, i === this.sel ? COL.boneLight : COL.boneDark);
+        p.t(20, t('ui.set.hint'), 192, 188, 1, COL.bone, 'center');
         break;
       }
       case 'controls': {
@@ -1736,6 +1748,7 @@ export class Ui {
       setLang(s.lang);
       this.input.onPlayChange?.(this.input.touchPlay);
     } else if (this.sel === ROW_DLG && (lr || ok)) s.dlg = (s.dlg + (lr || 1) + 3) % 3;
+    else if (this.sel === ROW_GHOST && (lr || ok)) s.ghost = !s.ghost;
     else return;
     this.applySettings();
     this.audio.ui('move');

@@ -71,3 +71,4 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 - [ ] **Übung nach Game Over** (neu): In `?stage=2&boss=2&phase=2` alle Leben verlieren. Findet man den Punkt „Üben“ sofort? Reichen außerhalb von Bosskämpfen 10 s Anlauf?
 - [ ] Punkte-Etiketten: mit frischem Speicher spielen (http://localhost:5173/?stage=1&t=20 im privaten Fenster) - sind GRAZE/KETTE/NAH im Spiel lesbar, verständlich und nicht störend?
+- [ ] Geist: einen Kampagnenlauf bis Game Over spielen, in den Einstellungen GEIST (BESTLAUF) einschalten und neu starten - wirkt der Geist je wie das eigene Schiff, ein Gegner oder eine Kugel? Hilft der Punktevergleich?

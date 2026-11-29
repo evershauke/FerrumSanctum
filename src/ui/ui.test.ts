@@ -77,6 +77,7 @@ async function setupUi(storedScores: unknown[] = []) {
     ui: new Container(),
     radio: new Container(),
     hud: new Container(),
+    ghost: new Container(),
     atlas,
     options: { shake: true, reduceFlash: false },
     dimBg: false,
@@ -135,7 +136,7 @@ describe('Ui navigation & state flows', () => {
     nav(Menu.Ok);
     expect(ui.scene).toBe('settings');
 
-    for (let i = 0; i < 9; i++) nav(Menu.Down); // controls...
+    for (let i = 0; i < 10; i++) nav(Menu.Down); // controls...
     nav(Menu.Ok);
     expect(ui.scene).toBe('controls');
 
@@ -150,10 +151,10 @@ describe('Ui navigation & state flows', () => {
     expect(input.capture).toBeNull();
     expect(settings.keys[Action.Up][0]).toBe('KeyI');
 
-    // Esc from controls returns to settings (row 9), Esc from settings returns to menu (row 5)
+    // Esc from controls returns to settings (row 10), Esc from settings returns to menu (row 5)
     nav(Menu.Pause);
     expect(ui.scene).toBe('settings');
-    expect((ui as unknown as { sel: number }).sel).toBe(9);
+    expect((ui as unknown as { sel: number }).sel).toBe(10);
     nav(Menu.Pause);
     expect(ui.scene).toBe('menu');
     expect((ui as unknown as { sel: number }).sel).toBe(5);

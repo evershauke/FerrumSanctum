@@ -20,6 +20,8 @@ export interface Settings {
   keys: string[][];
   /** Last chosen ship class (index into SHIP_CLASSES). */
   ship: number;
+  /** Show the own best run as a see-through ghost in campaign runs. */
+  ghost: boolean;
   /** Dialogues: 0 all, 1 bosses only, 2 off. */
   dlg: number;
   /** UI language; missing in old saves (= browser language). */
@@ -56,7 +58,7 @@ export interface Bests {
   clsWon: number[];
 }
 
-function load<T extends object>(key: string, def: T): T {
+export function load<T extends object>(key: string, def: T): T {
   try {
     const s = localStorage.getItem(P + key);
     if (s) {
@@ -69,7 +71,7 @@ function load<T extends object>(key: string, def: T): T {
   return def;
 }
 
-function store(key: string, v: unknown): void {
+export function store(key: string, v: unknown): void {
   try {
     localStorage.setItem(P + key, JSON.stringify(v));
   } catch {
@@ -102,7 +104,7 @@ export function cleanKeys(k: unknown): string[][] {
 const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
 export const settings: Settings = (() => {
-  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, autoFire: true, keys: [], ship: 1, dlg: 0, lang: browserLang() });
+  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, autoFire: true, ghost: false, keys: [], ship: 1, dlg: 0, lang: browserLang() });
   return {
     master: clamp01(s.master, 0.8),
     music: clamp01(s.music, 0.7),
@@ -111,6 +113,7 @@ export const settings: Settings = (() => {
     reduceFlash: s.reduceFlash === true,
     dimBg: s.dimBg === true,
     autoFire: s.autoFire !== false,
+    ghost: s.ghost === true,
     keys: cleanKeys(s.keys),
     ship: s.ship === 0 || s.ship === 2 ? s.ship : 1,
     dlg: s.dlg === 1 || s.dlg === 2 ? s.dlg : 0,
