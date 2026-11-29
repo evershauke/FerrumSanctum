@@ -4,7 +4,7 @@ export type Speaker = 'ysolde' | 'hask' | 'oren' | 'choir' | 'boss';
 export interface Line {
   who: Speaker;
   text: string;
-  /** Optional voice file (public/assets/voice/…); without it only the text runs. */
+  /** Optional voice file (public/assets/voice/<lang>/<file>, e.g. 's1-hask.ogg'); without it only the text runs. */
   audio?: string;
 }
 

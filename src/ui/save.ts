@@ -47,6 +47,8 @@ export interface Bests {
   playMs: number;
   /** Best run score per ship class (Pilger, Zealot, Bastion). */
   classBest: number[];
+  /** 1 per ship class that has finished the Long Rite (live run, first loop); all three unlock the choir scene. */
+  clsWon: number[];
 }
 
 function load<T extends object>(key: string, def: T): T {
@@ -100,10 +102,11 @@ export const settings: Settings = (() => {
   };
 })();
 
-export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA', ranks: [], stageBest: [], runs: 0, wins: 0, kills: 0, playMs: 0, classBest: [] });
+export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA', ranks: [], stageBest: [], runs: 0, wins: 0, kills: 0, playMs: 0, classBest: [], clsWon: [] });
 if (!Array.isArray(bests.ranks)) bests.ranks = [];
 if (!Array.isArray(bests.stageBest)) bests.stageBest = [];
 if (!Array.isArray(bests.classBest)) bests.classBest = [];
+if (!Array.isArray(bests.clsWon)) bests.clsWon = [];
 for (const k of ['runs', 'wins', 'kills', 'playMs'] as const) if (typeof bests[k] !== 'number') bests[k] = 0;
 
 /** Unlocked achievement ids. */

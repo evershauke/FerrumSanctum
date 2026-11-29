@@ -18,6 +18,25 @@ const BIG_KILL = [S.Clink, S.Shield, S.Impact, S.Telegraph];
 const BIG_KILL_RATE = [0.55, 0.6, 0.45, 0.4];
 const SHOT_GAIN = [0.8, 1, 1.35];
 
+// Voice layers: [playback rate, gain, delay s]. The choir is one recording, detuned and smeared.
+const SOLO = [[1, 1, 0]] as const;
+const CHOIR = [[1, 0.5, 0], [0.94, 0.4, 0.03], [1.06, 0.35, 0.05], [0.89, 0.3, 0.09]] as const;
+
+/** Radio voice: band-limited (300 Hz to 3.2 kHz) and bit-crushed, so all recordings sound like one channel. */
+function radioChain(ctx: AudioContext, out: AudioNode): GainNode {
+  const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), crush = ctx.createWaveShaper(), g = ctx.createGain();
+  hp.type = 'highpass';
+  hp.frequency.value = 300;
+  lp.type = 'lowpass';
+  lp.frequency.value = 3200;
+  const curve = new Float32Array(1024);
+  for (let i = 0; i < curve.length; i++) curve[i] = Math.round(((i / (curve.length - 1)) * 2 - 1) * 12) / 12;
+  crush.curve = curve;
+  g.gain.value = 1.3;
+  g.connect(hp).connect(crush).connect(lp).connect(out);
+  return g;
+}
+
 /** Prozedurales Audio (WebAudio). Vor unlock() sind alle Methoden wirkungslos (Musikwunsch wird gemerkt). */
 export class AudioEngine {
   volumes = { master: 0.8, music: 0.6, sfx: 0.8 };
@@ -39,6 +58,10 @@ export class AudioEngine {
   private focus = false;
   private pickupChain = 0;
   private lastPickup = -9;
+  private radioIn!: GainNode;
+  private readonly voices = new Map<string, Promise<AudioBuffer | null>>();
+  private readonly voiceSrc: AudioBufferSourceNode[] = [];
+  private voiceGen = 0;
 
   constructor() {
     prerenderSfx();
@@ -62,6 +85,7 @@ export class AudioEngine {
     this.musicBus = ctx.createGain();
     this.musicBus.connect(this.musicFilter);
     this.bufs = synthSfx(ctx);
+    this.radioIn = radioChain(ctx, this.sfxBus);
     this.seq = new Sequencer(ctx, this.musicBus);
     setInterval(() => this.seq.tick(), 40);
     this.applyVolumes();
@@ -97,6 +121,43 @@ export class AudioEngine {
   /** Typewriter tick of a dialogue voice; `rate` gives each speaker its own pitch. */
   voice(rate: number): void {
     this.play(S.Move, 0.45, rate);
+  }
+
+  /**
+   * Optional recorded line (URL) through the radio/bitcrusher filter; the Iron Choir is layered from detuned copies.
+   * A missing or broken file stays silent, so only the text runs.
+   */
+  speak(url: string, choir: boolean): void {
+    const ctx = this.ctx;
+    this.stopVoice();
+    if (!ctx) return;
+    let p = this.voices.get(url);
+    if (!p) {
+      p = fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(url))))
+        .then((b) => ctx.decodeAudioData(b))
+        .catch(() => null);
+      this.voices.set(url, p);
+    }
+    const gen = this.voiceGen;
+    void p.then((buf) => {
+      if (!buf || gen !== this.voiceGen) return;
+      for (const [rate, gain, delay] of choir ? CHOIR : SOLO) {
+        const s = ctx.createBufferSource(), g = ctx.createGain();
+        s.buffer = buf;
+        s.playbackRate.value = rate;
+        g.gain.value = gain;
+        s.connect(g).connect(this.radioIn);
+        s.start(ctx.currentTime + delay);
+        this.voiceSrc.push(s);
+      }
+    });
+  }
+
+  stopVoice(): void {
+    this.voiceGen++;
+    for (const s of this.voiceSrc) s.stop();
+    this.voiceSrc.length = 0;
   }
 
   private multStep = 1;

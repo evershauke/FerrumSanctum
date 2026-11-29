@@ -7,4 +7,11 @@ export const COMMON: Script = {
   's3.choir1': [{ who: 'choir', text: 'Deine Schuld schmeckt süß. Bring sie näher.' }],
   's4.mid.pre': [{ who: 'boss', text: 'Ich war der Letzte, den sie schickten. Ich bin niedergekniet. Knie nicht.' }],
   's4.end.pre': [{ who: 'boss', text: 'Am Ende des Ritus wartet keine Vergebung. Nur ein Thron. Und er bleibt nie lange leer.' }],
+  // Hidden ending (all three classes finished): the three penitents as voices in the choir.
+  'end.choir': [
+    { who: 'choir', text: 'Ich bin geflohen, als die Flotte fiel.' },
+    { who: 'choir', text: 'Ich habe Calyx verbrannt, weil man es mir befahl.' },
+    { who: 'choir', text: 'Ich habe die Tore geöffnet, um die Meinen zu retten.' },
+    { who: 'choir', text: 'Nun sind wir das Eisen. Schickt uns den Nächsten.' },
+  ],
 };

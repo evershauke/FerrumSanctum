@@ -1,7 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
 import type { AudioEngine } from '../audio/audio';
 import type { Line, Speaker } from '../data/dialogue/types';
-import { t, tk, type Key } from '../i18n';
+import { lang, t, tk, type Key } from '../i18n';
 import type { Atlas } from '../render/atlas';
 import { COL, GLYPH_H, Label, rect, wrap } from './font';
 
@@ -74,6 +74,7 @@ export class Dialogue {
   }
 
   close(): void {
+    this.audio.stopVoice();
     this.active = false;
     this.blocking = false;
     this.root.visible = false;
@@ -94,7 +95,7 @@ export class Dialogue {
       const before = this.shown | 0;
       this.shown = Math.min(this.len, this.shown + (dtMs * CPS) / 1000);
       const now = this.shown | 0;
-      if (now !== before && now % 2 === 0) this.audio.voice(RATE[this.lines[this.idx].who]);
+      if (now !== before && now % 2 === 0 && !this.lines[this.idx].audio) this.audio.voice(RATE[this.lines[this.idx].who]);
     }
     if (!this.active) return;
     for (let i = 0; i < MAX_LINES; i++) this.text[i].reveal(this.shown - this.starts[i]);
@@ -110,6 +111,9 @@ export class Dialogue {
   private show(): void {
     const line = this.lines[this.idx];
     const boss = line.who === 'boss';
+    // Recordings per language only (public/assets/voice/<lang>/…), so voice and subtitles never differ.
+    if (line.audio) this.audio.speak(import.meta.env.BASE_URL + 'assets/voice/' + lang + '/' + line.audio, line.who === 'choir');
+    else this.audio.stopVoice();
     this.name.set(boss ? tk(this.bossName) : t(NAME[line.who as Exclude<Speaker, 'boss'>]), boss ? COL.fireLight : COL.bronzeLight);
     const tex = boss ? this.atlas.enemy(this.bossTex).tex : this.atlas.portrait(line.who);
     this.portrait.texture = tex;

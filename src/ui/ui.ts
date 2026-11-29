@@ -25,7 +25,7 @@ import { Page } from './screens';
 
 type Scene =
   | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
-  | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name';
+  | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name' | 'ending';
 
 export interface UiDeps {
   renderer: Renderer;
@@ -66,6 +66,12 @@ const ROW_BACK = 10;
 const DLG_KEYS: readonly Key[] = ['ui.dlg.all', 'ui.dlg.boss', 'ui.dlg.off'];
 /** Delay between a boss kill and its after-dialogue, so the explosion plays first. */
 const DLG_POST_MS = 1200;
+// Ending: white fade, silence, credits roll, a new penitent, then (all three classes won) the choir.
+const END_FADE_MS = 2500;
+const END_WHITE_MS = 2500;
+const END_ROLL = 22; // credits scroll speed, px per second
+const END_NEW_MS = 5000;
+const END_CREDITS: readonly Key[] = ['end.title', 'end.rite', 'end.made', 'end.code', 'end.pixi', 'end.iron'];
 const DEMO_IDLE_MS = 20_000;
 const DEMO_MS = 50_000;
 const MAX_REC_TICKS = TICK_HZ * 60 * 60;
@@ -165,6 +171,9 @@ export class Ui {
   private dlgPostId = '';
   private dlgPostName = '';
   private dlgPostT = 0;
+  private endPh = 0;
+  private endMs = 0;
+  private endLines: string[] = [];
 
   constructor(d: UiDeps) {
     this.renderer = d.renderer;
@@ -225,6 +234,7 @@ export class Ui {
         stage: st - 1, startS: bossStart ?? Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false,
         cls: cls === 0 || cls === 2 ? cls : undefined,
       });
+      if (q.has('ending')) this.startEnding();
     } else this.go('title');
   }
 
@@ -325,6 +335,7 @@ export class Ui {
         if (this.idleT > DEMO_IDLE_MS) this.startDemo();
         break;
       case 'results': this.updateResults(dt); break;
+      case 'ending': this.updateEnding(dt); break;
       case 'name':
         this.nameCursor.visible = ((tm / 300) | 0) % 2 === 0;
         break;
@@ -566,6 +577,7 @@ export class Ui {
     if (s !== 'game') this.input.clear();
     this.page.clear();
     this.page.dim.alpha = 0.6;
+    this.page.dim.tint = COL.void;
     this.extras.visible = false;
     this.logo.visible = false;
     for (const e of this.cardEdge) e.visible = false;
@@ -933,7 +945,78 @@ export class Ui {
         return;
       }
       this.nextStage('');
-    } else this.enterVictory();
+    } else if (w.loop === 1 && !this.runCfg.practice) this.startEnding();
+    else this.enterVictory();
+  }
+
+  // ---------------------------------------------------------------- ending
+
+  private startEnding(): void {
+    const w = this.world;
+    if (!w) return;
+    if (this.ranked) {
+      bests.clsWon[w.player.cls] = 1;
+      saveBests();
+    }
+    const c = END_CREDITS.map((k) => t(k));
+    this.endLines = [c[0], '', c[1], '', ...STAGES.map((s) => tk(s.name)), '', '', c[2], c[3], '', c[4], '', '', '', c[5]];
+    this.endPh = 0;
+    this.endMs = 0;
+    this.audio.playMusic('none');
+    this.go('ending');
+  }
+
+  private updateEnding(dt: number): void {
+    const p = this.page;
+    const ms = (this.endMs += dt);
+    switch (this.endPh) {
+      case 0: // white fade, then silence
+        p.dim.tint = COL.white;
+        p.dim.alpha = Math.min(1, ms / END_FADE_MS);
+        if (ms > END_FADE_MS + END_WHITE_MS) this.endNext();
+        break;
+      case 1: { // credits roll
+        p.dim.alpha = 1;
+        const y0 = 216 - (ms * END_ROLL) / 1000;
+        for (let i = 0; i < this.endLines.length; i++) p.t(i, this.endLines[i], 192, y0 + i * 14, i === 0 ? 2 : 1, i === 0 ? COL.fireLight : COL.bone, 'center');
+        if (y0 + this.endLines.length * 14 < 0) this.endNext();
+        break;
+      }
+      case 2: // the cycle starts over: a new penitent at stage 1
+        p.dim.alpha = 1;
+        p.t(0, t('end.new'), 192, 96, 1, COL.boneLight, 'center');
+        p.t(1, tk(STAGES[0].name), 192, 112, 1, COL.bronzeLight, 'center');
+        if (ms > END_NEW_MS) this.endNext();
+        break;
+      default: // the choir: all three penitents as one voice
+        p.dim.alpha = 1;
+        this.dlg.update(dt, this.dlgOk, this.dlgSkip);
+        this.dlgOk = this.dlgSkip = false;
+        if (!this.dlg.active) this.endNext();
+    }
+  }
+
+  /** Next part of the ending (also on fire / back), finally the victory screen. */
+  private endNext(): void {
+    const w = this.world;
+    this.page.clear();
+    this.page.dim.tint = COL.void;
+    this.endMs = 0;
+    this.endPh++;
+    if (this.endPh === 2) this.audio.playMusic(STAGES[0].music);
+    if (this.endPh === 3) {
+      const lines = w && SHIP_CLASSES.every((_, i) => bests.clsWon[i]) ? dialogue(lang, w.player.cls, 'end.choir') : undefined;
+      if (lines) {
+        this.page.c.addChild(this.dlg.root);
+        this.dlg.open(lines, true);
+        return;
+      }
+      this.endPh++;
+    }
+    if (this.endPh > 3) {
+      this.renderer.radio.addChild(this.dlg.root);
+      this.enterVictory();
+    }
   }
 
   private nextStage(up: UpgradeId | ''): void {
@@ -1270,6 +1353,12 @@ export class Ui {
         }
         break;
       }
+      case 'ending':
+        if (this.endPh === 3) {
+          this.dlgOk ||= ok;
+          this.dlgSkip ||= isBack;
+        } else if (ok || isBack) this.endNext();
+        break;
       case 'gameover':
       case 'victory':
         if (this.move(m, this.ids.length)) break;
