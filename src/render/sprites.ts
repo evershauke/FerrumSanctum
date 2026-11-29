@@ -941,67 +941,173 @@ export const ENEMY_ART: EnemyArt[] = [
 // --- Player ship (faces right) --------------------------------------------------------------------------
 
 export const SHIP_RX = [10, 11, 13, 16];
-export const SHIP_RY = [5, 7, 9, 11];
+export const SHIP_RY = [6, 8, 10, 12];
 
+/**
+ * [class][level], top half including the centre row. Each class has its own silhouette: Pilger swept bird wings,
+ * Zealot a trident with forward cannons, Bastion a blunt ram (one row thicker). Mostly bone (brightest mass on
+ * screen in grayscale) around a dark core that frames the hitbox dot.
+ */
 const SHIP_MAPS = [
   [
-    '..r..................',
-    '..rb.................',
-    '...bBb...............',
-    '..rbBZBbbb...........',
-    '.dbBBZZBBBBbbkk......',
-    'rLbBZBBkWWHnBBBZZZbbk',
+    [
+      'WWW..................',
+      '.kKWW................',
+      '..kKKWW..............',
+      '....kKKWWW...........',
+      '.....bKKKnnnWWW......',
+      '..rbKKKKnnnnnWWWW....',
+      'rLBKKKKKnnnnnKKWWWWWk',
+    ],
+    [
+      'WWWW...................',
+      '.kKWWW.................',
+      '..rkKKWW...............',
+      '....kKKKWW.............',
+      '.kWWWWKKKWW............',
+      '...rbbKKKKWWW..........',
+      '......bKKKnnnWWW.......',
+      '..rbbKKKKnnnnnKKWWWW...',
+      'rLBKKKKKKnnnnnKKKWWWWWk',
+    ],
+    [
+      'WWWWW......................',
+      '.kKKWWW....................',
+      '..rbKKKWW..................',
+      '....rkKKKWW................',
+      '.kWWWWWKKKKWW.....kWWWk....',
+      '...rbbbKKKKKWW...kKKk......',
+      '.....kWWWKKKKKWWWKKk.......',
+      '......rbbKKKKKKKKWW........',
+      '........bKKKnnnKKKWWW......',
+      '..rbbKKKKKKnnnnnKKKKWWWW...',
+      'rLBKKKKKKKKnnnnnKKKKKWWWWWk',
+    ],
+    [
+      'WWWWWW...........................',
+      '.kKKKWWW.........................',
+      '..rbKKKKWW.......kW..............',
+      '....rkKKKKWW....kWKk.............',
+      '.kWWWWWKKKKKWW..kKKk....kWWWWk...',
+      '...rbbbKKKKKKKWWkKKk...kKKk......',
+      '.....kWWWWKKKKKKKKKWWWWKKk.......',
+      '......rbbbKKKKKKKKKKKKKWW........',
+      '.....kWWWWWKKKKKKKKKKKKKWWWW.....',
+      '........rbbKKbKbKbKbKbKKKKKWWW...',
+      '..........bKKKKnnnKKKKKKKKKKKWW..',
+      '..rbbKKKKKKKKKnnnnnKKKKKKKKKWWWW.',
+      'rLBKKKKKKKKKKKnnnnnKKKKKKKKWWWWWk',
+    ],
   ],
   [
-    '..kkW..................',
-    '..rKKk.................',
-    '...rBBk................',
-    '....bBBkkkkkkW.........',
-    '..r.bBBZBbb............',
-    '..rbbBZBBBBbbb.........',
-    '.dbBBBkKKKBBBBbbkk.....',
-    'rLbBZBkWKHnHWBBZZZZbbbk',
+    [
+      '....kWWWWWWk.........',
+      '....kKKk.............',
+      '....rKKW.............',
+      '....bBKKW............',
+      '..r.bBKKKnnnW........',
+      '..rbBKKKnnnnnWWWW....',
+      'rLBZZKKKnnnnnKKKWWWWk',
+    ],
+    [
+      '...kWWWWWWWk...........',
+      '...kKKKk...............',
+      '...rKKKW...............',
+      '....bKKKW.kWWWWWWk.....',
+      '....bBKKKWkKk..........',
+      '..r.bBKKKKKWW..........',
+      '..rbBBKKKKnnnWW........',
+      '.dbBZZKKKnnnnnKWWWW....',
+      'rLBZZKKKKnnnnnKKKKWWWWk',
+    ],
+    [
+      '....kWWWWWWWWk.............',
+      '....kKKKKk.................',
+      '....rKKKKW.................',
+      '....rBKKKKWk..kWWWWWWWk....',
+      '....bBBKKKKW.kKKk..........',
+      '......bBKKKKWKKk...........',
+      '..r...bBKKKKKKKWWk.........',
+      '..rr.bBBKKKKKKKKKWWk.......',
+      '..rbBBZKKKKKnnnKKKKWWk.....',
+      '.dbBZZKKKKKnnnnnKKKKKWWWW..',
+      'rLBZZZKKKKKnnnnnKKKKKKWWWWk',
+    ],
+    [
+      '.....kW..........................',
+      '....kKKWWWWWWWWk.................',
+      '....rKKKk.......kW...............',
+      '....rBKKKW.....kWKk..............',
+      '....rBKKKKWk...kKKk..kWWWWWWWk...',
+      '....bBBKKKKKWWWWKKKWWKKk.........',
+      '......bBKKKKKKKKKKKKKKKWk........',
+      '....kWWWBKKKKKKKKKKKKKKKKWWWWWk..',
+      '..r...bBBKbKbKbKbKbKkKKKKKKk.....',
+      '..rr.bBZKKKKKKKKKKKKKKKKKKWWk....',
+      '..rbBBZZKKKKKKKnnnKKKKKKKKKKKWW..',
+      '.dbBZZZZKKKKKKnnnnnKKKKKKKKKKWWWW',
+      'rLBZZZKKKKKKKKnnnnnKKKKKKKKKWWWWk',
+    ],
   ],
   [
-    '...kW......................',
-    '..kKKk.....................',
-    '..rRKBk....................',
-    '..rRbBBkkkkkkkW............',
-    '..rR.bBZb.........kW.......',
-    '.....bBZBb......kKKk.......',
-    '...dbBBZBBbbbbbbBBk........',
-    '..dbBBBBBBZZZBBBbbbb.......',
-    '.dbBBBkKKKKBBBBBBBbbbkk....',
-    'rLbBZBkWKKnHWBBBZZZZZZZbbbk',
-  ],
-  [
-    '.....k...........................',
-    '....kWk.........k................',
-    '...rkKkr.......kWk...............',
-    '...rRKBr.......kKk...............',
-    '...rRbBBkkkkkkkkKkkkkkkkkW.......',
-    '....RbBZBbbbbbbBBBbb.............',
-    '....dbBZZBBbbBBBBBBbb............',
-    '...dbBBBBBBZZZBBBBBBbbkkkkkkkW...',
-    '..ddbBBBBkkkkkkkkkkkkbbb.........',
-    '..dbBBZBkKnKnKnKnKnKKbbbbb.......',
-    '.rdbBBBkKKKKKKKKKKKKKBBBBbbbb....',
-    'rLdbBZBkWWWWWWWWWnHWBBBZZZZZZZbbk',
+    [
+      '...kWWWWk............',
+      '...kKKKKWk...........',
+      '...rLLKKKWk..........',
+      '...rRLLKKKWWWWk......',
+      '..rrRLLKKKKKKKWWk....',
+      '.drRLLKKKnnnKKKKWWk..',
+      'rrRLLKKKnnnnnKKKKKWWk',
+      'rLRLZKKKnnnnnKKKKKKWW',
+    ],
+    [
+      '...kWWWWWk.............',
+      '...kKKKKKWk............',
+      '...rLLKKKKWk...........',
+      '...rRLLKKKKWWWWWk......',
+      '....RLLKKKKkkkkk.......',
+      '...rRLLKKKKWWWWk.......',
+      '..rrRLLKKKKKKKKWWWk....',
+      '.drRLLKKKKnnnKKKKKWk...',
+      'rrRLLZKKKnnnnnKKKKKWWk.',
+      'rLRLZZKKKnnnnnKKKKKKKWW',
+    ],
+    [
+      '....kWWWWWWk...............',
+      '....kKKKKKKWk..............',
+      '....rLLKKKKKWk.............',
+      '....rRLLKKKKKWWWWWWWk......',
+      '.....RLLKKKKKkkkkkk........',
+      '....rRLLKKKKKWWWWk.........',
+      '...rrRLLKKKKKKKKKWk........',
+      '....rRLLKKKKKKKKKKWWWWWk...',
+      '..rrrRLLKKKKKKKKKKKkkkk....',
+      '.drRRLLKKKKKnnnKKKKKKWWk...',
+      'rrRLLZZKKKKnnnnnKKKKKKKWWk.',
+      'rLRLZZZKKKKnnnnnKKKKKKKKKWW',
+    ],
+    [
+      '....kWWk.........................',
+      '....kKKWWWWWWk...................',
+      '....rLKKKKKKKWk..kW..............',
+      '....rLLKKKKKKKWWkWKk.............',
+      '....rRLLKKKKKKKKWKKWWWWWWWWWk....',
+      '.....RLLKKKKKKKKKKKkkkkkkkk......',
+      '....rRLLKKKKKKKKKKKWWWWWk........',
+      '...rrRLLKKKKKKKKKKKKKKKKWWk......',
+      '....rRLLKKKKKKKKKKKKKKKKKKWWWWWWk',
+      '..r.rRLLKbKbKbKbKbKkKkKKKKKkkkk..',
+      '..rrrRRLLKKKKKKKKKKKKKKKKKKKWWk..',
+      '.drRRLLLKKKKKKKnnnKKKKKKKKKKKKWk.',
+      'rrRLLZZZKKKKKKnnnnnKKKKKKKKKKKKWW',
+      'rLRLZZZZKKKKKKnnnnnKKKKKKKKKKKKWW',
+    ],
   ],
 ];
 
-/**
- * Level 0 dart; each level adds side cannons, relic wings and finally the cathedral frigate nave.
- * Class variants: Pilger (0) is one row slimmer with bone trim, Bastion (2) one row thicker in rust.
- */
+/** Level 0 dart; each level adds side cannons, relic wings and finally the cathedral frigate nave. */
 export function drawShip(S: Pix, lv: number, cls = 1): void {
-  const m = SHIP_MAPS[lv];
-  // Pilger fires one beam: no side barrels, slimmer, bone trim.
-  // One value step brighter overall so the hull keeps its silhouette against dark backgrounds (grayscale test).
-  const up = (r: string, from: string, to: string): string => r.replace(new RegExp(`[${from}]`, 'g'), (c) => to[from.indexOf(c)]);
-  if (cls === 0) S.map(m.slice(1).map((r, i, a) => up((i < a.length - 1 ? r.replace(/k{3,}W/g, (g) => '.'.repeat(g.length)) : r).replace(/Z/g, 'W'), 'bB', 'BZ')));
-  else if (cls === 2) S.map([...m.slice(0, -1), m[m.length - 2], m[m.length - 1]].map((r) => up(r.replace(/Z/g, 'L').replace(/b/g, 'r'), 'rBL', 'RZL')));
-  else S.map(m.map((r) => up(r, 'bBZ', 'BZW')));
+  S.map(SHIP_MAPS[cls][lv]);
 }
 
 export const FLAME_W = 12;

@@ -38,6 +38,20 @@ export interface Atlas {
   portrait(id: string): Texture;
 }
 
+/** Second, translucent dark ring around the ship's outline: cuts it out of its own shots, muzzle light and bright set pieces. */
+function halo(g: CanvasRenderingContext2D, w: number, h: number): void {
+  const img = g.getImageData(0, 0, w, h);
+  const d = img.data;
+  const solid = new Uint8Array(w * h);
+  for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] === 255 ? 1 : 0;
+  for (let i = 0; i < solid.length; i++) {
+    const x = i % w;
+    if (solid[i] || !((x > 0 && solid[i - 1]) || (x < w - 1 && solid[i + 1]) || solid[i - w] || solid[i + w])) continue;
+    d.set([11, 8, 16, 170], i * 4); // PAL.void
+  }
+  g.putImageData(img, 0, 0);
+}
+
 /** Draws every sprite into one canvas so everything shares a single texture source. */
 export function buildAtlas(): Atlas {
   const SIZE = 512;
@@ -112,19 +126,14 @@ export function buildAtlas(): Atlas {
     const lv = k & 3;
     const rx = SHIP_RX[lv];
     const ry = SHIP_RY[lv] + (cls === 2 ? 1 : 0);
-    const w = rx * 2 + 3;
+    const w = rx * 2 + 5;
     const h = ry * 2 + 3 + 8;
     scratch.width = w;
     scratch.height = h;
     sg.clearRect(0, 0, w, h);
-    drawShip(new Pix(sg, rx + 1, ry + 5), lv, cls);
+    drawShip(new Pix(sg, rx + 2, ry + 5), lv, cls);
     finish(sg, 0, 0, w, h, true);
-    // Lift the bronze hull a step towards bone so the ship reads above every mid-tone background (grayscale test).
-    const img = sg.getImageData(0, 0, w, h), d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] && d[i] + d[i + 1] + d[i + 2] > 150) for (let c = 0; c < 3; c++) d[i + c] += (255 - d[i + c]) * 0.22;
-    }
-    sg.putImageData(img, 0, 0);
+    halo(sg, w, h);
     const row: Rectangle[] = [];
     for (let bank = -1; bank <= 1; bank++) {
       row.push(place(w, h, (_, ox, oy) => {

@@ -396,7 +396,7 @@ export class Renderer {
     } else if (pl.shield > 0) {
       aura.visible = true;
       aura.tint = pl.shield > 1 ? BONE : GREEN;
-      aura.alpha = 0.28 + 0.1 * Math.sin(this.time * 8);
+      aura.alpha = 0.14 + 0.05 * Math.sin(this.time * 8); // faint: a bright cloud would swallow the silhouette
       aura.scale.set(1.7);
     } else aura.visible = false;
     aura.position.set(x, y);
