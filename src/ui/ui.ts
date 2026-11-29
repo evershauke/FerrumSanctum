@@ -26,6 +26,7 @@ import { fmt, Hud } from './hud';
 import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
+import { retrySpot } from './retry';
 
 type Scene =
   | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
@@ -52,6 +53,8 @@ interface RunCfg {
   cls?: number;
   /** Debug (`?wreck=SEC`): a wreck of your class at that stage second. */
   wreck?: number;
+  /** Upgrades the ship starts with. */
+  ups?: readonly UpgradeId[];
 }
 
 interface Row {
@@ -166,6 +169,8 @@ export class Ui {
   private classPrev = -1;
   private rowSnd = 0;
   private offer: UpgradeId[] = [];
+  /** Upgrades the current run's ship has (for practising the spot it died at). */
+  private taken: UpgradeId[] = [];
   private offerText: { name: string[]; desc: string[] }[] = [];
   private ids: string[] = [];
   private nameIdx = [0, 0, 0];
@@ -464,6 +469,8 @@ export class Ui {
     this.demoT = 0;
     const w = new World(seed);
     w.player.setClass(cfg.cls ?? (mode === 'demo' ? 1 : settings.ship));
+    this.taken = cfg.ups?.slice() ?? [];
+    for (const u of this.taken) w.player.applyUpgrade(u);
     this.world = w;
     this.inRun = true;
     this.pendingEntry = false;
@@ -884,14 +891,15 @@ export class Ui {
           break;
         }
         p.dim.alpha = 0.7;
-        p.frame(84, 36, 216, 144, COL.void, 0.9);
-        this.title(t('ui.over.title'), 46, COL.red);
-        p.t(10, tf('ui.score', fmt(w?.scoring.score ?? 0)), 192, 70, 1, COL.boneLight, 'center');
-        if (w && w.continues > 0) p.t(11, tf('ui.credits', w.continues), 192, 82, 1, COL.rustLight, 'center');
-        else if (this.pendingEntry) p.t(11, t('ui.newhigh'), 192, 82, 1, COL.fireLight, 'center');
-        else if (this.classRecord()) p.t(11, this.classRecord(), 192, 82, 1, COL.fireLight, 'center');
-        this.endMenu(['cont', 'restart', 'name', 'title'], 100);
-        p.t(12, this.ids[this.sel] === 'cont' ? t('ui.end.contnote') : '', 192, 168, 1, COL.rustLight, 'center');
+        p.frame(84, 28, 216, 160, COL.void, 0.9);
+        this.title(t('ui.over.title'), 38, COL.red);
+        p.t(10, tf('ui.score', fmt(w?.scoring.score ?? 0)), 192, 62, 1, COL.boneLight, 'center');
+        if (w && w.continues > 0) p.t(11, tf('ui.credits', w.continues), 192, 74, 1, COL.rustLight, 'center');
+        else if (this.pendingEntry) p.t(11, t('ui.newhigh'), 192, 74, 1, COL.fireLight, 'center');
+        else if (this.classRecord()) p.t(11, this.classRecord(), 192, 74, 1, COL.fireLight, 'center');
+        this.endMenu(['cont', 'practice', 'restart', 'name', 'title'], 90);
+        const note = this.ids[this.sel] === 'cont' ? t('ui.end.contnote') : this.ids[this.sel] === 'practice' ? t('ui.end.practicenote') : '';
+        p.t(12, note, 192, 176, 1, COL.rustLight, 'center');
         break;
       }
       case 'victory': {
@@ -1042,11 +1050,19 @@ export class Ui {
       if (id === 'loop' && !this.canLoop()) continue;
       this.ids.push(id);
       txt.push(
-        t(id === 'cont' ? 'ui.end.cont' : id === 'restart' ? 'ui.restart' : id === 'name' ? 'ui.end.name' : id === 'loop' ? 'ui.end.loop' : 'ui.totitle'),
+        id === 'practice' ? this.practiceLabel()
+        : t(id === 'cont' ? 'ui.end.cont' : id === 'restart' ? 'ui.restart' : id === 'name' ? 'ui.end.name' : id === 'loop' ? 'ui.end.loop' : 'ui.totitle'),
       );
     }
     this.sel = Math.min(this.sel, this.ids.length - 1);
     this.menu(txt, y0, 16, 1, 30);
+  }
+
+  private practiceLabel(): string {
+    if (!this.world) return '';
+    const s = retrySpot(this.world);
+    if (s.boss === 0) return t('ui.end.practice.here');
+    return tf('ui.end.practice.boss', s.boss === 1 ? t('ui.start.mid') : s.boss === 2 ? t('ui.start.end') : tf('ui.start.boss', s.boss), s.phase + 1);
   }
 
   // ---------------------------------------------------------------- results / upgrade
@@ -1588,6 +1604,7 @@ export class Ui {
         } else if (ok && this.world) {
           a.ui('select');
           this.world.chooseUpgrade(this.offer[this.sel]);
+          this.taken.push(this.offer[this.sel]);
           this.nextStage(this.offer[this.sel]);
         }
         break;
@@ -1631,6 +1648,10 @@ export class Ui {
       w.startLoop();
       this.audio.playMusic(w.music || 'none');
       this.go('game');
+    } else if (id === 'practice' && w) {
+      this.autoCommit();
+      const s = retrySpot(w);
+      this.startRun({ stage: w.stageIndex, startS: s.startS, phase: s.phase, practice: true, stress: false, cls: w.player.cls, ups: this.taken });
     } else if (id === 'restart') this.restart();
     else if (id === 'title') this.toTitle();
     else if (id === 'name') {
