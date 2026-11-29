@@ -130,7 +130,7 @@ export class Hud {
     this.shieldOff.position.set(6, 185);
     this.shieldOff.set('', COL.smoke);
 
-    rect(this.c, COL.void, 5, 179, GRAZE_W + 2, 4, 0.8);
+    rect(this.c, COL.smoke, 6, 180, GRAZE_W, 2, 0.7);
     this.grazeFill = rect(this.c, COL.bronzeLight, 6, 180, 0, 2);
     this.callout.setShadow(COL.void);
     this.callout.visible = false;
@@ -201,7 +201,7 @@ export class Hud {
     const ev = w.events;
     for (let i = 0; i < ev.count; i++) {
       if (ev.type[i] === Ev.GrazePulse) this.shout(t('hud.pulse'), ev.x[i], ev.y[i] - 16);
-      else if (ev.type[i] === Ev.PointBlank) this.shout(tf('hud.pointblank', POINT_BLANK_FACTOR), ev.x[i], ev.y[i] + 6); // under the number
+      else if (ev.type[i] === Ev.PointBlank) this.shout(tf('hud.pointblank', POINT_BLANK_FACTOR), ev.x[i], ev.y[i] + 9); // under the number
     }
     this.calloutT += dtMs;
     this.callout.visible = this.calloutT < CALLOUT_MS;

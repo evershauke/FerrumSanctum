@@ -32,6 +32,11 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 - [ ] `?stage=1&boss=2&phase=3`, Boss besiegen: Läuft die Explosion hinter dem Dialog jetzt sauber aus (kein Standbild, kein stehender Blitz)? Stört es, dass der Hintergrund während Boss-Dialogen weiterzieht, während Schüsse stillstehen?
 
+- [ ] **Beute-Strom** (neu, S1): `?stage=1&boss=1` oder `?stage=1&t=75`, große Gegner und eine Bossphase brechen. Prüfen: Spürt man das als Belohnung (Strom zum Schiff, steigende Töne)? Lenken Schweife und Items von echten Kugeln ab? Ist die Tonfolge angenehm oder bei häufigen Wiederholungen nervig?
+- [ ] **Sühnepuls** (neu, S2): `?stage=2&t=45`, Kugeln knapp streifen, Leiste unten links. Prüfen: Wird die Leiste bemerkt? Ist der Puls spürbar und klar angekündigt (Blinken ab 80 %, steigende Graze-Tonhöhe)? Sind 30 Grazes zu viel oder zu wenig, ist der Radius (64 px) richtig, und macht er das Spiel zu leicht (`GRAZE_CHARGE_FULL`, `PULSE_R`)? Der Ton ist aus vorhandenen Klängen gemischt und headless ungehört.
+- [ ] **Nahkampf ×3** (neu, S3): `?stage=1&t=20`, dicht an Gegnern abschießen. Prüfen: Lockt der Zuruf zum Vorrücken? Bleibt er im Schwarm lesbar oder flackert er zu oft (`POINT_BLANK_GAP`)?
+- [ ] **Gelübde** (neu, M3): Schiffswahl, Pfeil runter (auf Touch: wischen, tippen schaltet um, hoch wischen und tippen startet); direkt: `?stage=1&t=20&vows=7`. Prüfen: Wird die Zeile gefunden? Sind die Faktoren (+25 % ohne Bombe, +50 % ohne Panzer, +25 % nur Fokus) dem Verzicht angemessen? Reicht das Buchstaben-Siegel in der Bestenliste?
+
 ## Audio
 
 - [ ] Klarheit: Schuss, Treffer, Explosion, eigener Tod, Boss-Warnung unterscheidbar.

@@ -26,7 +26,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Übung: Bossphase wählbar.
 - Hinweiszeilen warten, solange ein Dialog läuft.
 - Tests für gleiches Tempo bei 60–165 Hz und Eingabeflanken (`core/loop.test.ts`, `core/input.test.ts`).
-- Replay-Format v:13.
+- Replay-Format v:14.
 - Items bremsen quer zur Flugrichtung (`ITEM_SIDE_DAMP`), damit sie das Schiff nicht umkreisen.
 - Dialoge je Klasse in jeder Stage: Start, 2 Funksprüche, vor und nach beiden Bossen (Platzhalter); je Slot erst `common`, dann Klasse.
 - Messhilfen: `?hz=60` (emuliert langsamere Monitore), F3 zeigt die Eingabelatenz.
@@ -42,6 +42,10 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Eigene Treffer: 0,15 s Hitstop (`HITSTOP_HIT`), die treffende Kugel bleibt kurz groß mit Ring sichtbar, eine Bombe während des Stopps wird gemerkt.
 - Kreisende Geschützkapseln am Boss (`EmitterDef.orbit`, Treffer bei Berührung): Festungskern P1 und P4 (Windrad); Pontifex P3 hat ein drehendes Lichtkreuz aus vier Lanzen.
 - Was nur ein Mensch prüfen kann, steht in `docs/playtest-todo.md`.
+- Abgeräumte Kugeln (großer Abschuss, gebrochene Bossphase, Boss-Tod) strömen nacheinander als Items zum Schiff (`ITEM_STAGGER_*`), mit Schweif und steigender Tonfolge.
+- Graze-Leiste (unten links): nach `GRAZE_CHARGE_FULL` Grazes verwandelt der Sühnepuls alle Kugeln im Umkreis `PULSE_R` in Items.
+- Nahkampf-Abschuss (Abstand zum Rumpf bis `POINT_BLANK_GAP`): Punkte ×3 mit Zuruf.
+- Gelübde (Schiffswahl, Pfeil runter; nicht im Boss-Rush; `&vows=1..7` im Debug-Link): ohne Bombe, ohne Panzer, nur Fokus; Punktefaktor (`VOW_BONUS`), Siegel im HUD und in der Bestenliste, Teil des Replays (`World.setVows`).
 - Boss-Rush „Prüfung der Wächter“ (Hauptmenü, `data/rush.ts`, `World.stages`): alle 8 Bosse in Folge, Weihe nach je zwei, kein Continue, keine Dialoge; eigene Bestwerte je Klasse (`fs1.rush`), zählt nicht für Highscores, Statistik, Erfolge, Replay oder Ende.
 - Wracks früherer Läufe (`ui/wrecks.ts`, `render/wrecks.ts`): Jeder Lebensverlust in einem normalen Lauf (nicht Übung, Rush, Demo) wird gemerkt (`fs1.wrecks`, höchstens 3 je Stage, Tode näher als 8 s zusammengefasst). In späteren Läufen und in der Übung treibt das zerbrochene Schiff (Klasse, Ausbaustufe) zu dieser Zeit hinter den Gegnern vorbei, auf Höhe des eigenen Schiffs steigt ein blasses Echo auf; ab Stage 2 nennt der Chor die Klasse (`ui/choir.ts`, je Lauf einmal pro Klasse). Reine Darstellung ohne Einfluss auf Sim und Replays; Debug: `?stage=N&t=SEK&wreck=SEK`.
 - Der Chor reagiert auf die Spielweise (`ui/choir.ts`, Zeilen `choir.*` in `data/dialogue/<sprache>/common.ts`, Platzhalter): ab Stage 2 bei 60 Grazes oder 3 Bomben in einer Stage, ab dem 2. Continue und nach einer makellosen Bossphase. Nur bei höchstens 6 Gegner-Kugeln ohne Strahl (1 s lang), außer dem Phasenlob nur ohne Boss, 75 s Abklingzeit, jede Zeile einmal je Lauf, nur bei Dialog-Einstellung „an“ im 1. Durchlauf; die Sim bleibt unverändert.
