@@ -42,6 +42,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Grafik
 
+- [ ] **Glutdrohne** (neu gezeichnet): vorher eine glühende orange Kugel, jetzt eine offene Zange aus Metall (`?stage=1&t=20`, auch die Splitter des Schmelzers). Prüfen: Liest sie sich im Schwarm sofort als Gegner und nicht als Geschoss? Ist sie noch gut zu sehen?
 - [ ] Boss-Trefferfeedback: Der weiße Trefferblitz ist für Bosse gedämpft; unter Dauerfeuer prüfen, ob Treffer weiter klar lesbar sind und die Bosse ihre Farben behalten.
 - [ ] HUD und Upgrade-Karten: Im Sichttest liegen Bossname und Lebensleiste getrennt, und auf der Upgrade-Karte „Zweite Purgatio“ verdeckt der Bombenring den Beschreibungstext nicht. Im menschlichen Spiel prüfen, ob die HUD-Anordnung lesbar bleibt.
 - [ ] Finale Sprites statt prozeduraler Platzhalter.

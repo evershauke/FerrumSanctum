@@ -724,13 +724,15 @@ export const ENEMY_ART: EnemyArt[] = [
   },
   // --- Stage-specific additions ---
   {
+    // An open pincer shape in metal: a round fiery glow here read as an orange bullet.
     id: 'ember', R: 4, draw: (S) => {
       S.map([
-        '......b..',
-        '..eee.bB.',
-        '.eFFFebZb',
-        'eFFwFfBBr',
-        'eFwwwfBZR',
+        '.....KK....',
+        '......ZB...',
+        '.KWKk..BB..',
+        '.....kLRBb.',
+        '...kLLRRRr.',
+        '..KWnnRBrre',
       ]);
     },
   },
