@@ -67,7 +67,7 @@ Gab es seit der letzten Zeile im Verlauf mindestens drei Runden mit spürbaren �
 
 ## Aufhören
 
-Hör auf, wenn die Rundenzahl erreicht ist oder alles Lohnende nur noch auf den Menschen wartet (Playtest, Entscheidung, Grafik, Audio). Erfinde dann keine Beschäftigungsarbeit, sondern sage, was der Nutzer als Nächstes testen oder entscheiden sollte, am wichtigsten zuerst. In `/loop` beendet das Erreichen der Rundenzahl nur den Aufruf; die Schleife endet erst, wenn nichts Lohnendes mehr ohne den Menschen geht.
+Hör auf, wenn die Rundenzahl erreicht ist oder alles Lohnende nur noch auf den Menschen wartet (Playtest, Entscheidung, Grafik, Audio). Erfinde dann keine Beschäftigungsarbeit, sondern sage, was der Nutzer als Nächstes testen oder entscheiden sollte, am wichtigsten zuerst. In `/loop` beendet das Erreichen der Rundenzahl nur den Aufruf; die Schleife endet erst, wenn nichts Lohnendes mehr ohne den Menschen geht. Solange das nicht so ist, soll kein Leerlauf entstehen: Plane den nächsten Durchlauf mit der kürzesten möglichen Wartezeit (`delaySeconds: 60`).
 
 Am Ende ist der Working Tree sauber, `main` entspricht `origin/main`, selbst angelegte Worktrees, Branches, Dev-Server und Browser-Tabs sind entfernt bzw. geschlossen. Aktualisiere die Projektstand-Notiz im Memory, falls vorhanden.
 
