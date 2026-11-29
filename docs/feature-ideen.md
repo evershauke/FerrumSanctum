@@ -1,6 +1,6 @@
 # Feature-Ideen: Was Ferrum Sanctum besonders machen könnte
 
-Stand 2026-11-29. Zum Einschätzen und Abarbeiten. **Noch nichts davon ist beschlossen oder gebaut.**
+Stand 2026-11-29. Zum Einschätzen und Abarbeiten. **2026-11-29: Alle 14 Ideen hat der Nutzer zur Umsetzung freigegeben (auch die mit ⚠).**
 
 ## So benutzt du die Datei
 
