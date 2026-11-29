@@ -1,7 +1,7 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { LANGS, lang, setLang, t, tf, tk, type Key } from '../i18n';
 import type { AudioEngine } from '../audio/audio';
-import { Action, ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/input';
+import { Action, ACTION_COUNT, DEFAULT_KEYS, isBindableKey, Menu, SLOTS, type Input } from '../core/input';
 import type { Loop } from '../core/loop';
 import { Ev, EventQueue } from '../core/events';
 import { STAGES } from '../data/stages';
@@ -21,7 +21,7 @@ import { COL, ICON, Label, rect, wrap } from './font';
 import { Dialogue } from './dialogue';
 import { fmt, Hud } from './hud';
 import { ACHIEVEMENTS, AchievementTracker } from './achievements';
-import { achieved, addScore, bestReplay, bests, betterRank, offerReplay, qualifies, saveAchieved, saveBests, saveSettings, scores, settings } from './save';
+import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, qualifies, saveAchieved, saveBests, saveSettings, scores, settings } from './save';
 import { Page } from './screens';
 
 type Scene =
@@ -40,6 +40,7 @@ interface RunCfg {
   startS: number;
   practice: boolean;
   stress: boolean;
+  phase?: number;
   /** play = live input; replay = recorded run; demo = title-screen autopilot. */
   mode?: 'play' | 'replay' | 'demo';
   /** Ship class; default = last chosen in the ship menu. */
@@ -82,6 +83,10 @@ const CARD_Y = 58;
 
 const rep = (s: string, n: number): string => (n > 0 ? s.repeat(n) : '');
 
+export function touchedRow(y: number, y0: number, step: number, scale: number, count: number): number {
+  const row = Math.floor((y - y0 + (step - 7 * scale) / 2) / step);
+  return row >= 0 && row < count ? row : -1;
+}
 
 function startsOf(i: number): { label: string; s: number; phases: number }[] {
   const out = [{ label: t('ui.start.begin'), s: 0, phases: 0 }];
@@ -126,6 +131,8 @@ export class Ui {
   private endT = 0;
   private pendingEntry = false;
   private hiRow = -1;
+  private hiClassRow = -1;
+  private scoreClass = -1;
   private settingsFrom: Scene = 'menu';
   private controlsFrom: Scene = 'menu';
   private controlsRow = 0;
@@ -232,10 +239,10 @@ export class Ui {
     else if (q.has('stage') || q.has('t')) {
       const st = Math.max(1, Math.min(STAGES.length, Math.floor(Number(q.get('stage') ?? 1)) || 1));
       const bossStart = q.has('boss') ? startsOf(st - 1)[Number(q.get('boss'))]?.s : undefined;
-      this.debugPhase = Math.max(0, Number(q.get('phase') ?? 1) - 1) || 0;
+      const phase = Math.max(0, Number(q.get('phase') ?? 1) - 1) || 0;
       const cls = Number(q.get('cls'));
       this.startRun({
-        stage: st - 1, startS: bossStart ?? Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false,
+        stage: st - 1, startS: bossStart ?? Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false, phase,
         cls: cls === 0 || cls === 2 ? cls : undefined,
       });
       if (q.has('ending')) this.startEnding();
@@ -383,7 +390,9 @@ export class Ui {
   // ---------------------------------------------------------------- run control
 
   private startRun(cfg: RunCfg, seed = ((Date.now() ^ (performance.now() * 1000)) >>> 0) || 1): void {
+    this.audio.resetRun();
     this.runCfg = cfg;
+    this.debugPhase = cfg.phase ?? 0;
     this.classPrev = -1;
     this.seed = seed;
     const mode = cfg.mode ?? 'play';
@@ -448,7 +457,9 @@ export class Ui {
         this.dlgBoss++;
         this.dlgPostId = b.def.id;
         this.dlgPostName = b.def.boss.name;
-        this.say(w, this.slot(w, (this.dlgBoss === 1 ? 'mid' : 'end') + '.pre'), true, b.def.id, b.def.boss.name);
+        if (!this.runCfg.practice || this.debugPhase === 0) {
+          this.say(w, this.slot(w, (this.dlgBoss === 1 ? 'mid' : 'end') + '.pre'), true, b.def.id, b.def.boss.name);
+        }
       } else if (ev.type[i] === Ev.BossKilled && this.dlgBoss > 0) {
         this.dlgPost = this.slot(w, (this.dlgBoss === 1 ? 'mid' : 'end') + '.post');
         this.dlgPostT = DLG_POST_MS;
@@ -558,7 +569,10 @@ export class Ui {
     this.pendingEntry = false;
     bests.name = name;
     saveBests();
-    this.hiRow = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop, cls: w.player.cls });
+    const rows = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop, cls: w.player.cls });
+    this.hiRow = rows.row;
+    this.hiClassRow = rows.clsRow;
+    this.scoreClass = rows.row >= 0 ? -1 : w.player.cls;
   }
 
   private winFlag = false;
@@ -817,15 +831,18 @@ export class Ui {
     const p = this.page;
     p.frame(4, 4, 376, 208);
     const cnt = this.tab === 2 ? ' ' + achieved.size + '/' + ACHIEVEMENTS.length : '';
-    this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 10);
-    p.t(59, t('ui.sc.hint'), 192, 198, 1, COL.bone, 'center');
+    this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 9);
+    p.t(59, t('ui.sc.hint'), 192, 199, 1, COL.bone, 'center');
     if (this.tab === 0) {
-      if (!scores.length) p.t(1, t('ui.sc.empty'), 192, 100, 1, COL.boneDark, 'center');
-      for (let i = 0; i < scores.length; i++) {
-        const e = scores[i];
+      const list = this.scoreClass < 0 ? scores : classScores[this.scoreClass];
+      p.t(1, this.scoreClass < 0 ? t('ui.sc.all') : tk(SHIP_CLASSES[this.scoreClass].name), 192, 29, 1, COL.boneDark, 'center');
+      if (!list.length) p.t(2, t('ui.sc.empty'), 192, 100, 1, COL.boneDark, 'center');
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i];
         const lp = (e.loop ?? 1) > 1;
         const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + t('ui.sc.letters')[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? t(lp ? 'ui.sc.win2' : 'ui.sc.win') : tf(lp ? 'ui.sc.st2' : 'ui.sc.st', e.stage));
-        p.t(1 + i, line, 90, 40 + i * 13, 1, i === this.hiRow ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
+        const hi = this.scoreClass < 0 ? i === this.hiRow : i === this.hiClassRow;
+        p.t(3 + i, line, 90, 40 + i * 13, 1, hi ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
       }
       if (bestReplay) p.t(22, t('ui.sc.replay'), 192, 178, 1, COL.bronzeLight, 'center');
     } else if (this.tab === 1) {
@@ -862,9 +879,9 @@ export class Ui {
         const a = ACHIEVEMENTS[i];
         const got = achieved.has(a.id);
         const x = i % 2 ? 196 : 18;
-        const y = 26 + (i >> 1) * 15;
+        const y = 25 + (i >> 1) * 15;
         p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + tk(a.name), x, y, 1, got ? COL.fireLight : COL.bone);
-        p.t(3 + i * 2, tk(a.desc), x + 12, y + 8, 1, got ? COL.bone : COL.boneDark);
+        p.t(3 + i * 2, tk(a.desc), x + 12, y + 7, 1, got ? COL.bone : COL.boneDark);
       }
     }
   }
@@ -1162,7 +1179,7 @@ export class Ui {
       case 'rate': return [[a.ship[k][1], -12, 0], [shot, 7, -3], [shot, 19, -3], [shot, 13, 3]];
       case 'lance': return [ship, [a.shots[1], 14, -3], [a.shots[1], 14, 0], [a.shots[1], 14, 3], [a.hitbox, -8, 0]];
       case 'drones': return [ship, [a.drone[0], -14, -7], [a.drone[0], -14, 7], [a.shots[2], -2, -7], [a.shots[2], -2, 7]];
-      case 'bombs': return [[a.ring, -6, 0, 0, 0.45, COL.rustLight], ship];
+      case 'bombs': return [[a.ring, -6, 0, 0, 0.3, COL.rustLight], ship];
       case 'shield': return [[a.ring, -8, 0, 0, 0.3, COL.greenLight], ship, [a.items[2], 8, -8]];
       case 'life': return [[a.glow, -8, 0, 0, 1.2, COL.fire], ship];
       default: return [ship];
@@ -1177,7 +1194,8 @@ export class Ui {
         bests.wins++;
         this.ach.victory(w);
       }
-      this.pendingEntry = w.continues === 0 && !this.runCfg.practice && qualifies(w.scoring.score);
+      const rank = { score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop };
+      this.pendingEntry = w.continues === 0 && !this.runCfg.practice && (qualifies(rank) || classQualifies({ ...rank, cls: w.player.cls }));
     }
     this.recordBests();
     this.saveReplay();
@@ -1189,7 +1207,8 @@ export class Ui {
     const w = this.world;
     if (!w) return;
     this.winFlag = false;
-    this.pendingEntry = w.continues === 0 && !this.runCfg.practice && !this.runCfg.stress && qualifies(w.scoring.score);
+    const rank = { score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop };
+    this.pendingEntry = w.continues === 0 && !this.runCfg.practice && !this.runCfg.stress && (qualifies(rank) || classQualifies({ ...rank, cls: w.player.cls }));
     this.recordBests();
     this.saveReplay();
     this.audio.playMusic('gameover');
@@ -1281,8 +1300,10 @@ export class Ui {
     const ok = m === Menu.Ok;
     const a = this.audio;
     // Touch: tapping a list row selects it; tapping the selected row confirms.
-    const tap = ok && this.rowN > 0 && this.input.tapY >= 0 ? Math.floor((this.input.tapY - this.rowY0 + (this.rowStep - 7 * this.rowScale) / 2) / this.rowStep) : -1;
-    if (tap >= 0 && tap < this.rowN && tap !== this.sel) {
+    const touchTap = ok && this.rowN > 0 && this.input.tapY >= 0;
+    const tap = touchTap ? touchedRow(this.input.tapY, this.rowY0, this.rowStep, this.rowScale, this.rowN) : -1;
+    if (touchTap && tap < 0) return;
+    if (tap >= 0 && tap !== this.sel) {
       this.sel = tap;
       a.ui('move');
       this.render();
@@ -1308,7 +1329,7 @@ export class Ui {
             case 0: this.sel = settings.ship; this.go('ship'); break;
             case 1: this.go('help'); break;
             case 2: this.go('practice'); break;
-            case 3: this.hiRow = -1; this.tab = 0; this.go('scores'); break;
+            case 3: this.hiRow = this.hiClassRow = -1; this.scoreClass = -1; this.tab = 0; this.go('scores'); break;
             case 4: this.settingsFrom = 'menu'; this.go('settings'); break;
             default: this.openControls(); break;
           }
@@ -1353,8 +1374,7 @@ export class Ui {
         } else if (isBack || (ok && this.sel === 4)) this.back('menu');
         else if (ok && this.sel === 3) {
           a.ui('select');
-          this.debugPhase = this.pPhase;
-          this.startRun({ stage: this.pStage, startS: startsOf(this.pStage)[this.pStart].s, practice: true, stress: false });
+          this.startRun({ stage: this.pStage, startS: startsOf(this.pStage)[this.pStart].s, practice: true, stress: false, phase: this.pPhase });
         } else if (ok) {
           this.sel = 3;
           this.render();
@@ -1362,7 +1382,12 @@ export class Ui {
         break;
       }
       case 'scores':
-        if (m === Menu.Left || m === Menu.Right) {
+        if (this.tab === 0 && (m === Menu.Up || m === Menu.Down)) {
+          this.scoreClass = (this.scoreClass + (m === Menu.Down ? 2 : 4)) % 4 - 1;
+          a.ui('move');
+          this.page.clear();
+          this.render();
+        } else if (m === Menu.Left || m === Menu.Right) {
           this.tab = (this.tab + (m === Menu.Right ? 1 : TAB_KEYS.length - 1)) % TAB_KEYS.length;
           a.ui('move');
           this.go('scores');
@@ -1506,7 +1531,8 @@ export class Ui {
     const lr = m === Menu.Left ? -1 : m === Menu.Right ? 1 : 0;
     const s = settings;
     if (isBack || (ok && this.sel === ROW_BACK)) {
-      this.back(this.settingsFrom);
+      this.audio.ui('back');
+      this.go(this.settingsFrom, this.settingsFrom === 'pause' ? 2 : 4);
       return;
     }
     if (ok && this.sel === ROW_CONTROLS) {
@@ -1524,6 +1550,7 @@ export class Ui {
     else if (this.sel === ROW_LANG && (lr || ok)) {
       s.lang = LANGS[(LANGS.indexOf(lang) + (lr || 1) + LANGS.length) % LANGS.length];
       setLang(s.lang);
+      this.input.onPlayChange?.(this.input.touchPlay);
     } else if (this.sel === ROW_DLG && (lr || ok)) s.dlg = (s.dlg + (lr || 1) + 3) % 3;
     else return;
     this.applySettings();
@@ -1534,9 +1561,8 @@ export class Ui {
   private navControls(m: number, isBack: boolean, ok: boolean): void {
     if (this.move(m, ACTION_COUNT + 2)) return;
     if (isBack || (ok && this.sel === ACTION_COUNT + 1)) {
-      this.back(this.controlsFrom);
-      this.sel = this.controlsRow;
-      this.render();
+      this.audio.ui('back');
+      this.go(this.controlsFrom, this.controlsRow);
       return;
     }
     if (this.sel < ACTION_COUNT && (m === Menu.Left || m === Menu.Right)) {
@@ -1554,12 +1580,13 @@ export class Ui {
       this.rebinding = true;
       this.render();
       this.input.capture = (code) => {
+        const c = code === 'Delete' || code === 'Backspace' ? '' : code;
+        if (code !== 'Escape' && c !== '' && !isBindableKey(c)) return;
         this.input.capture = null;
         this.rebinding = false;
         this.page.t(30, '', 0, 0);
         if (code !== 'Escape') {
           const k = settings.keys;
-          const c = code === 'Delete' || code === 'Backspace' ? '' : code;
           if (c) for (const row of k) for (let s = 0; s < SLOTS; s++) if (row[s] === c) row[s] = '';
           k[this.sel][this.col] = c;
           this.input.setKeys(k);

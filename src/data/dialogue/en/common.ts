@@ -21,7 +21,7 @@ export const COMMON: Script = {
   's4.mid.post': [{ who: 'boss', text: 'You still stand. Good. Or terrible. He waits for one who stays standing.' }],
   's4.end.pre': [
     { who: 'boss', text: 'Come closer. You have flown far, and I have waited long.' },
-    { who: 'boss', text: 'There is no forgiveness at the end of the Rite. There is only a throne, and it is always empty for long.' },
+    { who: 'boss', text: 'There is no forgiveness at the end of the Rite. There is only a throne, and it is never empty for long.' },
   ],
   's4.end.post': [
     { who: 'boss', text: 'I was a penitent. I killed the one who sat here before me. As you have now.' },

@@ -19,7 +19,7 @@ export function initTouch(input: Input, canvas: HTMLCanvasElement): void {
   let sx = 0;
   let sy = 0;
 
-  const button = (label: string, cls: string, onDown: (down: boolean) => void): void => {
+  const button = (label: string, cls: string, onDown: (down: boolean) => void): HTMLDivElement => {
     const b = document.createElement('div');
     b.className = 'tbtn ' + cls;
     b.textContent = label;
@@ -35,20 +35,27 @@ export function initTouch(input: Input, canvas: HTMLCanvasElement): void {
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', up);
     document.body.appendChild(b);
+    return b;
   };
 
   const setup = (): void => {
     ready = true;
     document.body.classList.add('touch');
-    button(t('touch.focus'), 'focus', (d) => input.touchSet(Action.Focus, d));
-    button(t('touch.bomb'), 'bomb', (d) => input.touchSet(Action.Bomb, d));
+    const focus = button(t('touch.focus'), 'focus', (d) => input.touchSet(Action.Focus, d));
+    const bomb = button(t('touch.bomb'), 'bomb', (d) => input.touchSet(Action.Bomb, d));
     button('II', 'pause', (d) => d && input.onMenu?.(Menu.Pause));
-    input.onPlayChange = (p) => document.body.classList.toggle('play', p);
+    input.onPlayChange = (p) => {
+      document.body.classList.toggle('play', p);
+      focus.textContent = t('touch.focus');
+      bomb.textContent = t('touch.bomb');
+    };
     document.body.classList.toggle('play', input.touchPlay);
     // Fullscreen + landscape where the browser allows it (not on iPhone Safari); failures are harmless.
-    document.documentElement.requestFullscreen()
-      .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-      .catch(() => undefined);
+    try {
+      void document.documentElement.requestFullscreen?.()
+        .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+        .catch(() => undefined);
+    } catch { /* Fullscreen is optional on mobile browsers. */ }
   };
 
   const release = (): void => {

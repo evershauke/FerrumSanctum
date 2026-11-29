@@ -114,7 +114,7 @@ export class Hud {
     this.shieldOff.set('', COL.smoke);
 
     // Boss bar
-    this.bossName.position.set(192, 3);
+    this.bossName.position.set(192, 2);
     this.bossName.set('', COL.bone, 'center');
     rect(this.boss, COL.void, BAR_X - 2, 11, BAR_W + 4, 8, 0.85);
     rect(this.boss, COL.bronzeDark, BAR_X - 2, 11, BAR_W + 4, 1);

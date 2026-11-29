@@ -130,7 +130,7 @@ export class Dialogue {
     let at = 0;
     for (let i = 0; i < MAX_LINES; i++) {
       this.starts[i] = at;
-      // shortcut: lines past MAX_LINES are dropped; keep dialogue lines under ~160 characters.
+      // shortcut: words stay intact and rows past three are dropped; paginate if dialogue needs more than 48 chars per word or 144 total.
       this.text[i].set(rows[i] ?? '', COL.bone);
       at += (rows[i] ?? '').length;
     }

@@ -1,6 +1,9 @@
-import { DEFAULT_KEYS } from '../core/input';
+import { DEFAULT_KEYS, isBindableKey } from '../core/input';
+import { STAGES } from '../data/stages';
 import { browserLang, type Lang } from '../i18n';
 import { isReplay, type Replay } from '../sim/replay';
+import { MULT_MAX } from '../sim/tuning';
+import { ACHIEVEMENTS } from './achievements';
 
 const P = 'fs1.';
 
@@ -72,13 +75,24 @@ function store(key: string, v: unknown): void {
   }
 }
 
-function cleanKeys(k: unknown): string[][] {
+export function cleanKeys(k: unknown): string[][] {
   const out = DEFAULT_KEYS.map((d) => d.slice());
   if (Array.isArray(k)) {
     for (let a = 0; a < out.length; a++) {
       const row: unknown = k[a];
-      if (Array.isArray(row)) for (let s = 0; s < out[a].length; s++) out[a][s] = typeof row[s] === 'string' ? row[s] : '';
+      if (Array.isArray(row)) for (let s = 0; s < out[a].length; s++) {
+        const key = row[s];
+        if (typeof key === 'string' && key.length <= 24 && (key === '' || isBindableKey(key))) out[a][s] = key;
+      }
     }
+  }
+  // A persisted duplicate would make one action unreachable because the last mapping wins.
+  const seen = new Set<string>();
+  for (const row of out) for (let s = 0; s < row.length; s++) {
+    const key = row[s];
+    if (!key) continue;
+    if (seen.has(key)) row[s] = '';
+    else seen.add(key);
   }
   return out;
 }
@@ -102,17 +116,31 @@ export const settings: Settings = (() => {
   };
 })();
 
-export const bests: Bests = load<Bests>('bests', { maxMult: 1, grazes: 0, name: 'AAA', ranks: [], stageBest: [], runs: 0, wins: 0, kills: 0, playMs: 0, classBest: [], clsWon: [] });
-if (!Array.isArray(bests.ranks)) bests.ranks = [];
-if (!Array.isArray(bests.stageBest)) bests.stageBest = [];
-if (!Array.isArray(bests.classBest)) bests.classBest = [];
-if (!Array.isArray(bests.clsWon)) bests.clsWon = [];
-for (const k of ['runs', 'wins', 'kills', 'playMs'] as const) if (typeof bests[k] !== 'number') bests[k] = 0;
+const DEFAULT_BESTS: Bests = { maxMult: 1, grazes: 0, name: 'AAA', ranks: [], stageBest: [], runs: 0, wins: 0, kills: 0, playMs: 0, classBest: [], clsWon: [] };
+const savedNumber = (v: unknown, d = 0): number => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : d;
+const savedInt = (v: unknown): number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : 0;
+const cleanName = (v: unknown): string => typeof v === 'string' ? v.slice(0, 12).replace(/[a-z]/g, (c) => c.toUpperCase()).replace(/[^A-Z0-9]/g, '').slice(0, 3).padEnd(3, 'A') : 'AAA';
+
+export function cleanBests(v: Partial<Bests>): Bests {
+  const numbers = (xs: unknown, n: number): number[] => Array.isArray(xs) ? xs.slice(0, n).map(savedInt) : [];
+  return {
+    maxMult: Math.max(1, Math.min(MULT_MAX, savedNumber(v.maxMult, 1))), grazes: savedInt(v.grazes),
+    name: cleanName(v.name),
+    ranks: Array.isArray(v.ranks) ? v.ranks.slice(0, 8).map((x) => typeof x === 'string' && ['D', 'C', 'B', 'A', 'S'].includes(x) ? x : '') : [],
+    stageBest: numbers(v.stageBest, 8), runs: savedInt(v.runs), wins: savedInt(v.wins),
+    kills: savedInt(v.kills), playMs: savedNumber(v.playMs), classBest: numbers(v.classBest, 3),
+    clsWon: Array.isArray(v.clsWon) ? v.clsWon.slice(0, 3).map((x) => x === 1 ? 1 : 0) : [],
+  };
+}
+
+export const bests = cleanBests(load<Bests>('bests', DEFAULT_BESTS));
 
 /** Unlocked achievement ids. */
+const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map((a) => a.id));
+export const cleanAchievementIds = (v: unknown): string[] => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && ACHIEVEMENT_IDS.has(x)) : [];
 export const achieved: Set<string> = (() => {
   const l: unknown = load<{ list: unknown }>('ach', { list: [] }).list;
-  return new Set(Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string') : []);
+  return new Set(cleanAchievementIds(l));
 })();
 export const saveAchieved = (): void => store('ach', { list: [...achieved] });
 
@@ -132,26 +160,75 @@ export function offerReplay(r: Replay): void {
   store('replay', { r });
 }
 
-export let scores: ScoreEntry[] = (() => {
-  const s = load<{ list: ScoreEntry[] }>('scores', { list: [] }).list;
-  return Array.isArray(s)
-    ? s.filter((e) => e && typeof e.score === 'number' && typeof e.name === 'string').slice(0, 10)
-    : [];
+/** Fields that decide a highscore tie: higher score, then win, loop, and reached stage. */
+export type ScoreRank = Pick<ScoreEntry, 'score' | 'stage' | 'win' | 'loop'>;
+
+export function scoreOrder(a: ScoreRank, b: ScoreRank): number {
+  return b.score - a.score
+    || Number(b.win) - Number(a.win)
+    || (b.loop ?? 1) - (a.loop ?? 1)
+    || b.stage - a.stage;
+}
+
+export function cleanScores(v: unknown): ScoreEntry[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((e): e is ScoreEntry => e && typeof e === 'object'
+    && typeof e.name === 'string' && typeof e.score === 'number' && Number.isSafeInteger(e.score) && e.score >= 0
+    && Number.isInteger(e.stage) && e.stage >= 1 && e.stage <= STAGES.length && typeof e.win === 'boolean')
+    .map((e) => ({ name: cleanName(e.name), score: e.score, stage: e.stage, win: e.win, loop: e.loop === 2 ? 2 : 1, cls: e.cls === 0 || e.cls === 2 ? e.cls : 1 }))
+    .sort(scoreOrder).slice(0, 10);
+}
+
+export let scores: ScoreEntry[] = cleanScores(load<{ list: unknown }>('scores', { list: [] }).list);
+
+export type ClassScores = [ScoreEntry[], ScoreEntry[], ScoreEntry[]];
+
+export function cleanClassScores(v: unknown): ClassScores {
+  const list = Array.isArray(v) ? v : [];
+  return [0, 1, 2].map((i) => cleanScores(list[i]).filter((e) => e.cls === i)) as ClassScores;
+}
+
+/** Top 10 per ship class; `scores` stays the global list used by the HUD and the overall table. */
+export const classScores: ClassScores = (() => {
+  const loaded = cleanClassScores(load<{ list: unknown }>('classScores', { list: [] }).list);
+  if (loaded.every((l) => l.length === 0)) {
+    // Old saves only have the global list: seed the class lists from it.
+    for (const e of scores) loaded[e.cls ?? 1].push(e);
+    for (const l of loaded) {
+      l.sort(scoreOrder);
+      l.splice(10);
+    }
+  }
+  return loaded;
 })();
 
 export const saveSettings = (): void => store('settings', settings);
 export const saveBests = (): void => store('bests', bests);
+export const saveClassScores = (): void => store('classScores', { list: classScores });
 
-export function qualifies(score: number): boolean {
-  return score > 0 && (scores.length < 10 || score > scores[scores.length - 1].score);
+export function qualifies(e: ScoreRank): boolean {
+  return e.score > 0 && (scores.length < 10 || scoreOrder(e, scores[scores.length - 1]) < 0);
 }
 
-/** Inserts a score, keeps the top 10, returns its row (or -1). */
-export function addScore(e: ScoreEntry): number {
+export function classQualifies(e: ScoreRank & { cls?: number }): boolean {
+  const list = classScores[e.cls ?? 1];
+  return e.score > 0 && (list.length < 10 || scoreOrder(e, list[list.length - 1]) < 0);
+}
+
+/** Inserts a score into the global and class lists, keeps the top 10, returns both rows (or -1). */
+export function addScore(e: ScoreEntry): { row: number; clsRow: number } {
   scores.push(e);
-  scores.sort((a, b) => b.score - a.score);
+  scores.sort(scoreOrder);
   const row = scores.indexOf(e);
   scores = scores.slice(0, 10);
   store('scores', { list: scores });
-  return row < 10 ? row : -1;
+
+  const cls = e.cls ?? 1;
+  const list = classScores[cls];
+  list.push(e);
+  list.sort(scoreOrder);
+  const clsRow = list.indexOf(e);
+  classScores[cls] = list.slice(0, 10);
+  saveClassScores();
+  return { row: row < 10 ? row : -1, clsRow: clsRow < 10 ? clsRow : -1 };
 }

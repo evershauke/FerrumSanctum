@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Action, Input } from './input';
+import { Action, Input, Menu } from './input';
 
 type Ev = { code: string; key: string; repeat: boolean; preventDefault(): void; stopImmediatePropagation(): void };
 const handlers: Record<string, (e: Ev) => void> = {};
@@ -47,11 +47,58 @@ describe('Input: Flanken (B1)', () => {
   });
 
   it('clear() (Blur) verwirft Flanken und gehaltene Tasten', () => {
+    const buttons = Array.from({ length: 16 }, () => ({ pressed: false }));
+    buttons[1].pressed = true;
+    vi.stubGlobal('navigator', { getGamepads: () => [{ connected: true, buttons, axes: [0, 0] }] });
     const inp = new Input();
     handlers.keydown(key('KeyK'));
+    inp.poll();
     inp.clear();
     inp.latchTick();
     expect(inp.pressed[Action.Bomb]).toBe(0);
     expect(inp.held[Action.Bomb]).toBe(0);
+  });
+
+  it('Gamepad-Trennung löst gehaltene Aktionen', () => {
+    const buttons = Array.from({ length: 16 }, () => ({ pressed: false }));
+    buttons[1].pressed = true;
+    let connected = true;
+    vi.stubGlobal('navigator', {
+      getGamepads: () => connected ? [{ connected: true, buttons, axes: [0, 0] }] : [],
+    });
+    const inp = new Input();
+    inp.poll();
+    inp.latchTick();
+    expect(inp.held[Action.Bomb]).toBe(1);
+
+    connected = false;
+    handlers.gamepaddisconnected({} as Ev);
+    inp.poll();
+    inp.latchTick();
+    expect(inp.held[Action.Bomb]).toBe(0);
+  });
+
+  it('Gamepad löst nach Blur erst nach Loslassen eine neue Menüaktion aus', () => {
+    const buttons = Array.from({ length: 16 }, () => ({ pressed: false }));
+    buttons[1].pressed = true;
+    vi.stubGlobal('navigator', { getGamepads: () => [{ connected: true, buttons, axes: [0, 0] }] });
+    const inp = new Input();
+    const menu: number[] = [];
+    inp.onMenu = (m) => menu.push(m);
+    inp.poll();
+    expect(menu).toEqual([Menu.Back]);
+
+    inp.clear(); // Simulate blur.
+    menu.length = 0;
+    buttons[1].pressed = false;
+    buttons[1].pressed = true; // A press while hidden must not become a fresh edge on return.
+    inp.poll();
+    expect(menu).toEqual([]);
+
+    buttons[1].pressed = false;
+    inp.poll();
+    buttons[1].pressed = true;
+    inp.poll();
+    expect(menu).toEqual([Menu.Back]);
   });
 });

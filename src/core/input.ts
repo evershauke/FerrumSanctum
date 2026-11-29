@@ -25,6 +25,14 @@ export const DEFAULT_KEYS: string[][] = [
   ['KeyK', 'KeyX'],
 ];
 
+/** Browser/OS keys that must not become game bindings (F3 toggles the debug overlay). */
+const RESERVED_KEYS = new Set([
+  'Escape', 'Tab', 'ContextMenu', 'PrintScreen', 'MetaLeft', 'MetaRight',
+  ...Array.from({ length: 12 }, (_, i) => `F${i + 1}`),
+]);
+
+export const isBindableKey = (code: string): boolean => code !== '' && !RESERVED_KEYS.has(code);
+
 // Y and Z swap places between QWERTY and QWERTZ; a binding on one also answers to the other.
 const SWAP: Record<string, string> = { KeyY: 'KeyZ', KeyZ: 'KeyY' };
 const PAD_DEAD = 0.4;
@@ -43,7 +51,8 @@ export class Input implements InputState {
   readonly pressed = new Uint8Array(ACTION_COUNT);
   /** Menu event sink (set by the UI). */
   onMenu: ((m: number) => void) | null = null;
-  /** Game-px y of a touch tap while its Menu.Ok is handled (-1 = not a tap). */
+  /** Game-px position of a touch tap while its Menu.Ok is handled (-1 = not a tap). */
+  tapX = -1;
   tapY = -1;
   /** While set, the next key press goes here instead of the game (rebinding). */
   capture: ((code: string) => void) | null = null;
@@ -95,7 +104,10 @@ export class Input implements InputState {
       if (a !== undefined) this.kdown[a] = 0;
     });
     window.addEventListener('gamepadconnected', () => (this.padConnected = true));
-    window.addEventListener('gamepaddisconnected', () => (this.padConnected = !!this.firstPad()));
+    window.addEventListener('gamepaddisconnected', () => {
+      this.padConnected = !!this.firstPad();
+      if (!this.padConnected) this.clearPad();
+    });
     this.padConnected = !!this.firstPad();
   }
 
@@ -115,11 +127,22 @@ export class Input implements InputState {
     return null;
   }
 
+  private clearPad(): void {
+    this.padNow.fill(0);
+    // Treat current buttons as held until a poll sees them neutral, preventing fresh edges after blur/reconnect.
+    this.padPrev.fill(1);
+    this.pdown.fill(0);
+  }
+
   /** Gamepad: sticks/d-pad move, A fire, B bomb, LB/RB focus, Start pause. Call every frame and before every tick. */
   poll(): void {
     if (!this.padConnected) return;
     const g = this.firstPad();
-    if (!g) return;
+    if (!g) {
+      this.padConnected = false;
+      this.clearPad();
+      return;
+    }
     const b = g.buttons;
     const ax = g.axes;
     const n = this.padNow;
@@ -195,7 +218,9 @@ export class Input implements InputState {
     this.kdown.fill(0);
     this.tdown.fill(0);
     this.touchOn = false;
+    this.tapX = this.tapY = -1;
     this.latched.fill(0);
+    this.clearPad();
   }
 
   /** Display name of a key code, e.g. "W", "PFEIL OBEN". */
