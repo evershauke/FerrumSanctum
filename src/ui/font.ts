@@ -129,7 +129,8 @@ export class Label extends Container {
     }
     if (color !== this.color) {
       this.color = color;
-      for (let i = 0; i < this.n; i++) this.fgs[i].tint = color;
+      // All glyph sprites, also the hidden ones: a later, longer text reuses them.
+      for (let i = 0; i < this.fgs.length; i++) this.fgs[i].tint = color;
     }
     return this;
   }

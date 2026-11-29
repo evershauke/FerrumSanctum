@@ -1326,7 +1326,7 @@ export class Ui {
         } else if (ok) {
           a.ui('select');
           switch (this.sel) {
-            case 0: this.sel = settings.ship; this.go('ship'); break;
+            case 0: this.go('ship', settings.ship); break;
             case 1: this.go('help'); break;
             case 2: this.go('practice'); break;
             case 3: this.hiRow = this.hiClassRow = -1; this.scoreClass = -1; this.tab = 0; this.go('scores'); break;
