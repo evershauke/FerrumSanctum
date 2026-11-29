@@ -7,15 +7,23 @@ export class Loop {
   frameMs = 0;
   stepMs = 0;
   renderMs = 0;
+  /** Sim ticks run in the most recent processed frame. */
+  steps = 0;
 
   private acc = 0;
   private last = -1;
   private alpha = 0;
+  private due = 0;
+  private readonly hzMs: number;
 
+  /** hz > 0 (debug): process only rAF frames matching that rate, to emulate slower monitors. */
   constructor(
     private readonly step: () => void,
     private readonly render: (alpha: number) => void,
-  ) {}
+    hz = 0,
+  ) {
+    this.hzMs = hz > 0 ? 1000 / hz : 0;
+  }
 
   start(): void {
     requestAnimationFrame(this.frame);
@@ -23,6 +31,10 @@ export class Loop {
 
   private readonly frame = (now: number): void => {
     requestAnimationFrame(this.frame);
+    if (this.hzMs) {
+      if (now < this.due - 1) return; // 1 ms tolerance; schedule advances by fixed steps, so no drift
+      this.due = this.due ? Math.max(this.due + this.hzMs, now - this.hzMs) : now + this.hzMs;
+    }
     if (this.last < 0) this.last = now;
     this.frameMs = now - this.last;
     this.last = now;
@@ -31,11 +43,13 @@ export class Loop {
     if (!this.paused) {
       this.acc += Math.min(this.frameMs, MAX_FRAME_MS);
       let steps = 0;
+      this.steps = 0;
       while (this.acc >= TICK_MS && steps < MAX_STEPS_PER_FRAME) {
         this.step();
         this.acc -= TICK_MS;
         steps++;
       }
+      this.steps = steps;
       if (steps === MAX_STEPS_PER_FRAME) this.acc = 0; // drop backlog instead of spiralling
       this.alpha = this.acc / TICK_MS;
     }

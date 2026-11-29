@@ -920,9 +920,11 @@ const SHIP_MAPS = [
 export function drawShip(S: Pix, lv: number, cls = 1): void {
   const m = SHIP_MAPS[lv];
   // Pilger fires one beam: no side barrels, slimmer, bone trim.
-  if (cls === 0) S.map(m.slice(1).map((r, i, a) => (i < a.length - 1 ? r.replace(/k{3,}W/g, (g) => '.'.repeat(g.length)) : r).replace(/Z/g, 'W')));
-  else if (cls === 2) S.map([...m.slice(0, -1), m[m.length - 2], m[m.length - 1]].map((r) => r.replace(/Z/g, 'L').replace(/b/g, 'r')));
-  else S.map(m);
+  // One value step brighter overall so the hull keeps its silhouette against dark backgrounds (grayscale test).
+  const up = (r: string, from: string, to: string): string => r.replace(new RegExp(`[${from}]`, 'g'), (c) => to[from.indexOf(c)]);
+  if (cls === 0) S.map(m.slice(1).map((r, i, a) => up((i < a.length - 1 ? r.replace(/k{3,}W/g, (g) => '.'.repeat(g.length)) : r).replace(/Z/g, 'W'), 'bB', 'BZ')));
+  else if (cls === 2) S.map([...m.slice(0, -1), m[m.length - 2], m[m.length - 1]].map((r) => up(r.replace(/Z/g, 'L').replace(/b/g, 'r'), 'rBL', 'RZL')));
+  else S.map(m.map((r) => up(r, 'bBZ', 'BZW')));
 }
 
 export const FLAME_W = 12;

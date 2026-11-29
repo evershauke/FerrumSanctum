@@ -16,6 +16,7 @@ TextureSource.defaultOptions.scaleMode = 'nearest';
 const app = new Application();
 await app.init({ preference: 'webgl', background: PAL.void, antialias: false, autoDensity: true, autoStart: false });
 document.body.appendChild(app.canvas);
+await new Promise((r) => setTimeout(r)); // split init and atlas build into separate tasks (each < 50 ms, A4)
 
 setLang(settings.lang);
 initFont();
@@ -28,8 +29,9 @@ const loop = new Loop(
   () => ui.tick(),
   (alpha) => {
     ui.frame(alpha, loop.frameMs);
-    debug.sample(loop, ui, performance.now());
+    debug.sample(loop, ui, performance.now(), input);
   },
+  Number(new URLSearchParams(location.search).get('hz')) || 0,
 );
 const ui = new Ui({ renderer, audio, input, loop });
 initTouch(input, app.canvas);

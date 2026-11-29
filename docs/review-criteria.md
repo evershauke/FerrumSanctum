@@ -108,8 +108,13 @@ Claude kann nicht hören: G bewertet nur der Mensch. Claude prüft offline Pegel
 3. Je Szene 6–20 s lang `requestAnimationFrame`-Abstände sammeln (Durchschnitt, p99, 1 %-Low, schlimmster Frame,
    Frames > 1,5 × Durchschnitt), dazu `game.loop.stepMs`/`renderMs`, maximale Bullet- und Gegnerzahl.
    Spieler dabei unverwundbar halten (`player.invuln`, `lives`), Feuer per `KeyJ`-Event halten.
-4. Long Tasks per `PerformanceObserver({ type: 'longtask', buffered: true })` mit Zeitpunkt zuordnen.
-5. Screenshots normal, in Graustufen und mit Farbfehlsichtigkeits-Emulation; Fairness- und Kurvenprobe in Vitest.
+4. Long Tasks per `PerformanceObserver({ type: 'longtask', buffered: true })` mit Zeitpunkt zuordnen. A4 im Produktionsbuild messen
+   (`npm run build`, `npx vite preview`); der Dev-Build lädt unminifiziert und erzeugt eigene Long Tasks.
+5. B1/B2 messen: `?stage=1&t=88` einmal normal und einmal mit `?hz=60` (auch 30/120/144; überspringt rAF-Frames
+   bis zum Zieltakt, Sim bleibt bei 120 Ticks/s). rAF-Abstände der verarbeiteten Frames und Ticks/s (`world.tick`
+   über 5 s) vergleichen; Eingabelatenz (keydown bis Ende des ersten Frames mit Tick) steht im F3-Overlay
+   als „Eingabe“ (letzter Wert, Ø der letzten ~20 Tasten).
+6. Screenshots normal, in Graustufen und mit Farbfehlsichtigkeits-Emulation; Fairness- und Kurvenprobe in Vitest.
 
 ## Quellen
 
@@ -135,6 +140,7 @@ Ab Schema 2 (neun Kategorien A–I):
 | 2026-11-28 | (Schiffsstufen, Auto-Feuer) | 5,0 | 4,3 | 4,0 | 5,0 | 4,5 | 4,5 | – | 4,0 | 4,3 | Bot-Fehler in Stage 3/4 fast nur durch Wände mit gezielter Lücke (eher Bot-Schwäche, Mensch prüfen); neue Abschuss-Klänge und Audio ungehört; Grafik weiter prozedural |
 | 2026-11-29 | a100ee6 | 5,0 | 4,3 | 4,0 | 5,0 | 4,5 | 4,5 | – | 4,0 | 4,3 | Kurve weiter nicht steigend (Stage 3 = Stage 2, Stage 4 doppelt so hoch); Ausweich-Probe Stage 1 und 4 mit 2 Fehlern am Limit; Dialogkasten liegt im unteren Spielfeld (Boss-Intro Stage 4); Dialog, Sprachdateien und Ende nur Code/Sicht, Audio und Gefühl ungeprüft; Grafik weiter prozedural |
 | 2026-11-29 | 283d890 | 5,0 | 4,3 | 4,3 | 5,0 | 4,5 | 4,5 | – | 4,2 | 4,3 | Kurve 1,13 / 1,13 / 1,71 / 1,79 steigt fast (Stage 1 = 2), Bot jetzt mit Vorausblick, also nicht mit früheren Werten vergleichbar; Ausweich-Probe 0 / 2 / 1 / 1 Fehler; Frame-Messung im Browser nicht wiederholt (seit a100ee6 keine Sim-/Render-Änderung, nur UI/Input/Bot); Touch-Menü-Tippen nur Code, nicht auf Handy; Dialogkasten-Ausweichen ungesehen; Audio-Playtest, Farbfehlsicht im Playtest; Grafik weiter prozedural |
+| 2026-11-29 | 21012e3 | 4,8 | 4,3 | 4,5 | 4,8 | 4,3 | 4,2 | – | 4,3 | 4,3 | Browser-Messung neu (Dev-Build, ca. 165 Hz): alle Szenen 164,8 FPS, p99 6,2 ms, `?stress` 2.799 Bullets mit Sim 0,03 / Render 0,45 ms, aber Long Tasks von 52 und 253-268 ms direkt beim Laden einer Stage-Sprung-URL (Titel nur 55 ms; keiner bei Szenenwechsel, erstem Tastendruck, Boss) und Dev-Build, Produktionsbuild ungemessen; Kurve 1,13 / 1,25 / 1,71 / 1,79 steigt, Ausweich-Probe 0 / 0 / 1 / 0; Farbfehlsicht nur per SVG-Matrix (Machado) emuliert, nicht DevTools; 60 Hz, Ende-zu-Ende-Latenz, Touch auf Handy und Audio ungeprüft; Grafik weiter prozedural |
 
 Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
 

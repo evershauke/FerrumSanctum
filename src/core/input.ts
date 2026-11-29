@@ -59,6 +59,8 @@ export class Input implements InputState {
   px = 0;
   py = 0;
   usedTouch = false;
+  /** event.timeStamp of the last fresh action keydown, 0 = already measured (debug latency). */
+  downTs = 0;
   onPlayChange: ((playing: boolean) => void) | null = null;
   private playing = false;
 
@@ -83,6 +85,7 @@ export class Input implements InputState {
       const a = this.lookup(e.code);
       if (a === undefined) return;
       e.preventDefault();
+      if (!e.repeat) this.downTs = e.timeStamp;
       if (!e.repeat) this.latched[a] = 1; // kept until the next tick so short taps are never lost
       this.kdown[a] = 1;
     });

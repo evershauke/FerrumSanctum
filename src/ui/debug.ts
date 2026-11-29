@@ -1,4 +1,5 @@
 import { t, tf } from '../i18n';
+import type { Input } from '../core/input';
 import type { Loop } from '../core/loop';
 import type { Ui } from './ui';
 
@@ -13,13 +14,25 @@ export class DebugOverlay {
   private maxFrame = 0;
   private sumWork = 0;
   private lastUpdate = 0;
+  private latLast = 0;
+  private latSum = 0;
+  private latN = 0;
 
   toggle(): void {
     this.visible = !this.visible;
     this.el.style.display = this.visible ? 'block' : 'none';
   }
 
-  sample(loop: Loop, ui: Ui, now: number): void {
+  sample(loop: Loop, ui: Ui, now: number, input: Input): void {
+    // Input latency: keydown -> end of the first frame that ran a tick afterwards (EMA over ~20 inputs).
+    if (input.downTs && loop.steps > 0) {
+      if (this.visible) {
+        this.latLast = performance.now() - input.downTs;
+        this.latN = Math.min(this.latN + 1, 20);
+        this.latSum += (this.latLast - this.latSum) / this.latN;
+      }
+      input.downTs = 0;
+    }
     if (!this.visible) return;
     this.frames++;
     this.sumFrame += loop.frameMs;
@@ -32,6 +45,8 @@ export class DebugOverlay {
       `FPS        ${(1000 / avg).toFixed(0)}\n` +
       `Frame      ${avg.toFixed(2)} ms (max ${this.maxFrame.toFixed(1)})\n` +
       tf('debug.work', (this.sumWork / this.frames).toFixed(2)) + '\n' +
+      `Eingabe    ${this.latLast.toFixed(1)} ms (Ø ${this.latSum.toFixed(1)}, n=${this.latN})
+` +
       tf('debug.scene', ui.scene, loop.paused ? t('debug.paused') : '');
     const w = ui.world;
     if (w) {

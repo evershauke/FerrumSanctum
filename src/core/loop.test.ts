@@ -13,11 +13,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function makeLoop() {
+function makeLoop(hzMode = 0) {
   const r = { steps: 0, alphas: [] as number[] };
   const loop = new Loop(
     () => r.steps++,
     (a) => r.alphas.push(a),
+    hzMode,
   );
   loop.start();
   return { loop, r };
@@ -38,6 +39,13 @@ describe('Loop: gleiches Tempo bei jeder Bildwiederholrate (B2)', () => {
       }
     });
   }
+
+  it('?hz=60 auf 165-Hz-Monitor: ~60 verarbeitete Frames/s, trotzdem 120 Ticks/s', () => {
+    const { r } = makeLoop(60);
+    for (let i = 0; i <= 330; i++) cb!(1000 + i * (1000 / 165));
+    expect(Math.abs(r.alphas.length - 120)).toBeLessThanOrEqual(2);
+    expect(Math.abs(r.steps - 2 * TICK_HZ)).toBeLessThanOrEqual(3);
+  });
 
   it('Interpolation: alpha wächst innerhalb eines Ticks monoton (240 Hz, mehrere Frames pro Tick)', () => {
     const { r } = makeLoop();
