@@ -317,6 +317,7 @@ export const de = {
   'banner.s1.1': 'Frachtverband voraus',
   'banner.s1.2': 'Raffinerie von Ignis',
   'banner.s1.3': 'Schmelzkonvoi',
+  'moment.s1': 'ACHTUNG · Die Gießerei kippt – durch die Gasse!',
   'warn.s1': 'WARNUNG · Geschützplattform nähert sich',
   'stage.s2.name': 'II · Trümmerfeld der Gefallenen Flotte',
   'banner.s2.1': 'Treibgut',

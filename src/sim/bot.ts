@@ -2,6 +2,7 @@ import { Action } from '../core/input';
 import { rayDistance } from './beams';
 import { HIT_R } from './bullets';
 import { segmentDistance } from './enemies';
+import { hazardDistance } from './moments';
 import { DT, TETHER_ARM_TICKS, TETHER_HALF } from './tuning';
 import { SHIP_CLASSES } from '../data/ships';
 import type { World } from './world';
@@ -28,6 +29,27 @@ export class Bot {
       let ty = 108;
       let best = 1e9;
       for (const e of w.enemies) if (e.active && e.onScreen >= 0 && e.x > p.x && e.x - p.x < best) { best = e.x - p.x; ty = e.y; }
+      // Stage moments need foresight beyond the lookahead: head for the nearest spot that stays free for a while.
+      let tx = 70;
+      let wx = 0.3;
+      if (w.moment) {
+        let near = 1e9;
+        for (let span = 240; span >= 60 && near === 1e9; span -= 60) {
+          for (let cx = 40; cx <= 280; cx += 24) {
+            for (let cy = 10; cy <= 206; cy += 7) {
+              const cost = Math.abs(cx - p.x) + Math.abs(cy - p.y) + Math.abs(cx - 70) * 0.2;
+              if (cost >= near) continue;
+              let k = 24;
+              while (k <= span && hazardDistance(w, cx, cy, k) > 6) k += 12;
+              if (k <= span) continue;
+              near = cost;
+              tx = cx;
+              ty = cy;
+              wx = 0.5;
+            }
+          }
+        }
+      }
       const v = SHIP_CLASSES[p.cls].focusSpeed;
       let bestScore = -1e9;
       let worst = 0;
@@ -41,6 +63,10 @@ export class Bot {
             const ex = b.x[i] + b.vx[i] * DT * k - qx;
             const ey = b.y[i] + b.vy[i] * DT * k - qy;
             const c = Math.sqrt(ex * ex + ey * ey) - HIT_R[b.kind[i]];
+            if (c < clear) clear = c;
+          }
+          if (w.moment) {
+            const c = hazardDistance(w, qx, qy, k) - 1.5;
             if (c < clear) clear = c;
           }
           for (const m of w.beams) {
@@ -61,7 +87,7 @@ export class Bot {
             }
           }
         }
-        const sc = Math.min(clear, 12) * 10 - Math.abs(p.y + DY[d] * 10 - ty) * 0.5 - Math.abs(p.x + DX[d] * 10 - 70) * 0.3;
+        const sc = Math.min(clear, 12) * 10 - Math.abs(p.y + DY[d] * 10 - ty) * 0.5 - Math.abs(p.x + DX[d] * 10 - tx) * wx;
         if (sc > bestScore) {
           bestScore = sc;
           this.dir = d;

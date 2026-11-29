@@ -319,6 +319,7 @@ export const en: Record<keyof typeof de, string> = {
   'banner.s1.1': 'Freight convoy ahead',
   'banner.s1.2': 'Refinery of Ignis',
   'banner.s1.3': 'Smelter convoy',
+  'moment.s1': 'CAUTION · The foundry is falling – take the lane!',
   'warn.s1': 'WARNING · Gun platform approaching',
   'stage.s2.name': 'II · Debris Field of the Fallen Fleet',
   'banner.s2.1': 'Flotsam',

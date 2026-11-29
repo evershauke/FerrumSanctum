@@ -6,6 +6,7 @@ import { ITEM_REPAIR, type World } from '../sim/world';
 import { buildAtlas, type Atlas } from './atlas';
 import { BeamLayer } from './beams';
 import { Effects } from './effects';
+import { MomentLayer } from './moments';
 import { num, PAL } from './palette';
 import { Parallax } from './parallax';
 import { Scenery } from './scenery';
@@ -70,6 +71,7 @@ export class Renderer {
   private readonly enemyLayer = new Container();
   private readonly pods: Sprite[] = [];
   private readonly beams = new BeamLayer();
+  private readonly moments = new MomentLayer();
   private readonly bodies: Sprite[] = [];
   private readonly overlays: Sprite[] = [];
   private readonly slotDef: (EnemyDef | null)[] = [];
@@ -133,7 +135,7 @@ export class Renderer {
     // Layers, bottom → top: parallax, wrecks, enemies, ghost, own shots, explosions/particles, items, player, flash,
     // popups, HUD, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
     this.world.addChild(
-      this.parallax.container, this.scenery.container, this.wrecks.container, this.enemyLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.moments.container, this.wrecks.container, this.enemyLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
@@ -191,6 +193,7 @@ export class Renderer {
       this.syncEnemies(w, a);
       this.syncPods(w, a);
       this.beams.sync(w, a, this.time);
+      this.moments.sync(w, a, this.time);
       this.syncBullets(w, a);
       this.syncShots(w, a);
       this.syncItems(w, a);
@@ -207,6 +210,7 @@ export class Renderer {
   private hideAll(): void {
     this.wrecks.clear();
     this.beams.container.visible = false;
+    this.moments.container.visible = false;
     this.bullets.trim(0);
     this.shots.trim(0);
     this.items.trim(0);

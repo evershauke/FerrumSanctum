@@ -33,6 +33,7 @@ export const Ev = {
   HitBullet: 28, // the bullet that hit; position = where it was, a = bullet kind
   GrazePulse: 29, // full graze bar went off at the ship; a = bullets turned into items
   PointBlank: 30, // kill at point blank; position = the enemy, a = points
+  Moment: 31, // a stage moment begins
   HitBy: 24, // what hit the player: bullet position, a = flight angle (rad); a = 99 for an enemy hull
 } as const;
 export type EvType = (typeof Ev)[keyof typeof Ev];

@@ -53,6 +53,8 @@ export const STAGE1: StageDef = {
     { t: 71, bg: 'refinery' },
     { t: 71.5, banner: 'banner.s1.2' },
     { t: 71.5, music: 'stage1' },
+    // Stage moment: the tipping foundry (the stage clock waits)
+    { t: 73.5, moment: 'foundry' },
     { t: 74, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.1, amp: 35, speed: 90 },
     { t: 76, spawn: 'shackle', n: 4, every: 0, path: 'linear', pos: [0.58, 0.86, 0.14, 0.42], speed: 55 },
 

@@ -6,8 +6,9 @@ import { SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
 import { Beam, BEAM_CAP, BEAM_HIT_FACTOR, cancelBeams, rayDistance, updateBeams } from './beams';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
-import type { StageDef, UpgradeId } from './defs';
+import type { MomentDef, StageDef, UpgradeId } from './defs';
 import { damageEnemy, Enemy, orbitAngle, segmentDistance, tetherLive, updateEnemies } from './enemies';
+import { hazardDistance, updateMoment } from './moments';
 import { Player, ShotKind } from './player';
 import { Scoring, stageRank, vowFactor } from './scoring';
 import { StageRunner } from './stage-runner';
@@ -16,7 +17,7 @@ import { HITSTOP_HIT,
   BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_CHARGE_FULL, GRAZE_R, H, INVULN_TICKS, PULSE_R,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, ITEM_STAGGER_MAX, ITEM_STAGGER_TICKS, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
-  DEATHBOMB_TICKS, LOOP_BULLET_SPEED, POD_HIT_R, TETHER_HALF,
+  DEATHBOMB_TICKS, LOOP_BULLET_SPEED, HAZARD_INSET, POD_HIT_R, TETHER_HALF,
 } from './tuning';
 
 /** Item kinds in `items.kind`: 0 = score item. */
@@ -77,6 +78,9 @@ export class World {
   scenerySeq = 0;
   bannerTicks = 0;
   bannerWarning = false;
+  /** Running stage moment and ticks since it began (sim/moments.ts). */
+  moment: MomentDef | null = null;
+  momentTick = 0;
 
   /** Ticks the simulation stays frozen (hitstop). */
   freezeTicks = 0;
@@ -110,6 +114,7 @@ export class World {
 
   startStage(index: number, startS = 0): void {
     this.stageIndex = index;
+    this.moment = null;
     this.stage = new StageRunner(this.stages[index], this, startS);
     this.state = 'play';
     this.result = null;
@@ -294,6 +299,7 @@ export class World {
     if (this.state === 'play' && this.stage) this.stage.update(this);
     p.update(this, input);
     this.bombQueued = false;
+    updateMoment(this);
     updateEnemies(this);
     if (this.stressLevel > 0) stressStep(this);
 
@@ -309,7 +315,7 @@ export class World {
       this.events.push(Ev.Graze, this.hitResult.gx, this.hitResult.gy, this.scoring.charge / GRAZE_CHARGE_FULL);
     }
     updateBeams(this);
-    if (collide && this.hitResult.hits === 0 && !this.beamCollision()) this.bodyCollision();
+    if (collide && this.hitResult.hits === 0 && !this.beamCollision() && !this.momentCollision()) this.bodyCollision();
     if (this.hitResult.hits > 0 && collide) {
       const r = this.hitResult;
       this.totalHits++;
@@ -345,6 +351,16 @@ export class World {
       }
     }
     return false;
+  }
+
+  /** Flying into a lethal part of a stage moment counts like touching a hull. */
+  private momentCollision(): boolean {
+    const p = this.player;
+    if (!this.moment || hazardDistance(this, p.x, p.y) >= PLAYER_HITBOX_R - HAZARD_INSET) return false;
+    this.totalHits++;
+    this.events.push(Ev.HitBy, p.x, p.y, 99);
+    this.onPlayerHit();
+    return true;
   }
 
   /** Touching an enemy hull counts as a hit. */

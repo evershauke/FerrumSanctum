@@ -166,7 +166,31 @@ export type StageEvent =
   | { t: number; scenery: string; y?: number }
   /** Radio line (UI only, the sim ignores it): dialogue slot id, e.g. 's2.choir1'. */
   | { t: number; say: string }
+  /** Stage moment (data/moments.ts): moving or striking hazards with a passable gap. */
+  | { t: number; moment: string }
   | { t: number; end: true };
+
+/** Lethal rectangle of a stage moment. `keys` = [seconds since it turned lethal, x, y, w, h] (px, top left), linear between them. */
+export interface HazardDef {
+  /** Seconds after the moment began; then `warn` seconds of harmless marking (0 = none). */
+  at: number;
+  warn: number;
+  keys: readonly (readonly [number, number, number, number, number])[];
+  /** Plays the strike sound and flash when it turns lethal (once per salvo). */
+  strike?: boolean;
+}
+
+/** One-off event that turns the background into the playfield. The stage clock waits until it is over. */
+export interface MomentDef {
+  id: string;
+  /** Art direction (render only). */
+  look: 'foundry' | 'broadside' | 'tunnel' | 'vigil';
+  /** Warning banner (i18n key). */
+  banner: string;
+  /** Seconds. */
+  length: number;
+  parts: readonly HazardDef[];
+}
 
 export interface StageDef {
   id: string;

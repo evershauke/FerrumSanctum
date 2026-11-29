@@ -1,7 +1,9 @@
 import { Ev } from '../core/events';
 import { ENEMIES } from '../data/enemies';
+import { MOMENTS } from '../data/moments';
 import type { StageDef, StageEvent } from './defs';
 import { spawnEnemy } from './enemies';
+import { startMoment } from './moments';
 import { BANNER_TICKS, secToTicks } from './tuning';
 import type { World } from './world';
 
@@ -22,6 +24,7 @@ export function compileStage(def: StageDef): Compiled[] {
       const n = ev.n ?? 1;
       for (let m = 0; m < n; m++) out.push({ tick: secToTicks(ev.t + m * (ev.every ?? 0.3)), ev, member: m });
     } else {
+      if ('moment' in ev && !MOMENTS[ev.moment]) throw new Error(`Stage ${def.id}: unknown moment '${ev.moment}'`);
       if ('boss' in ev && !ENEMIES[ev.boss]) throw new Error(`Stage ${def.id}: unknown boss '${ev.boss}'`);
       out.push({ tick: secToTicks(ev.t), ev, member: 0 });
     }
@@ -56,6 +59,7 @@ export class StageRunner {
   }
 
   update(w: World): void {
+    if (w.moment) return; // the clock waits for the moment to pass
     if (this.blockUid !== 0) {
       let alive = false;
       for (let i = 0; i < w.enemies.length; i++) {
@@ -69,7 +73,7 @@ export class StageRunner {
     while (this.next < this.evs.length && this.evs[this.next].tick <= this.tick) {
       const c = this.evs[this.next++];
       this.run(w, c.ev, c.member);
-      if (this.blockUid !== 0) return;
+      if (this.blockUid !== 0 || w.moment) return;
     }
   }
 
@@ -96,6 +100,7 @@ export class StageRunner {
       w.scenery = ev.scenery;
       w.sceneryY = ev.y ?? 0.5;
       w.scenerySeq++;
-    } else if ('end' in ev) this.ended = true;
+    } else if ('moment' in ev) startMoment(w, MOMENTS[ev.moment]);
+    else if ('end' in ev) this.ended = true;
   }
 }

@@ -17,6 +17,7 @@ export const ITEM_CAP = 1024;
 export const ENEMY_CAP = 64;
 export const EVENT_CAP = 4096;
 export const MAX_EMITTERS = 6; // per enemy / boss phase
+export const HAZARD_INSET = 1.5; // stage moments: the hit edge lies this far inside the drawn edge, px
 export const POD_HIT_R = 5; // body hit radius of a boss gun pod, px
 
 // Player movement
