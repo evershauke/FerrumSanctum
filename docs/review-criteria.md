@@ -312,3 +312,19 @@ Unabhängiger Subagent; headless Chrome mit 165 Hz. G nicht hörbar.
 - **I Zugänglichkeit 4/5:** Optionen vorhanden, Formen helfen bei Deutan/Protan; kleine Bullets verlieren an Unterschied.
 
 **Nächste Schritte nach Wirkung:** 1. Boss-Dialog (?stage=4&t=140): Enter tut nichts, kein Tastenhinweis. 2. Kleinstes Pink-Bullet (?stage=3&t=106) wirkt wie Stern oder Funke. 3. Kurve: Fehler S1–S4 0,88/0,58/1,42/0,79; in S4 20 von 21 Treffern bei B143p2. 4. Start im Produktionsbuild: Long Tasks 244–274 ms und 86–100 ms vor dem ersten Inhalt (headless). 5. Funkbox (?stage=1&t=88) deckt 332×38 px ab und kann Gegner verdecken.
+
+### 2026-11-29 · Commit 568a288
+
+Unabhängiger Subagent; headless Chrome. G nicht hörbar.
+
+- **A Technik 4/5:** A1/A2 nicht belastbar (leere WebGL-Seite zeigte dieselben Aussetzer); A3 bei 8.166 Bullets Sim 0,15 ms, Render 1,04 ms; A4 verfehlt (Laden 367–372, 55–56, 112–130 ms, erstes Enter 57–64 ms); A5 251 kB gzip.
+- **B Steuerung 4/5:** 119,7–120,3 Ticks/s mit ?hz=30/60/120/144, Eingabe 8,7–17,9 ms; der blockierende Dialog nach dem Boss hält auch die Effekte an.
+- **C Herausforderung 3/5:** Dodge-Probe 2/1/1/0; Kurve verfehlt (Fehler+Bomben 1,01/1,08/1,84/0,87), Ereignisse fast nur bei Bossen, vor allem Phase 2.
+- **D Belohnung 4/5:** viele Ziele; direkte Graze-Belohnung klein (aus Code und Probe gerechnet).
+- **E Abwechslung 4/5:** eigene Gegner je Stage; Bosse S1–S3 teilen in den gesehenen Phasen oft dasselbe Vokabular.
+- **F Visuell 4/5:** Kugeln klar; Funk-/Dialogbox groß; über ?stage=2|3|4&boss=2&phase=2 bleibt der weiße Blitz hinter dem Dialog stehen.
+- **G Audio –:** nicht gehört.
+- **H Einstieg 4/5:** 3× Enter bis zum Spiel; Hilfeseite dicht, Hinweise teils blass.
+- **I Zugänglichkeit 4/5:** Optionen vorhanden; bei Deuteranopie ähneln rote Rauten den gelben Zerfalls-Rauten.
+
+**Nächste Schritte nach Wirkung:** 1. Kurve glätten (S3 Boss-Phase 2, S4 außerhalb der Spitze). 2. Boss-Tod ausspielen lassen, stehenden Blitz prüfen. 3. Long Tasks beim Start und ersten Enter (erst auf echter Hardware bestätigen). 4. Grazing spürbarer belohnen. 5. Dialog-/Funkbox zurücknehmen, wenn Kugeln darunter liegen.

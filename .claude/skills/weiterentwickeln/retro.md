@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Bewertung 568a288 und Dialog-Standbild
+- Geliefert: Bewertung (Subagent: 154k Token, 58 Werkzeugaufrufe, 20 min), 1 Runde (Bild läuft hinter blockierenden Dialogen weiter).
+- Fehler: Ich hatte im Eintrag darunter das Schleifenende notiert, obwohl nach drei Runden laut Skill noch die Bewertung fällig war. Sie fand danach einen echten Darstellungsfehler.
+- Geändert: nichts am Skill, die Regel stand schon drin.
+
 ## 2026-11-29, Funkbox und Start-Hänger
 - Geliefert: 1 kleine eigene Runde (Funkbox), 1 Befund nur untersucht (Start: erster WebGL-Kontext und Shader, keine Änderung).
 - Verschwendung: Etwa zehn Screenshots, um eine Szene mit Gegner hinter der Funkbox zu finden. Schneller war, das Prüf-Rechteck kurz zu vergrößern und die Verdrahtung so zu zeigen.

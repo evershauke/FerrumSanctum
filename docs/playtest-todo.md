@@ -30,6 +30,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Start im echten Browser (Produktionsstand, Seite neu laden): Hängt etwas spürbar, bevor der Titel erscheint? Headless gemessen: eine Aufgabe von rund 340 ms, davon der Großteil für den ersten WebGL-Kontext, danach zwei von 60–125 ms beim ersten Bildaufbau (Shader, Puffer; Zuordnung aus dem Profil geschlossen). Vor dem ersten Tastendruck; im Code nicht geändert.
 - [ ] `?stage=1&t=98.5` Funkbox: Sie wird jetzt durchsichtig, wenn ein Gegner dahinter fliegt. Reicht das, und bleibt der Funktext lesbar genug?
 
+- [ ] `?stage=1&boss=2&phase=3`, Boss besiegen: Läuft die Explosion hinter dem Dialog jetzt sauber aus (kein Standbild, kein stehender Blitz)? Stört es, dass der Hintergrund während Boss-Dialogen weiterzieht, während Schüsse stillstehen?
+
 ## Audio
 
 - [ ] Klarheit: Schuss, Treffer, Explosion, eigener Tod, Boss-Warnung unterscheidbar.
