@@ -331,7 +331,9 @@ export class Ui {
     this.audio.handle(loud ? w.events : this.noEvents, loud && this.scene === 'game' ? w : null);
     this.update(dt);
     if (run) w.events.clear();
-    this.renderer.draw(run ? w : null, alpha, !run || (this.scene === 'game' && !this.dlg.blocking) ? dt : 0);
+    // A blocking dialogue holds the sim but not the picture: explosions and flashes play out, nothing jitters.
+    const held = this.scene === 'game' && this.dlg.blocking;
+    this.renderer.draw(run ? w : null, held ? 1 : alpha, !run || this.scene === 'game' ? dt : 0);
   }
 
   /** Esc/blur: never lose a life because the tab lost focus. */
