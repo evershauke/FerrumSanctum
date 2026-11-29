@@ -20,7 +20,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Frust-Momente, bei denen unklar war, was getroffen hat?
 - [ ] 60-Hz-Monitor: gleiches Tempo, kein Ruckeln.
 
-- [ ] Eigene Schüsse sind seit 2026-11-29 gedämpft (Deckkraft 60 %), damit sie sich bei Farbfehlsicht von Gegnerkugeln abheben. Wirken sie noch kräftig genug? Kompromiss wäre 70 % (`render/renderer.ts`, `shots.layer.alpha`).
+- [ ] **Gefahr zuerst** (neu): Eigene Schüsse liegen jetzt halb durchsichtig ohne additives Leuchten (vorher additiv), rote Rauten sind 1 px größer gezeichnet (Hitbox unverändert). In Graustufen sind Gegnerkugeln deutlich heller als eigene Schüsse (`?stage=1&t=88&cls=1`). Prüfen: Wirkt das eigene Feuer noch kräftig? Sind kleine rote Rauten in Stage 4 gut sichtbar (`?stage=4&boss=2&phase=3`)? Stellschraube: `shots.layer.alpha` in `render/renderer.ts`.
 
 ## Audio
 

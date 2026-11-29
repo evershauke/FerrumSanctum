@@ -80,8 +80,10 @@ export function buildAtlas(): Atlas {
   // Bullets: shape follows color role so patterns stay readable in grayscale and color-blindness (0 diamond, 1 circle, 2 square-rune).
   const bullets: Rectangle[] = [];
   for (let k = 0; k < BULLET_KIND_COUNT; k++) {
-    const r = BULLET_SIZES[(k / 3) | 0];
     const col = k % 3;
+    // A diamond covers half the area of a disc: the small red ones are drawn 1 px larger (hitbox unchanged).
+    const base = BULLET_SIZES[(k / 3) | 0];
+    const r = col === 0 && base < 5 ? base + 1 : base;
     const [rim, body, core] = BULLET_COLORS[col];
     const d = r * 2 + 1;
     const cut = col === 0 ? r + 0.25 : col === 2 ? r + 0.45 : r + 0.5;
@@ -145,7 +147,7 @@ export function buildAtlas(): Atlas {
     finish(ctx, ox, oy, 9, 9, true);
   }, 4, 4));
 
-  // Own shots: long additive streaks with a white-hot head (fade from the tail).
+  // Own shots: long streaks with a white-hot head (fade from the tail).
   const shots = [
     place(17, 5, (S) => {
       S.box(-8, -1, 2, 1, PAL.ember);
