@@ -1,7 +1,7 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { LANGS, lang, setLang, t, tf, tk, type Key } from '../i18n';
 import type { AudioEngine } from '../audio/audio';
-import { ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/input';
+import { Action, ACTION_COUNT, DEFAULT_KEYS, Menu, SLOTS, type Input } from '../core/input';
 import type { Loop } from '../core/loop';
 import { Ev, EventQueue } from '../core/events';
 import { STAGES } from '../data/stages';
@@ -15,7 +15,9 @@ import { Recorder, ReplayPlayer, type Replay } from '../sim/replay';
 import { MAX_STRESS_LEVEL } from '../sim/stress';
 import { TICK_HZ } from '../sim/tuning';
 import { World } from '../sim/world';
-import { COL, ICON, Label, rect } from './font';
+import { dialogue } from '../data/dialogue';
+import { COL, ICON, Label, rect, wrap } from './font';
+import { Dialogue } from './dialogue';
 import { fmt, Hud } from './hud';
 import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, offerReplay, qualifies, saveAchieved, saveBests, saveSettings, scores, settings } from './save';
@@ -55,11 +57,15 @@ const TOAST_MS = 3200;
 const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 420;
-const SETTING_ROWS = 10;
+const SETTING_ROWS = 11;
 /** Settings row indices (the others are volume/toggle rows 0-6). */
 const ROW_LANG = 7;
-const ROW_CONTROLS = 8;
-const ROW_BACK = 9;
+const ROW_DLG = 8;
+const ROW_CONTROLS = 9;
+const ROW_BACK = 10;
+const DLG_KEYS: readonly Key[] = ['ui.dlg.all', 'ui.dlg.boss', 'ui.dlg.off'];
+/** Delay between a boss kill and its after-dialogue, so the explosion plays first. */
+const DLG_POST_MS = 1200;
 const DEMO_IDLE_MS = 20_000;
 const DEMO_MS = 50_000;
 const MAX_REC_TICKS = TICK_HZ * 60 * 60;
@@ -69,18 +75,6 @@ const CARD_Y = 58;
 
 const rep = (s: string, n: number): string => (n > 0 ? s.repeat(n) : '');
 
-function wrap(s: string, n: number): string[] {
-  const out: string[] = [];
-  let line = '';
-  for (const w of s.split(' ')) {
-    if (line && line.length + 1 + w.length > n) {
-      out.push(line);
-      line = w;
-    } else line = line ? line + ' ' + w : w;
-  }
-  if (line) out.push(line);
-  return out;
-}
 
 function startsOf(i: number): { label: string; s: number }[] {
   const out = [{ label: t('ui.start.begin'), s: 0 }];
@@ -159,6 +153,18 @@ export class Ui {
   private toastT = 0;
   private toastName = '';
   private tab = 0;
+  // Dialogue (UI only: a blocking dialogue simply holds the sim, so replays and probes are unaffected)
+  private readonly dlg: Dialogue;
+  private dlgOk = false;
+  private dlgSkip = false;
+  private dlgOn = false;
+  private dlgBoss = 0;
+  private dlgSays: { t: number; say: string }[] = [];
+  private dlgSayAt = 0;
+  private dlgPost = '';
+  private dlgPostId = '';
+  private dlgPostName = '';
+  private dlgPostT = 0;
 
   constructor(d: UiDeps) {
     this.renderer = d.renderer;
@@ -171,6 +177,8 @@ export class Ui {
     this.logoA.set('FERRUM', COL.bronzeLight, 'center');
     this.logoB.set('SANCTUM', COL.bronzeLight, 'center');
     this.logoLine = rect(this.logo, COL.bronze, 0, 0, 1, 1);
+    this.dlg = new Dialogue(this.renderer.atlas, this.audio);
+    this.renderer.radio.addChild(this.dlg.root);
 
     for (let i = 0; i < 3; i++) {
       this.cardEdge.push(rect(this.extras, COL.bronzeDark, 0, 0, CARD_W, CARD_H));
@@ -210,7 +218,7 @@ export class Ui {
     if (q.has('stress')) this.startRun({ stage: 0, startS: 0, practice: true, stress: true });
     else if (q.has('stage') || q.has('t')) {
       const st = Math.max(1, Math.min(STAGES.length, Math.floor(Number(q.get('stage') ?? 1)) || 1));
-      const bossStart = startsOf(st - 1)[Number(q.get('boss'))]?.s;
+      const bossStart = q.has('boss') ? startsOf(st - 1)[Number(q.get('boss'))]?.s : undefined;
       this.debugPhase = Math.max(0, Number(q.get('phase') ?? 1) - 1) || 0;
       const cls = Number(q.get('cls'));
       this.startRun({
@@ -243,6 +251,12 @@ export class Ui {
       this.input.poll();
       this.input.steer(w.player.x, w.player.y);
       this.input.latchTick();
+      if (this.dlg.blocking) {
+        // The sim holds; fire/bomb presses go to the dialogue and never reach the sim or the recording.
+        this.dlgOk ||= this.input.pressed[Action.Fire] === 1;
+        this.dlgSkip ||= this.input.pressed[Action.Bomb] === 1;
+        return;
+      }
       if (this.recording) this.rec.push(this.input.held, this.input.pressed);
       w.step(this.input);
     }
@@ -265,7 +279,7 @@ export class Ui {
     this.audio.handle(loud ? w.events : this.noEvents, loud && this.scene === 'game' ? w : null);
     this.update(dt);
     if (run) w.events.clear();
-    this.renderer.draw(run ? w : null, alpha, !run || this.scene === 'game' ? dt : 0);
+    this.renderer.draw(run ? w : null, alpha, !run || (this.scene === 'game' && !this.dlg.blocking) ? dt : 0);
   }
 
   /** Esc/blur: never lose a life because the tab lost focus. */
@@ -284,7 +298,11 @@ export class Ui {
     if (w && this.inRun && this.ranked) this.track(w, dt);
     this.updateToast(dt);
 
+    if (!this.inRun || this.watching) this.dlg.close();
+    else if (this.scene === 'game' && w) this.updateDialogue(w, dt);
+
     if (this.scene === 'game' && w && this.watching) this.updateWatch(dt, w);
+    else if (this.scene === 'game' && w && this.dlg.blocking) this.endT = 0;
     else if (this.scene === 'game' && w) {
       if (w.state === 'gameover' || w.state === 'clear') {
         this.endT += dt;
@@ -372,7 +390,58 @@ export class Ui {
     if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
     else w.startStage(cfg.stage, cfg.startS);
     if (mode === 'play') this.audio.playMusic(w.music || 'none');
+    this.dlgOn = mode === 'play' && !cfg.stress;
+    this.dlgStage(w, cfg.startS);
     this.go('game');
+  }
+
+  // ---------------------------------------------------------------- dialogue
+
+  /** New stage: radio cues from the timeline, then the start line. Dialogues only run in the first loop. */
+  private dlgStage(w: World, fromS = 0): void {
+    this.dlg.close();
+    this.dlgBoss = 0;
+    for (const ev of STAGES[w.stageIndex].events) if ('boss' in ev && ev.t < fromS) this.dlgBoss++; // debug ?t= jumps
+    this.dlgPost = '';
+    this.dlgOk = this.dlgSkip = false;
+    this.dlgSays = [];
+    for (const ev of STAGES[w.stageIndex].events) if ('say' in ev && ev.t >= fromS) this.dlgSays.push(ev);
+    this.dlgSays.sort((a, b) => a.t - b.t);
+    this.dlgSayAt = 0;
+    if (fromS === 0) this.say(w, 'start', false);
+  }
+
+  /** Opens slot `s<N>.<id>` for the current class if the dialogue setting allows it. */
+  private say(w: World, id: string, blocking: boolean, bossId = '', bossName = ''): void {
+    if (!this.dlgOn || w.loop !== 1 || settings.dlg === 2 || (settings.dlg === 1 && !blocking)) return;
+    if (this.dlg.blocking) return;
+    const lines = dialogue(lang, w.player.cls, 's' + (w.stageIndex + 1) + '.' + id);
+    if (lines) this.dlg.open(lines, blocking, bossId, bossName);
+  }
+
+  private updateDialogue(w: World, dt: number): void {
+    const ev = w.events;
+    for (let i = 0; i < ev.count; i++) {
+      const b = w.boss;
+      if (ev.type[i] === Ev.BossEnter && b?.def.boss) {
+        // Remembered here: world.boss is already cleared when the kill event is read.
+        this.dlgBoss++;
+        this.dlgPostId = b.def.id;
+        this.dlgPostName = b.def.boss.name;
+        this.say(w, (this.dlgBoss === 1 ? 'mid' : 'end') + '.pre', true, b.def.id, b.def.boss.name);
+      } else if (ev.type[i] === Ev.BossKilled && this.dlgBoss > 0) {
+        this.dlgPost = (this.dlgBoss === 1 ? 'mid' : 'end') + '.post';
+        this.dlgPostT = DLG_POST_MS;
+      }
+    }
+    if (this.dlgPost && (this.dlgPostT -= dt) <= 0) {
+      this.say(w, this.dlgPost, true, this.dlgPostId, this.dlgPostName);
+      this.dlgPost = '';
+    }
+    const s = w.stage;
+    if (s && this.dlgSayAt < this.dlgSays.length && this.dlgSays[this.dlgSayAt].t <= s.seconds) this.say(w, this.dlgSays[this.dlgSayAt++].say, false);
+    this.dlg.update(dt, this.dlgOk, this.dlgSkip);
+    this.dlgOk = this.dlgSkip = false;
   }
 
   // ---------------------------------------------------------------- replays / demo
@@ -615,10 +684,11 @@ export class Ui {
           lbl('ui.set.bg') + t(settings.dimBg ? 'ui.bg.dim' : 'ui.bg.norm'),
           lbl('ui.set.autofire') + onOff(settings.autoFire),
           lbl('ui.set.lang') + t('lang.name'),
+          lbl('ui.set.dlg') + t(DLG_KEYS[settings.dlg]),
           t('ui.set.controls'),
           t('ui.back'),
         ];
-        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 56 + i * 13, 1, i === this.sel ? COL.boneLight : COL.boneDark);
+        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 52 + i * 12, 1, i === this.sel ? COL.boneLight : COL.boneDark);
         p.t(10, t('ui.set.hint'), 192, 186, 1, COL.smoke, 'center');
         break;
       }
@@ -872,6 +942,7 @@ export class Ui {
     if (this.recording) this.rec.mark('next', up);
     w.startStage(w.stageIndex + 1);
     this.audio.playMusic(w.music || 'none');
+    this.dlgStage(w);
     this.go('game');
   }
 
@@ -1306,7 +1377,7 @@ export class Ui {
     else if (this.sel === ROW_LANG && (lr || ok)) {
       s.lang = LANGS[(LANGS.indexOf(lang) + (lr || 1) + LANGS.length) % LANGS.length];
       setLang(s.lang);
-    }
+    } else if (this.sel === ROW_DLG && (lr || ok)) s.dlg = (s.dlg + (lr || 1) + 3) % 3;
     else return;
     this.applySettings();
     this.audio.ui('move');

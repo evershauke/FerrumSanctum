@@ -1,0 +1,131 @@
+import { Container, Sprite } from 'pixi.js';
+import type { AudioEngine } from '../audio/audio';
+import type { Line, Speaker } from '../data/dialogue/types';
+import { t, tk, type Key } from '../i18n';
+import type { Atlas } from '../render/atlas';
+import { COL, GLYPH_H, Label, rect, wrap } from './font';
+
+const CPS = 42; // typewriter characters per second
+const HOLD_MS = 2600; // radio lines stay this long once fully typed
+const LINE_CHARS = 48;
+const MAX_LINES = 3;
+const BOX_X = 44; // leaves the HUD column (shield, bombs, lives) at the left free
+const BOX_Y = 172;
+const BOX_W = 332;
+const BOX_H = 38;
+const PORTRAIT = 24;
+
+/** Voice pitch per speaker, so each one is recognizable without the portrait. */
+const RATE: Record<Speaker, number> = { ysolde: 1.3, hask: 0.85, oren: 1.0, choir: 0.55, boss: 0.7 };
+const NAME: Record<Exclude<Speaker, 'boss'>, Key> = { ysolde: 'who.ysolde', hask: 'who.hask', oren: 'who.oren', choir: 'who.choir' };
+
+/**
+ * Radio and boss dialogue box (text only, UI side). Radio lines run on their own while the game goes on;
+ * blocking dialogues wait for the player (fire = next line, bomb = skip) while the UI holds the sim.
+ */
+export class Dialogue {
+  readonly root = new Container();
+  active = false;
+  blocking = false;
+
+  private lines: readonly Line[] = [];
+  private idx = 0;
+  private shown = 0;
+  private len = 0;
+  private hold = 0;
+  private bossTex = '';
+  private bossName = '';
+  private readonly portrait = new Sprite();
+  private readonly name: Label;
+  private readonly text: Label[] = [];
+  private readonly starts = new Int32Array(MAX_LINES);
+  private readonly more: Label;
+
+  constructor(private readonly atlas: Atlas, private readonly audio: AudioEngine) {
+    rect(this.root, COL.bronze, BOX_X - 1, BOX_Y - 1, BOX_W + 2, BOX_H + 2);
+    rect(this.root, COL.void, BOX_X, BOX_Y, BOX_W, BOX_H, 0.92);
+    rect(this.root, COL.boneDark, BOX_X + 4, BOX_Y + 6, PORTRAIT + 2, PORTRAIT + 2);
+    this.portrait.anchor.set(0.5);
+    this.portrait.position.set(BOX_X + 5 + PORTRAIT / 2, BOX_Y + 7 + PORTRAIT / 2);
+    this.root.addChild(this.portrait);
+    const tx = BOX_X + PORTRAIT + 12;
+    this.name = new Label(this.root);
+    this.name.position.set(tx, BOX_Y + 3);
+    for (let i = 0; i < MAX_LINES; i++) {
+      const l = new Label(this.root);
+      l.position.set(tx, BOX_Y + 3 + (i + 1) * (GLYPH_H + 1));
+      this.text.push(l);
+    }
+    this.more = new Label(this.root);
+    this.more.position.set(BOX_X + BOX_W - 4, BOX_Y + BOX_H - GLYPH_H - 1);
+    this.root.visible = false;
+  }
+
+  /** `bossId` / `bossName` (text key) are used for lines spoken by 'boss'. */
+  open(lines: readonly Line[], blocking: boolean, bossId = '', bossName = ''): void {
+    this.lines = lines;
+    this.blocking = blocking;
+    this.bossTex = bossId;
+    this.bossName = bossName;
+    this.active = lines.length > 0;
+    this.root.visible = this.active;
+    this.idx = 0;
+    if (this.active) this.show();
+  }
+
+  close(): void {
+    this.active = false;
+    this.blocking = false;
+    this.root.visible = false;
+  }
+
+  /** Per frame. `ok` / `skip` are fresh presses; they only count in blocking dialogues. */
+  update(dtMs: number, ok: boolean, skip: boolean): void {
+    if (!this.active) return;
+    if (this.blocking && skip) return this.close();
+    const typed = this.shown >= this.len;
+    if (this.blocking && ok) {
+      if (typed) this.next();
+      else this.shown = this.len;
+    } else if (typed) {
+      this.hold += dtMs;
+      if (!this.blocking && this.hold > HOLD_MS) this.next();
+    } else {
+      const before = this.shown | 0;
+      this.shown = Math.min(this.len, this.shown + (dtMs * CPS) / 1000);
+      const now = this.shown | 0;
+      if (now !== before && now % 2 === 0) this.audio.voice(RATE[this.lines[this.idx].who]);
+    }
+    if (!this.active) return;
+    for (let i = 0; i < MAX_LINES; i++) this.text[i].reveal(this.shown - this.starts[i]);
+    this.more.visible = this.blocking && this.shown >= this.len && ((performance.now() / 300) | 0) % 2 === 0;
+  }
+
+  private next(): void {
+    if (++this.idx >= this.lines.length) return this.close();
+    this.show();
+  }
+
+  /** Sets up the current line (allocates once per line, not per frame). */
+  private show(): void {
+    const line = this.lines[this.idx];
+    const boss = line.who === 'boss';
+    this.name.set(boss ? tk(this.bossName) : t(NAME[line.who as Exclude<Speaker, 'boss'>]), boss ? COL.fireLight : COL.bronzeLight);
+    const tex = boss ? this.atlas.enemy(this.bossTex).tex : this.atlas.portrait(line.who);
+    this.portrait.texture = tex;
+    this.portrait.scale.set(Math.min(1, PORTRAIT / Math.max(tex.width, tex.height)));
+    const rows = wrap(line.text, LINE_CHARS);
+    let at = 0;
+    for (let i = 0; i < MAX_LINES; i++) {
+      this.starts[i] = at;
+      // shortcut: lines past MAX_LINES are dropped; keep dialogue lines under ~160 characters.
+      this.text[i].set(rows[i] ?? '', COL.bone);
+      at += (rows[i] ?? '').length;
+    }
+    this.len = at;
+    this.shown = 0;
+    this.hold = 0;
+    this.more.set(this.idx < this.lines.length - 1 ? '>' : '\x06', COL.bronzeLight, 'right');
+    for (let i = 0; i < MAX_LINES; i++) this.text[i].reveal(0);
+  }
+}
