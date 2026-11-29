@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Hänger beim ersten Tastendruck und Hinweis in der Pause
+- Geliefert: 2 kleine eigene Runden, kein Subagent. Hänger 64–89 ms, danach in 5 Läufen keine Aufgabe über 50 ms (headless, Dev-Server).
+- Verschwendung: Der erste Nachher-Lauf maß den alten Stand, weil der Dev-Server noch aus dem Worktree lief. Für den Hinweistest brauchte es mehrere Anläufe, weil er nur bei Menüstart erscheint.
+- Geändert: `shot.mjs` kann Tasten drücken; Skill nennt das und die Regel, dass der Dev-Server aus dem Ordner laufen muss, in dem geändert wird.
+
 ## 2026-11-29, Runde "Boss-Warntext"
 - Geliefert: 1 eigene Runde, kein Subagent. Ursache: die Banner-Abdunklung lag ÜBER dem Text, alle Banner waren betroffen.
 - Mix: klein und günstig. Der Bewerter-Vorschlag (Farbe ändern) allein hätte kaum geholfen; erst der Blick auf das Nachher-Bild zeigte die Ursache.

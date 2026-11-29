@@ -1,4 +1,5 @@
-// node shot.mjs <outdir> <url> <name> <sec,sec,...>   (headless Chrome via CDP: screenshots + console errors)
+// node shot.mjs <outdir> <url> <name> <step,step,...>   (headless Chrome via CDP: screenshots + console errors)
+// step: seconds since load = screenshot, or Key@seconds = key press (Enter@2.5, Escape@7)
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,8 +19,14 @@ await send('Runtime.enable');
 if (process.env.CVD) await send('Emulation.setEmulatedVisionDeficiency', { type: process.env.CVD });
 await send('Page.navigate', { url });
 let at = 0;
-for (const t of times.split(',').map(Number)) {
-  await sleep((t - at) * 1000); at = t;
+for (const step of times.split(',')) {
+  const [key, sec] = step.includes('@') ? step.split('@') : ['', step];
+  const t = Number(sec);
+  await sleep(Math.max(0, t - at) * 1000); at = t;
+  if (key) {
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[key] });
+    continue;
+  }
   const s = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(out, `${name}-${t}.png`), Buffer.from(s.data, 'base64'));
 }
