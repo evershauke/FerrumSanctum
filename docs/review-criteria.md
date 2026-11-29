@@ -296,3 +296,19 @@ Seit 497d8fe: Panzerung und Reparatur-Kreuze statt Tod beim ersten Treffer, schm
 - **I Zugänglichkeit 4/5:** Tastenbelegung, drei Lautstärken, Shake/Blitze/Dimmen, Übung vorhanden (Continue und Speichern nicht durchgespielt). Deuteranopie/Protanopie (S1–S4, Stress): große Kugeln gut; kleine Rauten werden gelblich wie eigene Schüsse oder in S3 sehr unauffällig, die Form hilft nur bedingt.
 
 **Nächste Schritte nach Wirkung:** 1. Kleine Rauten bei Farbfehlsicht heller bzw. kontrastreicher. 2. Schwierigkeit S3/S4 angleichen (erst Fehlerzeitpunkte der Kurvenprobe prüfen, per Playtest bestätigen). 3. Boss-Warntext hell mit dunklem Rand. 4. Wraith-/Seraph-Anteil in S2/S4 senken. 5. Audio-Start beim ersten Tastendruck unter 50 ms bringen (Ursache nur vermutet, erst profilen).
+
+### 2026-11-29 · Commit 84a7256
+
+Unabhängiger Subagent; headless Chrome mit 165 Hz. G nicht hörbar.
+
+- **A Technik 4/5:** alle Szenen inkl. ?stress (4112 Bullets) 164,8 fps, p99 6,2 ms, JS 251 kB gzip; A4 verfehlt, weil beim Start Long Tasks auftreten.
+- **B Steuerung 4/5:** 119–120 Ticks/s auch mit ?hz=60/144, Eingabe im Mittel 10,8–16,2 ms; große Boss- und Kill-Popups ziehen Blick ab; Hitstop und Shake nicht gemessen.
+- **C Herausforderung 4/5:** Dodge-Probe 2/1/1/0 Fehler, treffende Kugel markiert; Kurve mit Ausreißer bei Stage 3.
+- **D Belohnung 4/5:** Hilfeseite und Hinweise erklären die Punkte; Risikobonus, Ergebnisbildschirm und Neustart nicht gemessen.
+- **E Abwechslung 4/5:** eigene Gegnertypen je Stage, Bossphasen klar verschieden.
+- **F Visuell 4/5:** stimmig, in Graustufen unterscheidbar; kleinste Bullets schwach lesbar.
+- **G Audio –:** nicht hörbar.
+- **H Einstieg 4/5:** 3 Tastendrücke bis zur Steuerung; der Boss-Dialog erklärt seine Bedienung nicht.
+- **I Zugänglichkeit 4/5:** Optionen vorhanden, Formen helfen bei Deutan/Protan; kleine Bullets verlieren an Unterschied.
+
+**Nächste Schritte nach Wirkung:** 1. Boss-Dialog (?stage=4&t=140): Enter tut nichts, kein Tastenhinweis. 2. Kleinstes Pink-Bullet (?stage=3&t=106) wirkt wie Stern oder Funke. 3. Kurve: Fehler S1–S4 0,88/0,58/1,42/0,79; in S4 20 von 21 Treffern bei B143p2. 4. Start im Produktionsbuild: Long Tasks 244–274 ms und 86–100 ms vor dem ersten Inhalt (headless). 5. Funkbox (?stage=1&t=88) deckt 332×38 px ab und kann Gegner verdecken.
