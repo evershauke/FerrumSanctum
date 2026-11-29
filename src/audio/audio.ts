@@ -1,7 +1,7 @@
 import { Ev, type EventQueue } from '../core/events';
 import type { World } from '../sim/world';
 import { Sequencer } from './music';
-import { prerenderSfx, Snd as S, synthSfx } from './synth';
+import { prerenderSfx, Snd as S, synthSfx, synthStep } from './synth';
 
 /** Pro Sound: [max. gleichzeitige Stimmen (<= MAXV), Mindestabstand s, Lautstaerke]. Reihenfolge = Snd. */
 const LIM: ReadonlyArray<readonly [number, number, number]> = [
@@ -84,7 +84,9 @@ export class AudioEngine {
     this.musicFilter.connect(this.master);
     this.musicBus = ctx.createGain();
     this.musicBus.connect(this.musicFilter);
-    this.bufs = synthSfx(ctx);
+    // A very early first keypress must not finish the idle pre-render synchronously (long task); SFX stay silent until it is done.
+    const ready = (): void => { if (synthStep()) this.bufs = synthSfx(ctx); else setTimeout(ready, 20); };
+    ready();
     this.radioIn = radioChain(ctx, this.sfxBus);
     this.seq = new Sequencer(ctx, this.musicBus);
     setInterval(() => this.seq.tick(), 40);
@@ -231,6 +233,7 @@ export class AudioEngine {
     for (let k = 0; k < l[0]; k++) if (this.ends[base + k] <= now) { slot = k; break; }
     if (slot < 0) return;
     const buf = this.bufs[id];
+    if (!buf) return;
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf;
     src.playbackRate.value = rate;
@@ -243,7 +246,7 @@ export class AudioEngine {
 
   private startFire(focus: boolean): void {
     const ctx = this.ctx;
-    if (!ctx) return;
+    if (!ctx || !this.bufs.length) return;
     this.stopFire();
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = this.bufs[focus ? S.FireF : S.Fire];

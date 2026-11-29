@@ -671,8 +671,8 @@ export class Ui {
       }
       case 'scores': this.renderScores(); break;
       case 'help': {
-        p.frame(16, 6, 352, 204);
-        this.title(t('ui.help.title'), 14);
+        p.frame(4, 4, 376, 208);
+        this.title(t('ui.help.title'), 10);
         const k = (a: number): string => this.input.label(settings.keys[a][0]);
         const lines: Array<[string, string]> = [
           [tf('ui.help.fire', k(4)), t(settings.autoFire ? 'ui.help.fire.auto' : 'ui.help.fire.hold')],
@@ -690,11 +690,16 @@ export class Ui {
           [t('ui.help.ships'), t('ui.help.ships.t')],
           ['', t('ui.help.ships.t2')],
         ];
+        // Description column starts right after the widest label (key names vary with rebinding), capped so descriptions fit.
+        let lw = 0;
+        let dw = 0;
         for (let i = 0; i < lines.length; i++) {
-          p.t(1 + i * 2, lines[i][0], 34, 34 + i * 12, 1, COL.bronzeLight);
-          p.t(2 + i * 2, lines[i][1], 122, 34 + i * 12, 1, COL.bone);
+          lw = Math.max(lw, p.t(1 + i * 2, lines[i][0], 14, 30 + i * 12, 1, COL.bronzeLight).tw);
+          dw = Math.max(dw, p.t(2 + i * 2, lines[i][1], 0, 30 + i * 12, 1, COL.bone).tw);
         }
-        this.hint(t('ui.help.hint'));
+        const dx = Math.min(14 + lw + 8, 370 - dw);
+        for (let i = 0; i < lines.length; i++) p.t(2 + i * 2, lines[i][1], dx, 30 + i * 12, 1, COL.bone);
+        p.t(40, t('ui.help.hint'), 192, 198, 1, COL.bone, 'center');
         break;
       }
       case 'settings': {
