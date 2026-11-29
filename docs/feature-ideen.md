@@ -17,20 +17,20 @@ Das Spiel hat das Übliche eines guten Shmups schon: Graze, Multiplikator, Klass
 
 | Nr | Idee | Wirkung | Aufwand | ⚠ | Urteil | Status |
 |----|------|---------|---------|---|--------|--------|
-| E1 | Dein Vorgänger ist der Endgegner | hoch | L | ⚠ | | offen |
-| E2 | Wracks früherer Läufe | mittel–hoch | M | ⚠ | | offen |
-| E3 | Der Chor reagiert auf deine Spielweise | mittel | M | ⚠ | | offen |
-| S1 | Cancel als Belohnung ausbauen | hoch | S–M | | | offen |
-| S2 | Graze lädt etwas Spürbares auf | mittel–hoch | M | ⚠ | | offen |
-| S3 | Nähe-Bonus (Point Blank) | mittel | S | | | offen |
-| M1 | Ghost: gegen den eigenen Bestlauf fliegen | mittel | M | | | offen |
-| M2 | Tagesritus (Lauf des Tages) | mittel | M | | | offen |
-| M3 | Gelübde: freiwillige Erschwernisse | mittel | S–M | ⚠ | | offen |
-| M4 | Replay als Datei teilen | niedrig–mittel | S | | | offen |
-| L1 | Übungsangebot nach dem Game Over | mittel | S | | | offen |
-| L2 | Punkte-Aufschlüsselung während des Laufs | niedrig–mittel | S | | | offen |
-| P1 | Ein unvergesslicher Moment je Stage | hoch | L | | | offen |
-| P2 | Eigene Bosssprache je Stage | mittel–hoch | M | | | offen |
+| E1 | Dein Vorgänger ist der Endgegner | hoch | L | ⚠ | ja | in Arbeit |
+| E2 | Wracks früherer Läufe | mittel–hoch | M | ⚠ | ja | in Arbeit |
+| E3 | Der Chor reagiert auf deine Spielweise | mittel | M | ⚠ | ja | in Arbeit |
+| S1 | Cancel als Belohnung ausbauen | hoch | S–M | | ja | in Arbeit |
+| S2 | Graze lädt etwas Spürbares auf | mittel–hoch | M | ⚠ | ja | in Arbeit |
+| S3 | Nähe-Bonus (Point Blank) | mittel | S | | ja | in Arbeit |
+| M1 | Ghost: gegen den eigenen Bestlauf fliegen | mittel | M | | ja | in Arbeit |
+| M2 | Tagesritus (Lauf des Tages) | mittel | M | | ja | in Arbeit |
+| M3 | Gelübde: freiwillige Erschwernisse | mittel | S–M | ⚠ | ja | in Arbeit |
+| M4 | Replay als Datei teilen | niedrig–mittel | S | | ja | in Arbeit |
+| L1 | Übungsangebot nach dem Game Over | mittel | S | | ja | in Arbeit |
+| L2 | Punkte-Aufschlüsselung während des Laufs | niedrig–mittel | S | | ja | in Arbeit |
+| P1 | Ein unvergesslicher Moment je Stage | hoch | L | | ja | in Arbeit |
+| P2 | Eigene Bosssprache je Stage | mittel–hoch | M | | ja | in Arbeit |
 
 ## E · Eigenes aus der Story
 
