@@ -31,6 +31,7 @@ Du darfst die Arbeit auf Subagents verteilen: je ein abgeschlossenes Paket in ei
 - Lies gezielt: erst `git diff --stat`, dann nur die nötigen Dateien oder Abschnitte, jeden nur einmal. Aus `docs/playtest-todo.md` und dem Bewertungsverlauf (sehr lange Zeilen) nur die Treffer per Suche bzw. die letzte Zeile.
 - Lange Ausgaben filtern: beim Build nur Testsumme und Fehler (`| grep -E "Tests|error|FAIL"`), bei der Kurvenprobe nur `grep "STAT stage"`.
 - Ein Subagent lohnt sich nur für ein Paket, das Arbeit parallel erledigt (mehrere Dateien, über etwa 20 Minuten). Er startet ohne Kontext und kostet insgesamt mehr Token. Höchstens 2 gleichzeitig. Der Auftrag nennt die betroffenen Dateien, verlangt Zwischen-Commits und einen Bericht von höchstens 15 Zeilen.
+- `TaskStop` beendet unter Windows den Vite-Prozess nicht: nach Prüfung der Befehlszeile über den Port beenden, sonst scheitert der nächste Start im selben Ordner.
 - Erst liegengebliebene Pakete abschließen (`git worktree list`), dann neue beginnen.
 - Wirst du in `/loop` nur wegen laufender Subagents geweckt, lies nichts: Wecker neu stellen (`noop: true`), ein Satz, fertig.
 

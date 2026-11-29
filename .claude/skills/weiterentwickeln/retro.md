@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Grafik-Paket übernommen
+- Geliefert: 1 Runde (Schiffe, Hintergründe). Subagent: 149k Token, 47 Werkzeugaufrufe, 8 min; zum Übernehmen nur Build, Netzwerk-Suche im Diff und 3 Bilder.
+- Verschwendung: Dev-Server lief nach `TaskStop` weiter, der nächste Start im selben Ordner scheiterte (vite:command-lock).
+- Geändert: Hinweis zum verwaisten Dev-Server.
+
 ## 2026-11-29, Durchlauf "liegengebliebene Pakete"
 - Geliefert: 1 Runde (Kettenzwillinge, Reliquienschreine, c3c7ea8). Offen: 2 Subagents (Grafik, Boss-Rush), Token noch unbekannt.
 - Verschwendung: 30-kB-Diff am Stück ausgegeben und dann nochmal in Teilen gelesen; volle Ausgabe der Kurvenprobe; lange Doku-Zeilen komplett gelesen; Chrome-Erweiterung versucht und Screenshot-Skript neu geschrieben.
