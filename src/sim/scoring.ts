@@ -1,7 +1,7 @@
 import { Ev } from '../core/events';
 import type { Enemy } from './enemies';
 import {
-  BOMB_MULT_FACTOR, CLOSE_KILL_R, DT, EXTRA_LIFE_SCORES, FAR_KILL_R, GRAZE_SCORE, ITEM_SCORE, MULT_DECAY_PER_S,
+  BOMB_MULT_FACTOR, CLOSE_KILL_R, DT, EXTRA_LIFE_SCORES, FAR_KILL_R, GRAZE_CHARGE_FULL, GRAZE_SCORE, ITEM_SCORE, MULT_DECAY_PER_S,
   MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, RANK_GRAZES, RANK_MULT, RANKS,
 } from './tuning';
 import type { World } from './world';
@@ -22,6 +22,8 @@ export class Scoring {
   idleTicks = 0;
   grazes = 0;
   kills = 0;
+  /** Grazes collected toward the next penance pulse, 0..GRAZE_CHARGE_FULL. */
+  charge = 0;
   items = 0;
   nextLife = 0;
   // Per stage, reset by World.startStage
@@ -69,6 +71,7 @@ export class Scoring {
   onGraze(w: World, n: number): void {
     this.grazes += n;
     this.stageGrazes += n;
+    this.charge = Math.min(GRAZE_CHARGE_FULL, this.charge + n);
     this.add(w, GRAZE_SCORE * n * this.mult);
     this.bump(MULT_GRAZE * n);
   }

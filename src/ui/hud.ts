@@ -1,5 +1,6 @@
 import { Container, type Sprite } from 'pixi.js';
-import { TICK_HZ } from '../sim/tuning';
+import { GRAZE_CHARGE_FULL, TICK_HZ } from '../sim/tuning';
+import { Ev } from '../core/events';
 import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
 import { lang, t, tf, tk } from '../i18n';
@@ -10,6 +11,8 @@ const STRIPE_W = 12;
 const BAR_W = 140;
 const BAR_X = 122;
 const NAME_MS = 3200;
+const CALLOUT_MS = 1000;
+const GRAZE_W = 36;
 /** Multiplier colors ×1 … ×8: cold bone to bright white-hot. */
 const MULT_COLORS = [COL.boneDark, COL.bone, COL.boneLight, COL.bronzeLight, COL.fire, COL.fireLight, COL.pinkCore, COL.white];
 
@@ -46,6 +49,11 @@ export class Hud {
   private readonly bombsOff = new Label(this.c);
   private readonly shield = new Label(this.c);
   private readonly shieldOff = new Label(this.c);
+  private readonly grazeFill: Sprite;
+  /** Short shout next to the ship or a kill ("PENANCE PULSE"); the newest one wins. */
+  private readonly callout = new Label(this.c);
+  private calloutT = CALLOUT_MS;
+  private calloutY = 0;
 
   private readonly boss = new Container();
   private readonly bossName = new Label(this.boss);
@@ -115,6 +123,11 @@ export class Hud {
     this.shieldOff.position.set(6, 185);
     this.shieldOff.set('', COL.smoke);
 
+    rect(this.c, COL.void, 5, 179, GRAZE_W + 2, 4, 0.8);
+    this.grazeFill = rect(this.c, COL.bronzeLight, 6, 180, 0, 2);
+    this.callout.setShadow(COL.void);
+    this.callout.visible = false;
+
     // Boss bar
     this.bossName.position.set(192, 12);
     this.bossName.set('', COL.bone, 'center');
@@ -164,6 +177,29 @@ export class Hud {
     this.pulse = 0;
     this.lastBanner = '';
     this.score.set('0');
+    this.calloutT = CALLOUT_MS;
+    this.callout.visible = false;
+  }
+
+  private shout(text: string, x: number, y: number): void {
+    this.callout.set(text, COL.white, 'center');
+    const half = this.callout.tw / 2;
+    this.callout.x = Math.round(Math.min(380 - half, Math.max(4 + half, x)));
+    this.calloutY = Math.max(36, y);
+    this.calloutT = 0;
+  }
+
+  private updateCallout(w: World, dtMs: number): void {
+    const ev = w.events;
+    for (let i = 0; i < ev.count; i++) {
+      if (ev.type[i] === Ev.GrazePulse) this.shout(t('hud.pulse'), ev.x[i], ev.y[i] - 16);
+    }
+    this.calloutT += dtMs;
+    this.callout.visible = this.calloutT < CALLOUT_MS;
+    if (!this.callout.visible) return;
+    this.callout.y = Math.round(this.calloutY - 8 * Math.min(1, this.calloutT / 400));
+    this.callout.alpha = Math.min(1, (CALLOUT_MS - this.calloutT) / 300);
+    this.callout.set(this.callout.text, this.calloutT < 350 && ((this.calloutT / 70) | 0) & 1 ? COL.bronzeLight : COL.white, 'center');
   }
 
   update(w: World, dtMs: number, bestScore: number): void {
@@ -231,6 +267,12 @@ export class Hud {
       this.shieldOff.set(rep(ICON.shield, p.shieldMax - p.shield));
       this.shieldOff.x = 6 + (p.shield + 1) * 6;
     }
+
+    // Graze bar: blinks shortly before the pulse goes off.
+    const charge = s.charge / GRAZE_CHARGE_FULL;
+    this.grazeFill.width = GRAZE_W * charge;
+    this.grazeFill.tint = charge >= 0.8 && (w.tick >> 4) % 2 === 0 ? COL.white : COL.bronzeLight;
+    this.updateCallout(w, dtMs);
 
     this.updateBoss(w, dtMs);
     // 7-digit scores at 2x would run into the centered boss name.

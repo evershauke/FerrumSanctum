@@ -193,7 +193,11 @@ export class AudioEngine {
         }
         case Ev.BossKilled: this.play(S.BossDie); break;
         case Ev.BossPhase: this.play(S.BossPhase); break;
-        case Ev.Graze: this.play(S.Graze, 1, 1 + Math.random() * 0.15); break;
+        case Ev.Graze: this.play(S.Graze, 1.2, 1 + a * 0.7 + Math.random() * 0.05); break; // pitch climbs with the graze bar
+        case Ev.GrazePulse:
+          this.play(S.Shield, 1.2, 1.5);
+          this.play(S.Upgrade, 1, 1.7);
+          break;
         case Ev.ItemPickup: {
           // A stream of items plays a rising run: one semitone per audible note, not per item.
           const t = ctx.currentTime;

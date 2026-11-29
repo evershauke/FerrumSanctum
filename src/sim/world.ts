@@ -13,7 +13,7 @@ import { Scoring, stageRank } from './scoring';
 import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import { HITSTOP_HIT,
-  BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
+  BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_CHARGE_FULL, GRAZE_R, H, INVULN_TICKS, PULSE_R,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, ITEM_STAGGER_MAX, ITEM_STAGGER_TICKS, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED, POD_HIT_R, TETHER_HALF,
@@ -203,6 +203,27 @@ export class World {
     }
   }
 
+  /** Penance pulse: bullets around the ship become score items (lances stay). */
+  private grazePulse(): void {
+    this.scoring.charge = 0;
+    const p = this.player;
+    const b = this.enemyBullets;
+    let i = 0;
+    let n = 0;
+    while (i < b.count) {
+      const dx = b.x[i] - p.x;
+      const dy = b.y[i] - p.y;
+      if (dx * dx + dy * dy > PULSE_R * PULSE_R) {
+        i++;
+        continue;
+      }
+      this.spawnItem(b.x[i], b.y[i], 1, Math.min(ITEM_STAGGER_MAX, n++ * ITEM_STAGGER_TICKS));
+      this.events.push(Ev.BulletCancel, b.x[i], b.y[i], 1);
+      b.remove(i);
+    }
+    this.events.push(Ev.GrazePulse, p.x, p.y, n);
+  }
+
   onBomb(): void {
     this.scoring.onBomb();
     this.cancelBullets(0, false); // bombed bullets give no points
@@ -268,7 +289,7 @@ export class World {
     updateEnemyBullets(this.enemyBullets, DT, p.x, p.y, PLAYER_HITBOX_R, GRAZE_R, collide, this.hitResult);
     if (this.hitResult.grazes > 0) {
       this.scoring.onGraze(this, this.hitResult.grazes);
-      this.events.push(Ev.Graze, this.hitResult.gx, this.hitResult.gy);
+      this.events.push(Ev.Graze, this.hitResult.gx, this.hitResult.gy, this.scoring.charge / GRAZE_CHARGE_FULL);
     }
     updateBeams(this);
     if (collide && this.hitResult.hits === 0 && !this.beamCollision()) this.bodyCollision();
@@ -279,6 +300,8 @@ export class World {
       this.events.push(Ev.HitBullet, r.hx, r.hy, r.hkind);
       this.onPlayerHit();
     }
+    // After the hit test: the pulse never saves from a hit of the same tick, and waits while the ship is down.
+    if (this.scoring.charge >= GRAZE_CHARGE_FULL && p.alive && this.state === 'play') this.grazePulse();
     this.updateShots();
     this.updateItems();
     if (this.state === 'play') this.scoring.update();
@@ -301,7 +324,7 @@ export class World {
       if (!b.grazed && d < b.half + GRAZE_R) {
         b.grazed = true;
         this.scoring.onGraze(this, 1);
-        this.events.push(Ev.Graze, p.x, p.y);
+        this.events.push(Ev.Graze, p.x, p.y, this.scoring.charge / GRAZE_CHARGE_FULL);
       }
     }
     return false;

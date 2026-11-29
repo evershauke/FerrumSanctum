@@ -3,7 +3,7 @@ import { Action, type Input } from '../core/input';
 import { Ev } from '../core/events';
 import { Rng } from '../core/rng';
 import { BulletStore, bulletKind, updateEnemyBullets } from './bullets';
-import { DT, ENEMY_BULLET_CAP, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, W } from './tuning';
+import { DT, ENEMY_BULLET_CAP, GRAZE_CHARGE_FULL, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, PULSE_R, W } from './tuning';
 import { World } from './world';
 import { killEnemy, spawnEnemy } from './enemies';
 import { ENEMIES } from '../data/enemies';
@@ -223,6 +223,22 @@ describe('Death bomb', () => {
 });
 
 describe('Items', () => {
+  it('a full graze bar turns only the bullets around the ship into items', () => {
+    const w = new World(1);
+    const p = w.player;
+    w.scoring.onGraze(w, GRAZE_CHARGE_FULL - 1);
+    w.enemyBullets.spawn(p.x + PULSE_R - 10, p.y, 0, 0, 0);
+    w.enemyBullets.spawn(p.x + PULSE_R + 40, p.y, 0, 0, 0);
+    const input = fakeInput();
+    w.step(input);
+    expect(w.enemyBullets.count).toBe(2);
+    w.scoring.onGraze(w, 5);
+    w.step(input);
+    expect(w.enemyBullets.count).toBe(1);
+    expect(w.items.count).toBe(1);
+    expect(w.scoring.charge).toBe(0);
+  });
+
   // Pure acceleration kept sideways speed forever: items circled the ship and were never collected.
   it('flying sideways past the ship still get collected instead of orbiting', () => {
     const w = new World(1);

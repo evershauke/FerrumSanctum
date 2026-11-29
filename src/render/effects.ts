@@ -1,6 +1,6 @@
 import { Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import { BULLET_CANCEL_EVENT_CAP, Ev, type EventQueue } from '../core/events';
-import { H, W } from '../sim/tuning';
+import { H, PULSE_R, W } from '../sim/tuning';
 import type { World } from '../sim/world';
 import type { Atlas } from './atlas';
 import { num, PAL } from './palette';
@@ -339,8 +339,16 @@ export class Effects {
           if (a >= 10) this.shake(a >= 20 ? 1.5 : 1);
           if (a >= 16) this.bigKill(x, y, a);
           break;
-        case Ev.Graze:
-          this.sparks(this.add, x, y, 2, 20, 70, 0.1, 0.22, 1.5, GRAZE);
+        case Ev.Graze: // grows with the graze bar
+          this.sparks(this.add, x, y, 3 + ((a * 4) | 0), 25, 70 + a * 60, 0.12, 0.28, 1.5, GRAZE);
+          this.glow(x, y, 7 + a * 7, 2, 0.1, C.hitbox, 0.35 + a * 0.35);
+          break;
+        case Ev.GrazePulse:
+          this.ring(x, y, 12, PULSE_R * 2.3, 0.4, C.hitbox, 1);
+          this.ring(x, y, 6, PULSE_R * 2, 0.55, C.boneLight, 0.8);
+          this.glow(x, y, 50, PULSE_R * 2, 0.25, C.hitbox, 0.55);
+          this.sparks(this.add, x, y, 24, 80, 220, 0.2, 0.5, 1.5, GRAZE);
+          this.shake(1);
           break;
         case Ev.PlayerHit:
           this.sparks(this.add, x, y, 10, 40, 160, 0.15, 0.4, 1.5, HURT);

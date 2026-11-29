@@ -7,7 +7,7 @@ export const Ev = {
   PlayerShot: 1, // a = 1 if focused
   ShotImpact: 2, // shot hit an enemy; a = 1 damaged, 0 blocked (invulnerable)
   EnemyKilled: 3, // a = enemy radius
-  Graze: 4,
+  Graze: 4, // a = fill of the graze bar, 0..1
   PlayerHit: 5, // hit taken, death-bomb window open
   PlayerDeath: 6, // a = lives left
   Bomb: 7,
@@ -31,6 +31,7 @@ export const Ev = {
   PhaseClean: 26, // boss phase broken without a miss or bomb; a = phase number
   BeamFire: 27, // a boss lance turns lethal; position = its origin, a = angle (rad)
   HitBullet: 28, // the bullet that hit; position = where it was, a = bullet kind
+  GrazePulse: 29, // full graze bar went off at the ship; a = bullets turned into items
   HitBy: 24, // what hit the player: bullet position, a = flight angle (rad); a = 99 for an enemy hull
 } as const;
 export type EvType = (typeof Ev)[keyof typeof Ev];

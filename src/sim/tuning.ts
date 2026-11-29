@@ -88,6 +88,9 @@ export const MULT_DECAY_PER_S = 0.4;
 export const BOMB_MULT_FACTOR = 0.75;
 export const HIT_SCORE = 10; // per damage point × multiplier, keeps the counter ticking during boss fights
 export const GRAZE_SCORE = 40;
+/** Grazes that fill the bar; then the penance pulse turns every bullet within PULSE_R of the ship into items. */
+export const GRAZE_CHARGE_FULL = 30;
+export const PULSE_R = 64;
 export const ITEM_SCORE = 60;
 export const CLOSE_KILL_R = 48; // ×2 below this distance
 export const FAR_KILL_R = 200; // ×1 beyond this distance
