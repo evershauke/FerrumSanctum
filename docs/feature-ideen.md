@@ -124,4 +124,4 @@ Jede Stage bekommt ein Pattern-Merkmal, das nur ihre Bosse haben.
 
 ## Grenzen der Recherche
 
-Acht Websuchen; ausgewertet habe ich nur deren Zusammenfassungen, keine Seite selbst gelesen. Die Quellen sind überwiegend Foren, Blogs und Entwicklerberichte. Zu *Ikaruga*, *Crimzon Clover* und den Scoring-Details von *ZeroRanger* kam nichts Brauchbares. Umfragen oder Zahlen dazu, was Spieler an ein Shmup bindet, habe ich nicht gefunden. Die E-Ideen und die Stage-Momente sind eigene Vorschläge.
+Sieben Websuchen; ausgewertet habe ich nur deren Zusammenfassungen, keine Seite selbst gelesen. Die Zusammenfassungen ordnen nicht jede Aussage eindeutig einer Seite zu; einige Links habe ich deshalb nach Titel zugeordnet. Die Quellen sind überwiegend Foren, Blogs und Entwicklerberichte. Zu *Ikaruga*, *Crimzon Clover* und den Scoring-Details von *ZeroRanger* kam nichts Brauchbares. Umfragen oder Zahlen dazu, was Spieler an ein Shmup bindet, habe ich nicht gefunden. Die E-Ideen und die Stage-Momente sind eigene Vorschläge.
