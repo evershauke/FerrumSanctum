@@ -60,7 +60,8 @@ const list: EnemyDef[] = [
           hp: 715, time: 36, y: 0.5, ampY: 70, freqY: 0.09, name: 'boss.freighter.p1',
           emitters: [
             { pattern: 'wave', every: 0.1, count: 3, spread: 110, freq: 0.22, speed: 78, size: 0, oy: -10 },
-            { pattern: 'fan', every: 2.3, delay: 1.5, aim: true, count: 7, spread: 116, speed: 62, size: 2, color: 2, trick: 'burst', fuse: 1.4, telegraph: 0.5 },
+            { pattern: 'wall', every: 3.4, delay: 1.5, count: 22, gap: 4, aim: true, speed: 60, telegraph: 0.5 },
+            { pattern: 'fan', every: 6.8, delay: 3.2, aim: true, count: 7, spread: 116, speed: 62, size: 2, color: 2, trick: 'burst', fuse: 1.4, telegraph: 0.5 },
           ],
         },
       ],
@@ -91,7 +92,8 @@ const list: EnemyDef[] = [
         {
           hp: 1360, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 20, freqY: 0.13, freqX: 0.07, name: 'boss.platform.p3',
           emitters: [
-            { pattern: 'fan', every: 2.1, aim: true, count: 7, spread: 126, speed: 66, size: 2, color: 2, trick: 'burst', fuse: 1.5, telegraph: 0.45 },
+            { pattern: 'wall', every: 2.6, count: 24, gap: 6, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 5.2, delay: 1.3, aim: true, count: 7, spread: 126, speed: 66, size: 2, color: 2, trick: 'burst', fuse: 1.5, telegraph: 0.45 },
             { pattern: 'wave', every: 0.16, count: 2, spread: 120, freq: 0.3, speed: 85, size: 0 },
             { pattern: 'beam', every: 4.2, delay: 2, aim: true, warn: 1.2, hold: 0.8, speed: 0 },
           ],
@@ -178,7 +180,8 @@ const list: EnemyDef[] = [
         {
           hp: 1300, time: 48, x: 0.76, y: 0.5, ampY: 75, freqY: 0.08, name: 'boss.battlecruiser.p2',
           emitters: [
-            { pattern: 'ring', every: 2.7, count: 12, speed: 110, acc: -90, size: 2, trick: 'wake', fuse: 1.2, wake: 70, telegraph: 0.45 },
+            { pattern: 'wall', every: 2.7, count: 24, gap: 4, aim: true, speed: 64, telegraph: 0.45 },
+            { pattern: 'ring', every: 5.4, delay: 1.35, count: 12, speed: 110, acc: -90, size: 2, trick: 'wake', fuse: 1.2, wake: 70, telegraph: 0.45 },
             { pattern: 'wave', every: 0.13, count: 2, spread: 120, freq: 0.27, speed: 82, size: 0, oy: -22 },
             { pattern: 'stream', every: 2.2, delay: 1.1, burst: 7, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35, oy: 22 },
             { pattern: 'ring', every: 1.4, delay: 0.5, count: 16, gap: 3, rot: 8, speed: 46, size: 1, color: 1 },
@@ -238,8 +241,9 @@ const list: EnemyDef[] = [
         {
           hp: 1450, time: 46, x: 0.78, y: 0.5, ampY: 70, ampX: 30, freqY: 0.08, freqX: 0.07, name: 'boss.siege.p2',
           emitters: [
-            { pattern: 'fan', every: 2.6, aim: true, angle: 140, count: 9, spread: 56, speed: 90, size: 1, color: 2, trick: 'ricochet', telegraph: 0.45 },
-            { pattern: 'fan', every: 2.6, delay: 1.3, aim: true, angle: 220, count: 9, spread: 56, speed: 90, size: 1, color: 2, trick: 'ricochet', telegraph: 0.45 },
+            { pattern: 'wall', every: 2.6, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 5.2, delay: 1.3, aim: true, angle: 140, count: 9, spread: 56, speed: 90, size: 1, color: 2, trick: 'ricochet', telegraph: 0.45 },
+            { pattern: 'fan', every: 5.2, delay: 3.9, aim: true, angle: 220, count: 9, spread: 56, speed: 90, size: 1, color: 2, trick: 'ricochet', telegraph: 0.45 },
             { pattern: 'fan', every: 1.5, delay: 0.8, aim: true, count: 7, spread: 64, speed: 122, acc: -75, size: 2, color: 1, telegraph: 0.35, oy: -16 },
             { pattern: 'stream', every: 2.2, delay: 1.1, burst: 7, burstGap: 0.07, speed: 138, size: 0, telegraph: 0.35, oy: 16 },
             { pattern: 'ring', every: 1.15, delay: 0.5, count: 18, gap: 3, rot: 9, speed: 48, size: 1, color: 1 },
@@ -269,8 +273,9 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'ring', every: 0.5, count: 20, gap: 3, rot: 7, speed: 50, size: 2, start: 34 },
             { pattern: 'spokes', every: 0.6, delay: 0.3, count: 4, len: 4, rot: -13, speed: 62, size: 1, color: 1, oy: 16 },
-            { pattern: 'fan', every: 3.0, delay: 1, aim: true, angle: 140, count: 7, spread: 46, speed: 86, size: 1, color: 0, trick: 'ricochet', telegraph: 0.45 },
-            { pattern: 'fan', every: 3.0, delay: 2.5, aim: true, angle: 220, count: 7, spread: 46, speed: 86, size: 1, color: 0, trick: 'ricochet', telegraph: 0.45 },
+            { pattern: 'wall', every: 3.0, delay: 1, count: 24, gap: 5, aim: true, speed: 60, telegraph: 0.45, color: 0 },
+            { pattern: 'fan', every: 6, delay: 2.5, aim: true, angle: 140, count: 7, spread: 46, speed: 86, size: 1, color: 0, trick: 'ricochet', telegraph: 0.45 },
+            { pattern: 'fan', every: 6, delay: 5.5, aim: true, angle: 220, count: 7, spread: 46, speed: 86, size: 1, color: 0, trick: 'ricochet', telegraph: 0.45 },
           ],
         },
         {
@@ -346,7 +351,8 @@ const list: EnemyDef[] = [
         {
           hp: 960, time: 48, x: 0.8, y: 0.7, ampY: 40, freqY: 0.1, name: 'boss.warden.p2',
           emitters: [
-            { pattern: 'fan', every: 1.8, aim: true, count: 15, spread: 130, speed: 66, size: 1, color: 2, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
+            { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 7.2, delay: 1.8, aim: true, count: 15, spread: 130, speed: 66, size: 1, color: 2, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
             { pattern: 'aimed', every: 1.6, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0 },
             { pattern: 'ring', every: 0.95, delay: 0.4, count: 16, gap: 3, rot: 10, speed: 46, size: 2, color: 1 },
           ],
@@ -379,7 +385,8 @@ const list: EnemyDef[] = [
         {
           hp: 1360, time: 54, x: 0.78, y: 0.5, ampY: 75, freqY: 0.08, name: 'boss.pontifex.p2',
           emitters: [
-            { pattern: 'fan', every: 1.8, aim: true, count: 15, spread: 136, speed: 66, size: 1, color: 2, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
+            { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 7.2, delay: 1.8, aim: true, count: 15, spread: 136, speed: 66, size: 1, color: 2, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
             { pattern: 'wave', every: 0.14, count: 2, spread: 130, freq: 0.28, speed: 82, size: 0 },
             { pattern: 'spokes', every: 2.6, delay: 1.2, count: 1, aim: true, len: 9, speed: 170, size: 1, color: 1, telegraph: 0.8 },
             { pattern: 'ring', every: 0.7, delay: 0.2, count: 20, gap: 3, rot: 9, speed: 44, size: 2, color: 1, start: 36 },
