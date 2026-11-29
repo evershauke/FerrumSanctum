@@ -27,6 +27,7 @@ import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
 import { retrySpot } from './retry';
+import { ScoreTags } from './score-tags';
 
 type Scene =
   | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
@@ -131,6 +132,7 @@ export class Ui {
   private readonly input: Input;
   private readonly loop: Loop;
   private readonly hud = new Hud();
+  private readonly tags = new ScoreTags();
   private readonly page = new Page();
   private readonly logo = new Container();
   private readonly logoA = new Label(this.logo);
@@ -245,6 +247,7 @@ export class Ui {
     this.nameCursor = rect(this.extras, COL.fire, 0, 0, 24, 2);
 
     const ui = this.renderer.ui;
+    this.hud.c.addChild(this.tags.c);
     this.renderer.hud.addChild(this.hud.c);
     ui.addChild(this.page.c, this.logo);
     // Cards and the name cursor sit between the dim/frame layers and the labels, so card text stays readable.
@@ -365,6 +368,7 @@ export class Ui {
     // The campaign high score is no target in the boss rush.
     if (showHud) this.hud.update(w, dt, this.runCfg.rush ? -1 : scores.length ? scores[0].score : 0);
 
+    if (w && this.inRun && this.scene === 'game') this.tags.update(w, w.events, dt);
     if (w && this.inRun && this.ranked) this.track(w, dt);
     if (w && this.inRun && this.runCfg.rush) this.trackRush(w);
     this.updateToast(dt);
@@ -481,6 +485,8 @@ export class Ui {
     if (cfg.rush) w.stages = RUSH;
     const tips = mode === 'play' && cfg.stage === 0 && !cfg.stress && !cfg.rush && bests.runs <= 5;
     this.hud.reset(tips ? (this.input.usedTouch ? [t('ui.tip.finger'), t('ui.tip.focus'), t('ui.tip.bomb')] : [4, 5, 6].map((a) => this.input.label(settings.keys[a][0]))) : null);
+    // Score labels are a first-runs aid like the hint lines, in every stage and in practice.
+    this.tags.reset(mode === 'play' && !cfg.stress && !cfg.rush && bests.runs <= 5);
     if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
     else w.startStage(cfg.stage, cfg.startS);
     if (mode === 'play') this.audio.playMusic(w.music || 'none');

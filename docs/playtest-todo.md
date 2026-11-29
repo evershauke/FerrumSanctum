@@ -70,3 +70,4 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 ## Paket B: Übung nach Game Over, Punkte-Etiketten, Geist, Tagesritus, Replay-Dateien
 
 - [ ] **Übung nach Game Over** (neu): In `?stage=2&boss=2&phase=2` alle Leben verlieren. Findet man den Punkt „Üben“ sofort? Reichen außerhalb von Bosskämpfen 10 s Anlauf?
+- [ ] Punkte-Etiketten: mit frischem Speicher spielen (http://localhost:5173/?stage=1&t=20 im privaten Fenster) - sind GRAZE/KETTE/NAH im Spiel lesbar, verständlich und nicht störend?
