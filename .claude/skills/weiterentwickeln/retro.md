@@ -1,0 +1,10 @@
+# Retrospektiven zu /weiterentwickeln
+
+Neueste oben. Ziel: mehr spürbare Runden je Token.
+
+## 2026-11-29, Durchlauf "liegengebliebene Pakete"
+- Geliefert: 1 Runde (Kettenzwillinge, Reliquienschreine, c3c7ea8). Offen: 2 Subagents (Grafik, Boss-Rush), Token noch unbekannt.
+- Verschwendung: 30-kB-Diff am Stück ausgegeben und dann nochmal in Teilen gelesen; volle Ausgabe der Kurvenprobe; lange Doku-Zeilen komplett gelesen; Chrome-Erweiterung versucht und Screenshot-Skript neu geschrieben.
+- Nacharbeit: drei Pakete waren beim letzten Mal wegen des Nutzungslimits halb fertig; `git merge HEAD` im falschen Verzeichnis (richtig: `origin/main`).
+- Geändert: Abschnitt "Sparsam arbeiten", Skript `shot.mjs`, Bewertung nur noch alle 5 statt 3 Runden, Retrospektive eingeführt.
+- Vorgemerkt: Der Abschnitt "Stand" in `CLAUDE.md` ist ein riesiger Absatz, den jede Sitzung und jeder Subagent lädt. Nach dem Übernehmen der offenen Pakete nach `docs/status.md` auslagern, in `CLAUDE.md` nur wenige Zeilen mit Verweis lassen.

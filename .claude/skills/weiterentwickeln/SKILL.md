@@ -26,11 +26,19 @@ Neben Fehlern und Feinschliff sind ausdrücklich erwünscht: neue Funktionen, Ge
 
 Du darfst die Arbeit auf Subagents verteilen: je ein abgeschlossenes Paket in einem eigenen Worktree (`isolation: "worktree"`), mit möglichst getrennten Dateien. Sie committen nur lokal und pushen nie. Du übernimmst die Commits einzeln, prüfst jeden selbst nach Abschnitt 3 und pushst. Danach entfernst du ihre Worktrees und Branches. Läuft ein Paket, wartet der Wecker in `/loop` lang (1800 s), weil sich der Subagent selbst meldet. Dann zählt jedes übernommene Paket als Runde.
 
+## Sparsam arbeiten
+
+- Lies gezielt: erst `git diff --stat`, dann nur die nötigen Dateien oder Abschnitte, jeden nur einmal. Aus `docs/playtest-todo.md` und dem Bewertungsverlauf (sehr lange Zeilen) nur die Treffer per Suche bzw. die letzte Zeile.
+- Lange Ausgaben filtern: beim Build nur Testsumme und Fehler (`| grep -E "Tests|error|FAIL"`), bei der Kurvenprobe nur `grep "STAT stage"`.
+- Ein Subagent lohnt sich nur für ein Paket, das Arbeit parallel erledigt (mehrere Dateien, über etwa 20 Minuten). Er startet ohne Kontext und kostet insgesamt mehr Token. Höchstens 2 gleichzeitig. Der Auftrag nennt die betroffenen Dateien, verlangt Zwischen-Commits und einen Bericht von höchstens 15 Zeilen.
+- Erst liegengebliebene Pakete abschließen (`git worktree list`), dann neue beginnen.
+- Wirst du in `/loop` nur wegen laufender Subagents geweckt, lies nichts: Wecker neu stellen (`noop: true`), ein Satz, fertig.
+
 ## Vor der ersten Runde
 
 1. `git status`, `git fetch`, `git log --oneline -15`, `git worktree list`. Liegen fremde uncommittete Änderungen da, arbeitet vielleicht gerade jemand anderes (ein zweiter Agent) im Ordner: Kläre das mit dem Nutzer. Ist niemand erreichbar, arbeite in einem eigenen Worktree auf Basis von `origin/main` und entferne ihn am Ende wieder.
 2. `npm run build` muss grün sein. Ist er rot, ist das Reparieren die erste Runde.
-3. Lies `docs/playtest-todo.md` und die letzten Zeilen im Verlauf von `docs/review-criteria.md`. Hat der Nutzer Playtest-Ergebnisse notiert oder im Chat genannt, kommen diese zuerst.
+3. Sieh in `docs/playtest-todo.md` nach offenen Punkten und in die letzte Verlaufszeile von `docs/review-criteria.md`. Hat der Nutzer Playtest-Ergebnisse notiert oder im Chat genannt, kommen diese zuerst.
 
 ## Eine Runde
 
@@ -54,10 +62,10 @@ Baue die kleinste vollständige Lösung mit dem, was es im Code schon gibt. Die 
 
 ### 3. Prüfen
 - `npm run build`
-- Bei Änderungen an Balance, Gegnern, Bossen oder Stages beide Bot-Proben, vorher und nachher:
+- Bei Änderungen an Balance, Gegnern, Bossen oder Stages beide Bot-Proben (die Vorher-Werte stehen in `docs/playtest-todo.md`; miss sie nur neu, wenn sie zu einem älteren Stand gehören):
   `VITE_DODGE=15 npx vitest run src/sim/dodge.test.ts --silent=false` (jede Stage schaffbar, höchstens 2 Fehler je Stage)
   `VITE_CURVE=1 npx vitest run src/sim/curve.test.ts --silent=false`
-- Im Browser die geänderte Stelle ansehen (`npm run dev`, Debug-Sprünge `?stage=N&boss=K&phase=P&cls=C` oder `?stage=N&t=SEK`): Screenshots, Konsole ohne Fehler. Bei Änderungen an Rendering oder Kugelmenge zusätzlich Frame-Zeiten mit `?stress` messen. `localStorage` vorher sichern und danach wiederherstellen.
+- Im Browser die geänderte Stelle ansehen (`npm run dev`, Debug-Sprünge `?stage=N&boss=K&phase=P&cls=C` oder `?stage=N&t=SEK`): Screenshots, Konsole ohne Fehler. Ist die Chrome-Erweiterung nicht verbunden, nimm ohne weiteren Versuch `node .claude/skills/weiterentwickeln/shot.mjs <ordner> <url> <name> <sekunden,…>` (headless, frisches Profil). Bei Änderungen an Rendering oder Kugelmenge zusätzlich Frame-Zeiten mit `?stress` messen. Im echten Browser `localStorage` vorher sichern und danach wiederherstellen.
 - Lies deinen Diff noch einmal auf Allokationen im Game Loop und auf Pixi, DOM oder `Math.random` in `sim/`.
 
 Was sich nicht prüfen ließ (Audio, Spielgefühl, Touch, Gamepad, echter 60-Hz-Monitor), sagst du offen und trägst es in die Playtest-Liste ein. Bleibt eine Prüfung rot und du bekommst sie nicht repariert, wird nichts gepusht: Beschreibe den Stand im Bericht und lass die Änderung liegen.
@@ -69,13 +77,22 @@ Was sich nicht prüfen ließ (Audio, Spielgefühl, Touch, Gamepad, echter 60-Hz-
 
 ## Bewertung
 
-Gab es seit der letzten Zeile im Verlauf mindestens drei Runden mit spürbaren Änderungen (auch über mehrere Aufrufe hinweg), oder verlangt der Nutzer eine Bewertung, lass einen frischen Subagent nach `docs/review-criteria.md` bewerten. Er bekommt nur Kriterien und Messverfahren: ausdrücklich die Datei nur bis vor die Überschrift "Verlauf" lesen, keine Selbsteinschätzung, keine Liste deiner Änderungen. Trage sein Ergebnis unverändert als neue Zeile ein. Eine Note ist ein Hinweis für die nächste Auswahl, kein Ziel, auf das du hinoptimierst; die Bewerter streuen.
+Gab es seit der letzten Zeile im Verlauf mindestens fünf Runden mit spürbaren Änderungen (auch über mehrere Aufrufe hinweg), oder verlangt der Nutzer eine Bewertung, lass einen frischen Subagent nach `docs/review-criteria.md` bewerten. Er bekommt nur Kriterien und Messverfahren: ausdrücklich die Datei nur bis vor die Überschrift "Verlauf" lesen, keine Selbsteinschätzung, keine Liste deiner Änderungen. Trage sein Ergebnis unverändert als neue Zeile ein. Eine Note ist ein Hinweis für die nächste Auswahl, kein Ziel, auf das du hinoptimierst; die Bewerter streuen.
 
 ## Aufhören
 
 Hör auf, wenn die Rundenzahl erreicht ist oder alles Lohnende nur noch auf den Menschen wartet (Playtest, Entscheidung, Grafik, Audio). Erfinde dann keine Beschäftigungsarbeit, sondern sage, was der Nutzer als Nächstes testen oder entscheiden sollte, am wichtigsten zuerst. In `/loop` beendet das Erreichen der Rundenzahl nur den Aufruf; die Schleife endet erst, wenn nichts Lohnendes mehr ohne den Menschen geht. Solange das nicht so ist, soll kein Leerlauf entstehen: Plane den nächsten Durchlauf mit der kürzesten möglichen Wartezeit (`delaySeconds: 60`).
 
 Am Ende ist der Working Tree sauber, `main` entspricht `origin/main`, selbst angelegte Worktrees, Branches, Dev-Server und Browser-Tabs sind entfernt bzw. geschlossen. Aktualisiere die Projektstand-Notiz im Memory, falls vorhanden.
+
+## Retrospektive
+
+Nach jedem Durchlauf mit eigener Arbeit (nicht nach reinem Warten), höchstens ein paar Minuten und ohne Subagent:
+1. Trage oben in `retro.md` (neben dieser Datei) eine kurze Zeile je Punkt ein: geliefert (Runden, Commits), Subagent-Token laut Abschlussmeldungen, größte Verschwendung, was ein Fehler oder eine Nacharbeit war. Lies dazu nur die letzten drei Einträge.
+2. Ändere in dieser Datei höchstens zwei Dinge, und nur aus etwas wirklich Beobachtetem. Gibt es nichts, ändere nichts. Prüfe auch, ob die letzte Änderung geholfen hat, sonst nimm sie zurück.
+3. Die Datei bleibt unter 110 Zeilen: Für Neues wird etwas gekürzt oder gestrichen. Wiederkehrende Handgriffe werden ein Skript neben dieser Datei statt Text.
+4. Ohne Zustimmung des Nutzers änderst du nichts an "Grenzen", an den Push-Regeln oder an dem, was vor einem Push geprüft sein muss (eine Prüfung billiger machen ist erlaubt, sie streichen oder lockern nicht). Solche Vorschläge kommen in den Bericht.
+5. Commit zusammen mit der Runde oder als eigener Commit, und die Änderung am Skill im Bericht in einem Satz nennen.
 
 ## Bericht
 
