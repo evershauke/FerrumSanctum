@@ -1,5 +1,5 @@
 import { Container, type Sprite } from 'pixi.js';
-import { GRAZE_CHARGE_FULL, TICK_HZ } from '../sim/tuning';
+import { GRAZE_CHARGE_FULL, POINT_BLANK_FACTOR, TICK_HZ } from '../sim/tuning';
 import { Ev } from '../core/events';
 import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
@@ -193,6 +193,7 @@ export class Hud {
     const ev = w.events;
     for (let i = 0; i < ev.count; i++) {
       if (ev.type[i] === Ev.GrazePulse) this.shout(t('hud.pulse'), ev.x[i], ev.y[i] - 16);
+      else if (ev.type[i] === Ev.PointBlank) this.shout(tf('hud.pointblank', POINT_BLANK_FACTOR), ev.x[i], ev.y[i] + 6); // under the number
     }
     this.calloutT += dtMs;
     this.callout.visible = this.calloutT < CALLOUT_MS;

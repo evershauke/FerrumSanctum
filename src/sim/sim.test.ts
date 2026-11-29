@@ -222,6 +222,27 @@ describe('Death bomb', () => {
   });
 });
 
+describe('Point blank', () => {
+  it('a kill right at the hull is worth three times and is called out', () => {
+    const w = new World(1);
+    const p = w.player;
+    const kill = (gap: number): number => {
+      const e = spawnEnemy(w, ENEMIES.boulder, { t: 0, spawn: 'boulder', path: 'linear', pos: 0.5, speed: 0 }, 0)!;
+      e.x = p.x + e.def.radius + gap;
+      e.y = p.y;
+      w.scoring.mult = 1;
+      const before = w.scoring.score;
+      w.events.clear();
+      w.scoring.onKill(w, e);
+      return w.scoring.score - before;
+    };
+    expect(kill(10)).toBe(ENEMIES.boulder.score * 3);
+    expect(w.events.type.subarray(0, w.events.count)).toContain(Ev.PointBlank);
+    expect(kill(150)).toBeLessThan(ENEMIES.boulder.score * 2);
+    expect(w.events.type.subarray(0, w.events.count)).not.toContain(Ev.PointBlank);
+  });
+});
+
 describe('Items', () => {
   it('a full graze bar turns only the bullets around the ship into items', () => {
     const w = new World(1);

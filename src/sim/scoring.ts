@@ -2,7 +2,7 @@ import { Ev } from '../core/events';
 import type { Enemy } from './enemies';
 import {
   BOMB_MULT_FACTOR, CLOSE_KILL_R, DT, EXTRA_LIFE_SCORES, FAR_KILL_R, GRAZE_CHARGE_FULL, GRAZE_SCORE, ITEM_SCORE, MULT_DECAY_PER_S,
-  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, RANK_GRAZES, RANK_MULT, RANKS,
+  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, POINT_BLANK_FACTOR, POINT_BLANK_GAP, RANK_GRAZES, RANK_MULT, RANKS,
 } from './tuning';
 import type { World } from './world';
 
@@ -59,13 +59,15 @@ export class Scoring {
     const dx = e.x - w.player.x;
     const dy = e.y - w.player.y;
     const d = Math.sqrt(dx * dx + dy * dy);
-    // Close-range bonus: ×2 below CLOSE_KILL_R, fading to ×1 at FAR_KILL_R.
-    const close = 1 + Math.max(0, Math.min(1, (FAR_KILL_R - d) / (FAR_KILL_R - CLOSE_KILL_R)));
+    // Close-range bonus: ×2 below CLOSE_KILL_R, fading to ×1 at FAR_KILL_R; at point blank a flat ×3.
+    const blank = d - e.def.radius <= POINT_BLANK_GAP;
+    const close = blank ? POINT_BLANK_FACTOR : 1 + Math.max(0, Math.min(1, (FAR_KILL_R - d) / (FAR_KILL_R - CLOSE_KILL_R)));
     const pts = Math.round((e.def.score * close * this.mult) / 10) * 10;
     this.add(w, pts);
     this.kills++;
     this.bump(e.def.popcorn ? MULT_POPCORN : MULT_KILL);
     w.events.push(Ev.Score, e.x, e.y, pts);
+    if (blank) w.events.push(Ev.PointBlank, e.x, e.y, pts);
   }
 
   onGraze(w: World, n: number): void {

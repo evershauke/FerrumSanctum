@@ -94,6 +94,9 @@ export const PULSE_R = 64;
 export const ITEM_SCORE = 60;
 export const CLOSE_KILL_R = 48; // ×2 below this distance
 export const FAR_KILL_R = 200; // ×1 beyond this distance
+/** Point blank: ship this close to the hull of its kill gets a flat, called-out factor instead of the fade. */
+export const POINT_BLANK_GAP = 40;
+export const POINT_BLANK_FACTOR = 3;
 export const EXTRA_LIFE_SCORES = [1_000_000, 2_500_000, 5_000_000, 8_000_000];
 export const NO_MISS_BONUS = 200_000;
 export const NO_BOMB_BONUS = 100_000;
