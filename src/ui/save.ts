@@ -5,6 +5,7 @@ import { browserLang, type Lang } from '../i18n';
 import { isReplay, type Replay } from '../sim/replay';
 import { MULT_MAX } from '../sim/tuning';
 import { ACHIEVEMENTS } from './achievements';
+import { addWreck, cleanWrecks, type Wreck } from './wrecks';
 
 const P = 'fs1.';
 
@@ -262,4 +263,12 @@ export function addScore(e: ScoreEntry): { row: number; clsRow: number } {
   classScores[cls] = list.slice(0, 10);
   saveClassScores();
   return { row: row < 10 ? row : -1, clsRow: clsRow < 10 ? clsRow : -1 };
+}
+
+/** Where earlier runs lost a life (capped per stage, see ui/wrecks.ts). */
+export let wrecks: Wreck[] = cleanWrecks(load<{ list: unknown }>('wrecks', { list: [] }).list);
+
+export function rememberWreck(w: Wreck): void {
+  wrecks = addWreck(wrecks, w);
+  store('wrecks', { list: wrecks });
 }

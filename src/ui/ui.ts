@@ -20,9 +20,11 @@ import { World } from '../sim/world';
 import { dialogue } from '../data/dialogue';
 import { COL, ICON, Label, rect, wrap } from './font';
 import { Dialogue } from './dialogue';
+import { ChoirVoice } from './choir';
+import { WreckTrail, type Wreck } from './wrecks';
 import { fmt, Hud } from './hud';
 import { ACHIEVEMENTS, AchievementTracker } from './achievements';
-import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rushBests, saveAchieved, saveBests, saveSettings, scores, settings } from './save';
+import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
 
 type Scene =
@@ -48,6 +50,8 @@ interface RunCfg {
   mode?: 'play' | 'replay' | 'demo';
   /** Ship class; default = last chosen in the ship menu. */
   cls?: number;
+  /** Debug (`?wreck=SEC`): a wreck of your class at that stage second. */
+  wreck?: number;
 }
 
 interface Row {
@@ -196,6 +200,10 @@ export class Ui {
   private dlgPostId = '';
   private dlgPostName = '';
   private dlgPostT = 0;
+  // The iron remembers (UI only, like the dialogue)
+  private readonly trail = new WreckTrail();
+  private readonly choir = new ChoirVoice();
+  private ironOn = false;
   // Boss rush
   private rushPick = false;
   private rushKills = 0;
@@ -272,6 +280,7 @@ export class Ui {
       this.startRun({
         stage: st - 1, startS: bossStart ?? Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false, phase,
         cls: cls === 0 || cls === 2 ? cls : undefined,
+        wreck: q.has('wreck') ? Number(q.get('wreck')) || 0 : undefined,
       });
       if (q.has('ending')) this.startEnding();
     } else this.go('title');
@@ -470,6 +479,10 @@ export class Ui {
     if (mode === 'play') this.audio.playMusic(w.music || 'none');
     this.dlgOn = mode === 'play' && !cfg.stress && !cfg.rush;
     this.dlgStage(w, cfg.startS);
+    this.ironOn = mode === 'play' && !cfg.stress && !cfg.rush;
+    this.choir.reset();
+    const fake: Wreck[] = cfg.wreck === undefined ? [] : [{ s: cfg.stage, t: cfg.wreck, y: 70, c: w.player.cls, l: 0 }];
+    this.trail.reset([...wrecks, ...fake]);
     this.go('game');
   }
 
@@ -529,8 +542,30 @@ export class Ui {
     }
     const s = w.stage;
     if (s && this.dlgSayAt < this.dlgSays.length && this.dlgSays[this.dlgSayAt].t <= s.seconds) this.say(w, this.dlgSays[this.dlgSayAt++].say, false);
+    if (this.ironOn) this.updateIron(w, dt);
     this.dlg.update(dt, this.dlgOk, this.dlgSkip, w.player.y, w);
     this.dlgOk = this.dlgSkip = false;
+  }
+
+  /** Wrecks of earlier runs and the choir's own remarks. */
+  private updateIron(w: World, dt: number): void {
+    const s = w.stage;
+    if (!s) return;
+    const ev = w.events;
+    for (let i = 0; i < ev.count; i++) {
+      // Practice deaths leave nothing behind, like they count for no record.
+      if (ev.type[i] === Ev.PlayerDeath && !this.runCfg.practice) rememberWreck({ s: w.stageIndex, t: s.seconds, y: Math.max(0, Math.min(216, ev.y[i])), c: w.player.cls, l: Math.min(3, w.player.level) });
+    }
+    const wr = this.trail.due(s, w.stageIndex);
+    if (wr) {
+      this.renderer.wrecks.spawn(w, wr);
+      this.choir.wreck(wr.c);
+    }
+    // The radio may speak: same rules as say(), nothing open or pending, no timeline cue about to cut the line off.
+    const cue = this.dlgSays[this.dlgSayAt];
+    const free = this.dlgOn && w.loop === 1 && settings.dlg === 0 && !this.dlg.active && !this.dlgPost && (!cue || cue.t - s.seconds > 6);
+    const id = this.choir.next(dt, w, free);
+    if (id) this.say(w, id, false);
   }
 
   // ---------------------------------------------------------------- replays / demo

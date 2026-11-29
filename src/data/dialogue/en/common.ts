@@ -28,6 +28,9 @@ export const COMMON: Script = {
     { who: 'boss', text: 'The Rite seeks no one pure. It seeks the next one. Thank you.' },
     { who: 'choir', text: 'The iron receives you. Your vow is fulfilled.' },
   ],
+  'choir.wreck0': [{ who: 'choir', text: '…Pilgrim … you fell here before. We kept what was left.' }],
+  'choir.wreck1': [{ who: 'choir', text: '…Zealot … that is your hull. We remember your fire.' }],
+  'choir.wreck2': [{ who: 'choir', text: '…Bastion … here you broke. Your walls drift with us.' }],
   'end.choir': [
     { who: 'choir', text: 'I ran when the fleet fell.' },
     { who: 'choir', text: 'I burned Calyx because I was told to.' },

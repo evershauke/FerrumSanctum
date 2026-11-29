@@ -28,6 +28,9 @@ export const COMMON: Script = {
     { who: 'boss', text: 'Der Ritus sucht keinen Reinen. Er sucht den Nächsten. Danke.' },
     { who: 'choir', text: 'Das Eisen nimmt dich an. Dein Gelübde ist erfüllt.' },
   ],
+  'choir.wreck0': [{ who: 'choir', text: '…Pilger … hier bist du schon gefallen. Wir behielten den Rest.' }],
+  'choir.wreck1': [{ who: 'choir', text: '…Zelot … das ist dein Rumpf. Dein Feuer haben wir behalten.' }],
+  'choir.wreck2': [{ who: 'choir', text: '…Bastion … hier bist du zerbrochen. Deine Mauern treiben bei uns.' }],
   'end.choir': [
     { who: 'choir', text: 'Ich bin geflohen, als die Flotte fiel.' },
     { who: 'choir', text: 'Ich habe Calyx verbrannt, weil man es mir befahl.' },

@@ -10,6 +10,7 @@ import { num, PAL } from './palette';
 import { Parallax } from './parallax';
 import { Scenery } from './scenery';
 import { SHIP_RX } from './sprites';
+import { WreckLayer } from './wrecks';
 import type { EnemyDef } from '../sim/defs';
 
 const OFFSCREEN = -1000;
@@ -64,6 +65,7 @@ export class Renderer {
   private readonly fx: Effects;
   private readonly parallax = new Parallax();
   private readonly scenery = new Scenery();
+  readonly wrecks: WreckLayer;
 
   private readonly enemyLayer = new Container();
   private readonly pods: Sprite[] = [];
@@ -93,6 +95,7 @@ export class Renderer {
     this.atlas = buildAtlas();
     const a = this.atlas;
     this.fx = new Effects(a);
+    this.wrecks = new WreckLayer(a);
 
     this.shots = new Slots(PLAYER_SHOT_CAP, a.shots[0], true);
     // Normal blend, half opacity: stacked own shots must never glow brighter than enemy bullets (grayscale, colour-blind).
@@ -125,10 +128,10 @@ export class Renderer {
     this.hitbox = new Sprite(a.hitbox);
     this.hitbox.anchor.set(0.5);
 
-    // Layers, bottom → top: parallax, enemies, own shots, explosions/particles, items, player, flash,
+    // Layers, bottom → top: parallax, wrecks, enemies, own shots, explosions/particles, items, player, flash,
     // popups, HUD, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
     this.world.addChild(
-      this.parallax.container, this.scenery.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.wrecks.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
@@ -176,8 +179,10 @@ export class Renderer {
     this.scenery.update(w, w?.bg || 'forge', dt);
     this.parallax.container.alpha = this.scenery.container.alpha = this.dimBg ? 0.45 : 1;
     this.fx.update(dt, w);
+    this.wrecks.container.alpha = this.dimBg ? 0.7 : 1;
 
     if (w) {
+      this.wrecks.update(w, dt);
       // During hitstop the sim does not advance px/x, so interpolating would jitter: show the latest state.
       const a = w.freezeTicks > 0 ? 1 : alpha;
       this.syncEnemies(w, a);
@@ -197,6 +202,7 @@ export class Renderer {
   }
 
   private hideAll(): void {
+    this.wrecks.clear();
     this.beams.container.visible = false;
     this.bullets.trim(0);
     this.shots.trim(0);
