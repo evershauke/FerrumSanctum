@@ -1372,7 +1372,7 @@ export class Ui {
       for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, tk(c.desc[l]), cx, y + 84 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
       if (this.rushPick) {
         const time = rushBests.time[i];
-        p.t(10 + i * 12 + 6, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 26, 1, COL.fire, 'center');
+        p.t(10 + i * 12 + 7, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 26, 1, COL.fire, 'center');
       }
     }
     this.hint(t(vowRow ? 'ui.vow.hint' : this.rushPick ? 'ui.ship.hint' : 'ui.ship.hint.vow'));

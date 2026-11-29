@@ -72,6 +72,8 @@ export class ScoreTags {
 
   private show(k: number, x: number, y: number): void {
     if (this.age[k] < AGAIN_MS || this.shown[k] >= PER_RUN) return;
+    // Both kill words sit at the wreck: one at a time, or they print over each other.
+    if (k !== Tag.Graze && (this.labels[Tag.Chain].visible || this.labels[Tag.Close].visible)) return;
     this.age[k] = 0;
     this.shown[k]++;
     const l = this.labels[k];
