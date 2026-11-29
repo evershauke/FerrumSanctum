@@ -17,6 +17,11 @@ export const ITEM_CAP = 1024;
 export const ENEMY_CAP = 64;
 export const EVENT_CAP = 4096;
 export const MAX_EMITTERS = 6; // per enemy / boss phase
+// Boss bullet tricks (sim/tricks.ts).
+export const BURST_SPLIT_DEG = 25; // angle between the three splinters of a slag shell
+export const BURST_SPEED_FACTOR = 0.9;
+export const RICOCHET_EDGE = 3; // px from the top/bottom edge where a bullet bounces
+export const TRICK_PULSE_TICKS = secToTicks(0.3); // shells and wreckage pulse this long before they act
 export const HAZARD_INSET = 1.5; // stage moments: the hit edge lies this far inside the drawn edge, px
 export const POD_HIT_R = 5; // body hit radius of a boss gun pod, px
 

@@ -9,6 +9,7 @@ import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets
 import type { MomentDef, StageDef, UpgradeId } from './defs';
 import { damageEnemy, Enemy, orbitAngle, segmentDistance, tetherLive, updateEnemies } from './enemies';
 import { hazardDistance, updateMoment } from './moments';
+import { updateTricks } from './tricks';
 import { Player, ShotKind } from './player';
 import { Scoring, stageRank, vowFactor } from './scoring';
 import { StageRunner } from './stage-runner';
@@ -309,6 +310,7 @@ export class World {
     }
 
     const collide = p.vulnerable && this.state === 'play';
+    updateTricks(this);
     updateEnemyBullets(this.enemyBullets, DT, p.x, p.y, PLAYER_HITBOX_R, GRAZE_R, collide, this.hitResult);
     if (this.hitResult.grazes > 0) {
       this.scoring.onGraze(this, this.hitResult.grazes);

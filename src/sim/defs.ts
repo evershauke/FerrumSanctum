@@ -11,6 +11,15 @@
  */
 export type PatternId = 'aimed' | 'fan' | 'wave' | 'wall' | 'ring' | 'stream' | 'spokes' | 'beam';
 
+/**
+ * Bullet behaviour that only the bosses of one stage use (their own "language", sim/tricks.ts):
+ * burst    – stage 1: a slag shell splits into three small bullets after `fuse` seconds (it pulses first)
+ * wake     – stage 2: wreckage brakes (`acc`), hangs, and after `fuse` turns red and flies at the ship at `wake` px/s
+ * ricochet – stage 3: bounces once off the top or bottom edge
+ * sway     – stage 4: weaves like swung incense: `turn` flips every `fuse` seconds
+ */
+export type TrickId = 'burst' | 'wake' | 'ricochet' | 'sway';
+
 export interface EmitterDef {
   pattern: PatternId;
   /** First volley after the enemy may fire (grace time already applied). */
@@ -52,6 +61,9 @@ export interface EmitterDef {
   acc?: number;
   /** Degrees per second of curving. */
   turn?: number;
+  trick?: TrickId;
+  fuse?: number;
+  wake?: number;
   /** Seconds of glowing before each volley (strong attacks). */
   telegraph?: number;
   /**

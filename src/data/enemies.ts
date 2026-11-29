@@ -51,7 +51,8 @@ const list: EnemyDef[] = [
         {
           hp: 545, time: 32, y: 0.5, ampY: 55, freqY: 0.12,
           emitters: [
-            { pattern: 'fan', every: 1.3, aim: true, count: 9, spread: 80, speed: 72 },
+            // Forge language of the stage 1 bosses: slag shells that burst into three.
+            { pattern: 'fan', every: 1.2, aim: true, count: 5, spread: 80, speed: 76, size: 2, trick: 'burst', fuse: 1.1 },
             { pattern: 'stream', every: 2.6, delay: 1.5, burst: 6, burstGap: 0.07, speed: 130, size: 0, telegraph: 0.4 },
           ],
         },
@@ -59,7 +60,7 @@ const list: EnemyDef[] = [
           hp: 715, time: 36, y: 0.5, ampY: 70, freqY: 0.09, name: 'boss.freighter.p1',
           emitters: [
             { pattern: 'wave', every: 0.1, count: 3, spread: 110, freq: 0.22, speed: 78, size: 0, oy: -10 },
-            { pattern: 'wall', every: 3.4, delay: 1.5, count: 22, gap: 4, aim: true, speed: 60, telegraph: 0.5 },
+            { pattern: 'fan', every: 2.3, delay: 1.5, aim: true, count: 7, spread: 116, speed: 62, size: 2, color: 2, trick: 'burst', fuse: 1.4, telegraph: 0.5 },
           ],
         },
       ],
@@ -77,20 +78,20 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'aimed', every: 1.1, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: -18 },
             { pattern: 'aimed', every: 1.1, delay: 0.95, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: 18 },
-            { pattern: 'fan', every: 2.2, delay: 1.2, angle: 180, count: 13, spread: 120, speed: 55, size: 2 },
+            { pattern: 'fan', every: 2.2, delay: 1.2, angle: 180, count: 7, spread: 120, speed: 55, size: 2, trick: 'burst', fuse: 1.7 },
           ],
         },
         {
           hp: 1090, time: 44, x: 0.75, y: 0.5, ampY: 70, freqY: 0.08, name: 'boss.platform.p2',
           emitters: [
             { pattern: 'ring', every: 0.42, count: 12, rot: 8, speed: 55, size: 1, color: 1, start: 32 },
-            { pattern: 'stream', every: 2.0, delay: 1, burst: 8, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35 },
+            { pattern: 'fan', every: 1.7, delay: 1, aim: true, count: 5, spread: 64, speed: 100, size: 2, color: 0, trick: 'burst', fuse: 0.9, telegraph: 0.35 },
           ],
         },
         {
           hp: 1360, time: 55, x: 0.78, y: 0.5, ampY: 80, ampX: 20, freqY: 0.13, freqX: 0.07, name: 'boss.platform.p3',
           emitters: [
-            { pattern: 'wall', every: 2.6, count: 24, gap: 6, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 2.1, aim: true, count: 7, spread: 126, speed: 66, size: 2, color: 2, trick: 'burst', fuse: 1.5, telegraph: 0.45 },
             { pattern: 'wave', every: 0.16, count: 2, spread: 120, freq: 0.3, speed: 85, size: 0 },
             { pattern: 'beam', every: 4.2, delay: 2, aim: true, warn: 1.2, hold: 0.8, speed: 0 },
           ],
@@ -144,7 +145,8 @@ const list: EnemyDef[] = [
         {
           hp: 800, time: 36, x: 0.8, y: 0.5, ampY: 60, freqY: 0.1, name: 'boss.frigate.p1',
           emitters: [
-            { pattern: 'fan', every: 1.4, aim: true, count: 11, spread: 90, speed: 68, size: 1 },
+            // Language of the stage 2 bosses: dead metal that brakes, hangs, then wakes up and comes for the ship.
+            { pattern: 'fan', every: 1.5, aim: true, count: 7, spread: 100, speed: 120, acc: -100, size: 1, color: 2, trick: 'wake', fuse: 1.1, wake: 80 },
             { pattern: 'aimed', every: 2.0, delay: 1.1, burst: 4, burstGap: 0.1, count: 3, spread: 14, speed: 105, size: 0, telegraph: 0.35, oy: -12 },
           ],
         },
@@ -153,7 +155,7 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'spokes', every: 1.5, delay: 0.8, count: 1, aim: true, len: 8, speed: 145, size: 1, color: 0, telegraph: 0.4 },
             { pattern: 'fan', every: 1.1, delay: 0.3, aim: true, count: 13, spread: 100, speed: 84, size: 1, oy: -12 },
-            { pattern: 'ring', every: 1.3, delay: 0.7, count: 16, gap: 3, rot: 12, speed: 54, size: 2, oy: 12 },
+            { pattern: 'ring', every: 2.0, delay: 0.7, count: 12, gap: 3, rot: 12, speed: 96, acc: -80, size: 2, trick: 'wake', fuse: 1.2, wake: 64, oy: 12 },
             { pattern: 'aimed', every: 1.6, delay: 1.0, burst: 4, burstGap: 0.08, count: 3, spread: 18, speed: 120, size: 0, oy: 10 },
           ],
         },
@@ -168,7 +170,7 @@ const list: EnemyDef[] = [
         {
           hp: 1100, time: 42, x: 0.8, y: 0.5, ampY: 55, freqY: 0.1, name: 'boss.battlecruiser.p1',
           emitters: [
-            { pattern: 'fan', every: 1.7, aim: true, count: 11, spread: 100, speed: 62, size: 2 },
+            { pattern: 'fan', every: 1.8, aim: true, count: 7, spread: 120, speed: 115, acc: -95, size: 2, color: 2, trick: 'wake', fuse: 1.15, wake: 78 },
             { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: -20 },
             { pattern: 'aimed', every: 1.3, delay: 0.65, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: 20 },
           ],
@@ -176,7 +178,7 @@ const list: EnemyDef[] = [
         {
           hp: 1300, time: 48, x: 0.76, y: 0.5, ampY: 75, freqY: 0.08, name: 'boss.battlecruiser.p2',
           emitters: [
-            { pattern: 'wall', every: 2.7, count: 24, gap: 4, aim: true, speed: 64, telegraph: 0.45 },
+            { pattern: 'ring', every: 2.7, count: 12, speed: 110, acc: -90, size: 2, trick: 'wake', fuse: 1.2, wake: 70, telegraph: 0.45 },
             { pattern: 'wave', every: 0.13, count: 2, spread: 120, freq: 0.27, speed: 82, size: 0, oy: -22 },
             { pattern: 'stream', every: 2.2, delay: 1.1, burst: 7, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35, oy: 22 },
             { pattern: 'ring', every: 1.4, delay: 0.5, count: 16, gap: 3, rot: 8, speed: 46, size: 1, color: 1 },
@@ -188,7 +190,7 @@ const list: EnemyDef[] = [
             { pattern: 'ring', every: 0.38, count: 20, gap: 3, rot: 9, speed: 50, size: 1, telegraph: 0.3, start: 34 },
             { pattern: 'beam', every: 5.0, delay: 2, warn: 1.1, hold: 0.9, speed: 0, oy: -30 },
             { pattern: 'beam', every: 5.0, delay: 2, warn: 1.1, hold: 0.9, speed: 0, oy: 30 },
-            { pattern: 'fan', every: 1.6, delay: 0.8, aim: true, count: 7, spread: 40, speed: 110, color: 0, size: 1, acc: -30 },
+            { pattern: 'fan', every: 1.7, delay: 0.8, aim: true, count: 5, spread: 80, speed: 125, acc: -105, color: 2, size: 1, trick: 'wake', fuse: 1.1, wake: 105, telegraph: 0.35 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 130, freq: 0.3, speed: 85, size: 0, color: 0, oy: -24 },
             { pattern: 'wave', every: 0.12, count: 2, spread: 130, freq: -0.3, speed: 85, size: 0, color: 0, oy: 24 },
           ],
@@ -228,13 +230,16 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'fan', every: 1.1, aim: true, count: 9, spread: 70, speed: 75, size: 1 },
             { pattern: 'aimed', every: 2.0, delay: 1, burst: 4, burstGap: 0.1, count: 3, spread: 16, speed: 105, size: 0, telegraph: 0.35, oy: 14 },
-            { pattern: 'ring', every: 2.2, delay: 1.6, count: 12, gap: 3, rot: 12, speed: 46, size: 2, oy: -10 },
+            // Language of the stage 3 bosses: shots that ring off the fortress walls (top and bottom edge).
+            { pattern: 'fan', every: 2.6, delay: 1.6, aim: true, angle: 140, count: 5, spread: 36, speed: 88, size: 1, color: 2, trick: 'ricochet' },
+            { pattern: 'fan', every: 2.6, delay: 2.9, aim: true, angle: 220, count: 5, spread: 36, speed: 88, size: 1, color: 2, trick: 'ricochet' },
           ],
         },
         {
           hp: 1450, time: 46, x: 0.78, y: 0.5, ampY: 70, ampX: 30, freqY: 0.08, freqX: 0.07, name: 'boss.siege.p2',
           emitters: [
-            { pattern: 'wall', every: 2.6, count: 24, gap: 4, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 2.6, aim: true, angle: 140, count: 9, spread: 56, speed: 90, size: 1, color: 2, trick: 'ricochet', telegraph: 0.45 },
+            { pattern: 'fan', every: 2.6, delay: 1.3, aim: true, angle: 220, count: 9, spread: 56, speed: 90, size: 1, color: 2, trick: 'ricochet', telegraph: 0.45 },
             { pattern: 'fan', every: 1.5, delay: 0.8, aim: true, count: 7, spread: 64, speed: 122, acc: -75, size: 2, color: 1, telegraph: 0.35, oy: -16 },
             { pattern: 'stream', every: 2.2, delay: 1.1, burst: 7, burstGap: 0.07, speed: 138, size: 0, telegraph: 0.35, oy: 16 },
             { pattern: 'ring', every: 1.15, delay: 0.5, count: 18, gap: 3, rot: 9, speed: 48, size: 1, color: 1 },
@@ -255,7 +260,8 @@ const list: EnemyDef[] = [
             // Two gun pods circle the core and snap aimed bursts from wherever they are.
             { pattern: 'aimed', every: 1.5, delay: 1, burst: 3, burstGap: 0.1, count: 3, spread: 18, speed: 100, size: 0, orbit: { r: 44, at: 90, speed: 40 } },
             { pattern: 'aimed', every: 1.5, delay: 1.75, burst: 3, burstGap: 0.1, count: 3, spread: 18, speed: 100, size: 0, orbit: { r: 44, at: 270, speed: 40 } },
-            { pattern: 'fan', every: 1.8, delay: 0.9, aim: true, count: 7, spread: 50, speed: 95, size: 1, color: 2, telegraph: 0.35 },
+            { pattern: 'fan', every: 3.6, delay: 0.9, aim: true, angle: 140, count: 7, spread: 40, speed: 104, size: 1, color: 1, trick: 'ricochet', telegraph: 0.35 },
+            { pattern: 'fan', every: 3.6, delay: 2.7, aim: true, angle: 220, count: 7, spread: 40, speed: 104, size: 1, color: 1, trick: 'ricochet', telegraph: 0.35 },
           ],
         },
         {
@@ -263,7 +269,8 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'ring', every: 0.5, count: 20, gap: 3, rot: 7, speed: 50, size: 2, start: 34 },
             { pattern: 'spokes', every: 0.6, delay: 0.3, count: 4, len: 4, rot: -13, speed: 62, size: 1, color: 1, oy: 16 },
-            { pattern: 'wall', every: 3.0, delay: 1, count: 24, gap: 5, aim: true, speed: 60, telegraph: 0.45, color: 0 },
+            { pattern: 'fan', every: 3.0, delay: 1, aim: true, angle: 140, count: 7, spread: 46, speed: 86, size: 1, color: 0, trick: 'ricochet', telegraph: 0.45 },
+            { pattern: 'fan', every: 3.0, delay: 2.5, aim: true, angle: 220, count: 7, spread: 46, speed: 86, size: 1, color: 0, trick: 'ricochet', telegraph: 0.45 },
           ],
         },
         {
@@ -330,7 +337,8 @@ const list: EnemyDef[] = [
         {
           hp: 800, time: 44, x: 0.8, y: 0.3, ampY: 40, freqY: 0.1, name: 'boss.warden.p1',
           emitters: [
-            { pattern: 'fan', every: 1.4, aim: true, count: 9, spread: 90, speed: 72, size: 1 },
+            // Language of the stage 4 bosses: bullets that weave like swung incense; volleys braid.
+            { pattern: 'fan', every: 1.4, aim: true, count: 9, spread: 90, speed: 72, size: 1, turn: 95, trick: 'sway', fuse: 0.8 },
             { pattern: 'wave', every: 0.13, count: 3, spread: 100, freq: 0.26, speed: 80, size: 0 },
             { pattern: 'stream', every: 2.4, delay: 1.2, burst: 6, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35, color: 2 },
           ],
@@ -338,7 +346,7 @@ const list: EnemyDef[] = [
         {
           hp: 960, time: 48, x: 0.8, y: 0.7, ampY: 40, freqY: 0.1, name: 'boss.warden.p2',
           emitters: [
-            { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 1.8, aim: true, count: 15, spread: 130, speed: 66, size: 1, color: 2, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
             { pattern: 'aimed', every: 1.6, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0 },
             { pattern: 'ring', every: 0.95, delay: 0.4, count: 16, gap: 3, rot: 10, speed: 46, size: 2, color: 1 },
           ],
@@ -346,8 +354,8 @@ const list: EnemyDef[] = [
         {
           hp: 1120, time: 52, x: 0.78, y: 0.5, ampY: 80, freqY: 0.09, name: 'boss.warden.p3',
           emitters: [
-            { pattern: 'ring', every: 0.48, count: 20, gap: 3, rot: 8, speed: 48, size: 2, start: 30 },
-            { pattern: 'ring', every: 0.48, delay: 0.24, count: 20, gap: 3, rot: -8, speed: 54, size: 1, color: 1, start: 30 },
+            { pattern: 'ring', every: 0.48, count: 20, gap: 3, rot: 8, speed: 48, size: 2, start: 30, turn: 95, trick: 'sway', fuse: 0.8 },
+            { pattern: 'ring', every: 0.48, delay: 0.24, count: 20, gap: 3, rot: -8, speed: 54, size: 1, color: 1, start: 30, turn: 95, trick: 'sway', fuse: 0.8 },
             { pattern: 'beam', every: 4.2, delay: 1.5, aim: true, count: 2, spread: 34, warn: 1.1, hold: 1.2, speed: 0 },
           ],
         },
@@ -365,13 +373,13 @@ const list: EnemyDef[] = [
             { pattern: 'fan', every: 1.4, aim: true, count: 11, spread: 100, speed: 70, size: 1 },
             { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: -22 },
             { pattern: 'aimed', every: 1.3, delay: 0.65, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: 22 },
-            { pattern: 'ring', every: 1.0, delay: 0.5, count: 20, gap: 3, rot: 8, speed: 44, size: 2, color: 1 },
+            { pattern: 'ring', every: 1.0, delay: 0.5, count: 20, gap: 3, rot: 8, speed: 44, size: 2, color: 1, turn: 95, trick: 'sway', fuse: 0.8 },
           ],
         },
         {
           hp: 1360, time: 54, x: 0.78, y: 0.5, ampY: 75, freqY: 0.08, name: 'boss.pontifex.p2',
           emitters: [
-            { pattern: 'wall', every: 3.6, count: 24, gap: 5, aim: true, speed: 62, telegraph: 0.45 },
+            { pattern: 'fan', every: 1.8, aim: true, count: 15, spread: 136, speed: 66, size: 1, color: 2, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
             { pattern: 'wave', every: 0.14, count: 2, spread: 130, freq: 0.28, speed: 82, size: 0 },
             { pattern: 'spokes', every: 2.6, delay: 1.2, count: 1, aim: true, len: 9, speed: 170, size: 1, color: 1, telegraph: 0.8 },
             { pattern: 'ring', every: 0.7, delay: 0.2, count: 20, gap: 3, rot: 9, speed: 44, size: 2, color: 1, start: 36 },
@@ -380,7 +388,7 @@ const list: EnemyDef[] = [
         {
           hp: 1520, time: 58, x: 0.78, y: 0.5, ampY: 20, ampX: 0, freqY: 0.11, freqX: 0.06, name: 'boss.pontifex.p3',
           emitters: [
-            { pattern: 'ring', every: 0.4, count: 24, gap: 4, rot: 9, speed: 44, size: 1, start: 36 },
+            { pattern: 'ring', every: 0.4, count: 24, gap: 4, rot: 9, speed: 44, size: 1, start: 36, turn: 95, trick: 'sway', fuse: 0.8 },
             { pattern: 'fan', every: 1.2, delay: 0.7, aim: true, count: 9, spread: 56, speed: 110, color: 0, size: 1, telegraph: 0.35 },
             // Cross of light: four lances that turn together, one way and then back.
             { pattern: 'beam', every: 9, delay: 2, angle: 207, count: 4, spread: 270, turn: 10, warn: 1.4, hold: 3, speed: 0 },
@@ -392,7 +400,7 @@ const list: EnemyDef[] = [
         {
           hp: 1850, time: 62, x: 0.8, y: 0.5, ampY: 85, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'boss.pontifex.p4',
           emitters: [
-            { pattern: 'ring', every: 0.18, count: 26, gap: 4, rot: 10, speed: 42, size: 1, start: 36 },
+            { pattern: 'ring', every: 0.18, count: 26, gap: 4, rot: 10, speed: 42, size: 1, start: 36, turn: 50, trick: 'sway', fuse: 0.8 },
             { pattern: 'ring', every: 0.18, delay: 0.09, count: 26, gap: 4, rot: -10, speed: 48, size: 1, color: 1, start: 36 },
             { pattern: 'wave', every: 0.1, count: 3, spread: 140, freq: 0.3, speed: 84, size: 0, color: 0 },
             { pattern: 'beam', every: 5.2, delay: 2, angle: 145, turn: 8, warn: 1.2, hold: 2.0, speed: 0 },

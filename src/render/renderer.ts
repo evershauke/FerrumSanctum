@@ -1,7 +1,8 @@
 import { Application, Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import type { EventQueue } from '../core/events';
-import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, MAX_EMITTERS, PLAYER_SHOT_CAP, W } from '../sim/tuning';
+import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, MAX_EMITTERS, PLAYER_SHOT_CAP, TRICK_PULSE_TICKS, W } from '../sim/tuning';
 import { orbitAngle } from '../sim/enemies';
+import { Trick } from '../sim/tricks';
 import { ITEM_REPAIR, type World } from '../sim/world';
 import { buildAtlas, type Atlas } from './atlas';
 import { BeamLayer } from './beams';
@@ -324,7 +325,10 @@ export class Renderer {
       p.y = b.py[i] + (b.y[i] - b.py[i]) * a;
       const t = tex[b.kind[i]];
       if (p.texture !== t) p.texture = t;
-      const g = b.age[i] < 4 ? GROW[b.age[i]] : 1;
+      let g = b.age[i] < 4 ? GROW[b.age[i]] : 1;
+      // Slag shells and dormant wreckage pulse shortly before they split or wake.
+      const tr = b.trick[i];
+      if ((tr === Trick.Burst || tr === Trick.Wake) && b.fuse[i] < TRICK_PULSE_TICKS && ((b.fuse[i] >> 3) & 1) === 0) g = 1.45;
       if (p.scaleX !== g) p.scaleX = p.scaleY = g;
     }
     this.bullets.trim(b.count);

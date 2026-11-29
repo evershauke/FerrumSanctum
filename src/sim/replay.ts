@@ -15,7 +15,7 @@ export interface ReplayMark {
 /** Bump `v` whenever sim rules or stage/enemy data change: old replays would desync. */
 /** A whole run as seed + one input byte per tick (run-length encoded as [byte, count, ...]). */
 export interface Replay {
-  v: 14;
+  v: 15;
   seed: number;
   /** Ship class; missing in older replays (= 1, Zealot). */
   cls?: number;
@@ -69,7 +69,7 @@ export class Recorder {
       data.push(b, k);
       i += k;
     }
-    return { v: 14, seed, cls, vows, score, ticks: this.n, data, marks: this.marks.slice() };
+    return { v: 15, seed, cls, vows, score, ticks: this.n, data, marks: this.marks.slice() };
   }
 }
 
@@ -123,7 +123,7 @@ const UPGRADE_IDS = new Set(UPGRADES.map((u) => u.id));
 export function isReplay(v: unknown): v is Replay {
   if (!v || typeof v !== 'object') return false;
   const r = v as Partial<Replay>;
-  if (r.v !== 14) return false;
+  if (r.v !== 15) return false;
   if (typeof r.seed !== 'number' || !Number.isSafeInteger(r.seed) || r.seed < 0) return false;
   if (typeof r.ticks !== 'number' || !Number.isSafeInteger(r.ticks) || r.ticks <= 0 || r.ticks > MAX_REPLAY_TICKS) return false;
   if (typeof r.score !== 'number' || !Number.isSafeInteger(r.score) || r.score < 0) return false;

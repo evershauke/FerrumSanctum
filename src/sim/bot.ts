@@ -2,8 +2,9 @@ import { Action } from '../core/input';
 import { rayDistance } from './beams';
 import { HIT_R } from './bullets';
 import { segmentDistance } from './enemies';
+import { Trick } from './tricks';
 import { hazardDistance } from './moments';
-import { DT, TETHER_ARM_TICKS, TETHER_HALF } from './tuning';
+import { DT, H as SCREEN_H, RICOCHET_EDGE, TETHER_ARM_TICKS, TETHER_HALF } from './tuning';
 import { SHIP_CLASSES } from '../data/ships';
 import type { World } from './world';
 
@@ -11,6 +12,7 @@ import type { World } from './world';
 const H = 72;
 const DX = [0, 1, -1, 0, 0, 1, 1, -1, -1];
 const DY = [0, 0, 0, 1, -1, 1, -1, 1, -1];
+const BOUNCE_LOW = SCREEN_H - RICOCHET_EDGE;
 
 /**
  * Autopilot for the title-screen demo and the fairness probe: every `react` ticks it picks the
@@ -61,7 +63,12 @@ export class Bot {
           const qy = Math.min(208, Math.max(8, p.y + DY[d] * n * v * DT * k));
           for (let i = 0; i < b.count; i++) {
             const ex = b.x[i] + b.vx[i] * DT * k - qx;
-            const ey = b.y[i] + b.vy[i] * DT * k - qy;
+            let by = b.y[i] + b.vy[i] * DT * k;
+            if (b.trick[i] === Trick.Ricochet) {
+              if (by < RICOCHET_EDGE) by = 2 * RICOCHET_EDGE - by;
+              else if (by > BOUNCE_LOW) by = 2 * BOUNCE_LOW - by;
+            }
+            const ey = by - qy;
             const c = Math.sqrt(ex * ex + ey * ey) - HIT_R[b.kind[i]];
             if (c < clear) clear = c;
           }

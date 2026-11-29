@@ -27,10 +27,13 @@ export class BulletStore {
   readonly acc: Float32Array;
   /** Velocity rotation in rad/s. */
   readonly turn: Float32Array;
-  /** Damage (player shots) or value (items). */
+  /** Damage (player shots), value (items), wake speed or sway period (enemy tricks). */
   readonly val: Float32Array;
   readonly kind: Uint8Array;
   readonly flags: Uint8Array;
+  /** Stage boss behaviour (sim/tricks.ts, 0 = none) and the ticks until it acts. */
+  readonly trick: Uint8Array;
+  readonly fuse: Uint16Array;
   /** Ticks alive, saturates at 255. */
   readonly age: Uint8Array;
   /** uid of the enemy that fired it (0 = none); used for bullet cancel on death. */
@@ -48,6 +51,8 @@ export class BulletStore {
     this.val = new Float32Array(cap);
     this.kind = new Uint8Array(cap);
     this.flags = new Uint8Array(cap);
+    this.trick = new Uint8Array(cap);
+    this.fuse = new Uint16Array(cap);
     this.age = new Uint8Array(cap);
     this.owner = new Uint16Array(cap);
   }
@@ -65,6 +70,8 @@ export class BulletStore {
     this.val[i] = 0;
     this.kind[i] = kind;
     this.flags[i] = 0;
+    this.trick[i] = 0;
+    this.fuse[i] = 0;
     this.age[i] = 0;
     this.owner[i] = owner;
     return i;
@@ -84,6 +91,8 @@ export class BulletStore {
     this.val[i] = this.val[j];
     this.kind[i] = this.kind[j];
     this.flags[i] = this.flags[j];
+    this.trick[i] = this.trick[j];
+    this.fuse[i] = this.fuse[j];
     this.age[i] = this.age[j];
     this.owner[i] = this.owner[j];
   }
