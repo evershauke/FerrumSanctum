@@ -27,12 +27,14 @@ import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
 import { retrySpot } from './retry';
+import { dailySpec, dayOf, daily as dailyBests, offerDaily, todayBest, type DailySpec } from './daily';
+import { drawDaily, drawDailyEnd } from './daily-screen';
 import { GhostTrack } from './ghost';
 import { GhostView } from './ghost-view';
 import { ScoreTags } from './score-tags';
 
 type Scene =
-  | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
+  | 'daily' | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
   | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name' | 'ending';
 
 export interface UiDeps {
@@ -58,6 +60,8 @@ interface RunCfg {
   wreck?: number;
   /** Upgrades the ship starts with. */
   ups?: readonly UpgradeId[];
+  /** Daily rite: one stage with a fixed seed. Runs as practice, so no other record can change. */
+  daily?: DailySpec;
 }
 
 interface Row {
@@ -66,7 +70,7 @@ interface Row {
   kind: 'n' | 'x' | 'b';
 }
 
-const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.rush', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls'];
+const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.rush', 'ui.menu.daily', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls'];
 const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach'];
 const ACH_PER_PAGE = 12;
 const TOAST_MS = 3200;
@@ -222,6 +226,8 @@ export class Ui {
   /** Live ticks of the run so far (no pause, hitstop or upgrade menus). */
   private rushTicks = 0;
   private rushRecord = false;
+  private dailyShown = dailySpec(dayOf());
+  private dailyRecord = false;
   private lockUntil = 0;
   private endPh = 0;
   private endMs = 0;
@@ -297,7 +303,7 @@ export class Ui {
         wreck: q.has('wreck') ? Number(q.get('wreck')) || 0 : undefined,
       });
       if (q.has('ending')) this.startEnding();
-    } else this.go('title');
+    } else this.go(q.has('daily') ? 'daily' : 'title');
   }
 
   // ---------------------------------------------------------------- frame
@@ -374,7 +380,8 @@ export class Ui {
     this.hud.c.visible = showHud;
     this.hud.tipHold = this.dlg.active || this.scene !== 'game';
     // The campaign high score is no target in the boss rush.
-    if (showHud) this.hud.update(w, dt, this.runCfg.rush ? -1 : scores.length ? scores[0].score : 0);
+    const d = this.runCfg.daily;
+    if (showHud) this.hud.update(w, dt, this.runCfg.rush ? -1 : d ? todayBest(dailyBests, d.day) : scores.length ? scores[0].score : 0);
 
     if (w && this.inRun && this.scene === 'game') this.tags.update(w, w.events, dt);
     if (w && this.inRun && this.ranked) this.track(w, dt);
@@ -393,7 +400,8 @@ export class Ui {
         this.endT += dt;
         if (this.endT > (w.state === 'gameover' ? 1500 : 1800)) {
           if (w.state === 'gameover') this.enterGameOver();
-          else if (this.runCfg.rush) {
+          else if (this.runCfg.rush || this.runCfg.daily) {
+            // No results screen: straight to the end, without a held confirm key skipping it.
             this.lockUntil = this.time + RUSH_LOCK_MS;
             this.afterResults();
           } else this.go('results');
@@ -470,7 +478,7 @@ export class Ui {
     this.runCfg = cfg;
     this.debugPhase = cfg.phase ?? 0;
     this.classPrev = -1;
-    this.seed = seed;
+    this.seed = cfg.daily?.seed ?? seed;
     const mode = cfg.mode ?? 'play';
     this.replayer = null;
     this.bot = mode === 'demo' ? new Bot(6) : null;
@@ -480,7 +488,7 @@ export class Ui {
     this.ach.reset();
     if (mode === 'play' && !cfg.practice && !cfg.stress) bests.runs++;
     this.demoT = 0;
-    const w = new World(seed);
+    const w = new World(this.seed);
     w.player.setClass(cfg.cls ?? (mode === 'demo' ? 1 : settings.ship));
     this.taken = cfg.ups?.slice() ?? [];
     for (const u of this.taken) w.player.applyUpgrade(u);
@@ -492,6 +500,7 @@ export class Ui {
     this.rushKills = this.rushTicks = 0;
     this.rushRecord = false;
     if (cfg.rush) w.stages = RUSH;
+    if (cfg.daily) w.stages = STAGES.slice(0, cfg.daily.stage + 1); // the rite ends with its stage
     const tips = mode === 'play' && cfg.stage === 0 && !cfg.stress && !cfg.rush && bests.runs <= 5;
     this.hud.reset(tips ? (this.input.usedTouch ? [t('ui.tip.finger'), t('ui.tip.focus'), t('ui.tip.bomb')] : [4, 5, 6].map((a) => this.input.label(settings.keys[a][0]))) : null);
     // Score labels are a first-runs aid like the hint lines, in every stage and in practice.
@@ -499,7 +508,7 @@ export class Ui {
     if (cfg.stress) w.stressLevel = Math.min(MAX_STRESS_LEVEL, 3);
     else w.startStage(cfg.stage, cfg.startS);
     if (mode === 'play') this.audio.playMusic(w.music || 'none');
-    this.dlgOn = mode === 'play' && !cfg.stress && !cfg.rush;
+    this.dlgOn = mode === 'play' && !cfg.stress && !cfg.rush && !cfg.daily;
     this.dlgStage(w, cfg.startS);
     this.ironOn = mode === 'play' && !cfg.stress && !cfg.rush;
     this.choir.reset();
@@ -790,8 +799,13 @@ export class Ui {
       case 'menu':
         this.setLogo(false);
         p.dim.alpha = 0.4;
-        this.menu(MAIN_KEYS.map(t), 72, 18, 2);
+        this.menu(MAIN_KEYS.map(t), 70, 16, 2);
         this.hint(t('ui.hint.nav'));
+        break;
+      case 'daily':
+        this.dailyShown = dailySpec(dayOf());
+        drawDaily(p, this.dailyShown);
+        this.menu([t('ui.daily.go'), t('ui.back')], 160, 13, 1, 40);
         break;
       case 'practice': {
         p.frame(40, 24, 304, 168);
@@ -904,6 +918,10 @@ export class Ui {
       case 'upgrade': this.renderUpgrade(); break;
       case 'ship': this.renderShips(); break;
       case 'gameover': {
+        if (this.runCfg.daily) {
+          this.renderDailyEnd(this.runCfg.daily);
+          break;
+        }
         if (this.runCfg.rush) {
           this.renderRushEnd();
           break;
@@ -921,6 +939,10 @@ export class Ui {
         break;
       }
       case 'victory': {
+        if (this.runCfg.daily) {
+          this.renderDailyEnd(this.runCfg.daily);
+          break;
+        }
         if (this.runCfg.rush) {
           this.renderRushEnd();
           break;
@@ -960,6 +982,11 @@ export class Ui {
         p.dim.alpha = 0;
         break;
     }
+  }
+
+  private renderDailyEnd(spec: DailySpec): void {
+    drawDailyEnd(this.page, spec, this.world?.scoring.score ?? 0, this.scene === 'gameover', this.dailyRecord);
+    this.endMenu(['restart', 'title'], 142);
   }
 
   /** Result of a boss rush, for game over and for the finished trial. */
@@ -1367,6 +1394,11 @@ export class Ui {
     }
   }
 
+  private finishDailyRun(cleared: boolean): void {
+    const d = this.runCfg.daily;
+    if (d && this.world) this.dailyRecord = offerDaily(d.day, this.world.scoring.score, cleared);
+  }
+
   private enterVictory(): void {
     const w = this.world;
     if (w) {
@@ -1380,6 +1412,7 @@ export class Ui {
     }
     this.recordBests();
     this.saveReplay();
+    this.finishDailyRun(true);
     this.audio.playMusic('victory');
     this.go('victory');
   }
@@ -1392,6 +1425,7 @@ export class Ui {
     this.pendingEntry = w.continues === 0 && !this.runCfg.practice && !this.runCfg.stress && (qualifies(rank) || classQualifies({ ...rank, cls: w.player.cls }));
     this.recordBests();
     this.saveReplay();
+    this.finishDailyRun(false);
     this.audio.playMusic('gameover');
     this.go('gameover');
   }
@@ -1512,9 +1546,10 @@ export class Ui {
           switch (this.sel) {
             case 0: case 2: this.rushPick = this.sel === 2; this.go('ship', settings.ship); break;
             case 1: this.go('help'); break;
-            case 3: this.go('practice'); break;
-            case 4: this.hiRow = this.hiClassRow = -1; this.scoreClass = -1; this.tab = 0; this.go('scores'); break;
-            case 5: this.settingsFrom = 'menu'; this.go('settings'); break;
+            case 3: this.go('daily'); break;
+            case 4: this.go('practice'); break;
+            case 5: this.hiRow = this.hiClassRow = -1; this.scoreClass = -1; this.tab = 0; this.go('scores'); break;
+            case 6: this.settingsFrom = 'menu'; this.go('settings'); break;
             default: this.openControls(); break;
           }
         }
@@ -1531,6 +1566,15 @@ export class Ui {
           saveSettings();
           this.debugPhase = 0;
           this.startRun({ stage: 0, startS: 0, practice: this.rushPick, stress: false, rush: this.rushPick });
+        }
+        break;
+      case 'daily':
+        if (this.move(m, 2)) break;
+        if (isBack || (ok && this.sel === 1)) this.back('menu');
+        else if (ok) {
+          a.ui('select');
+          const d = this.dailyShown;
+          this.startRun({ stage: d.stage, startS: 0, practice: true, stress: false, cls: d.cls, ups: d.ups, daily: d });
         }
         break;
       case 'practice': {
@@ -1650,8 +1694,8 @@ export class Ui {
   private doEnd(id: string): void {
     const w = this.world;
     this.audio.ui('select');
-    // The rush has no continue (KeyC lands here too).
-    if (id === 'cont' && w && w.state === 'gameover' && !this.runCfg.rush) {
+    // Rush and daily rite have no continue (KeyC lands here too).
+    if (id === 'cont' && w && w.state === 'gameover' && !this.runCfg.rush && !this.runCfg.daily) {
       this.autoCommit(); // the score up to here was earned without a continue; store it before it is zeroed
       w.continueRun();
       this.recording = false;
@@ -1728,7 +1772,7 @@ export class Ui {
     const s = settings;
     if (isBack || (ok && this.sel === ROW_BACK)) {
       this.audio.ui('back');
-      this.go(this.settingsFrom, this.settingsFrom === 'pause' ? 2 : 5);
+      this.go(this.settingsFrom, this.settingsFrom === 'pause' ? 2 : 6);
       return;
     }
     if (ok && this.sel === ROW_CONTROLS) {

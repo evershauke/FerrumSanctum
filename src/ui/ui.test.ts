@@ -108,7 +108,7 @@ describe('Ui navigation & state flows', () => {
     const nav = (ui as unknown as { nav: (m: number) => void }).nav;
 
     nav(Menu.Ok); // title -> menu
-    for (let i = 0; i < 4; i++) nav(Menu.Down); // menu item 4: records
+    for (let i = 0; i < 5; i++) nav(Menu.Down); // menu item 5: records
     nav(Menu.Ok);
     expect(ui.scene).toBe('scores');
     expect(page.labels[3].visible).toBe(true);
@@ -132,7 +132,7 @@ describe('Ui navigation & state flows', () => {
     const { settings } = await import('./save');
 
     nav(Menu.Ok); // title -> menu
-    for (let i = 0; i < 5; i++) nav(Menu.Down); // settings
+    for (let i = 0; i < 6; i++) nav(Menu.Down); // settings
     nav(Menu.Ok);
     expect(ui.scene).toBe('settings');
 
@@ -151,13 +151,13 @@ describe('Ui navigation & state flows', () => {
     expect(input.capture).toBeNull();
     expect(settings.keys[Action.Up][0]).toBe('KeyI');
 
-    // Esc from controls returns to settings (row 10), Esc from settings returns to menu (row 5)
+    // Esc from controls returns to settings (row 10), Esc from settings returns to menu (row 6)
     nav(Menu.Pause);
     expect(ui.scene).toBe('settings');
     expect((ui as unknown as { sel: number }).sel).toBe(10);
     nav(Menu.Pause);
     expect(ui.scene).toBe('menu');
-    expect((ui as unknown as { sel: number }).sel).toBe(5);
+    expect((ui as unknown as { sel: number }).sel).toBe(6);
   });
 
   it('returns to the main menu entry a subpage was opened from', async () => {
@@ -170,9 +170,38 @@ describe('Ui navigation & state flows', () => {
     nav(Menu.Pause);
     expect(ui.scene).toBe('menu');
     expect(sel()).toBe(1);
-    nav(Menu.Down); nav(Menu.Down); nav(Menu.Ok); // practice
+    nav(Menu.Down); nav(Menu.Down); nav(Menu.Down); nav(Menu.Ok); // practice
     nav(Menu.Pause);
-    expect(sel()).toBe(3);
+    expect(sel()).toBe(4);
+  });
+
+  it('runs the daily rite with its own records, no continue and no highscore', async () => {
+    const { ui } = await setupUi();
+    const save = await import('./save');
+    const mod = await import('./daily');
+    const state = ui as unknown as {
+      world: { scoring: { score: number }; state: string; stages: unknown[]; stageIndex: number };
+      startRun(cfg: object): void;
+      enterGameOver(): void;
+      doEnd(id: string): void;
+      restart(): void;
+      seed: number;
+      ids: string[];
+    };
+    const d = mod.dailySpec(mod.dayOf());
+    state.startRun({ stage: d.stage, startS: 0, practice: true, stress: false, cls: d.cls, ups: d.ups, daily: d });
+    expect(state.world.stages.length).toBe(state.world.stageIndex + 1);
+    state.world.scoring.score = 7000;
+    state.world.state = 'gameover';
+    state.enterGameOver();
+    expect(state.ids).toEqual(['restart', 'title']);
+    state.doEnd('cont');
+    expect(ui.scene).toBe('gameover');
+    expect(mod.daily).toMatchObject({ day: d.day, best: 7000, streak: 1 });
+    expect(save.scores).toEqual([]);
+    expect(save.bests.runs).toBe(0);
+    state.restart();
+    expect(state.seed).toBe(d.seed);
   });
 
   it('keeps the highscore when the player continues or quits the second loop', async () => {
