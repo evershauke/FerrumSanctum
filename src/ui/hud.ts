@@ -343,7 +343,7 @@ export class Hud {
 }
 
 /** True if the player, an enemy or an enemy bullet overlaps the rectangle (game px). */
-function covered(w: World, x0: number, y0: number, x1: number, y1: number): boolean {
+export function covered(w: World, x0: number, y0: number, x1: number, y1: number, bullets = true): boolean {
   const p = w.player;
   if (p.x > x0 - 8 && p.x < x1 + 8 && p.y > y0 - 8 && p.y < y1 + 8) return true;
   for (const e of w.enemies) {
@@ -351,6 +351,7 @@ function covered(w: World, x0: number, y0: number, x1: number, y1: number): bool
     const r = e.def.radius;
     if (e.x + r > x0 && e.x - r < x1 && e.y + r > y0 && e.y - r < y1) return true;
   }
+  if (!bullets) return false;
   const b = w.enemyBullets;
   for (let i = 0; i < b.count; i++) if (b.x[i] > x0 && b.x[i] < x1 && b.y[i] > y0 && b.y[i] < y1) return true;
   return false;

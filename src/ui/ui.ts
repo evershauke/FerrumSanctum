@@ -527,7 +527,7 @@ export class Ui {
     }
     const s = w.stage;
     if (s && this.dlgSayAt < this.dlgSays.length && this.dlgSays[this.dlgSayAt].t <= s.seconds) this.say(w, this.dlgSays[this.dlgSayAt++].say, false);
-    this.dlg.update(dt, this.dlgOk, this.dlgSkip, w.player.y);
+    this.dlg.update(dt, this.dlgOk, this.dlgSkip, w.player.y, w);
     this.dlgOk = this.dlgSkip = false;
   }
 

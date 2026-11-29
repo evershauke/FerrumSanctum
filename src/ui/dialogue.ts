@@ -4,6 +4,8 @@ import type { Line, Speaker } from '../data/dialogue/types';
 import { lang, t, tk, type Key } from '../i18n';
 import type { Atlas } from '../render/atlas';
 import { COL, GLYPH_H, Label, rect, wrap } from './font';
+import { covered } from './hud';
+import type { World } from '../sim/world';
 
 const CPS = 42; // typewriter characters per second
 const HOLD_MS = 2600; // radio lines stay this long once fully typed
@@ -90,11 +92,15 @@ export class Dialogue {
   }
 
   /** Per frame. `ok` / `skip` are fresh presses; they only count in blocking dialogues. */
-  update(dtMs: number, ok: boolean, skip: boolean, playerY = -1): void {
+  update(dtMs: number, ok: boolean, skip: boolean, playerY = -1, w: World | null = null): void {
     this.py = playerY;
     if (!this.active) return;
     if (this.blocking) this.root.y = playerY > COVER_Y ? TOP_SHIFT : 0;
-    else this.root.alpha += ((playerY > COVER_Y ? 0.3 : 1) - this.root.alpha) * Math.min(1, dtMs / 120);
+    else {
+      // The radio box also steps back for enemies under it; their bullets are drawn above it anyway.
+      const hide = playerY > COVER_Y || (w !== null && covered(w, BOX_X, BOX_Y, BOX_X + BOX_W, BOX_Y + BOX_H, false));
+      this.root.alpha += ((hide ? 0.3 : 1) - this.root.alpha) * Math.min(1, dtMs / 120);
+    }
     if (this.blocking && skip) return this.close();
     const typed = this.shown >= this.len;
     if (this.blocking && ok) {
