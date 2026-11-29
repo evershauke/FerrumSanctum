@@ -135,6 +135,8 @@ export const de = {
   'ui.name.ud': 'HOCH / RUNTER: BUCHSTABE',
   'ui.name.lr': 'LINKS / RECHTS: STELLE · ENTER: OK',
   'ui.sc.hint': 'HOCH / RUNTER: KLASSE · LINKS / RECHTS: SEITE · ESC: ZURÜCK',
+  'ui.sc.hint.ach': 'HOCH / RUNTER: MEHR · LINKS / RECHTS: SEITE · ESC: ZURÜCK',
+  'ui.sc.hint.tab': 'LINKS / RECHTS: SEITE · ESC: ZURÜCK',
   'ui.sc.all': 'ALLE SCHIFFE',
   'ui.sc.empty': 'NOCH KEINE EINTRÄGE',
   'ui.sc.letters': 'PZB',

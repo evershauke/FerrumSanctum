@@ -55,6 +55,7 @@ interface Row {
 
 const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls'];
 const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach'];
+const ACH_PER_PAGE = 12;
 const TOAST_MS = 3200;
 const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -170,6 +171,7 @@ export class Ui {
   private toastT = 0;
   private toastName = '';
   private tab = 0;
+  private achPage = 0;
   // Dialogue (UI only: a blocking dialogue simply holds the sim, so replays and probes are unaffected)
   private readonly dlg: Dialogue;
   private dlgOk = false;
@@ -211,7 +213,8 @@ export class Ui {
     this.nameCursor = rect(this.extras, COL.fire, 0, 0, 24, 2);
 
     const ui = this.renderer.ui;
-    ui.addChild(this.hud.c, this.page.c, this.logo);
+    this.renderer.hud.addChild(this.hud.c);
+    ui.addChild(this.page.c, this.logo);
     // Cards and the name cursor sit between the dim/frame layers and the labels, so card text stays readable.
     this.page.c.addChildAt(this.extras, 2); // after dim + frame graphics
 
@@ -320,7 +323,9 @@ export class Ui {
     if (w && this.inRun && this.ranked) this.track(w, dt);
     this.updateToast(dt);
 
-    if (!this.inRun || this.watching) this.dlg.close();
+    const overScreen = this.scene === 'results' || this.scene === 'upgrade' || this.scene === 'gameover' || this.scene === 'victory';
+    // Leftover radio lines would show through the dimmed end screens.
+    if (!this.inRun || this.watching || (overScreen && !this.dlg.blocking)) this.dlg.close();
     else if (this.scene === 'game' && w) this.updateDialogue(w, dt);
 
     if (this.scene === 'game' && w && this.watching) this.updateWatch(dt, w);
@@ -384,7 +389,9 @@ export class Ui {
     this.toastT -= dt;
     const on = this.toastT > 0;
     const blink = this.toastT > TOAST_MS - 600 && ((this.time / 80) | 0) % 2 === 0;
-    this.page.t(60, on ? ICON.dot + ' ' + tf('ui.toast.ach', this.toastName) + ' ' + ICON.dot : '', 192, 30, 1, blink ? COL.white : COL.fireLight, 'center');
+    // In a run the toast sits under the boss bar; on menu pages the top edge is the only free line.
+    const y = this.scene === 'game' ? 30 : 0;
+    this.page.t(60, on ? ICON.dot + ' ' + tf('ui.toast.ach', this.toastName) + ' ' + ICON.dot : '', 192, y, 1, blink ? COL.white : COL.fireLight, 'center');
   }
 
   // ---------------------------------------------------------------- run control
@@ -832,7 +839,8 @@ export class Ui {
     p.frame(4, 4, 376, 208);
     const cnt = this.tab === 2 ? ' ' + achieved.size + '/' + ACHIEVEMENTS.length : '';
     this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 9);
-    p.t(59, t('ui.sc.hint'), 192, 199, 1, COL.bone, 'center');
+    // Up/down does something different on each tab.
+    p.t(59, t(this.tab === 0 ? 'ui.sc.hint' : this.tab === 1 ? 'ui.sc.hint.tab' : 'ui.sc.hint.ach'), 192, 199, 1, COL.bone, 'center');
     if (this.tab === 0) {
       const list = this.scoreClass < 0 ? scores : classScores[this.scoreClass];
       p.t(1, this.scoreClass < 0 ? t('ui.sc.all') : tk(SHIP_CLASSES[this.scoreClass].name), 192, 29, 1, COL.boneDark, 'center');
@@ -875,13 +883,18 @@ export class Ui {
       p.t(45, t('ui.sc.classbest'), 192, y0 + 38, 1, COL.boneDark, 'center');
       p.t(44, cb(0) + '   ' + cb(1) + '   ' + cb(2), 192, y0 + 48, 1, COL.bronzeLight, 'center');
     } else {
-      for (let i = 0; i < ACHIEVEMENTS.length; i++) {
-        const a = ACHIEVEMENTS[i];
+      for (let i = 0; i < ACH_PER_PAGE; i++) {
+        const a = ACHIEVEMENTS[this.achPage * ACH_PER_PAGE + i];
+        if (!a) {
+          p.t(2 + i * 2, '', 0, 0);
+          p.t(3 + i * 2, '', 0, 0);
+          continue;
+        }
         const got = achieved.has(a.id);
         const x = i % 2 ? 196 : 18;
-        const y = 25 + (i >> 1) * 15;
+        const y = 36 + (i >> 1) * 26;
         p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + tk(a.name), x, y, 1, got ? COL.fireLight : COL.bone);
-        p.t(3 + i * 2, tk(a.desc), x + 12, y + 7, 1, got ? COL.bone : COL.boneDark);
+        p.t(3 + i * 2, tk(a.desc), x + 12, y + 10, 1, got ? COL.bone : COL.boneDark);
       }
     }
   }
@@ -1384,6 +1397,12 @@ export class Ui {
       case 'scores':
         if (this.tab === 0 && (m === Menu.Up || m === Menu.Down)) {
           this.scoreClass = (this.scoreClass + (m === Menu.Down ? 2 : 4)) % 4 - 1;
+          a.ui('move');
+          this.page.clear();
+          this.render();
+        } else if (this.tab === 2 && (m === Menu.Up || m === Menu.Down)) {
+          const pages = Math.ceil(ACHIEVEMENTS.length / ACH_PER_PAGE);
+          this.achPage = (this.achPage + (m === Menu.Down ? 1 : pages - 1)) % pages;
           a.ui('move');
           this.page.clear();
           this.render();

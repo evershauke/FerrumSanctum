@@ -137,6 +137,8 @@ export const en: Record<keyof typeof de, string> = {
   'ui.name.ud': 'UP / DOWN: LETTER',
   'ui.name.lr': 'LEFT / RIGHT: SLOT · ENTER: OK',
   'ui.sc.hint': 'UP / DOWN: CLASS · LEFT / RIGHT: PAGE · ESC: BACK',
+  'ui.sc.hint.ach': 'UP / DOWN: MORE · LEFT / RIGHT: PAGE · ESC: BACK',
+  'ui.sc.hint.tab': 'LEFT / RIGHT: PAGE · ESC: BACK',
   'ui.sc.all': 'ALL SHIPS',
   'ui.sc.empty': 'NO ENTRIES YET',
   'ui.sc.letters': 'PZB',

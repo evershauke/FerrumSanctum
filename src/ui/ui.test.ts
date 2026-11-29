@@ -76,6 +76,7 @@ async function setupUi(storedScores: unknown[] = []) {
   const renderer = {
     ui: new Container(),
     radio: new Container(),
+    hud: new Container(),
     atlas,
     options: { shake: true, reduceFlash: false },
     dimBg: false,

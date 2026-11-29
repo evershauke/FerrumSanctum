@@ -53,6 +53,8 @@ class Slots {
 export class Renderer {
   /** Top layer in game pixels (384×216); never shaken. */
   readonly ui = new Container();
+  /** In-game HUD: inside the world so enemy bullets stay above it; counter-shaken so it never moves. */
+  readonly hud = new Container();
   /** Radio/dialogue box: in the world below enemy bullets, so it never covers them. */
   readonly radio = new Container();
 
@@ -122,11 +124,11 @@ export class Renderer {
     this.hitbox.anchor.set(0.5);
 
     // Layers, bottom → top: parallax, enemies, own shots, explosions/particles, items, player, flash,
-    // popups, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
+    // popups, HUD, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
     this.world.addChild(
       this.parallax.container, this.scenery.container, this.enemyLayer, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
-      this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
+      this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
     app.stage.addChild(this.world, this.ui);
 
@@ -187,6 +189,7 @@ export class Renderer {
     }
 
     this.world.position.set(this.fx.shakeX * this.scale, this.fx.shakeY * this.scale);
+    this.hud.position.set(-this.fx.shakeX, -this.fx.shakeY);
     this.app.render();
   }
 
