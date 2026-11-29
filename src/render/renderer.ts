@@ -90,6 +90,7 @@ export class Renderer {
 
     this.shots = new Slots(PLAYER_SHOT_CAP, a.shots[0], true);
     this.shots.layer.blendMode = 'add';
+    this.shots.layer.alpha = 0.6; // dimmer than enemy bullets: danger stays the brightest thing (colour-blind, grayscale)
     this.items = new Slots(ITEM_CAP, a.items[0], false);
     this.bullets = new Slots(ENEMY_BULLET_CAP, a.bullets[0], false);
 

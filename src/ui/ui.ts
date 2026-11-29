@@ -630,7 +630,7 @@ export class Ui {
   }
 
   private hint(text: string): void {
-    this.page.t(40, text, 192, 204, 1, COL.boneDark, 'center');
+    this.page.t(40, text, 192, 204, 1, COL.bone, 'center');
   }
 
   private render(): void {
@@ -726,7 +726,7 @@ export class Ui {
         ];
         this.tapRows(48, 12, 1, SETTING_ROWS);
         for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 48 + i * 12, 1, i === this.sel ? COL.boneLight : COL.boneDark);
-        p.t(20, t('ui.set.hint'), 192, 184, 1, COL.smoke, 'center');
+        p.t(20, t('ui.set.hint'), 192, 184, 1, COL.bone, 'center');
         break;
       }
       case 'controls': {
@@ -745,8 +745,8 @@ export class Ui {
         p.t(25, (this.sel === 7 ? ICON.right + ' ' : '  ') + t('ui.ctl.default'), 50, 138, 1, this.sel === 7 ? COL.boneLight : COL.bone);
         p.t(26, (this.sel === 8 ? ICON.right + ' ' : '  ') + t('ui.back'), 50, 151, 1, this.sel === 8 ? COL.boneLight : COL.bone);
         p.t(27, tf('ui.ctl.pad', t(this.input.padConnected ? 'ui.ctl.pad.yes' : 'ui.ctl.pad.no')), 50, 170, 1, COL.boneDark);
-        p.t(28, t('ui.ctl.pad1'), 50, 181, 1, COL.smoke);
-        p.t(29, t('ui.ctl.pad2'), 50, 192, 1, COL.smoke);
+        p.t(28, t('ui.ctl.pad1'), 50, 181, 1, COL.bone);
+        p.t(29, t('ui.ctl.pad2'), 50, 192, 1, COL.bone);
         break;
       }
       case 'pause':
@@ -811,8 +811,8 @@ export class Ui {
     const p = this.page;
     p.frame(8, 8, 368, 200);
     const cnt = this.tab === 2 ? ' ' + achieved.size + '/' + ACHIEVEMENTS.length : '';
-    this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 14);
-    p.t(59, t('ui.sc.hint'), 192, 198, 1, COL.smoke, 'center');
+    this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 8);
+    p.t(59, t('ui.sc.hint'), 192, 199, 1, COL.bone, 'center');
     if (this.tab === 0) {
       if (!scores.length) p.t(1, t('ui.sc.empty'), 192, 100, 1, COL.boneDark, 'center');
       for (let i = 0; i < scores.length; i++) {
@@ -825,11 +825,11 @@ export class Ui {
     } else if (this.tab === 1) {
       const n = STAGES.length;
       const loops = bests.stageBest.length > n || bests.ranks.length > n ? 2 : 1;
-      p.t(1, t('ui.sc.stage'), 40, 38, 1, COL.boneDark);
-      p.t(2, t('ui.sc.best'), 280, 38, 1, COL.boneDark, 'right');
-      p.t(3, t('ui.sc.rank'), 320, 38, 1, COL.boneDark, 'center');
+      p.t(1, t('ui.sc.stage'), 40, 34, 1, COL.boneDark);
+      p.t(2, t('ui.sc.best'), 280, 34, 1, COL.boneDark, 'right');
+      p.t(3, t('ui.sc.rank'), 320, 34, 1, COL.boneDark, 'center');
       for (let k = 0; k < n * loops; k++) {
-        const y = 50 + k * 11;
+        const y = 45 + k * 10;
         const rk = bests.ranks[k] || '-';
         p.t(4 + k * 3, tf('ui.sc.stagen', tk(STAGES[k % n].name).split(' · ')[0]) + (k >= n ? t('ui.sc.loop2') : ''), 40, y, 1, COL.bone);
         p.t(5 + k * 3, bests.stageBest[k] ? fmt(bests.stageBest[k]) : '-', 280, y, 1, COL.boneLight, 'right');
@@ -841,7 +841,7 @@ export class Ui {
         [t('ui.sc.kills'), fmt(bests.kills)], [t('ui.sc.time'), tf('ui.sc.time.fmt', Math.floor(min / 60), String(min % 60).padStart(2, '0'))],
         [t('ui.sc.bestmult'), '×' + bests.maxMult.toFixed(1)], [t('ui.sc.mostgraze'), fmt(bests.grazes)],
       ];
-      const y0 = 58 + n * loops * 11;
+      const y0 = 53 + n * loops * 10;
       for (let i = 0; i < stats.length; i++) {
         const x = i % 2 ? 200 : 24;
         const y = y0 + (i >> 1) * 12;
@@ -849,15 +849,16 @@ export class Ui {
         p.t(31 + i * 2, stats[i][1], x + 152, y, 1, COL.boneLight, 'right');
       }
       const cb = (i: number): string => tk(SHIP_CLASSES[i].name).slice(0, 3) + ' ' + (bests.classBest[i] ? fmt(bests.classBest[i]) : '-');
-      p.t(44, cb(0) + '   ' + cb(1) + '   ' + cb(2), 192, y0 + 37, 1, COL.bronzeLight, 'center');
+      p.t(45, t('ui.sc.classbest'), 192, y0 + 38, 1, COL.boneDark, 'center');
+      p.t(44, cb(0) + '   ' + cb(1) + '   ' + cb(2), 192, y0 + 48, 1, COL.bronzeLight, 'center');
     } else {
       for (let i = 0; i < ACHIEVEMENTS.length; i++) {
         const a = ACHIEVEMENTS[i];
         const got = achieved.has(a.id);
         const x = i % 2 ? 196 : 18;
-        const y = 32 + (i >> 1) * 15;
-        p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + tk(a.name), x, y, 1, got ? COL.fireLight : COL.boneDark);
-        p.t(3 + i * 2, tk(a.desc), x + 12, y + 8, 1, got ? COL.bone : COL.smoke);
+        const y = 26 + (i >> 1) * 15;
+        p.t(2 + i * 2, (got ? ICON.dot : ICON.ring) + ' ' + tk(a.name), x, y, 1, got ? COL.fireLight : COL.bone);
+        p.t(3 + i * 2, tk(a.desc), x + 12, y + 8, 1, got ? COL.bone : COL.boneDark);
       }
     }
   }
@@ -908,7 +909,7 @@ export class Ui {
     p.dim.alpha = 0.75;
     p.frame(48, 8, 288, 200, COL.void, 0.9);
     p.t(0, tf('ui.res.cleared', r.stage + 1), 192, 18, 2, COL.fireLight, 'center');
-    p.t(1, tk(STAGES[r.stage].name), 192, 38, 1, COL.boneDark, 'center');
+    p.t(1, tk(STAGES[r.stage].name), 192, 35, 1, COL.boneDark, 'center');
   }
 
   private updateResults(dt: number): void {
@@ -923,7 +924,7 @@ export class Ui {
         this.audio.ui('move');
       }
       const k = Math.min(1, (this.resT - t0) / 500);
-      const y = 52 + i * 15 + (i === this.rows.length - 1 ? 8 : 0);
+      const y = 50 + i * 14 + (i === this.rows.length - 1 ? 8 : 0);
       const big = i === this.rows.length - 1;
       const txt = row.kind === 'x' ? '×' + (row.target * k).toFixed(1) : row.kind === 'b' ? (row.target === 0 ? '-' : '+' + fmt(row.target * k)) : fmt(row.target * k);
       p.t(10 + i * 2, row.label, 72, y, 1, big ? COL.bronzeLight : COL.bone);
@@ -939,13 +940,13 @@ export class Ui {
       }
       const k = Math.min(1, tr / 160);
       const col = r.rank === 'S' ? COL.fireLight : r.rank === 'A' ? COL.bronzeLight : r.rank === 'B' ? COL.bone : r.rank === 'C' ? COL.boneDark : COL.smoke;
-      p.t(41, t('ui.sc.rank'), 172, 179, 1, COL.boneDark, 'right');
-      p.t(42, r.rank, 190, 172 - (1 - k) * 12, 3 + (1 - k) * 3, col, 'center');
+      p.t(41, t('ui.sc.rank'), 148, 167, 1, COL.boneDark, 'right');
+      p.t(42, r.rank, 164, 160 - (1 - k) * 12, 3 + (1 - k) * 3, col, 'center');
       const rec = !this.runCfg.practice && r.stageScore > this.prevBest;
-      p.t(43, rec ? t('ui.res.record') : '', 72, 179, 1, ((this.time / 250) | 0) % 2 ? COL.fireLight : COL.boneLight);
-      p.t(44, this.prevBest ? tf('ui.res.prev', fmt(this.prevBest)) : '', 312, 179, 1, COL.boneDark, 'right');
+      p.t(43, rec ? t('ui.res.record') : '', 72, 167, 1, ((this.time / 250) | 0) % 2 ? COL.fireLight : COL.boneLight);
+      p.t(44, this.prevBest ? tf('ui.res.prev', fmt(this.prevBest)) : '', 312, 167, 1, COL.boneDark, 'right');
     }
-    if (this.resultsDone()) p.t(40, t('ui.res.continue'), 192, 198, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
+    if (this.resultsDone()) p.t(40, t('ui.res.continue'), 192, 195, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
   }
 
   /** 'CLASS RECORD' line when this ranked run beat the class best it started with, else ''. */

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export const Action = {
   Up: 0,
   Down: 1,
@@ -206,19 +207,19 @@ export class Input implements InputState {
     if (code.startsWith('Digit')) return code.slice(5);
     if (code.startsWith('Numpad')) return 'NUM ' + code.slice(6).toUpperCase();
     switch (code) {
-      case 'ArrowUp': return 'PFEIL OBEN';
-      case 'ArrowDown': return 'PFEIL UNTEN';
-      case 'ArrowLeft': return 'PFEIL LINKS';
-      case 'ArrowRight': return 'PFEIL RECHTS';
+      case 'ArrowUp': return t('key.up');
+      case 'ArrowDown': return t('key.down');
+      case 'ArrowLeft': return t('key.left');
+      case 'ArrowRight': return t('key.right');
       case 'ShiftLeft': return 'SHIFT L';
       case 'ShiftRight': return 'SHIFT R';
-      case 'ControlLeft': return 'STRG L';
-      case 'ControlRight': return 'STRG R';
+      case 'ControlLeft': return t('key.ctrlL');
+      case 'ControlRight': return t('key.ctrlR');
       case 'AltLeft': return 'ALT L';
       case 'AltRight': return 'ALT R';
-      case 'Space': return 'LEERTASTE';
+      case 'Space': return t('key.space');
       case 'Enter': return 'ENTER';
-      case 'Backspace': return 'RÜCKTASTE';
+      case 'Backspace': return t('key.backspace');
       case 'Tab': return 'TAB';
       default: return code.toUpperCase();
     }

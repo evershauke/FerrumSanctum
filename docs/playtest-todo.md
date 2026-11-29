@@ -14,6 +14,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Frust-Momente, bei denen unklar war, was getroffen hat?
 - [ ] 60-Hz-Monitor: gleiches Tempo, kein Ruckeln.
 
+- [ ] Eigene Schüsse sind seit 2026-11-29 gedämpft (Deckkraft 60 %), damit sie sich bei Farbfehlsicht von Gegnerkugeln abheben. Wirken sie noch kräftig genug? Kompromiss wäre 70 % (`render/renderer.ts`, `shots.layer.alpha`).
+
 ## Audio
 
 - [ ] Klarheit: Schuss, Treffer, Explosion, eigener Tod, Boss-Warnung unterscheidbar.
