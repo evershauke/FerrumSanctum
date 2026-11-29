@@ -99,7 +99,8 @@ export function buildAtlas(): Atlas {
     // diamond gets a wide pale core inside a red ring and a dark edge (hitbox unchanged).
     const base = BULLET_SIZES[(k / 3) | 0];
     const small = col === 0 && base < 3;
-    const r = small ? base + 2 : col === 0 && base < 5 ? base + 1 : base;
+    // The smallest pink circle was only a '+', easy to mistake for a spark.
+    const r = small ? base + 2 : (col === 0 && base < 5) || (col === 1 && base < 3) ? base + 1 : base;
     const [rim, body, core] = BULLET_COLORS[col];
     const d = r * 2 + 1;
     const cut = col === 0 ? r + 0.25 : col === 2 ? r + 0.45 : r + 0.5;
