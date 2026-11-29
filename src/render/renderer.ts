@@ -1,6 +1,7 @@
 import { Application, Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import type { EventQueue } from '../core/events';
-import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, PLAYER_SHOT_CAP, W } from '../sim/tuning';
+import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, MAX_EMITTERS, PLAYER_SHOT_CAP, W } from '../sim/tuning';
+import { orbitAngle } from '../sim/enemies';
 import { ITEM_REPAIR, type World } from '../sim/world';
 import { buildAtlas, type Atlas } from './atlas';
 import { BeamLayer } from './beams';
@@ -65,6 +66,7 @@ export class Renderer {
   private readonly scenery = new Scenery();
 
   private readonly enemyLayer = new Container();
+  private readonly pods: Sprite[] = [];
   private readonly beams = new BeamLayer();
   private readonly bodies: Sprite[] = [];
   private readonly overlays: Sprite[] = [];
@@ -179,6 +181,7 @@ export class Renderer {
       // During hitstop the sim does not advance px/x, so interpolating would jitter: show the latest state.
       const a = w.freezeTicks > 0 ? 1 : alpha;
       this.syncEnemies(w, a);
+      this.syncPods(w, a);
       this.beams.sync(w, a, this.time);
       this.syncBullets(w, a);
       this.syncShots(w, a);
@@ -199,8 +202,34 @@ export class Renderer {
     this.shots.trim(0);
     this.items.trim(0);
     for (let i = 0; i < this.bodies.length; i++) this.bodies[i].visible = this.overlays[i].visible = false;
+    for (let i = 0; i < this.pods.length; i++) this.pods[i].visible = false;
     this.playerLayer.visible = false;
     this.hitbox.visible = this.focusRing.visible = false;
+  }
+
+  /** Gun pods circling a boss (emitters with `orbit`). */
+  private syncPods(w: World, a: number): void {
+    if (this.pods.length === 0) {
+      const art = this.atlas.enemy('turret');
+      for (let i = 0; i < MAX_EMITTERS; i++) {
+        const s = new Sprite(art.tex);
+        s.anchor.set(0.5);
+        s.scale.set(7 / art.R);
+        s.visible = false;
+        this.pods.push(s);
+      }
+      this.enemyLayer.addChild(...this.pods);
+    }
+    const e = w.boss;
+    for (let i = 0; i < this.pods.length; i++) {
+      const s = this.pods[i];
+      const o = e && !e.fleeing ? e.emit[i]?.orbit : undefined;
+      s.visible = o !== undefined;
+      if (!e || !o) continue;
+      const ang = orbitAngle(o, Math.max(0, e.phaseTicks - 1 + a));
+      s.position.set(e.px + (e.x - e.px) * a + Math.cos(ang) * o.r, e.py + (e.y - e.py) * a + Math.sin(ang) * o.r);
+      s.rotation = ang + Math.PI; // the turret art faces left
+    }
   }
 
   private syncEnemies(w: World, a: number): void {

@@ -127,9 +127,27 @@ function deactivate(w: World, e: Enemy): void {
 
 const inside = (e: Enemy): boolean => e.x >= 0 && e.x <= W && e.y >= 0 && e.y <= H;
 
+/** Angle (rad) of an orbiting gun pod `ticks` after the phase began; shared with collision and renderer. */
+export function orbitAngle(o: { at: number; speed: number }, ticks: number): number {
+  return (o.at + (o.speed * ticks) / TICK_HZ) * DEG;
+}
+
 function fire(w: World, e: Enemy, i: number): void {
   const ed = e.emit[i];
-  firePattern(w, e.x + (ed.ox ?? 0), e.y + (ed.oy ?? 0), ed, e.shots[i]++, e.uid);
+  let x = e.x + (ed.ox ?? 0);
+  let y = e.y + (ed.oy ?? 0);
+  let heading: number | undefined;
+  if (ed.orbit) {
+    heading = orbitAngle(ed.orbit, e.phaseTicks);
+    x += Math.cos(heading) * ed.orbit.r;
+    y += Math.sin(heading) * ed.orbit.r;
+    // A pod that has swung off screen stays silent (the shot counter still runs).
+    if (x < 0 || x > W || y < 0 || y > H) {
+      e.shots[i]++;
+      return;
+    }
+  }
+  firePattern(w, x, y, ed, e.shots[i]++, e.uid, heading);
   w.events.push(Ev.EnemyFire, e.x, e.y, ed.color ?? 0);
 }
 

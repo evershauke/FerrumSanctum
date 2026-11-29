@@ -243,8 +243,9 @@ const list: EnemyDef[] = [
           hp: 1450, time: 44, x: 0.78, y: 0.5, ampY: 55, freqY: 0.09, name: 'boss.core.p1',
           emitters: [
             { pattern: 'ring', every: 0.7, count: 18, gap: 3, rot: 10, speed: 48, size: 2, telegraph: 0.3, start: 34 },
-            { pattern: 'ring', every: 0.7, delay: 0.35, count: 18, gap: 3, rot: -10, speed: 56, size: 1, color: 1, start: 34 },
-            { pattern: 'stream', every: 2.4, delay: 1.5, burst: 6, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35 },
+            // Two gun pods circle the core and snap aimed bursts from wherever they are.
+            { pattern: 'aimed', every: 1.5, delay: 1, burst: 3, burstGap: 0.1, count: 3, spread: 18, speed: 100, size: 0, orbit: { r: 44, at: 90, speed: 40 } },
+            { pattern: 'aimed', every: 1.5, delay: 1.75, burst: 3, burstGap: 0.1, count: 3, spread: 18, speed: 100, size: 0, orbit: { r: 44, at: 270, speed: 40 } },
             { pattern: 'fan', every: 1.8, delay: 0.9, aim: true, count: 7, spread: 50, speed: 95, size: 1, color: 2, telegraph: 0.35 },
           ],
         },
@@ -267,13 +268,15 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1800, time: 60, x: 0.8, y: 0.5, ampY: 80, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'boss.core.p4',
+          hp: 1800, time: 60, x: 0.8, y: 0.5, ampY: 45, ampX: 14, freqY: 0.12, freqX: 0.08, name: 'boss.core.p4',
           emitters: [
-            { pattern: 'ring', every: 0.22, count: 24, gap: 4, rot: 9, speed: 46, size: 1, start: 34 },
-            { pattern: 'ring', every: 0.22, delay: 0.11, count: 24, gap: 4, rot: -9, speed: 52, size: 1, color: 1, start: 34 },
+            // Pinwheel: four circling pods spray straight outward; move along with the arms.
+            { pattern: 'fan', every: 0.2, delay: 1, count: 2, spread: 10, speed: 58, size: 1, color: 1, orbit: { r: 44, at: 0, speed: 28 } },
+            { pattern: 'fan', every: 0.2, delay: 1, count: 2, spread: 10, speed: 58, size: 1, color: 2, orbit: { r: 44, at: 90, speed: 28 } },
+            { pattern: 'fan', every: 0.2, delay: 1, count: 2, spread: 10, speed: 58, size: 1, color: 1, orbit: { r: 44, at: 180, speed: 28 } },
+            { pattern: 'fan', every: 0.2, delay: 1, count: 2, spread: 10, speed: 58, size: 1, color: 2, orbit: { r: 44, at: 270, speed: 28 } },
             { pattern: 'beam', every: 4.0, delay: 1.5, aim: true, count: 3, spread: 52, warn: 1.1, hold: 0.9, speed: 0 },
             { pattern: 'stream', every: 2.2, delay: 1.4, burst: 8, burstGap: 0.06, speed: 140, size: 0, telegraph: 0.35, color: 1 },
-            { pattern: 'wave', every: 0.12, count: 2, spread: 140, freq: 0.3, speed: 80, size: 0, color: 0, oy: 0 },
           ],
         },
       ],
@@ -366,12 +369,13 @@ const list: EnemyDef[] = [
           ],
         },
         {
-          hp: 1520, time: 58, x: 0.78, y: 0.5, ampY: 80, ampX: 18, freqY: 0.11, freqX: 0.06, name: 'boss.pontifex.p3',
+          hp: 1520, time: 58, x: 0.78, y: 0.5, ampY: 20, ampX: 0, freqY: 0.11, freqX: 0.06, name: 'boss.pontifex.p3',
           emitters: [
-            { pattern: 'ring', every: 0.22, count: 24, gap: 4, rot: 9, speed: 44, size: 1, start: 36 },
-            { pattern: 'ring', every: 0.22, delay: 0.11, count: 24, gap: 4, rot: -9, speed: 50, size: 1, color: 1, start: 36 },
+            { pattern: 'ring', every: 0.4, count: 24, gap: 4, rot: 9, speed: 44, size: 1, start: 36 },
             { pattern: 'fan', every: 1.2, delay: 0.7, aim: true, count: 9, spread: 56, speed: 110, color: 0, size: 1, telegraph: 0.35 },
-            { pattern: 'beam', every: 3.0, delay: 1.5, aim: true, warn: 1.0, hold: 0.9, speed: 0, size: 2 },
+            // Cross of light: four lances that turn together, one way and then back.
+            { pattern: 'beam', every: 9, delay: 2, angle: 207, count: 4, spread: 270, turn: 10, warn: 1.4, hold: 3, speed: 0 },
+            { pattern: 'beam', every: 9, delay: 6.5, angle: 153, count: 4, spread: 270, turn: -10, warn: 1.4, hold: 3, speed: 0 },
             // The ring holes point at the ship; this sweeping spray makes the player weave inside them.
             { pattern: 'wave', every: 0.16, count: 2, spread: 90, freq: 0.3, speed: 82, size: 0, color: 0 },
           ],

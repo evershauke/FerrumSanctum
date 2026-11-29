@@ -17,11 +17,12 @@ function shoot(w: World, x: number, y: number, a: number, ed: EmitterDef, kind: 
 }
 
 /** Fires one shot of an emitter from (x, y). Pure function of its inputs plus the world RNG. */
-export function firePattern(w: World, x: number, y: number, ed: EmitterDef, shot: number, owner: number): void {
+export function firePattern(w: World, x: number, y: number, ed: EmitterDef, shot: number, owner: number, heading?: number): void {
   const kind = bulletKind(ed.size ?? 1, ed.color ?? ROLE_COLOR[ed.pattern]);
   const count = ed.count ?? 1;
   const toPlayer = Math.atan2(w.player.y - y, w.player.x - x);
-  const base = (ed.aim ? toPlayer : (ed.angle ?? 180) * DEG) + (ed.rot ?? 0) * DEG * shot;
+  const fixed = heading === undefined ? (ed.angle ?? 180) * DEG : heading + (ed.angle ?? 0) * DEG;
+  const base = (ed.aim ? toPlayer : fixed) + (ed.rot ?? 0) * DEG * shot;
   const spread = (ed.spread ?? 0) * DEG;
 
   switch (ed.pattern) {

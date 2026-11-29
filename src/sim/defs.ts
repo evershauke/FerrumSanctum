@@ -54,6 +54,11 @@ export interface EmitterDef {
   turn?: number;
   /** Seconds of glowing before each volley (strong attacks). */
   telegraph?: number;
+  /**
+   * Gun pod circling the boss: radius in px, start angle in degrees, degrees per second. The muzzle is the pod;
+   * without `aim`, `angle` counts from the pod's outward direction (default 0 = straight out).
+   */
+  orbit?: { r: number; at: number; speed: number };
   /** Muzzle offset in px from the enemy center. */
   ox?: number;
   oy?: number;

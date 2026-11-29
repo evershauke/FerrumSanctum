@@ -7,7 +7,7 @@ import { UPGRADES } from '../data/upgrades';
 import { Beam, BEAM_CAP, BEAM_HIT_FACTOR, cancelBeams, rayDistance, updateBeams } from './beams';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
 import type { UpgradeId } from './defs';
-import { damageEnemy, Enemy, updateEnemies } from './enemies';
+import { damageEnemy, Enemy, orbitAngle, updateEnemies } from './enemies';
 import { Player, ShotKind } from './player';
 import { Scoring, stageRank } from './scoring';
 import { StageRunner } from './stage-runner';
@@ -16,7 +16,7 @@ import { HITSTOP_HIT,
   BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
-  DEATHBOMB_TICKS, LOOP_BULLET_SPEED,
+  DEATHBOMB_TICKS, LOOP_BULLET_SPEED, POD_HIT_R,
 } from './tuning';
 
 /** Item kinds in `items.kind`: 0 = score item. */
@@ -316,6 +316,21 @@ export class World {
         this.events.push(Ev.HitBy, e.x, e.y, 99);
         this.onPlayerHit();
         return;
+      }
+      // Orbiting gun pods are solid too.
+      for (let i = 0; i < e.emit.length; i++) {
+        const o = e.emit[i].orbit;
+        if (!o) continue;
+        const a = orbitAngle(o, e.phaseTicks);
+        const ox = e.x + Math.cos(a) * o.r;
+        const oy = e.y + Math.sin(a) * o.r;
+        const pr = POD_HIT_R + PLAYER_HITBOX_R;
+        if ((ox - p.x) * (ox - p.x) + (oy - p.y) * (oy - p.y) < pr * pr) {
+          this.totalHits++;
+          this.events.push(Ev.HitBy, ox, oy, 99);
+          this.onPlayerHit();
+          return;
+        }
       }
     }
   }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES } from '../data/enemies';
 import { Action, type Input } from '../core/input';
-import { killEnemy, spawnEnemy } from './enemies';
+import { killEnemy, orbitAngle, spawnEnemy } from './enemies';
+import { firePattern } from './patterns';
 import { TICK_HZ } from './tuning';
 import { World } from './world';
 
@@ -65,5 +66,23 @@ describe('own hit', () => {
     for (let i = 0; i < TICK_HZ; i++) w.step({ held, pressed });
     expect(w.player.bombs).toBe(bombs - 1);
     expect(w.player.lives).toBe(lives);
+  });
+});
+
+describe('gun pod', () => {
+  it('fires outward from its own heading and is solid', () => {
+    const w = new World(1);
+    firePattern(w, 100, 100, { pattern: 'fan', every: 1, count: 1, speed: 60, orbit: { r: 44, at: 90, speed: 0 } }, 0, 0, Math.PI / 2);
+    expect(w.enemyBullets.vx[0]).toBeCloseTo(0);
+    expect(w.enemyBullets.vy[0]).toBeGreaterThan(0);
+
+    const e = spawnEnemy(w, ENEMIES.core, null, 0)!;
+    Object.assign(e, { x: 280, y: 108, onScreen: 1 });
+    const o = e.emit.find((ed) => ed.orbit)!.orbit!;
+    w.player.invuln = 0;
+    w.player.x = e.x + Math.cos(orbitAngle(o, e.phaseTicks)) * o.r;
+    w.player.y = e.y + Math.sin(orbitAngle(o, e.phaseTicks)) * o.r;
+    (w as unknown as { bodyCollision(): void }).bodyCollision();
+    expect(w.totalHits).toBe(1);
   });
 });
