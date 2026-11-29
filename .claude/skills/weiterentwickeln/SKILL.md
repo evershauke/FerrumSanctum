@@ -59,15 +59,15 @@ Was sich nicht prüfen ließ (Audio, Spielgefühl, Touch, Gamepad, echter 60-Hz-
 ### 4. Festhalten und veröffentlichen
 - `docs/playtest-todo.md`: neuer Eintrag mit Debug-Link und konkreten Fragen, veraltete Bot-Werte ersetzen.
 - `CLAUDE.md`, Abschnitt "Stand": nur ändern, wenn sich am Beschriebenen etwas ändert.
-- Ein Commit je Runde mit deutscher Beschreibung, dann Push. Prüfe, dass das Pages-Deployment durchläuft (`gh run list`).
+- Ein Commit je Runde mit deutscher Beschreibung, dann Push. Prüfe, dass das Pages-Deployment durchläuft (`gh run list`; ohne `gh`-Login über `https://api.github.com/repos/<owner>/<repo>/actions/runs?per_page=1`).
 
 ## Bewertung
 
-Liefen in diesem Aufruf mindestens drei Runden mit spürbaren Änderungen, oder verlangt der Nutzer eine Bewertung, lass einen frischen Subagent nach `docs/review-criteria.md` bewerten. Er bekommt nur Kriterien und Messverfahren: ausdrücklich die Datei nur bis vor die Überschrift "Verlauf" lesen, keine Selbsteinschätzung, keine Liste deiner Änderungen. Trage sein Ergebnis unverändert als neue Zeile ein. Eine Note ist ein Hinweis für die nächste Auswahl, kein Ziel, auf das du hinoptimierst; die Bewerter streuen.
+Gab es seit der letzten Zeile im Verlauf mindestens drei Runden mit spürbaren Änderungen (auch über mehrere Aufrufe hinweg), oder verlangt der Nutzer eine Bewertung, lass einen frischen Subagent nach `docs/review-criteria.md` bewerten. Er bekommt nur Kriterien und Messverfahren: ausdrücklich die Datei nur bis vor die Überschrift "Verlauf" lesen, keine Selbsteinschätzung, keine Liste deiner Änderungen. Trage sein Ergebnis unverändert als neue Zeile ein. Eine Note ist ein Hinweis für die nächste Auswahl, kein Ziel, auf das du hinoptimierst; die Bewerter streuen.
 
 ## Aufhören
 
-Hör auf, wenn die Rundenzahl erreicht ist oder alles Lohnende nur noch auf den Menschen wartet (Playtest, Entscheidung, Grafik, Audio). Erfinde dann keine Beschäftigungsarbeit, sondern sage, was der Nutzer als Nächstes testen oder entscheiden sollte, am wichtigsten zuerst. Läuft der Skill in `/loop`, beende in diesem Fall die Schleife.
+Hör auf, wenn die Rundenzahl erreicht ist oder alles Lohnende nur noch auf den Menschen wartet (Playtest, Entscheidung, Grafik, Audio). Erfinde dann keine Beschäftigungsarbeit, sondern sage, was der Nutzer als Nächstes testen oder entscheiden sollte, am wichtigsten zuerst. In `/loop` beendet das Erreichen der Rundenzahl nur den Aufruf; die Schleife endet erst, wenn nichts Lohnendes mehr ohne den Menschen geht.
 
 Am Ende ist der Working Tree sauber, `main` entspricht `origin/main`, selbst angelegte Worktrees, Branches, Dev-Server und Browser-Tabs sind entfernt bzw. geschlossen. Aktualisiere die Projektstand-Notiz im Memory, falls vorhanden.
 
