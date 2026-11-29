@@ -424,14 +424,18 @@ export class Ui {
     for (const ev of STAGES[w.stageIndex].events) if ('say' in ev && ev.t >= fromS) this.dlgSays.push(ev);
     this.dlgSays.sort((a, b) => a.t - b.t);
     this.dlgSayAt = 0;
-    if (fromS === 0) this.say(w, 'start', false);
+    if (fromS === 0) this.say(w, this.slot(w, 'start'), false);
   }
 
-  /** Opens slot `s<N>.<id>` for the current class if the dialogue setting allows it. */
+  private slot(w: World, name: string): string {
+    return 's' + (w.stageIndex + 1) + '.' + name;
+  }
+
+  /** Opens a slot (full id, e.g. 's2.mid.pre') for the current class if the dialogue setting allows it. */
   private say(w: World, id: string, blocking: boolean, bossId = '', bossName = ''): void {
     if (!this.dlgOn || w.loop !== 1 || settings.dlg === 2 || (settings.dlg === 1 && !blocking)) return;
     if (this.dlg.blocking) return;
-    const lines = dialogue(lang, w.player.cls, 's' + (w.stageIndex + 1) + '.' + id);
+    const lines = dialogue(lang, w.player.cls, id);
     if (lines) this.dlg.open(lines, blocking, bossId, bossName);
   }
 
@@ -444,9 +448,9 @@ export class Ui {
         this.dlgBoss++;
         this.dlgPostId = b.def.id;
         this.dlgPostName = b.def.boss.name;
-        this.say(w, (this.dlgBoss === 1 ? 'mid' : 'end') + '.pre', true, b.def.id, b.def.boss.name);
+        this.say(w, this.slot(w, (this.dlgBoss === 1 ? 'mid' : 'end') + '.pre'), true, b.def.id, b.def.boss.name);
       } else if (ev.type[i] === Ev.BossKilled && this.dlgBoss > 0) {
-        this.dlgPost = (this.dlgBoss === 1 ? 'mid' : 'end') + '.post';
+        this.dlgPost = this.slot(w, (this.dlgBoss === 1 ? 'mid' : 'end') + '.post');
         this.dlgPostT = DLG_POST_MS;
       }
     }

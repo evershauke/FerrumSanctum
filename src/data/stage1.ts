@@ -78,6 +78,9 @@ export const STAGE1: StageDef = {
     { t: 128, spawn: 'ember', n: 12, every: 0.14, path: 'chase', from: 'top', pos: 0.65, amp: 40, speed: 95 },
     { t: 129, spawn: 'ember', n: 12, every: 0.14, path: 'chase', from: 'bottom', pos: 0.45, amp: 40, speed: 95 },
 
+    // Radio lines in quiet phases (the UI sorts them by time, the sim ignores them)
+    { t: 31, say: 's1.radio1' },
+    { t: 99, say: 's1.radio2' },
     // Calm before the storm, then the warning
     { t: 136, music: 'none' },
     { t: 139, warning: 'warn.s1' },

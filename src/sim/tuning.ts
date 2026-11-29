@@ -106,6 +106,7 @@ export const RANKS = ['D', 'D', 'C', 'B', 'A', 'S'];
 export const ITEM_COLLECT_R = 10;
 export const ITEM_HOMING_ACC = 1100;
 export const ITEM_MAX_SPEED = 420;
+export const ITEM_SIDE_DAMP = 0.9; // per tick, on the speed across the line to the ship; without it items orbit forever
 export const ITEM_DELAY_TICKS = secToTicks(0.25); // brief float before homing
 
 export const STAGE_CLEAR_DELAY_TICKS = secToTicks(3);

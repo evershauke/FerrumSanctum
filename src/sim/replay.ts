@@ -13,7 +13,7 @@ export interface ReplayMark {
 /** Bump `v` whenever sim rules or stage/enemy data change: old replays would desync. */
 /** A whole run as seed + one input byte per tick (run-length encoded as [byte, count, ...]). */
 export interface Replay {
-  v: 5;
+  v: 6;
   seed: number;
   /** Ship class; missing in older replays (= 1, Zealot). */
   cls?: number;
@@ -65,7 +65,7 @@ export class Recorder {
       data.push(b, k);
       i += k;
     }
-    return { v: 5, seed, cls, score, ticks: this.n, data, marks: this.marks.slice() };
+    return { v: 6, seed, cls, score, ticks: this.n, data, marks: this.marks.slice() };
   }
 }
 
@@ -114,5 +114,5 @@ export function applyMark(w: World, m: ReplayMark, offer: UpgradeId[]): void {
 /** Loose shape check for data read back from storage. */
 export function isReplay(v: unknown): v is Replay {
   const r = v as Replay;
-  return !!r && r.v === 5 && typeof r.seed === 'number' && typeof r.ticks === 'number' && Array.isArray(r.data) && Array.isArray(r.marks);
+  return !!r && r.v === 6 && typeof r.seed === 'number' && typeof r.ticks === 'number' && Array.isArray(r.data) && Array.isArray(r.marks);
 }

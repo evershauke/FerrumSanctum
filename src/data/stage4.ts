@@ -72,6 +72,10 @@ export const STAGE4: StageDef = {
     { t: 124, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.2, 0.8], stop: 0.86, wait: 4 },
     { t: 128, spawn: 'seraph', n: 16, every: 0.12, path: 'sine', pos: 0.5, amp: 85, freq: 0.3, speed: 120 },
 
+    // Radio lines in quiet phases (the UI sorts them by time, the sim ignores them)
+    { t: 16, say: 's4.radio1' },
+    { t: 98, say: 's4.radio2' },
+    { t: 128.5, say: 's4.choir1' },
     // Calm before the storm, then the warning
     { t: 136, music: 'none' },
     { t: 139, warning: 'warn.s4' },

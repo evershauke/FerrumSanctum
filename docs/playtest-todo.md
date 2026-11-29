@@ -28,6 +28,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Englische Pontifex-Zeile: „always empty for long“ ist vermutlich als „never empty for long“ gemeint.
 - [ ] Stage 1 heißt im Spiel „Orbit über Ignis Prime“, laut Story-Bibel ist es Calyx. Umbenennen?
 - [ ] Finale Dialogtexte (alle Zeilen sind Platzhalter), Autorenzeile im Abspann.
+- [ ] Seit 2026-11-29 deutlich mehr Dialogzeilen (alle neu und Platzhalter, auch Boss-Zeilen und die Worte des Pontifex): Passen Stimmen und Story? Stören bis zu vier Boss-Dialoge pro Stage den Spielfluss?
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.
 
 ## Grafik

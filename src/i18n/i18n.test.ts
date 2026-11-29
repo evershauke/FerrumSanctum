@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { ALL_SCRIPTS } from '../data/dialogue';
+import { ALL_SCRIPTS, dialogue } from '../data/dialogue';
+import { wrap } from '../ui/font';
 import { ENEMIES } from '../data/enemies';
 import { SHIP_CLASSES } from '../data/ships';
 import { STAGES } from '../data/stages';
@@ -45,6 +46,19 @@ it('dialogue: both languages fill the same slots, stage radio cues exist', () =>
     [ALL_SCRIPTS[l].common, ...ALL_SCRIPTS[l].cls].flatMap((s, i) => Object.entries(s).map(([k, v]) => `${i}:${k}:${v?.length}`)).sort();
   expect(ids('en')).toEqual(ids('de'));
   for (const s of STAGES) {
-    for (const ev of s.events) if ('say' in ev) expect(ev.say in ALL_SCRIPTS.de.common || ALL_SCRIPTS.de.cls.some((c) => ev.say in c), ev.say).toBe(true);
+    for (const ev of s.events) if ('say' in ev) SHIP_CLASSES.forEach((_, c) => expect(dialogue('de', c, ev.say), ev.say).toBeDefined());
+  }
+});
+
+it('dialogue: every class hears something in every slot, and every line fits the box', () => {
+  const slots = ['start', 'radio1', 'radio2', 'mid.pre', 'mid.post', 'end.pre', 'end.post'];
+  for (const l of ['de', 'en'] as const) {
+    SHIP_CLASSES.forEach((_, c) => {
+      STAGES.forEach((_s, n) => slots.forEach((slot) => expect(dialogue(l, c, `s${n + 1}.${slot}`), `${l} ${c} s${n + 1}.${slot}`).toBeDefined()));
+    });
+    // 48 characters and 3 rows: the box in ui/dialogue.ts drops anything beyond that.
+    for (const script of [ALL_SCRIPTS[l].common, ...ALL_SCRIPTS[l].cls]) {
+      for (const line of Object.values(script).flatMap((v) => v ?? [])) expect(wrap(line.text, 48).length, line.text).toBeLessThanOrEqual(3);
+    }
   }
 });

@@ -199,3 +199,17 @@ describe('Death bomb', () => {
     expect(w.player.shield).toBe(armor);
   });
 });
+
+describe('Items', () => {
+  // Pure acceleration kept sideways speed forever: items circled the ship and were never collected.
+  it('flying sideways past the ship still get collected instead of orbiting', () => {
+    const w = new World(1);
+    const p = w.player;
+    for (const [dist, speed] of [[30, 180], [60, 260], [20, 150]]) {
+      w.items.clear();
+      w.items.spawn(p.x + dist, p.y, 0, speed, 0);
+      for (let t = 0; t < 240 && w.items.count; t++) (w as unknown as { updateItems(): void }).updateItems();
+      expect(w.items.count, `${dist}/${speed}`).toBe(0);
+    }
+  });
+});

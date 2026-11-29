@@ -13,7 +13,7 @@ import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import {
   BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
-  REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, LIVES_START, NO_BOMB_BONUS,
+  REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED,
 } from './tuning';
@@ -333,8 +333,12 @@ export class World {
           it.remove(i);
           continue;
         }
-        vx += (dx / d) * ITEM_HOMING_ACC * DT;
-        vy += (dy / d) * ITEM_HOMING_ACC * DT;
+        const ux = dx / d;
+        const uy = dy / d;
+        const toward = vx * ux + vy * uy;
+        const along = toward + ITEM_HOMING_ACC * DT;
+        vx = ux * along + (vx - ux * toward) * ITEM_SIDE_DAMP;
+        vy = uy * along + (vy - uy * toward) * ITEM_SIDE_DAMP;
         const sp = Math.sqrt(vx * vx + vy * vy);
         if (sp > ITEM_MAX_SPEED) {
           vx *= ITEM_MAX_SPEED / sp;

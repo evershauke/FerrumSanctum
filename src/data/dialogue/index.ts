@@ -14,10 +14,11 @@ const SCRIPTS: Record<'de' | 'en', { cls: Script[]; common: Script }> = {
   en: { cls: [EN_PILGRIM, EN_ZEALOT, EN_BASTION], common: EN_COMMON },
 };
 
-/** Lines for a slot: the class's own version wins over the common one; undefined = nothing to say. */
+/** Lines for a slot: the common ones (boss, choir) first, then the class's own (partner); undefined = nothing to say. */
 export function dialogue(lang: 'de' | 'en', cls: number, id: string): Line[] | undefined {
   const s = SCRIPTS[lang];
-  return s.cls[cls]?.[id] ?? s.common[id];
+  const lines = [...(s.common[id] ?? []), ...(s.cls[cls]?.[id] ?? [])];
+  return lines.length ? lines : undefined;
 }
 
 export const ALL_SCRIPTS = SCRIPTS;
