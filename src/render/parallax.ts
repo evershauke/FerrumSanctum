@@ -316,7 +316,7 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
           rect(g, x - 3, 36, 20, 6, P.void, 0.7);
           rect(g, x, TH - 46, 14, 46, P.void, 0.7);
           spire(g, x + 7, TH - 46, 20, 16, P.void, 0.7);
-          for (let k = 0; k < 56; k += 3) rect(g, x + 14 + k * 2, 8 + 18 * Math.sin((Math.PI * k) / 56), 6, 2, P.void, 0.65);
+          wrap(g, () => { for (let k = 0; k < 56; k += 3) rect(g, x + 14 + k * 2, 8 + 18 * Math.sin((Math.PI * k) / 56), 6, 2, P.void, 0.65); });
         }
       },
     },
