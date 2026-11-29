@@ -159,6 +159,21 @@ describe('Ui navigation & state flows', () => {
     expect((ui as unknown as { sel: number }).sel).toBe(4);
   });
 
+  it('returns to the main menu entry a subpage was opened from', async () => {
+    const { ui } = await setupUi();
+    const nav = (ui as unknown as { nav: (m: number) => void }).nav;
+    const sel = () => (ui as unknown as { sel: number }).sel;
+
+    nav(Menu.Ok); // title -> menu
+    nav(Menu.Down); nav(Menu.Ok); // help
+    nav(Menu.Pause);
+    expect(ui.scene).toBe('menu');
+    expect(sel()).toBe(1);
+    nav(Menu.Down); nav(Menu.Ok); // practice
+    nav(Menu.Pause);
+    expect(sel()).toBe(2);
+  });
+
   it('keeps the highscore when the player continues or quits the second loop', async () => {
     const { ui } = await setupUi();
     const save = await import('./save');

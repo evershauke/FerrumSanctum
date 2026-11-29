@@ -137,6 +137,7 @@ export class Ui {
   private settingsFrom: Scene = 'menu';
   private controlsFrom: Scene = 'menu';
   private controlsRow = 0;
+  private menuRow = 0; // main menu entry to return to
   private pStage = 0;
   private pStart = 0;
   private pPhase = 0;
@@ -1318,7 +1319,7 @@ export class Ui {
 
   private back(to: Scene): void {
     this.audio.ui('back');
-    this.go(to);
+    this.go(to, to === 'menu' ? this.menuRow : 0);
   }
 
   private readonly nav = (m: number): void => {
@@ -1352,6 +1353,7 @@ export class Ui {
           a.ui('back');
         } else if (ok) {
           a.ui('select');
+          this.menuRow = this.sel;
           switch (this.sel) {
             case 0: this.go('ship', settings.ship); break;
             case 1: this.go('help'); break;
