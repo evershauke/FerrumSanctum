@@ -3,6 +3,7 @@ import type { SCENERY_IDS } from '../data/scenery';
 import type { World } from '../sim/world';
 import { H, W } from '../sim/tuning';
 import { num, PAL as P } from './palette';
+import { glow, rnd, rock } from './pixels';
 
 // Background life between the parallax and the action: large set pieces the stage data sends past
 // (`{ t, scenery }`) and ambient motes per background. Everything stays dark and low-contrast, and never
@@ -11,12 +12,6 @@ import { num, PAL as P } from './palette';
 type G = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 
-const rnd = (seed: number): (() => number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 const box = (g: G, x: number, y: number, w: number, h: number, c: string, a = 1): void => {
   g.globalAlpha = a;
   g.fillStyle = c;
@@ -39,15 +34,6 @@ const disc = (g: G, x: number, y: number, r: number, c: string, a = 1): void => 
   g.beginPath();
   g.arc(x, y, r, 0, TAU);
   g.fill();
-  g.globalAlpha = 1;
-};
-const glow = (g: G, x: number, y: number, r: number, c: string, a: number): void => {
-  const gr = g.createRadialGradient(x, y, 0, x, y, r);
-  gr.addColorStop(0, c);
-  gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.globalAlpha = a;
-  g.fillStyle = gr;
-  g.fillRect(x - r, y - r, r * 2, r * 2);
   g.globalAlpha = 1;
 };
 const spire = (g: G, x: number, base: number, w: number, h: number, c: string): void =>
@@ -75,21 +61,21 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
         const th = 14 + r() * 22, tw = 8 + r() * 5;
         box(g, x, 70 - th, tw, th + 2, P.night);
         spire(g, x - 1, 71 - th, tw + 2, 8 + r() * 10, P.night);
-        for (let y = 74 - th; y < 66; y += 5) if (r() < 0.6) box(g, x + tw / 2 - 1, y, 1, 2, P.bronzeLight, 0.55);
+        for (let y = 74 - th; y < 66; y += 5) if (r() < 0.6) box(g, x + tw / 2 - 1, y, 1, 2, P.bronze, 0.5);
       }
       // Central nave tower
       box(g, 170, 22, 22, 48, P.night);
       spire(g, 166, 24, 30, 24, P.night);
-      box(g, 180, 30, 2, 6, P.bronzeLight, 0.6);
-      for (let i = 0; i < 4; i++) box(g, 173 + i * 4, 44, 2, 12, P.bronzeLight, 0.35);
+      box(g, 180, 30, 2, 6, P.bronze, 0.55);
+      for (let i = 0; i < 4; i++) box(g, 173 + i * 4, 44, 2, 12, P.bronzeDark, 0.7);
       for (let x = 40; x < 300; x += 3) {
-        if (r() < 0.45) box(g, x, 84, 1, 1, P.bronzeLight, 0.4 + r() * 0.3);
-        if (r() < 0.25) box(g, x, 94, 1, 1, P.bronze, 0.5);
+        if (r() < 0.45) box(g, x, 84, 1, 2, P.bronzeDark, 0.6 + r() * 0.3);
+        if (r() < 0.25) box(g, x, 94, 1, 1, P.bronzeDark, 0.6);
       }
       for (let x = 50; x < 300; x += 40) box(g, x, 100, 18, 2, P.rustDark, 0.9);
       for (let i = 0; i < 3; i++) {
         glow(g, 334, 78 + i * 11, 10, P.ember, 0.35);
-        box(g, 328, 76 + i * 11, 3, 4, P.fire, 0.6);
+        box(g, 328, 76 + i * 11, 3, 4, P.bronze, 0.7);
       }
     },
   },
@@ -100,8 +86,8 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
       for (const [x, y] of at) {
         poly(g, [x, y + 4, x + 8, y, x + 26, y + 1, x + 26, y + 7, x + 8, y + 8], P.dusk);
         box(g, x + 10, y + 2, 10, 1, P.smoke);
-        box(g, x + 26, y + 3, 2, 2, P.ember, 0.8);
-        glow(g, x + 30, y + 4, 5, P.ember, 0.3);
+        box(g, x + 26, y + 3, 2, 2, P.rustLight, 0.7);
+        glow(g, x + 30, y + 4, 5, P.rust, 0.4);
       }
     },
   },
@@ -118,7 +104,7 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
       for (let i = 0; i < 6; i++) {
         const x = 40 + r() * 110, y = 34 + r() * 40;
         glow(g, x, y, 6, P.ember, 0.3);
-        box(g, x, y, 1, 1, P.fire, 0.7);
+        box(g, x, y, 3, 1, P.rust, 0.8);
       }
       for (let x = 30; x < 150; x += 12) box(g, x, 46, 6, 2, P.rustDark);
     },
@@ -126,20 +112,12 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
   // A large asteroid with outposts of the fortress.
   rock: {
     w: 180, h: 160, speed: 18, alpha: 0.85, spin: 0.02, draw: (g) => {
-      const r = rnd(91);
-      disc(g, 90, 80, 72, P.night);
-      disc(g, 76, 66, 58, P.dusk, 0.7);
-      for (let i = 0; i < 9; i++) {
-        const a = r() * TAU, d = r() * 55, s = 4 + r() * 9;
-        const x = 90 + Math.cos(a) * d, y = 80 + Math.sin(a) * d;
-        disc(g, x, y, s, P.night, 0.9);
-        disc(g, x - s * 0.25, y - s * 0.25, s * 0.55, P.smoke, 0.35);
-      }
+      rock(g, 90, 82, 66, 56, P.night, P.dusk, P.void, 1, 91);
       for (let i = 0; i < 4; i++) {
         const x = 50 + i * 24, y = 14 + Math.abs(i - 1.5) * 6;
         box(g, x, y, 6, 12, P.night);
         spire(g, x - 1, y + 1, 8, 7, P.night);
-        box(g, x + 2, y + 4, 1, 2, P.bronzeLight, 0.6);
+        box(g, x + 2, y + 4, 1, 2, P.bronze, 0.55);
       }
     },
   },
@@ -156,8 +134,8 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
       }
       for (const y of [70, 120, 170]) {
         box(g, 31, y, 8, 14, P.night);
-        box(g, 34, y - 4, 2, 4, P.fireLight, 0.7);
-        glow(g, 35, y - 4, 6, P.fire, 0.25);
+        box(g, 34, y - 4, 2, 4, P.bronze, 0.8);
+        glow(g, 35, y - 3, 8, P.bronzeDark, 0.6);
       }
     },
   },
@@ -171,7 +149,7 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
         const a = (k / 12) * TAU;
         const x = c + Math.cos(a) * 62, y = c + Math.sin(a) * 62;
         box(g, x - 4, y - 4, 8, 8, P.dusk);
-        box(g, x - 1, y - 1, 2, 2, k % 3 ? P.bronzeDark : P.ember, 0.7);
+        box(g, x - 1, y - 1, 2, 2, k % 3 ? P.bronzeDark : P.rust, 0.7);
       }
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * TAU + 0.26;
@@ -179,9 +157,9 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
       }
       disc(g, c, c, 18, P.dusk);
       disc(g, c, c, 12, P.rustDark);
-      glow(g, c, c, 28, P.ember, 0.4);
-      disc(g, c, c, 6, P.fire, 0.55);
-      disc(g, c, c, 3, P.fireLight, 0.6);
+      glow(g, c, c, 28, P.rust, 0.6);
+      disc(g, c, c, 6, P.rust, 0.8);
+      disc(g, c, c, 3, P.rustLight, 0.7);
     },
   },
   // Stage 2: the bare keel of a dead ship, ribs curving out of the dark.
@@ -214,10 +192,10 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
       for (let i = 0; i < 4; i++) {
         const x = 30 + r() * 220;
         glow(g, x, 55, 7, P.ember, 0.3);
-        box(g, x, 55, 1, 1, P.fire, 0.7);
+        box(g, x, 55, 3, 1, P.rust, 0.8);
       }
-      // the broken-off skull prow
-      disc(g, 286, 55, 14, P.night);
+      // the broken-off prow
+      poly(g, [268, 44, 280, 50, 272, 55, 282, 58, 268, 68], P.night);
     },
   },
   // Stage 3: fortress gun battery on a rock spur, barrels raised.
@@ -230,12 +208,12 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
         box(g, x, 34, 22, 20, P.night);
         box(g, x, 34, 22, 2, P.smoke, 0.7);
         poly(g, [x + 4, 36, x - 26, 12, x - 22, 8, x + 10, 32], P.night);
-        box(g, x + 8, 42, 2, 3, P.ember, 0.6);
+        box(g, x + 8, 42, 2, 3, P.rust, 0.8);
         glow(g, x + 9, 43, 6, P.ember, 0.25);
       }
       box(g, 86, 10, 8, 26, P.night);
       poly(g, [84, 11, 90, 0, 96, 11], P.night);
-      box(g, 89, 16, 2, 3, P.bronzeLight, 0.55);
+      box(g, 89, 16, 2, 3, P.bronze, 0.5);
     },
   },
   // Stage 4: organ pipes of the cathedral ship rising from below.
@@ -268,7 +246,7 @@ const PIECES: Record<(typeof SCENERY_IDS)[number], PieceDef> = {
       }
       disc(g, c, c, 13, P.dusk);
       disc(g, c, c, 8, P.bronzeDark, 0.9);
-      disc(g, c, c, 3, P.bronzeLight, 0.6);
+      disc(g, c, c, 3, P.bronze, 0.6);
     },
   },
 };
@@ -283,16 +261,16 @@ interface Ambient {
   len: number;
   alpha: number;
 }
-const EMBERS: Ambient = { colors: [P.ember, P.rustLight, P.fire], n: 36, vx: -26, vy: -9, jitter: 7, len: 1, alpha: 0.55 };
+const EMBERS: Ambient = { colors: [P.bronzeDark, P.rust, P.boneDark], n: 28, vx: -26, vy: -9, jitter: 7, len: 2, alpha: 0.5 };
 const AMBIENT: Record<string, Ambient> = {
   forge: EMBERS,
   refinery: EMBERS,
-  wreckfield: { colors: [P.boneDark, P.smoke, P.rust], n: 40, vx: -42, vy: 0, jitter: 5, len: 2, alpha: 0.5 },
-  wreck_core: { colors: [P.boneDark, P.ember, P.smoke], n: 40, vx: -36, vy: -3, jitter: 6, len: 1, alpha: 0.5 },
+  wreckfield: { colors: [P.boneDark, P.smoke], n: 40, vx: -42, vy: 0, jitter: 5, len: 2, alpha: 0.5 },
+  wreck_core: { colors: [P.boneDark, P.green, P.smoke], n: 36, vx: -36, vy: -3, jitter: 6, len: 2, alpha: 0.5 },
   asteroids: { colors: [P.boneDark, P.smoke], n: 48, vx: -95, vy: 0, jitter: 3, len: 4, alpha: 0.4 },
-  fortress: { colors: [P.boneDark, P.rust], n: 48, vx: -80, vy: 0, jitter: 3, len: 3, alpha: 0.4 },
-  cathedral_hull: { colors: [P.bone, P.boneDark], n: 44, vx: -18, vy: 7, jitter: 5, len: 1, alpha: 0.45 },
-  cathedral_nave: { colors: [P.bone, P.bronzeLight, P.boneDark], n: 44, vx: -14, vy: 9, jitter: 6, len: 1, alpha: 0.5 },
+  fortress: { colors: [P.boneDark, P.bronzeDark], n: 48, vx: -80, vy: 0, jitter: 3, len: 3, alpha: 0.4 },
+  cathedral_hull: { colors: [P.boneDark, P.smoke], n: 44, vx: -18, vy: 7, jitter: 5, len: 1, alpha: 0.45 },
+  cathedral_nave: { colors: [P.boneDark, P.bronze, P.smoke], n: 44, vx: -14, vy: 9, jitter: 6, len: 1, alpha: 0.5 },
 };
 const MAX_MOTES = 48;
 const MAX_PIECES = 4;

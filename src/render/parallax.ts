@@ -1,26 +1,21 @@
 import { Container, Texture, TilingSprite } from 'pixi.js';
 import { H, W } from '../sim/tuning';
 import { PAL as P } from './palette';
+import { glow, gradient, rect, rnd as mk, rock, ruinShip, spire, tower, vault, type G } from './pixels';
 
-// Procedural parallax backgrounds: 3 tileable 512×256 layers per background id, dark and low-contrast so
-// that bullets stay readable. Layers are built lazily on first use.
+// Procedural parallax backgrounds: tileable 512×256 layers per background id, dark, low-contrast and built from
+// hard pixels (dithered light instead of smooth gradients) so that bullets stay readable. No round dots, no
+// red/pink/violet specks, no bright yellow/orange points. Layers are built lazily on first use.
+// Draw random numbers outside wrap() (or seed inside it), otherwise the three copies differ and the tile gets a seam.
 
 const TW = 512;
 const TH = 256;
 const TAU = Math.PI * 2;
-type G = CanvasRenderingContext2D;
 
 interface LayerDef {
   speed: number;
   draw: (g: G) => void;
 }
-
-const mk = (seed: number): (() => number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 
 /** Runs `fn` three times shifted by -TW/0/+TW so features crossing the tile edge wrap seamlessly. */
 const wrap = (g: G, fn: () => void): void => {
@@ -31,409 +26,465 @@ const wrap = (g: G, fn: () => void): void => {
     g.restore();
   }
 };
-const rect = (g: G, x: number, y: number, w: number, h: number, c: string, a = 1): void => {
-  g.globalAlpha = a;
-  g.fillStyle = c;
-  g.fillRect(x, y, w, h);
-  g.globalAlpha = 1;
-};
-const disc = (g: G, x: number, y: number, r: number, c: string, a = 1): void => {
-  g.globalAlpha = a;
-  g.fillStyle = c;
-  g.beginPath();
-  g.arc(x, y, r, 0, TAU);
-  g.fill();
-  g.globalAlpha = 1;
-};
-const archPath = (g: G, x: number, yb: number, w: number, h: number): void => {
-  g.beginPath();
-  g.moveTo(x - w / 2, yb);
-  g.bezierCurveTo(x - w / 2, yb - h * 0.6, x - w * 0.1, yb - h * 0.85, x, yb - h);
-  g.bezierCurveTo(x + w * 0.1, yb - h * 0.85, x + w / 2, yb - h * 0.6, x + w / 2, yb);
-  g.closePath();
-};
-/** Opaque base: vertical gradient plus a few stars. */
+const light = (g: G, x: number, y: number, r: number, c: string, a: number): void => wrap(g, () => glow(g, x, y, r, c, a));
+/** Opaque base: dithered vertical gradient plus a few faint stars. */
 const base = (g: G, top: string, bottom: string, stars: number, seed: number): void => {
   const r = mk(seed);
-  const gr = g.createLinearGradient(0, 0, 0, TH);
-  gr.addColorStop(0, top);
-  gr.addColorStop(1, bottom);
-  g.fillStyle = gr;
-  g.fillRect(0, 0, TW, TH);
-  for (let i = 0; i < stars; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 1, 1, i % 5 === 0 ? P.boneLight : P.boneDark, 0.15 + r() * 0.3);
-};
-const blob = (g: G, x: number, y: number, r: number, c: string, a: number): void => {
-  const gr = g.createRadialGradient(x, y, 0, x, y, r);
-  gr.addColorStop(0, c);
-  gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.globalAlpha = a;
-  g.fillStyle = gr;
-  g.fillRect(x - r, y - r, r * 2, r * 2);
-  g.globalAlpha = 1;
+  gradient(g, TW, TH, top, bottom);
+  for (let i = 0; i < stars; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 1, 1, i % 7 === 0 ? P.bone : P.boneDark, 0.12 + r() * 0.25);
 };
 /** Periodic height function (integer cycles per tile) → seamless skyline. */
 const ridge = (seed: number, y0: number, a: number): ((x: number) => number) => {
   const r = mk(seed);
   const ph = [r() * TAU, r() * TAU, r() * TAU];
-  return (x) => y0 + a * Math.sin((TAU * 2 * x) / TW + ph[0]) + a * 0.55 * Math.sin((TAU * 5 * x) / TW + ph[1]) + a * 0.25 * Math.sin((TAU * 11 * x) / TW + ph[2]);
+  return (x) => Math.round(y0 + a * Math.sin((TAU * 2 * x) / TW + ph[0]) + a * 0.55 * Math.sin((TAU * 5 * x) / TW + ph[1]) + a * 0.25 * Math.sin((TAU * 11 * x) / TW + ph[2]));
 };
-const fillBelow = (g: G, h: (x: number) => number, c: string, a: number): void => {
-  g.globalAlpha = a;
-  g.fillStyle = c;
-  g.beginPath();
-  g.moveTo(0, TH);
-  for (let x = 0; x <= TW; x += 2) g.lineTo(x, h(x));
-  g.lineTo(TW, TH);
-  g.fill();
-  g.globalAlpha = 1;
+/** Pixel-stepped ground below a ridge, with a 1 px rim. */
+const ground = (g: G, h: (x: number) => number, c: string, rim: string, rimA: number): void => {
+  for (let x = 0; x < TW; x += 2) {
+    rect(g, x, h(x), 2, TH - h(x), c);
+    rect(g, x, h(x), 2, 1, rim, rimA);
+  }
 };
-const rimLine = (g: G, h: (x: number) => number, c: string, a: number): void => {
-  g.globalAlpha = a;
-  g.strokeStyle = c;
-  g.lineWidth = 1;
-  g.beginPath();
-  g.moveTo(0, h(0));
-  for (let x = 2; x <= TW; x += 2) g.lineTo(x, h(x));
-  g.stroke();
-  g.globalAlpha = 1;
+
+/** Row of gothic buildings standing on `foot(x)`: factory-cathedrals or distant spires. */
+const skyline = (g: G, seed: number, n: number, foot: (x: number) => number, minH: number, maxH: number, body: string, edge: string, win: string, a: number): void => {
+  const r = mk(seed);
+  for (let i = 0; i < n; i++) {
+    const x = Math.round((i * TW) / n + r() * 14);
+    const w = 6 + ((r() * 10) | 0);
+    const h = Math.round(minH + r() * r() * (maxH - minH));
+    const y = foot((x + TW) % TW) + 3;
+    const wing = 6 + ((r() * 16) | 0);
+    const s = (r() * 1000) | 0;
+    wrap(g, () => {
+      rect(g, x + w, y - h * 0.35, wing, h * 0.35 + 8, body, a);
+      rect(g, x + w, y - h * 0.35, wing, 1, edge, a * 0.6);
+      tower(g, x, y, w, h, body, edge, win, a, s);
+    });
+  }
+};
+
+/** Broken cathedral ships of the fallen fleet. */
+const hulks = (g: G, seed: number, n: number, minS: number, maxS: number, body: string, edge: string, a: number): void => {
+  const r = mk(seed);
+  for (let i = 0; i < n; i++) {
+    const x = (i * TW) / n + r() * 40;
+    const y = 40 + r() * 175;
+    const s = minS + r() * (maxS - minS);
+    const tilt = (r() - 0.5) * 0.8;
+    const sub = (r() * 1000) | 0;
+    wrap(g, () => ruinShip(g, x, y, s, tilt, body, edge, a, sub));
+  }
+};
+
+/** Small torn plates and girders. */
+const debris = (g: G, seed: number, n: number, body: string, edge: string, a: number): void => {
+  const r = mk(seed);
+  for (let i = 0; i < n; i++) {
+    const x = (r() * TW) | 0;
+    const y = (r() * TH) | 0;
+    const w = 4 + ((r() * 18) | 0);
+    const slope = ((r() * 3) | 0) - 1;
+    const thick = 2 + ((r() * 3) | 0);
+    wrap(g, () => {
+      for (let k = 0; k < w; k++) {
+        const yy = y + Math.floor((k * slope) / 3);
+        rect(g, x + k, yy, 1, thick + (k % 5 === 0 ? 2 : 0), body, a);
+        rect(g, x + k, yy, 1, 1, edge, a * 0.5);
+      }
+    });
+  }
+};
+
+const rocks = (g: G, seed: number, n: number, minS: number, maxS: number, a: number): void => {
+  const r = mk(seed);
+  for (let i = 0; i < n; i++) {
+    const x = (i * TW) / n + r() * 30;
+    const y = 10 + r() * 236;
+    const s = minS + r() * (maxS - minS);
+    const stretch = 1.1 + r() * 0.5;
+    const sub = (r() * 1000) | 0;
+    wrap(g, () => rock(g, x, y, s * stretch, s, P.night, P.dusk, P.void, a, sub));
+  }
+};
+
+/** Crenellated fortress wall with arched embrasures and bastion towers. */
+const rampart = (g: G, top: number, body: string, edge: string, seed: number, towers: number): void => {
+  rect(g, 0, top, TW, TH - top, body);
+  rect(g, 0, top, TW, 1, edge, 0.7);
+  for (let x = 0; x < TW; x += 16) {
+    rect(g, x, top - 6, 9, 6, body);
+    rect(g, x, top - 6, 9, 1, edge, 0.7);
+  }
+  for (let y = top + 8, row = 0; y < TH; y += 8, row++) {
+    rect(g, 0, y, TW, 1, edge, 0.18);
+    for (let x = row & 1 ? 8 : 0; x < TW; x += 16) rect(g, x, y - 7, 1, 7, edge, 0.18);
+  }
+  for (let x = 24; x < TW; x += 48) {
+    vault(g, x, top + 36, 13, 24, edge, 0.45);
+    vault(g, x, top + 36, 9, 21, P.void, 0.9);
+  }
+  const r = mk(seed);
+  for (let i = 0; i < towers; i++) {
+    const x = Math.round((i * TW) / towers + 6 + r() * 30);
+    const w = 18 + ((r() * 8) | 0);
+    const h = 24 + ((r() * 30) | 0);
+    const s = (r() * 1000) | 0;
+    wrap(g, () => {
+      tower(g, x, TH, w, TH - top + h, body, edge, P.bronzeDark, 1, s);
+      rect(g, x - 3, top - h + 10, w + 6, 4, body);
+      rect(g, x - 3, top - h + 10, w + 6, 1, edge, 0.7);
+    });
+  }
 };
 
 const BACKGROUNDS: Record<string, LayerDef[]> = {
+  // Stage 1: orbit over the burning forge world. Factory-cathedrals stand on the planet's horizon.
   forge: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#240d14', 70, 1); } },
+    { speed: 3, draw: (g) => { base(g, P.void, '#240d14', 70, 1); light(g, 380, 190, 130, P.rustDark, 0.5); } },
     {
       speed: 12, draw: (g) => {
-        const h = ridge(2, 176, 9);
-        const r = mk(3);
-        blob(g, 100, 150, 120, P.rust, 0.25);
-        blob(g, 380, 160, 140, P.rustDark, 0.35);
-        fillBelow(g, h, P.night, 0.96);
-        for (let i = 0; i < 46; i++) {
-          const x = r() * TW;
-          const y = 190 + r() * 60;
+        const h = ridge(2, 180, 8);
+        light(g, 100, 172, 100, P.rust, 0.25);
+        light(g, 390, 178, 120, P.rustDark, 0.6);
+        // Smoke columns rising from the surface, drifting with height.
+        const r = mk(5);
+        for (let i = 0; i < 6; i++) {
+          const x = Math.round((i * TW) / 6 + r() * 50);
+          const n = 8 + ((r() * 6) | 0);
           wrap(g, () => {
-            g.globalAlpha = 0.28 + r() * 0.2;
-            g.strokeStyle = r() < 0.3 ? P.rustLight : P.rust;
-            g.beginPath();
-            g.moveTo(x, y);
-            for (let k = 0; k < 4; k++) g.lineTo(x + (k + 1) * 8 * (r() - 0.3), y + (r() - 0.5) * 12);
-            g.stroke();
-            g.globalAlpha = 1;
+            for (let k = 0; k < n; k++) rect(g, x + k * k * 0.5, h((x + TW) % TW) - 8 - k * 9, 7 + k * 2, 9, P.dusk, 0.34 * (1 - k / n));
           });
         }
-        rimLine(g, h, P.rustLight, 0.3);
-        for (let i = 0; i < 40; i++) rect(g, (r() * TW) | 0, (190 + r() * 60) | 0, 1, 1, P.fire, 0.25);
-      },
-    },
-    {
-      speed: 38, draw: (g) => {
-        const r = mk(4);
-        for (let i = 0; i < 5; i++) {
-          const x = (i * TW) / 5 + r() * 40;
-          const w = 5 + r() * 6;
-          const h = 30 + r() * 40;
+        skyline(g, 6, 15, h, 12, 52, P.night, P.rustDark, P.bronzeDark, 1);
+        ground(g, h, P.night, P.rust, 0.55);
+        // Surface: terraces of the factory world and glowing lava fissures.
+        for (let y = 193, step = 6; y < TH; y += step, step += 2) rect(g, 0, y, TW, 1, P.dusk, 0.7);
+        for (let i = 0; i < 60; i++) rect(g, (r() * TW) | 0, (193 + r() * 60) | 0, 6 + ((r() * 18) | 0), 2 + ((r() * 4) | 0), P.dusk, 0.6);
+        for (let i = 0; i < 16; i++) {
+          let x = (r() * TW) | 0;
+          let y = (197 + r() * 48) | 0;
+          const seg: number[] = [];
+          for (let k = 0; k < 6; k++) {
+            const len = 4 + ((r() * 7) | 0);
+            seg.push(x, y, len);
+            x += len;
+            y += ((r() * 5) | 0) - 2;
+          }
           wrap(g, () => {
-            rect(g, x, TH - h, w, h, P.void, 0.7);
-            rect(g, x - 3, TH - h, w + 6, 4, P.void, 0.7);
-            rect(g, x + w / 2, TH - h - 10, 1, 10, P.void, 0.7);
-          });
-        }
-      },
-    },
-  ],
-  refinery: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#1a1020', 50, 11); blob(g, 256, 230, 200, P.rustDark, 0.35); } },
-    {
-      speed: 14, draw: (g) => {
-        const r = mk(12);
-        const h = ridge(13, 205, 4);
-        fillBelow(g, h, P.dusk, 0.95);
-        for (let i = 0; i < 9; i++) {
-          const x = (i * TW) / 9 + r() * 20;
-          const w = 8 + r() * 10;
-          const top = 120 + r() * 60;
-          wrap(g, () => {
-            rect(g, x, top, w, TH - top, P.night, 1);
-            rect(g, x - 2, top, w + 4, 3, P.smoke, 0.8);
-            rect(g, x + 2, top + 8, 2, TH - top, P.dusk, 0.8);
-            if (i % 2 === 0) {
-              blob(g, x + w / 2, top - 6, 18, P.ember, 0.4);
-              disc(g, x + w / 2, top - 3, 2.5, P.fire, 0.55);
+            for (let k = 0; k < seg.length; k += 3) {
+              rect(g, seg[k], seg[k + 1] - 1, seg[k + 2], 3, P.rustDark, 0.45);
+              rect(g, seg[k], seg[k + 1], seg[k + 2], 1, P.rust, 0.6);
             }
           });
         }
       },
     },
     {
-      speed: 40, draw: (g) => {
-        const r = mk(14);
-        wrap(g, () => {
-          rect(g, 0, 18, TW, 3, P.void, 0.7);
-          rect(g, 0, 26, TW, 2, P.void, 0.5);
-        });
-        for (let i = 0; i < 8; i++) {
-          const x = i * 64 + r() * 20;
-          wrap(g, () => { rect(g, x, 18, 3, 40 + r() * 20, P.void, 0.6); rect(g, x, TH - 30, 3, 30, P.void, 0.6); });
+      speed: 38, draw: (g) => {
+        const r = mk(4);
+        for (let i = 0; i < 4; i++) {
+          const x = Math.round((i * TW) / 4 + r() * 40);
+          const w = 6 + ((r() * 6) | 0);
+          const h = 34 + ((r() * 34) | 0);
+          wrap(g, () => {
+            rect(g, x, TH - h, w, h, P.void, 0.78);
+            for (let y = TH - h; y < TH; y += 12) rect(g, x - 2, y, w + 4, 3, P.void, 0.78);
+            spire(g, x + w / 2, TH - h, 4, 16, P.void, 0.78);
+            for (let k = 0; k < 26; k++) rect(g, x + w + 2 + k, TH - h + 14 + k, 2, 1, P.void, 0.78);
+          });
         }
       },
     },
   ],
+  refinery: [
+    { speed: 3, draw: (g) => { base(g, P.void, '#1a1020', 50, 11); light(g, 256, 240, 190, P.rustDark, 0.45); } },
+    {
+      speed: 14, draw: (g) => {
+        const r = mk(12);
+        const h = ridge(13, 214, 4);
+        skyline(g, 15, 13, () => 214, 30, 90, P.dusk, P.smoke, P.bronzeDark, 0.55);
+        for (let i = 0; i < 8; i++) {
+          const x = Math.round((i * TW) / 8 + r() * 20);
+          const w = 9 + ((r() * 9) | 0);
+          const top = 116 + ((r() * 60) | 0);
+          light(g, x + (w >> 1), top - 6, 20, P.rust, 0.45);
+          wrap(g, () => {
+            rect(g, x, top, w, TH - top, P.night);
+            rect(g, x + 2, top, 2, TH - top, P.dusk);
+            for (let y = top; y < TH; y += 22) rect(g, x - 2, y, w + 4, 2, P.smoke, 0.7);
+            rect(g, x + 1, top - 2, w - 2, 2, P.rustDark);
+          });
+          if (i % 2) {
+            const tx = x + 28;
+            wrap(g, () => {
+              // Storage tank with a stepped dome.
+              for (let k = 0; k < 7; k++) rect(g, tx + k * 2, 188 - k, 34 - k * 4, 2, P.night);
+              rect(g, tx, 189, 34, TH - 189, P.night);
+              rect(g, tx, 189, 34, 1, P.smoke, 0.7);
+              for (let k = 5; k < 34; k += 7) rect(g, tx + k, 190, 1, TH - 190, P.dusk, 0.9);
+            });
+          }
+        }
+        ground(g, h, P.night, P.dusk, 1);
+        // Pipe runs on trestles.
+        for (const y of [197, 206]) {
+          rect(g, 0, y, TW, 4, P.dusk);
+          rect(g, 0, y, TW, 1, P.smoke, 0.7);
+          for (let x = 8; x < TW; x += 32) rect(g, x, y - 1, 3, 6, P.smoke, 0.6);
+        }
+      },
+    },
+    {
+      speed: 40, draw: (g) => {
+        const r = mk(14);
+        rect(g, 0, 16, TW, 3, P.void, 0.75);
+        rect(g, 0, 28, TW, 2, P.void, 0.6);
+        for (let x = 0; x < TW; x += 16) for (let k = 0; k < 9; k++) rect(g, x + k, 19 + k, 2, 1, P.void, 0.65);
+        for (let i = 0; i < 6; i++) {
+          const x = Math.round((i * TW) / 6 + r() * 20);
+          const len = 18 + ((r() * 36) | 0);
+          wrap(g, () => {
+            for (let y = 30; y < 30 + len; y += 4) rect(g, x + ((y >> 2) & 1), y, 2, 3, P.void, 0.75);
+            rect(g, x - 3, 31 + len, 8, 3, P.void, 0.75);
+            rect(g, x + 40, TH - 30, 4, 30, P.void, 0.75);
+          });
+        }
+      },
+    },
+  ],
+  // Stage 2: the graveyard of the fallen fleet.
   wreckfield: [
-    { speed: 3, draw: (g) => { base(g, P.void, P.night, 90, 21); blob(g, 150, 100, 140, P.greenDark, 0.35); blob(g, 400, 170, 120, P.rustDark, 0.3); } },
-    { speed: 12, draw: (g) => wreckLayer(g, 22, 6, 28, 70, 0.6) },
-    { speed: 36, draw: (g) => wreckLayer(g, 23, 10, 6, 16, 0.5) },
+    { speed: 3, draw: (g) => { base(g, P.void, P.night, 90, 21); light(g, 150, 100, 120, P.greenDark, 0.5); light(g, 400, 180, 110, P.rustDark, 0.35); } },
+    { speed: 12, draw: (g) => { hulks(g, 22, 4, 1.4, 2.1, P.night, P.smoke, 0.92); debris(g, 24, 26, P.dusk, P.smoke, 0.6); } },
+    { speed: 36, draw: (g) => debris(g, 23, 15, P.night, P.smoke, 0.7) },
   ],
   wreck_core: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#101a14', 60, 31); blob(g, 256, 110, 180, P.greenDark, 0.4); } },
+    { speed: 3, draw: (g) => { base(g, P.void, '#101a14', 60, 31); light(g, 256, 118, 150, P.greenDark, 0.75); } },
     {
       speed: 14, draw: (g) => {
-        wreckLayer(g, 32, 5, 50, 100, 0.75);
-        const r = mk(33);
-        for (let i = 0; i < 30; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 1, 1, P.greenLight, 0.35);
+        // Inside a dead flagship: broken rib vaults and decks.
+        hulks(g, 32, 3, 1.1, 1.6, P.night, P.green, 0.7);
+        for (let i = 0; i < 4; i++) {
+          const x = i * 128 + 64;
+          wrap(g, () => {
+            for (let y = 24; y < 234; y += 3) {
+              if (i === 2 && y > 80 && y < 150) continue;
+              const off = Math.round(30 * Math.pow(Math.abs(y - 129) / 105, 2));
+              for (const side of [-1, 1]) {
+                rect(g, x + side * (46 - off) - 3, y, 6, 3, P.night, 0.95);
+                rect(g, x + side * (46 - off) - 3, y, 1, 3, P.green, 0.35);
+              }
+            }
+          });
+        }
+        for (const y of [18, 232]) {
+          rect(g, 0, y, TW, 7, P.night);
+          rect(g, 0, y, TW, 1, P.green, 0.4);
+          for (let x = 0; x < TW; x += 24) rect(g, x, y + 2, 10, 3, P.void);
+        }
+        debris(g, 33, 18, P.dusk, P.green, 0.45);
       },
     },
-    { speed: 40, draw: (g) => wreckLayer(g, 34, 7, 10, 24, 0.55) },
+    {
+      speed: 40, draw: (g) => {
+        debris(g, 34, 12, P.void, P.greenDark, 0.8);
+        const r = mk(35);
+        for (let i = 0; i < 6; i++) {
+          const x = (i * TW) / 6 + r() * 30;
+          const len = 24 + r() * 50;
+          wrap(g, () => { for (let k = 0; k < len; k += 2) rect(g, x + 5 * Math.sin(k / 11), k, 2, 2, P.void, 0.75); });
+        }
+      },
+    },
   ],
+  // Stage 3: asteroid field in front of the fortress, then its walls.
   asteroids: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#1a1224', 110, 41); blob(g, 300, 80, 150, P.smoke, 0.18); } },
-    { speed: 12, draw: (g) => rockLayer(g, 42, 9, 12, 30, 0.55) },
-    { speed: 36, draw: (g) => rockLayer(g, 43, 12, 4, 9, 0.4) },
+    { speed: 3, draw: (g) => { base(g, P.void, '#1a1224', 110, 41); light(g, 300, 80, 140, P.dusk, 0.55); } },
+    { speed: 12, draw: (g) => rocks(g, 42, 8, 10, 26, 0.8) },
+    { speed: 36, draw: (g) => rocks(g, 43, 11, 3, 8, 0.7) },
   ],
   fortress: [
-    { speed: 3, draw: (g) => { base(g, '#14090c', '#2a1218', 40, 51); blob(g, 256, 220, 240, P.rustDark, 0.4); } },
-    {
-      speed: 14, draw: (g) => {
-        const r = mk(52);
-        rect(g, 0, 150, TW, 106, P.night, 0.95);
-        rect(g, 0, 150, TW, 106, P.dusk, 0.45);
-        for (let x = 0; x < TW; x += 16) rect(g, x, 142, 10, 10, P.dusk, 0.95);
-        for (let y = 158; y < TH; y += 10) rect(g, 0, y, TW, 1, P.night, 0.7);
-        for (let x = 0; x < TW; x += 20) for (let y = 158; y < TH; y += 20) rect(g, x + ((y / 10) & 1 ? 10 : 0), y, 1, 10, P.night, 0.7);
-        for (let i = 0; i < 6; i++) rect(g, (r() * TW) | 0, 165 + ((r() * 60) | 0), 3, 8, P.void, 0.9);
-        for (let i = 0; i < 10; i++) rect(g, (r() * TW) | 0, 150 + ((r() * 90) | 0), 2, 1, P.rust, 0.35);
-      },
-    },
+    { speed: 3, draw: (g) => { base(g, '#14090c', '#2a1218', 40, 51); light(g, 256, 190, 220, P.rustDark, 0.45); } },
+    { speed: 14, draw: (g) => rampart(g, 174, P.night, P.smoke, 52, 4) },
     {
       speed: 38, draw: (g) => {
         for (let i = 0; i < 4; i++) {
           const x = i * 128 + 30;
-          rect(g, x, 0, 14, 40, P.void, 0.65);
-          rect(g, x - 3, 36, 20, 6, P.void, 0.65);
-          rect(g, x, TH - 52, 14, 52, P.void, 0.65);
-          rect(g, x - 3, TH - 56, 20, 6, P.void, 0.65);
+          rect(g, x, 0, 14, 40, P.void, 0.7);
+          rect(g, x - 3, 36, 20, 6, P.void, 0.7);
+          rect(g, x, TH - 46, 14, 46, P.void, 0.7);
+          spire(g, x + 7, TH - 46, 20, 16, P.void, 0.7);
+          for (let k = 0; k < 56; k += 3) rect(g, x + 14 + k * 2, 8 + 18 * Math.sin((Math.PI * k) / 56), 6, 2, P.void, 0.65);
         }
       },
     },
   ],
+  // Stage 4: along the hull of the cathedral ship, then through its nave.
   cathedral_hull: [
     { speed: 3, draw: (g) => { base(g, '#0d0a16', '#1c1226', 60, 61); } },
     {
       speed: 14, draw: (g) => {
         const r = mk(62);
-        rect(g, 0, 0, TW, TH, P.dusk, 0.85);
-        for (let y = 0; y < TH; y += 18) rect(g, 0, y, TW, 1, P.night, 0.9);
-        for (let i = 0; i < 8; i++) {
-          const x = i * 64 + 8;
-          rect(g, x, 0, 10, TH, P.night, 0.7);
-          rect(g, x + 10, 0, 1, TH, P.smoke, 0.5);
-          for (let y = 6; y < TH; y += 18) disc(g, x + 5, y, 1, P.smoke, 0.8);
-          if (i % 2) {
-            archPath(g, x + 32, 150, 26, 60);
-            g.fillStyle = [P.greenDark, P.dusk, P.smoke][i % 3];
-            g.globalAlpha = 0.5;
-            g.fill();
-            g.globalAlpha = 1;
-          }
+        rect(g, 0, 0, TW, TH, P.dusk, 0.6);
+        for (let y = 0; y < TH; y += 18) {
+          rect(g, 0, y, TW, 1, P.night);
+          for (let x = (y / 18) & 1 ? 16 : 0; x < TW; x += 32) rect(g, x, y, 1, 18, P.night, 0.8);
         }
-        for (let i = 0; i < 20; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 3, 1, P.rust, 0.25);
+        for (let i = 0; i < 4; i++) {
+          const x = i * 128;
+          // Buttress pier with pinnacle.
+          rect(g, x + 4, 30, 18, TH - 30, P.night);
+          rect(g, x + 4, 30, 1, TH - 30, P.smoke, 0.6);
+          spire(g, x + 13, 30, 18, 26, P.night);
+          for (let y = 52; y < TH; y += 44) {
+            rect(g, x + 1, y, 24, 4, P.night);
+            rect(g, x + 1, y, 24, 1, P.smoke, 0.7);
+          }
+          // Triple lancet windows over an arcade.
+          for (let k = 0; k < 3; k++) {
+            const wx = x + 50 + k * 24;
+            const h = k === 1 ? 88 : 68;
+            vault(g, wx, 168, 19, h + 6, P.smoke, 0.65);
+            vault(g, wx, 166, 15, h, P.night);
+            vault(g, wx, 163, 11, h - 8, (i + k) % 2 ? P.greenDark : P.bronzeDark, 0.36);
+            rect(g, wx, 163 - h + 16, 1, h - 16, P.night);
+            for (let y = 119; y < 160; y += 11) rect(g, wx - 5, y, 11, 1, P.night);
+          }
+          rect(g, x + 36, 172, 76, 5, P.night);
+          rect(g, x + 36, 172, 76, 1, P.smoke, 0.8);
+          for (let ax = x + 42; ax < x + 110; ax += 10) vault(g, ax, 202, 7, 20, P.night);
+        }
+        for (const y of [212, 224]) {
+          rect(g, 0, y, TW, 4, P.night);
+          rect(g, 0, y, TW, 1, P.smoke, 0.6);
+        }
+        for (let i = 0; i < 14; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 2, 5 + ((r() * 12) | 0), P.rustDark, 0.3);
       },
     },
     {
       speed: 40, draw: (g) => {
         for (let i = 0; i < 4; i++) {
           const x = i * 128 + 40;
-          g.fillStyle = P.void;
-          g.globalAlpha = 0.7;
-          g.beginPath();
-          g.moveTo(x - 8, TH);
-          g.lineTo(x, TH - 70);
-          g.lineTo(x + 8, TH);
-          g.fill();
-          g.beginPath();
-          g.moveTo(x - 8, 0);
-          g.lineTo(x, 60);
-          g.lineTo(x + 8, 0);
-          g.fill();
-          g.globalAlpha = 1;
+          spire(g, x, TH, 18, 62, P.void, 0.75);
+          rect(g, x - 9, TH - 22, 19, 3, P.void, 0.75);
+          for (let y = 0; y < 30 + (i % 2) * 18; y += 4) rect(g, x + 60 + ((y >> 2) & 1), y, 2, 3, P.void, 0.75);
         }
       },
     },
   ],
   cathedral_nave: [
-    { speed: 3, draw: (g) => { base(g, '#0b0612', '#1a0f20', 0, 71); blob(g, 256, 110, 220, P.rustDark, 0.35); } },
+    { speed: 3, draw: (g) => { base(g, '#0b0612', '#1a0f20', 0, 71); light(g, 256, 110, 200, P.rustDark, 0.5); } },
     {
       speed: 12, draw: (g) => {
-        const glass = [P.greenDark, P.dusk, P.smoke, P.greenDark];
+        const glass = [P.greenDark, P.rustDark, P.bronzeDark];
+        // Six bays per tile (512 / 6 is not whole, so positions are rounded; wrap() closes the seam).
         for (let i = 0; i < 6; i++) {
-          const x = 43 + i * 85;
-          archPath(g, x, 200, 56, 130);
-          g.fillStyle = P.night;
-          g.fill();
-          archPath(g, x, 192, 40, 100);
-          g.fillStyle = glass[i % 4];
-          g.globalAlpha = 0.45;
-          g.fill();
-          g.globalAlpha = 1;
-          rect(g, x - 1, 100, 2, 92, P.night, 0.9);
-          disc(g, x, 130, 6, P.fire, 0.15);
+          const x = Math.round(43 + (i * TW) / 6);
+          // Great arch with a lancet window and tracery.
+          vault(g, x, 202, 66, 160, P.dusk, 0.9);
+          vault(g, x, 202, 58, 152, P.night);
+          vault(g, x, 188, 36, 112, P.smoke, 0.55);
+          vault(g, x, 186, 32, 107, glass[i % 3], 0.46);
+          rect(g, x, 96, 1, 90, P.night);
+          for (const dx of [-8, 8]) rect(g, x + dx, 118, 1, 68, P.night);
+          for (let y = 128; y < 186; y += 13) rect(g, x - 16, y, 33, 1, P.night);
+          // Column between the arches, with capital and (every other bay) a banner.
+          wrap(g, () => {
+            const cx = x + 42;
+            rect(g, cx - 4, 70, 9, 132, P.dusk);
+            rect(g, cx - 4, 70, 1, 132, P.smoke, 0.7);
+            rect(g, cx - 7, 70, 15, 4, P.smoke, 0.7);
+            spire(g, cx, 70, 9, 34, P.dusk, 0.9);
+            if (i % 2) {
+              rect(g, cx - 5, 84, 11, 40, P.rustDark, 0.75);
+              for (let k = 0; k < 5; k++) rect(g, cx - 5 + k, 124 + k, 11 - k * 2, 1, P.rustDark, 0.75);
+              rect(g, cx, 90, 1, 22, P.bronzeDark, 0.9);
+              rect(g, cx - 3, 96, 7, 1, P.bronzeDark, 0.9);
+            }
+          });
         }
-        rect(g, 0, 200, TW, 56, P.night, 0.9);
+        rect(g, 0, 202, TW, TH - 202, P.night);
+        rect(g, 0, 202, TW, 1, P.smoke, 0.8);
+        // Floor tiles in perspective: rows grow towards the viewer.
+        for (let y = 206, step = 4; y < TH; y += step, step += 3) rect(g, 0, y, TW, 1, P.dusk, 0.8);
+        for (let x = 0; x <= TW + 32; x += 32) for (let y = 203; y < TH; y++) rect(g, x - ((y - 203) >> 1), y, 1, 1, P.dusk, 0.6);
       },
     },
     {
       speed: 38, draw: (g) => {
         for (let i = 0; i < 4; i++) {
-          const x = i * 128 + 20;
-          rect(g, x, 0, 16, TH, P.void, 0.7);
-          rect(g, x - 3, 0, 22, 8, P.void, 0.7);
-          rect(g, x - 3, TH - 8, 22, 8, P.void, 0.7);
+          const x = i * 128 + 36;
+          rect(g, x, 0, 16, TH, P.void, 0.72);
+          for (const y of [0, TH - 9]) rect(g, x - 4, y, 24, 9, P.void, 0.72);
+          // Springing of the vault.
+          for (let k = 0; k < 28; k++) {
+            const depth = Math.round((28 - k) * (28 - k) * 0.03);
+            rect(g, x - 5 - k, 9, 1, depth, P.void, 0.72);
+            rect(g, x + 20 + k, 9, 1, depth, P.void, 0.72);
+          }
         }
       },
     },
   ],
 };
 
-function wreckLayer(g: G, seed: number, n: number, minS: number, maxS: number, alpha: number): void {
-  const r = mk(seed);
-  for (let i = 0; i < n; i++) {
-    const x = (i * TW) / n + r() * 30;
-    const y = 20 + r() * 200;
-    const s = minS + r() * (maxS - minS);
-    const a = r() * TAU;
-    wrap(g, () => {
-      g.save();
-      g.translate(x, y);
-      g.rotate(a);
-      g.globalAlpha = alpha;
-      g.fillStyle = P.night;
-      g.beginPath();
-      g.moveTo(-s, -s * 0.2);
-      g.lineTo(-s * 0.3, -s * 0.45);
-      g.lineTo(s, -s * 0.1);
-      g.lineTo(s * 0.8, s * 0.3);
-      g.lineTo(-s * 0.2, s * 0.4);
-      g.closePath();
-      g.fill();
-      g.fillStyle = P.smoke;
-      g.fillRect(-s * 0.9, -s * 0.2, s * 1.8, 1);
-      for (let k = -2; k <= 2; k++) g.fillRect(k * s * 0.3, -s * 0.3, 1, s * 0.6);
-      g.fillStyle = P.rustDark;
-      g.fillRect(s * 0.2, 0, s * 0.3, 2);
-      g.restore();
-    });
-  }
-}
-
-function rockLayer(g: G, seed: number, n: number, minS: number, maxS: number, alpha: number): void {
-  const r = mk(seed);
-  for (let i = 0; i < n; i++) {
-    const x = (i * TW) / n + r() * 30;
-    const y = 10 + r() * 236;
-    const s = minS + r() * (maxS - minS);
-    wrap(g, () => {
-      disc(g, x, y, s, P.night, alpha);
-      disc(g, x - s * 0.2, y - s * 0.2, s * 0.8, P.dusk, alpha * 0.8);
-      disc(g, x + s * 0.3, y + s * 0.2, s * 0.25, P.night, alpha);
-      if (s > 10) disc(g, x - s * 0.4, y - s * 0.4, s * 0.15, P.smoke, alpha);
-    });
-  }
-}
-
 // ---- Extra depth for every background: a far layer (nebula + distant silhouettes) and a fast dust layer.
 // Kept dark and low-alpha; dust is short streaks in non-bullet colours, so nothing reads as a bullet.
 
-type Sil = 'ships' | 'hulks' | 'rocks' | 'spires';
+type Sil = 'ships' | 'hulks' | 'keep' | 'spires' | 'none';
 interface Extra { neb: string[]; sil: Sil; silC: string; dust: string; seed: number }
 
 const EXTRAS: Record<string, Extra> = {
-  forge: { neb: [P.rustDark, P.bronzeDark], sil: 'ships', silC: P.smoke, dust: P.bronzeLight, seed: 101 },
-  refinery: { neb: [P.rustDark, P.dusk], sil: 'ships', silC: P.smoke, dust: P.bronzeLight, seed: 111 },
-  wreckfield: { neb: [P.greenDark, P.dusk], sil: 'hulks', silC: P.smoke, dust: P.boneDark, seed: 121 },
-  wreck_core: { neb: [P.greenDark, P.night], sil: 'hulks', silC: P.green, dust: P.greenLight, seed: 131 },
-  asteroids: { neb: [P.dusk, P.smoke], sil: 'rocks', silC: P.void, dust: P.boneDark, seed: 141 },
-  fortress: { neb: [P.rustDark, P.dusk], sil: 'rocks', silC: P.void, dust: P.bronze, seed: 151 },
-  cathedral_hull: { neb: [P.dusk, P.bronzeDark], sil: 'spires', silC: P.void, dust: P.bone, seed: 161 },
-  cathedral_nave: { neb: [P.rustDark, P.dusk], sil: 'spires', silC: P.void, dust: P.bone, seed: 171 },
+  forge: { neb: [P.rustDark, P.bronzeDark], sil: 'ships', silC: P.dusk, dust: P.bronze, seed: 101 },
+  refinery: { neb: [P.rustDark, P.dusk], sil: 'ships', silC: P.dusk, dust: P.bronze, seed: 111 },
+  wreckfield: { neb: [P.greenDark, P.dusk], sil: 'hulks', silC: P.dusk, dust: P.boneDark, seed: 121 },
+  wreck_core: { neb: [P.greenDark, P.night], sil: 'none', silC: P.greenDark, dust: P.greenLight, seed: 131 },
+  asteroids: { neb: [P.dusk, P.smoke], sil: 'keep', silC: P.dusk, dust: P.boneDark, seed: 141 },
+  fortress: { neb: [P.rustDark, P.dusk], sil: 'keep', silC: P.dusk, dust: P.bronzeDark, seed: 151 },
+  cathedral_hull: { neb: [P.dusk, P.bronzeDark], sil: 'spires', silC: P.night, dust: P.boneDark, seed: 161 },
+  cathedral_nave: { neb: [P.rustDark, P.dusk], sil: 'spires', silC: P.night, dust: P.boneDark, seed: 171 },
 };
 
 const farLayer = (g: G, e: Extra): void => {
   const r = mk(e.seed);
-  // Nebula bands: soft blobs strung along a slow sine, wrapped so the tile stays seamless.
-  for (let i = 0; i < 9; i++) {
-    const x = (i / 9) * TW + r() * 40;
-    const y = TH * (0.3 + 0.25 * Math.sin((TAU * 2 * i) / 9) + r() * 0.2);
-    const rad = 50 + r() * 60;
-    const a = 0.22 + r() * 0.12;
-    wrap(g, () => blob(g, x, y, rad, e.neb[i % e.neb.length], a));
+  // Nebula bands: dithered light strung along a slow sine.
+  for (let i = 0; i < 6; i++) {
+    const x = (i / 6) * TW + r() * 40;
+    const y = TH * (0.3 + 0.25 * Math.sin((TAU * 2 * i) / 6) + r() * 0.2);
+    light(g, x, y, 44 + ((r() * 6) | 0) * 10, e.neb[i % e.neb.length], 0.24 + r() * 0.12);
   }
-  // Distant silhouettes in the upper two thirds, where the screen used to be empty.
-  const n = e.sil === 'rocks' ? 10 : 6;
-  for (let i = 0; i < n; i++) {
-    const x = r() * TW;
-    const y = 20 + r() * TH * 0.55;
-    const s = 0.6 + r() * 0.8;
-    const a = 0.25 + r() * 0.2;
-    const rot = (r() - 0.5) * 0.8;
-    wrap(g, () => {
-      g.globalAlpha = a;
-      g.fillStyle = e.silC;
-      if (e.sil === 'ships') {
-        // Cathedral ship: long hull, prow, two spires, engine glow.
-        g.fillRect(x - 22 * s, y - 2 * s, 40 * s, 4 * s);
-        g.beginPath();
-        g.moveTo(x + 18 * s, y - 2 * s);
-        g.lineTo(x + 26 * s, y);
-        g.lineTo(x + 18 * s, y + 2 * s);
-        g.fill();
-        g.fillRect(x - 10 * s, y - 7 * s, 2 * s, 5 * s);
-        g.fillRect(x - 2 * s, y - 9 * s, 2 * s, 7 * s);
-        g.globalAlpha = a * 0.8;
-        g.fillStyle = P.bronze;
-        g.fillRect(x - 23 * s, y - 1, 1, 2);
-      } else if (e.sil === 'hulks') {
-        // Broken hull: a tilted slab with a torn gap.
-        g.translate(x, y);
-        g.rotate(rot);
-        g.fillRect(-26 * s, -3 * s, 20 * s, 6 * s);
-        g.fillRect(-3 * s, -3 * s, 24 * s, 5 * s);
-        g.fillRect(4 * s, -8 * s, 2 * s, 5 * s);
-      } else if (e.sil === 'rocks') {
-        // Irregular dark rock (never a round disc: round + violet reads as a bullet).
-        g.beginPath();
-        for (let k = 0; k < 7; k++) {
-          const rr = (4 + 7 * s) * (0.7 + 0.3 * Math.sin(k * 2.3 + x));
-          g.lineTo(x + Math.cos((TAU * k) / 7) * rr * 1.3, y + Math.sin((TAU * k) / 7) * rr);
-        }
-        g.fill();
-      } else {
-        // Gothic spire with a cross-beam.
-        g.beginPath();
-        g.moveTo(x - 4 * s, TH);
-        g.lineTo(x - 3 * s, y + 10 * s);
-        g.lineTo(x, y - 6 * s);
-        g.lineTo(x + 3 * s, y + 10 * s);
-        g.lineTo(x + 4 * s, TH);
-        g.fill();
-        g.fillRect(x - 6 * s, y + 14 * s, 12 * s, 1.5 * s);
-      }
-      g.globalAlpha = 1;
-    });
+  if (e.sil === 'ships' || e.sil === 'hulks') {
+    // Distant cathedral ships: the home fleet (intact) or the fallen one (broken).
+    for (let i = 0; i < 5; i++) {
+      const x = (i * TW) / 5 + r() * 60;
+      const y = 28 + r() * TH * 0.48;
+      const s = 0.5 + r() * 0.6;
+      const tilt = e.sil === 'hulks' ? (r() - 0.5) * 0.9 : 0;
+      const sub = (r() * 1000) | 0;
+      wrap(g, () => ruinShip(g, x, y, s, tilt, e.silC, P.smoke, 0.75, sub, e.sil === 'ships'));
+    }
+  } else if (e.sil === 'keep') {
+    // Fortresses on far rocks.
+    for (let i = 0; i < 2; i++) {
+      const x = 110 + i * 250 + ((r() * 40) | 0);
+      const y = 130 + ((r() * 40) | 0);
+      const sub = (r() * 1000) | 0;
+      wrap(g, () => {
+        const t = mk(sub);
+        for (let k = -3; k <= 3; k++) tower(g, x + k * 12 - 4, y + 6, 7 + ((t() * 5) | 0), 14 + ((t() * 14) | 0) + (3 - Math.abs(k)) * 8, e.silC, P.smoke, P.bronzeDark, 0.85, sub + k);
+        rock(g, x, y + 16, 60, 18, e.silC, P.smoke, P.night, 0.85, sub);
+      });
+    }
+  } else if (e.sil === 'spires') {
+    skyline(g, e.seed + 3, 16, () => TH, 70, 190, e.silC, P.dusk, P.bronzeDark, 0.8);
   }
 };
 
 const dustLayer = (g: G, e: Extra): void => {
   const r = mk(e.seed + 7);
-  for (let i = 0; i < 60; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 2 + ((r() * 4) | 0), 1, e.dust, 0.12 + r() * 0.18);
+  for (let i = 0; i < 50; i++) rect(g, (r() * TW) | 0, (r() * TH) | 0, 3 + ((r() * 4) | 0), 1, e.dust, 0.1 + r() * 0.14);
 };
 
 for (const id in EXTRAS) {
