@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Bewertung 84a7256 mit Dialog-Tasten und Pink-Kugeln
+- Geliefert: Bewertung (Subagent: 135k Token, 66 Werkzeugaufrufe, 16 min), 2 kleine eigene Runden.
+- Mix: Die Bewertung hat sich gelohnt: Enter ohne Wirkung im Boss-Dialog war mir bei allen eigenen Prüfungen entgangen. Beide Runden waren danach billig.
+- Geändert: nichts am Skill (kein neues Problem im Ablauf).
+
 ## 2026-11-29, Hänger beim ersten Tastendruck und Hinweis in der Pause
 - Geliefert: 2 kleine eigene Runden, kein Subagent. Hänger 64–89 ms, danach in 5 Läufen keine Aufgabe über 50 ms (headless, Dev-Server).
 - Verschwendung: Der erste Nachher-Lauf maß den alten Stand, weil der Dev-Server noch aus dem Worktree lief. Für den Hinweistest brauchte es mehrere Anläufe, weil er nur bei Menüstart erscheint.
