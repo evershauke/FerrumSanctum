@@ -25,6 +25,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 - [ ] **Gefahr zuerst** (neu): Eigene Schüsse liegen jetzt halb durchsichtig ohne additives Leuchten (vorher additiv), rote Rauten sind 1 px größer gezeichnet (Hitbox unverändert). In Graustufen sind Gegnerkugeln deutlich heller als eigene Schüsse (`?stage=1&t=88&cls=1`). Prüfen: Wirkt das eigene Feuer noch kräftig? Sind kleine rote Rauten in Stage 4 gut sichtbar (`?stage=4&boss=2&phase=3`)? Stellschraube: `shots.layer.alpha` in `render/renderer.ts`.
 
+- [ ] **Kleine rote Rauten** (neu): Die kleinsten Rauten sind jetzt 9 px statt 7 px groß, mit breitem blassem Kern, rotem Ring und dunklem Rand; die Hitbox ist gleich (`?stage=3&t=88&cls=1`). Mit emulierter Rot-Grün-Schwäche sahen sie vorher wie gelbe Funken aus. Prüfen: Wirken sie jetzt wie Geschosse? Wirken sie größer, als sie treffen? Sind dichte Fächer noch lesbar?
+
 ## Audio
 
 - [ ] Klarheit: Schuss, Treffer, Explosion, eigener Tod, Boss-Warnung unterscheidbar.

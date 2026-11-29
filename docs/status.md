@@ -32,7 +32,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Messhilfen: `?hz=60` (emuliert langsamere Monitore), F3 zeigt die Eingabelatenz.
 - Spielerschiffe heller (Graustufen-Kontrast).
 - SFX-Puffer entstehen nicht mehr synchron beim ersten Tastendruck (kein Long Task bei frühem Start).
-- Eigene Schüsse halb durchsichtig ohne additives Leuchten, kleine rote Rauten 1 px größer gezeichnet (Gefahr zuerst, Farbfehlsicht), Tastennamen übersetzt.
+- Eigene Schüsse halb durchsichtig ohne additives Leuchten, kleine rote Rauten größer mit breitem hellem Kern gezeichnet (Gefahr zuerst, Farbfehlsicht), Tastennamen übersetzt.
 - Boss-Lanzen in späten Bossphasen (`sim/beams.ts`, Pattern „beam“: Warnlinie, dann tödlicher Strahl; der Boss hält dabei still).
 - Boss-Ringe starten außerhalb des Rumpfs (`EmitterDef.start`), Boss-HUD einzeilig, Namen blenden aus.
 - Das ganze HUD liegt unter den Gegner-Kugeln (`Renderer.hud`, gegen den Screen Shake verschoben).

@@ -95,14 +95,16 @@ export function buildAtlas(): Atlas {
   const bullets: Rectangle[] = [];
   for (let k = 0; k < BULLET_KIND_COUNT; k++) {
     const col = k % 3;
-    // A diamond covers half the area of a disc: the small red ones are drawn 1 px larger (hitbox unchanged).
+    // A diamond covers half the area of a disc, and red turns olive with red-green blindness: the smallest
+    // diamond gets a wide pale core inside a red ring and a dark edge (hitbox unchanged).
     const base = BULLET_SIZES[(k / 3) | 0];
-    const r = col === 0 && base < 5 ? base + 1 : base;
+    const small = col === 0 && base < 3;
+    const r = small ? base + 2 : col === 0 && base < 5 ? base + 1 : base;
     const [rim, body, core] = BULLET_COLORS[col];
     const d = r * 2 + 1;
     const cut = col === 0 ? r + 0.25 : col === 2 ? r + 0.45 : r + 0.5;
     const rimAt = col === 0 ? r - 0.75 : r - 0.6;
-    const coreAt = r * (col === 0 ? 0.45 : 0.5);
+    const coreAt = small ? 2.25 : r * (col === 0 ? 0.45 : 0.5);
     bullets.push(place(d, d, (_, ox, oy) => {
       for (let y = 0; y < d; y++) {
         for (let x = 0; x < d; x++) {

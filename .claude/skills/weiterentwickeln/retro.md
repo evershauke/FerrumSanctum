@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Bewertung und Runde "kleine Rauten"
+- Geliefert: Bewertung 0f67680 (Subagent: 138k Token, 12 min), 1 eigene Runde (Rauten bei Farbfehlsicht).
+- Mix: Die eigene Runde mit Vorher/Nachher-Bild war klein und schnell; die Bewertung ist der teuerste Posten ohne spürbares Ergebnis, bleibt aber bei alle 5 Runden.
+- Geändert: `shot.mjs` kann Farbfehlsicht emulieren.
+
 ## 2026-11-29, Boss-Rush übernommen, Stand ausgelagert
 - Geliefert: 1 Runde (Boss-Rush). Subagent: 182k Token, 76 Werkzeugaufrufe, 15 min.
 - Verschwendung/Beinahe-Fehler: Der Subagent hat per `reset --soft main` zusammengefasst, während main weiterlief; der erste Commit hätte das Grafik-Paket zurückgenommen.

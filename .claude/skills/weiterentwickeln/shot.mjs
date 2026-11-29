@@ -15,6 +15,7 @@ let id = 0; const wait = new Map();
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) wait.get(d.id)?.(d.result); else if (d.method === 'Runtime.exceptionThrown') console.log('EXC', d.params.exceptionDetails.exception?.description); else if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) console.log(d.params.type, d.params.args.map((a) => a.value ?? a.description).join(' ')); };
 const send = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 await send('Runtime.enable');
+if (process.env.CVD) await send('Emulation.setEmulatedVisionDeficiency', { type: process.env.CVD });
 await send('Page.navigate', { url });
 let at = 0;
 for (const t of times.split(',').map(Number)) {
