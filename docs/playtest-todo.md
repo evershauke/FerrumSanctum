@@ -6,11 +6,15 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 ## Spielgefühl & Schwierigkeit
 
 - [ ] Schwierigkeitskurve: Fühlt sich Stage 3 schwerer an als Stage 2, und ist Stage 4 ein fairer Höhepunkt oder eine Wand? Besonders: Wände mit gezielter Lücke (Belagerungspanzer P2, Festungskern P2, Excubitor P2/P3, Pontifex P2–P4).
-  - Bot-Messung (2026-11-29, Vorausblick 0,6 s, Zelot, 24 Seeds, Fehler/Bomben): S1 1,13/0,13 · S2 1,13/0,54 · S3 1,71/0,75 · S4 1,79/0,29 (vorher mit 0,2 s Vorausblick: 0,88 · 1,29 · 1,21 · 2,04). Daten unverändert, nur der Bot sieht weiter. Stage 3 ist laut Bot jetzt knapp schwerer als Stage 2.
+  - Aktuelle Bot-Messung (2026-11-29, Vorausblick 0,6 s, Zelot, 24 Seeds, Fehler/Bomben): S1 1,13/0,13 · S2 1,00/0,42 · S3 1,42/0,42 · S4 1,50/0,54. Fehler steigen jetzt von Stage 2 bis 4; die Werte sind keine menschliche Fairnessbewertung.
+  - Ausweichprobe (2026-11-29, `VITE_DODGE=15`): alle Stages geschafft, Fehler 0/1/2/2, 0 Continues. Der Bottest belegt die Probe, ersetzt keinen menschlichen Playtest.
+  - Stage 4 bei t=88: Eine Seraph-Welle durch einen Gargoyle ersetzt, um die Gegnerrollen im Seraph-lastigen Abschnitt zu variieren. Bot-Werte oben enthalten die Änderung; bitte im Playtest prüfen, ob der Wechsel lesbar und fair wirkt.
   - Stage 2 bewusst schwerer gemacht (2026-11-29): vier zusätzliche schießende Gruppen bei t=89/94/106/116 s, Fregatte Phase 1 Fächer 9→11 Kugeln alle 1,4 statt 1,5 s, Salve alle 2,0 statt 2,2 s. Bot Stage 2: 1,13/0,54 → 1,25/0,83. Fühlt sich der Mittelteil von Stage 2 und die Fregatte noch fair an?
-- [ ] Übung: Bossphase wählbar. Hilft das beim gezielten Üben? (Der Boss-Dialog von Phase 1 läuft trotzdem vorher.)
-- [ ] Touch auf dem Handy: Menüeinträge antippen (erstes Tippen wählt, zweites bestätigt), Wischen, Steuerung im Spiel.
+- [ ] Übung: Bossphase wählbar. Hilft das beim gezielten Üben? (Ab Phase 2 wird das Phase-1-Intro übersprungen; Neustart behält die gewählte Phase.)
+- [ ] Touch auf dem Handy testen: Menüeinträge antippen (erstes Tippen wählt, zweites bestätigt; implementiert in `src/ui/ui.ts`), Wischen und Steuerung im Spiel; nach einem Sprachwechsel im Menü müssen Fokus- und Bombenknopf die neue Sprache zeigen; auf iPhone Safari müssen Touch-Knöpfe auch ohne Vollbild-API funktionieren.
 - [ ] Steuerung allgemein: Fühlt sich das Schiff gut an, war ich „im Tunnel“? Wollte ich direkt noch einen Versuch?
+- [ ] Bestenlisten: Mit Hoch/Runter Gesamtwertung und Schiffsklassen wechseln; prüfen, ob ein neuer Eintrag in beiden passenden Listen erscheint und markiert wird.
+- [ ] Optionales Gamepad: Während einer gehaltenen Aktion Tab wechseln oder Controller trennen und erneut verbinden; keine Aktion darf danach hängen bleiben.
 - [ ] Frust-Momente, bei denen unklar war, was getroffen hat?
 - [ ] 60-Hz-Monitor: gleiches Tempo, kein Ruckeln.
 
@@ -25,7 +29,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Story & Text (Entscheidungen des Nutzers)
 
-- [ ] Englische Pontifex-Zeile: „always empty for long“ ist vermutlich als „never empty for long“ gemeint.
+- [x] Englische Pontifex-Zeile: „always empty for long“ → in `never empty for long` korrigiert (`src/data/dialogue/en/common.ts`).
 - [ ] Stage 1 heißt im Spiel „Orbit über Ignis Prime“, laut Story-Bibel ist es Calyx. Umbenennen?
 - [ ] Finale Dialogtexte (alle Zeilen sind Platzhalter), Autorenzeile im Abspann.
 - [ ] Seit 2026-11-29 deutlich mehr Dialogzeilen (alle neu und Platzhalter, auch Boss-Zeilen und die Worte des Pontifex): Passen Stimmen und Story? Stören bis zu vier Boss-Dialoge pro Stage den Spielfluss?
@@ -33,4 +37,6 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Grafik
 
+- [ ] Boss-Trefferfeedback: Der weiße Trefferblitz ist für Bosse gedämpft; unter Dauerfeuer prüfen, ob Treffer weiter klar lesbar sind und die Bosse ihre Farben behalten.
+- [ ] HUD und Upgrade-Karten: Prüfen, ob Bossname und Lebensbalken getrennt bleiben und der Bombenring auf der Upgrade-Karte keinen Beschreibungstext überdeckt.
 - [ ] Finale Sprites statt prozeduraler Platzhalter.
