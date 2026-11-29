@@ -1,6 +1,6 @@
-import { Recorder } from '../sim/replay';
 import { TICK_HZ } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { SIM_V } from './replay-file';
 import { load, store } from './save';
 
 /** One sample every EVERY sim ticks (15 per second). */
@@ -11,8 +11,6 @@ const CAP = (TICK_HZ * 60 * 30) / EVERY;
 const SEGS = 8;
 /** Positions are stored in 1/8 pixel. */
 const SUB = 8;
-/** A ghost from other sim rules or stage data is meaningless: it is tied to the replay version. */
-const SIM_V: number = new Recorder(0).finish(0, 0, 1).v;
 
 /** One stage of a run: ship level and flat samples x, y, score (x = -1 while the ship was gone). */
 export interface GhostSeg {
@@ -21,6 +19,7 @@ export interface GhostSeg {
 }
 
 export interface GhostData {
+  /** Replay version: a ghost from other sim rules or stage data is meaningless. */
   v: number;
   score: number;
   cls: number;

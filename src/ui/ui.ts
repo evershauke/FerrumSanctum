@@ -27,6 +27,7 @@ import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
 import { retrySpot } from './retry';
+import { downloadReplay, pickReplayFile } from './replay-file';
 import { dailySpec, dayOf, daily as dailyBests, offerDaily, todayBest, type DailySpec } from './daily';
 import { drawDaily, drawDailyEnd } from './daily-screen';
 import { GhostTrack } from './ghost';
@@ -71,7 +72,8 @@ interface Row {
 }
 
 const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.rush', 'ui.menu.daily', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls'];
-const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach'];
+const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach', 'ui.tab.replays'];
+const TAB_REPLAYS = 3;
 const ACH_PER_PAGE = 12;
 const TOAST_MS = 3200;
 const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
@@ -204,6 +206,8 @@ export class Ui {
   private toastName = '';
   private tab = 0;
   private achPage = 0;
+  /** Line under the replay page's menu: what went wrong, or what was saved. */
+  private repMsg: Key | '' = '';
   // Dialogue (UI only: a blocking dialogue simply holds the sim, so replays and probes are unaffected)
   private readonly dlg: Dialogue;
   private dlgOk = false;
@@ -1021,8 +1025,13 @@ export class Ui {
     const cnt = this.tab === 2 ? ' ' + achieved.size + '/' + ACHIEVEMENTS.length : '';
     this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 9);
     // Up/down does something different on each tab.
-    p.t(59, t(this.tab === 0 ? 'ui.sc.hint' : this.tab === 1 ? 'ui.sc.hint.tab' : 'ui.sc.hint.ach'), 192, 199, 1, COL.bone, 'center');
-    if (this.tab === 0) {
+    p.t(59, t(this.tab === 0 ? 'ui.sc.hint' : this.tab === 1 ? 'ui.sc.hint.tab' : this.tab === 2 ? 'ui.sc.hint.ach' : 'ui.sc.hint.rep'), 192, 199, 1, COL.bone, 'center');
+    if (this.tab === TAB_REPLAYS) {
+      p.t(1, bestReplay ? tf('ui.rep.best', fmt(bestReplay.score), tk(SHIP_CLASSES[bestReplay.cls ?? 1].name)) : t('ui.rep.none'), 192, 42, 1, bestReplay ? COL.bronzeLight : COL.boneDark, 'center');
+      this.menu([t('ui.rep.watch'), t('ui.rep.save'), t('ui.rep.load'), t('ui.back')], 66, 18, 1, 2);
+      p.t(10, this.repMsg ? t(this.repMsg) : '', 192, 150, 1, this.repMsg === 'ui.rep.saved' ? COL.fireLight : COL.rustLight, 'center');
+      p.t(11, t('ui.rep.note'), 192, 176, 1, COL.boneDark, 'center');
+    } else if (this.tab === 0) {
       const list = this.scoreClass < 0 ? scores : classScores[this.scoreClass];
       p.t(1, this.scoreClass < 0 ? t('ui.sc.all') : tk(SHIP_CLASSES[this.scoreClass].name), 192, 29, 1, COL.boneDark, 'center');
       if (!list.length) p.t(2, t('ui.sc.empty'), 192, 100, 1, COL.boneDark, 'center');
@@ -1548,7 +1557,7 @@ export class Ui {
             case 1: this.go('help'); break;
             case 3: this.go('daily'); break;
             case 4: this.go('practice'); break;
-            case 5: this.hiRow = this.hiClassRow = -1; this.scoreClass = -1; this.tab = 0; this.go('scores'); break;
+            case 5: this.hiRow = this.hiClassRow = -1; this.scoreClass = -1; this.tab = 0; this.repMsg = ''; this.go('scores'); break;
             case 6: this.settingsFrom = 'menu'; this.go('settings'); break;
             default: this.openControls(); break;
           }
@@ -1610,7 +1619,9 @@ export class Ui {
         break;
       }
       case 'scores':
-        if (this.tab === 0 && (m === Menu.Up || m === Menu.Down)) {
+        if (this.tab === TAB_REPLAYS && (m === Menu.Up || m === Menu.Down || ok)) {
+          this.navReplays(m, ok);
+        } else if (this.tab === 0 && (m === Menu.Up || m === Menu.Down)) {
           this.scoreClass = (this.scoreClass + (m === Menu.Down ? 2 : 4)) % 4 - 1;
           a.ui('move');
           this.page.clear();
@@ -1623,6 +1634,7 @@ export class Ui {
           this.render();
         } else if (m === Menu.Left || m === Menu.Right) {
           this.tab = (this.tab + (m === Menu.Right ? 1 : TAB_KEYS.length - 1)) % TAB_KEYS.length;
+          this.repMsg = '';
           a.ui('move');
           this.go('scores');
         } else if (ok && bestReplay && this.tab === 0) {
@@ -1685,6 +1697,32 @@ export class Ui {
       case 'name': this.navName(m, isBack, ok); break;
     }
   };
+
+  private navReplays(m: number, ok: boolean): void {
+    if (this.move(m, 4) || !ok) return;
+    this.audio.ui('select');
+    if (this.sel === 3) this.back('menu');
+    else if (this.sel === 2) {
+      this.showReplayMsg('');
+      pickReplayFile((res) => {
+        // The player may have left the page while the file dialog was open.
+        if (this.scene !== 'scores' || this.tab !== TAB_REPLAYS) return;
+        // A foreign run is only watched: never stored, so it cannot touch any own record.
+        if (res.r) this.startReplay(res.r, 'scores');
+        else this.showReplayMsg(res.error);
+      });
+    } else if (!bestReplay) this.showReplayMsg('ui.rep.none');
+    else if (this.sel === 0) this.startReplay(bestReplay, 'scores');
+    else {
+      downloadReplay(bestReplay);
+      this.showReplayMsg('ui.rep.saved');
+    }
+  }
+
+  private showReplayMsg(msg: Key | ''): void {
+    this.repMsg = msg;
+    this.render();
+  }
 
   private resume(): void {
     this.audio.ui('back');

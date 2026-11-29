@@ -73,3 +73,4 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Punkte-Etiketten: mit frischem Speicher spielen (http://localhost:5173/?stage=1&t=20 im privaten Fenster) - sind GRAZE/KETTE/NAH im Spiel lesbar, verständlich und nicht störend?
 - [ ] Geist: einen Kampagnenlauf bis Game Over spielen, in den Einstellungen GEIST (BESTLAUF) einschalten und neu starten - wirkt der Geist je wie das eigene Schiff, ein Gegner oder eine Kugel? Hilft der Punktevergleich?
 - [ ] Tagesritus: http://localhost:5173/?daily - ist die Tagesaufgabe (Stage, Schiff, Weihen) spannend und schaffbar, an zwei verschiedenen Tagen spürbar anders? Passt das Hauptmenü mit 8 Einträgen?
+- [ ] Replay-Dateien: REKORDE - REPLAYS (nach einem vollen Lauf) - den Bestlauf speichern, in einem zweiten Browser per Enter und per Tippen laden: öffnet sich der echte Dateidialog, läuft das Replay vollständig und richtig bis zum Ende?
