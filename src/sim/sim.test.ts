@@ -65,7 +65,7 @@ describe('BulletStore', () => {
 });
 
 describe('updateEnemyBullets', () => {
-  const out = { hits: 0, grazes: 0, gx: 0, gy: 0, hx: 0, hy: 0, hvx: 0, hvy: 0 };
+  const out = { hits: 0, grazes: 0, gx: 0, gy: 0, hx: 0, hy: 0, hvx: 0, hvy: 0, hkind: 0 };
   const small = bulletKind(0, 0);
 
   it('grazes a passing bullet exactly once', () => {
@@ -186,6 +186,9 @@ describe('Death bomb', () => {
     while (w.player.hitTimer === 0 && t++ < 100) w.step(input);
     expect(w.player.hitTimer).toBeGreaterThan(0);
     input.pressed[Action.Bomb] = 1;
+    w.step(input); // lands in the hitstop and fires on the first live tick
+    input.pressed[Action.Bomb] = 0;
+    while (w.freezeTicks > 0) w.step(input);
     w.step(input);
     expect(w.player.lives).toBe(3);
     expect(w.player.hitTimer).toBe(0);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES } from '../data/enemies';
-import type { Input } from '../core/input';
+import { Action, type Input } from '../core/input';
 import { killEnemy, spawnEnemy } from './enemies';
 import { TICK_HZ } from './tuning';
 import { World } from './world';
@@ -44,5 +44,26 @@ describe('ram path', () => {
     w.player.y = 10;
     for (let i = 0; i < 20; i++) w.step(input);
     expect([e.dirX, e.dirY]).toEqual(dir);
+  });
+});
+
+describe('own hit', () => {
+  it('stops the game briefly and keeps a bomb pressed during the stop', () => {
+    const w = new World(1);
+    w.startStage(0);
+    const held = new Uint8Array(7), pressed = new Uint8Array(7);
+    w.player.invuln = 0;
+    w.player.shield = 0;
+    w.spawnEnemyBullet(w.player.x + 30, w.player.y, -400, 0, 0);
+    for (let i = 0; i < 100 && w.player.hitTimer === 0; i++) w.step({ held, pressed });
+    expect(w.freezeTicks).toBeGreaterThan(0);
+    pressed[Action.Bomb] = 1;
+    w.step({ held, pressed });
+    pressed[Action.Bomb] = 0;
+    const bombs = w.player.bombs;
+    const lives = w.player.lives;
+    for (let i = 0; i < TICK_HZ; i++) w.step({ held, pressed });
+    expect(w.player.bombs).toBe(bombs - 1);
+    expect(w.player.lives).toBe(lives);
   });
 });

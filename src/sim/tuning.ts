@@ -65,6 +65,8 @@ export const BOSS_PHASE_PAUSE_TICKS = secToTicks(1.2);
 export const BOSS_ENTER_TICKS = secToTicks(2.5);
 export const BIG_KILL_RADIUS = 10; // kills of enemies at least this big trigger hitstop
 export const HITSTOP_BIG = secToTicks(0.04);
+/** Own hit: the game holds its breath so the marked cause can be read. */
+export const HITSTOP_HIT = secToTicks(0.15);
 export const HITSTOP_BOSS = secToTicks(0.25);
 
 export const BULLET_HIT_FACTOR = 0.6; // collision radius relative to the visible radius

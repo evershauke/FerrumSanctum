@@ -96,7 +96,7 @@ export class Player {
     }
 
     // Bomb (also inside the death-bomb window, which cancels the pending death).
-    if (input.pressed[Action.Bomb] && this.bombs > 0 && this.bombTicks === 0) {
+    if ((input.pressed[Action.Bomb] || w.bombQueued) && this.bombs > 0 && this.bombTicks === 0) {
       this.bombs--;
       this.bombTicks = BOMB_TICKS;
       this.invuln = Math.max(this.invuln, BOMB_INVULN_TICKS);

@@ -372,6 +372,8 @@ const list: EnemyDef[] = [
             { pattern: 'ring', every: 0.22, delay: 0.11, count: 24, gap: 4, rot: -9, speed: 50, size: 1, color: 1, start: 36 },
             { pattern: 'fan', every: 1.2, delay: 0.7, aim: true, count: 9, spread: 56, speed: 110, color: 0, size: 1, telegraph: 0.35 },
             { pattern: 'beam', every: 3.0, delay: 1.5, aim: true, warn: 1.0, hold: 0.9, speed: 0, size: 2 },
+            // The ring holes point at the ship; this sweeping spray makes the player weave inside them.
+            { pattern: 'wave', every: 0.16, count: 2, spread: 90, freq: 0.3, speed: 82, size: 0, color: 0 },
           ],
         },
         {

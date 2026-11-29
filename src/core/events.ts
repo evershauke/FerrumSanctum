@@ -30,6 +30,7 @@ export const Ev = {
   Repair: 25, // repair item picked up; a = 1 if armor was restored, 0 if it was full (points)
   PhaseClean: 26, // boss phase broken without a miss or bomb; a = phase number
   BeamFire: 27, // a boss lance turns lethal; position = its origin, a = angle (rad)
+  HitBullet: 28, // the bullet that hit; position = where it was, a = bullet kind
   HitBy: 24, // what hit the player: bullet position, a = flight angle (rad); a = 99 for an enemy hull
 } as const;
 export type EvType = (typeof Ev)[keyof typeof Ev];

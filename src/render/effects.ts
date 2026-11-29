@@ -31,6 +31,8 @@ const COLOR_CORE = [C.redCore, C.pink, C.violet];
 const T_PX = 0;
 const T_GLOW = 1;
 const T_RING = 2;
+/** Only in the `mark` pool: the bullet textures follow, indexed by bullet kind. */
+const T_BULLET = 3;
 
 /** One additive or normal-blend particle layer; dense SoA, swap-remove, fixed capacity. */
 class Pool {
@@ -101,7 +103,7 @@ class Pool {
       p.x = this.x[i]; p.y = this.y[i];
       p.scaleX = p.scaleY = s;
       p.rotation = this.rot[i];
-      p.alpha = this.a0[i] * (k === T_PX ? 1 - t * t : 1 - t);
+      p.alpha = this.a0[i] * (k === T_PX ? 1 - t * t : k >= T_BULLET ? 1 - t * t * t * t : 1 - t);
       p.tint = this.tint[i];
       const tx = this.texs[k];
       if (p.texture !== tx) p.texture = tx;
@@ -168,7 +170,7 @@ export class Effects {
     const texs = [atlas.px, atlas.glow, atlas.ring];
     this.norm = new Pool(1024, texs, false);
     this.add = new Pool(1536, texs, true);
-    this.mark = new Pool(64, texs, false);
+    this.mark = new Pool(64, [...texs, ...atlas.bullets], false);
 
     this.flashSprite = new Sprite(atlas.px);
     this.flashSprite.width = W + 40;
@@ -233,6 +235,12 @@ export class Effects {
 
   private glow(x: number, y: number, s0: number, s1: number, life: number, tint: number, a: number): void {
     this.add.spawn(T_GLOW, x, y, 0, 0, life, s0, s1, tint, a, 0);
+  }
+
+  /** The bullet that hit, held in place and enlarged. Gone before the invulnerability ends, so it never reads as live. */
+  private hitGhost(x: number, y: number, kind: number): void {
+    const w = this.atlas.bullets[kind].frame.width;
+    this.mark.spawn(T_BULLET + kind, x, y, 0, 0, 0.9, w * 2.8, w * 1.8, 0xffffff, 1, 0);
   }
 
   /** Shows what hit the player: a ring closing on the spot and, for bullets, the flight path it came along. */
@@ -337,6 +345,9 @@ export class Effects {
           this.ring(x, y, 6, 36, 0.25, C.redCore, 0.8);
           this.glow(x, y, 26, 10, 0.18, C.red, 0.8);
           this.shake(1.5);
+          break;
+        case Ev.HitBullet:
+          this.hitGhost(x, y, a | 0);
           break;
         case Ev.HitBy:
           this.hitMarker(x, y, a);

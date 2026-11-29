@@ -1,4 +1,4 @@
-import type { InputState } from '../core/input';
+import { Action, type InputState } from '../core/input';
 import { Ev, EventQueue } from '../core/events';
 import { Rng } from '../core/rng';
 import { STAGES } from '../data/stages';
@@ -12,7 +12,7 @@ import { Player, ShotKind } from './player';
 import { Scoring, stageRank } from './scoring';
 import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
-import {
+import { HITSTOP_HIT,
   BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
@@ -48,6 +48,7 @@ export class World {
   readonly enemies: Enemy[] = [];
   readonly beams: Beam[] = [];
   nextUid = 0;
+  bombQueued = false;
   /** Active boss for the HUD, or null. */
   boss: Enemy | null = null;
 
@@ -78,7 +79,7 @@ export class World {
   stressLevel = 0;
   totalHits = 0;
 
-  private readonly hitResult: BulletHitResult = { hits: 0, grazes: 0, gx: 0, gy: 0, hx: 0, hy: 0, hvx: 0, hvy: 0 };
+  private readonly hitResult: BulletHitResult = { hits: 0, grazes: 0, gx: 0, gy: 0, hx: 0, hy: 0, hvx: 0, hvy: 0, hkind: 0 };
 
   constructor(seed: number) {
     this.rng = new Rng(seed);
@@ -206,6 +207,7 @@ export class World {
 
   private onPlayerHit(): void {
     const p = this.player;
+    this.freezeTicks = Math.max(this.freezeTicks, HITSTOP_HIT);
     if (p.shield > 0) {
       p.shield--;
       this.scoring.onHit();
@@ -240,6 +242,8 @@ export class World {
   step(input: InputState): void {
     if (this.freezeTicks > 0) {
       this.freezeTicks--;
+      // A bomb pressed during a hitstop must not get lost: it fires on the next live tick.
+      if (input.pressed[Action.Bomb]) this.bombQueued = true;
       return;
     }
     this.tick++;
@@ -247,6 +251,7 @@ export class World {
     const p = this.player;
     if (this.state === 'play' && this.stage) this.stage.update(this);
     p.update(this, input);
+    this.bombQueued = false;
     updateEnemies(this);
     if (this.stressLevel > 0) stressStep(this);
 
@@ -267,6 +272,7 @@ export class World {
       const r = this.hitResult;
       this.totalHits++;
       this.events.push(Ev.HitBy, r.hx, r.hy, Math.atan2(r.hvy, r.hvx));
+      this.events.push(Ev.HitBullet, r.hx, r.hy, r.hkind);
       this.onPlayerHit();
     }
     this.updateShots();

@@ -101,6 +101,7 @@ export interface BulletHitResult {
   gy: number;
   /** Position and velocity of the bullet that hit (for the hit marker). */
   hx: number;
+  hkind: number;
   hy: number;
   hvx: number;
   hvy: number;
@@ -170,6 +171,7 @@ export function updateEnemyBullets(
           out.hy = y;
           out.hvx = b.vx[i];
           out.hvy = b.vy[i];
+          out.hkind = b.kind[i];
           b.remove(i);
           continue;
         }
