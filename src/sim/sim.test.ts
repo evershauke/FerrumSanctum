@@ -234,4 +234,18 @@ describe('Items', () => {
       expect(w.items.count, `${dist}/${speed}`).toBe(0);
     }
   });
+
+  it('cancelled bullets arrive as a stream, one after another', () => {
+    const w = new World(1);
+    for (let k = 0; k < 60; k++) w.enemyBullets.spawn(300, 40 + k, 0, 0, 0);
+    w.cancelBullets(0, true);
+    const arrivals: number[] = [];
+    for (let t = 0; t < 600 && w.items.count; t++) {
+      const before = w.items.count;
+      (w as unknown as { updateItems(): void }).updateItems();
+      for (let k = w.items.count; k < before; k++) arrivals.push(t);
+    }
+    expect(arrivals.length).toBe(60);
+    expect(arrivals[59] - arrivals[0]).toBeGreaterThan(40);
+  });
 });

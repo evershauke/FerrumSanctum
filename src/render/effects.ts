@@ -7,6 +7,7 @@ import { num, PAL } from './palette';
 import { SHIP_RX } from './sprites';
 
 const OFFSCREEN = -1000;
+const ITEM_TRAILS = 24; // item tail particles per frame
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
 
@@ -144,6 +145,7 @@ export class Effects {
   private fireBudget = 0;
   private trailAcc = 0;
   private wearAcc = 0;
+  private trailFrom = 0;
   private stage = 0;
   private waveT = -1;
   private waveX = 0;
@@ -511,6 +513,20 @@ export class Effects {
         }
       }
       if (p.hitTimer > 0 && Math.random() < 0.5) this.add.spawn(T_PX, p.x, p.y, rnd(-50, 50), rnd(-50, 50), 0.15, 2, 1, C.redCore, 1, 2);
+    }
+
+    // Items racing to the ship drag a short tail, so a cancelled screen visibly streams in.
+    if (w && dt > 0) {
+      const it = w.items;
+      let budget = ITEM_TRAILS;
+      for (let n = 0; n < it.count && budget > 0; n++) {
+        const i = (n + this.trailFrom) % it.count;
+        const v2 = it.vx[i] * it.vx[i] + it.vy[i] * it.vy[i];
+        if (it.kind[i] !== 0 || v2 < 150 * 150) continue;
+        budget--;
+        this.add.spawn(T_PX, it.x[i], it.y[i], it.vx[i] * 0.25, it.vy[i] * 0.25, 0.14, 2.5, 0.5, C.fireLight, 0.75, 4);
+      }
+      this.trailFrom = it.count ? (this.trailFrom + ITEM_TRAILS - budget) % it.count : 0;
     }
 
     // Boss wear: smoke and sparks grow with every phase lost.

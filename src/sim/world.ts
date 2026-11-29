@@ -14,7 +14,7 @@ import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import { HITSTOP_HIT,
   BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
-  REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, LIVES_START, NO_BOMB_BONUS,
+  REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, ITEM_STAGGER_MAX, ITEM_STAGGER_TICKS, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED, POD_HIT_R, TETHER_HALF,
 } from './tuning';
@@ -177,8 +177,8 @@ export class World {
     this.events.push(Ev.Repair, x, y, fixed ? 1 : 0);
   }
 
-  spawnItem(x: number, y: number, value = 1): void {
-    const i = this.items.spawn(x, y, this.rng.range(-40, 40), this.rng.range(-50, 20), 0);
+  spawnItem(x: number, y: number, value = 1, delay = 0): void {
+    const i = this.items.spawn(x, y, this.rng.range(-40, 40), this.rng.range(-50, 20), 0, delay); // items use `owner` as extra homing delay
     if (i >= 0) this.items.val[i] = value;
     else this.scoring.onItem(this, value); // pool full: award directly
   }
@@ -188,13 +188,15 @@ export class World {
     cancelBeams(this, owner);
     const b = this.enemyBullets;
     let i = 0;
+    let n = 0;
     while (i < b.count) {
       if (owner !== 0 && b.owner[i] !== owner) {
         i++;
         continue;
       }
       if (toItems) {
-        this.spawnItem(b.x[i], b.y[i]);
+        // One after another, so a cancelled screen arrives as a stream and not as one clump.
+        this.spawnItem(b.x[i], b.y[i], 1, Math.min(ITEM_STAGGER_MAX, n++ * ITEM_STAGGER_TICKS));
         this.events.push(Ev.BulletCancel, b.x[i], b.y[i], 1);
       }
       b.remove(i);
@@ -383,7 +385,7 @@ export class World {
       if (it.age[i] < 255) it.age[i]++;
       let vx = it.vx[i];
       let vy = it.vy[i];
-      if (it.age[i] > ITEM_DELAY_TICKS && !p.dead) {
+      if (it.age[i] > ITEM_DELAY_TICKS + it.owner[i] && !p.dead) {
         const dx = p.x - it.x[i];
         const dy = p.y - it.y[i];
         const d = Math.sqrt(dx * dx + dy * dy) + 0.001;

@@ -11,6 +11,7 @@ const LIM: ReadonlyArray<readonly [number, number, number]> = [
   [2, 0.03, 0.8], [2, 0.03, 0.8], [2, 0.03, 0.8],
 ];
 const MAXV = 6;
+const PICKUP_NOTE_S = 0.055;
 /** Shot sound per ship class (Pilger, Zealot, Bastion): playback rate and gain. */
 const SHOT_RATE = [1.3, 1, 0.62];
 // Large kills get a second layer per stage: metal clang (forge), hissing wreck, cracking rock, deep bell.
@@ -194,10 +195,12 @@ export class AudioEngine {
         case Ev.BossPhase: this.play(S.BossPhase); break;
         case Ev.Graze: this.play(S.Graze, 1, 1 + Math.random() * 0.15); break;
         case Ev.ItemPickup: {
+          // A stream of items plays a rising run: one semitone per audible note, not per item.
           const t = ctx.currentTime;
-          this.pickupChain = t - this.lastPickup < 0.35 ? Math.min(this.pickupChain + 1, 10) : 0;
+          if (t - this.lastPickup < PICKUP_NOTE_S) break;
+          this.pickupChain = t - this.lastPickup < 0.35 ? Math.min(this.pickupChain + 1, 18) : 0;
           this.lastPickup = t;
-          this.play(S.Pickup, 1, 2 ** (this.pickupChain * 0.1667));
+          this.play(S.Pickup, 1, 2 ** (this.pickupChain / 12));
           break;
         }
         case Ev.Bomb: this.play(S.Bomb); break;

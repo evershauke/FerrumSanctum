@@ -114,6 +114,9 @@ export const ITEM_HOMING_ACC = 1100;
 export const ITEM_MAX_SPEED = 420;
 export const ITEM_SIDE_DAMP = 0.9; // per tick, on the speed across the line to the ship; without it items orbit forever
 export const ITEM_DELAY_TICKS = secToTicks(0.25); // brief float before homing
+/** Cancelled bullets: each item starts homing this much after the one before (delay + max must stay below 255 ticks). */
+export const ITEM_STAGGER_TICKS = 1;
+export const ITEM_STAGGER_MAX = 96;
 
 export const STAGE_CLEAR_DELAY_TICKS = secToTicks(3);
 export const BANNER_TICKS = secToTicks(3);
