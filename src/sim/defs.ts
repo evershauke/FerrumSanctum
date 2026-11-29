@@ -39,6 +39,8 @@ export interface EmitterDef {
   gap?: number;
   /** spokes: bullets per arm (default 5); the arm is a line because speeds rise along it. */
   len?: number;
+  /** ring: bullets appear this many px away from the origin, so a dense ring never buries its boss. */
+  start?: number;
   /** beam: seconds of warning line and seconds it stays lethal. `turn` sweeps it, `size` sets the width. */
   warn?: number;
   hold?: number;

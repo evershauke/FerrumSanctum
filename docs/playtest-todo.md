@@ -42,3 +42,4 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Boss-Trefferfeedback: Der weiße Trefferblitz ist für Bosse gedämpft; unter Dauerfeuer prüfen, ob Treffer weiter klar lesbar sind und die Bosse ihre Farben behalten.
 - [ ] HUD und Upgrade-Karten: Prüfen, ob Bossname und Lebensbalken getrennt bleiben und der Bombenring auf der Upgrade-Karte keinen Beschreibungstext überdeckt.
 - [ ] Finale Sprites statt prozeduraler Platzhalter.
+- [ ] **Lesbare Bosskämpfe** (neu): Dichte Boss-Ringe starten jetzt außerhalb des Rumpfs, die schnellsten mit kleineren Kugeln; Pontifex P3/P4 haben dafür breitere gezielte Fächer. Bot-Fehler Stage 4: 0,88 → 0,63. Prüfen: Ist Stage 4 noch der Höhepunkt (`?stage=4&boss=2&phase=4`)? Im Nahkampf: Wirkt der Ring-Start am Rumpfrand fair? Boss-HUD: Reicht es, dass Boss- und Phasenname nach 3 s verschwinden?

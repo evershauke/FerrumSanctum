@@ -9,7 +9,8 @@ const DEG = Math.PI / 180;
 const ROLE_COLOR: Record<PatternId, number> = { aimed: 0, stream: 0, fan: 1, wave: 1, wall: 2, ring: 2, spokes: 1, beam: 1 };
 
 function shoot(w: World, x: number, y: number, a: number, ed: EmitterDef, kind: number, owner: number): void {
-  const i = w.spawnEnemyBullet(x, y, Math.cos(a) * ed.speed, Math.sin(a) * ed.speed, kind, owner);
+  const r = ed.start ?? 0;
+  const i = w.spawnEnemyBullet(x + Math.cos(a) * r, y + Math.sin(a) * r, Math.cos(a) * ed.speed, Math.sin(a) * ed.speed, kind, owner);
   if (i < 0) return;
   if (ed.acc) w.enemyBullets.acc[i] = ed.acc;
   if (ed.turn) w.enemyBullets.turn[i] = ed.turn * DEG;

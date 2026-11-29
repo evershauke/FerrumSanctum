@@ -9,6 +9,7 @@ const STRIPES = 36;
 const STRIPE_W = 12;
 const BAR_W = 140;
 const BAR_X = 122;
+const NAME_MS = 3200;
 /** Multiplier colors ×1 … ×8: cold bone to bright white-hot. */
 const MULT_COLORS = [COL.boneDark, COL.bone, COL.boneLight, COL.bronzeLight, COL.fire, COL.fireLight, COL.pinkCore, COL.white];
 
@@ -54,6 +55,7 @@ export class Hud {
   private readonly dotsOn = new Label(this.boss);
   private readonly dotsOff = new Label(this.boss);
   private readonly phaseName = new Label(this.boss);
+  private nameT = 0;
 
   private readonly banner = new Container();
   private readonly bannerBack: Sprite;
@@ -114,20 +116,20 @@ export class Hud {
     this.shieldOff.set('', COL.smoke);
 
     // Boss bar
-    this.bossName.position.set(192, 2);
+    this.bossName.position.set(192, 12);
     this.bossName.set('', COL.bone, 'center');
-    rect(this.boss, COL.void, BAR_X - 2, 11, BAR_W + 4, 8, 0.85);
-    rect(this.boss, COL.bronzeDark, BAR_X - 2, 11, BAR_W + 4, 1);
-    rect(this.boss, COL.bronzeDark, BAR_X - 2, 18, BAR_W + 4, 1);
-    this.bossGhost = rect(this.boss, COL.bone, BAR_X, 13, BAR_W, 4);
-    this.bossFill = rect(this.boss, COL.rustLight, BAR_X, 13, BAR_W, 4);
-    this.bossTimer.position.set(BAR_X + BAR_W + 6, 11);
+    rect(this.boss, COL.void, BAR_X - 2, 2, BAR_W + 4, 7, 0.85);
+    rect(this.boss, COL.bronzeDark, BAR_X - 2, 2, BAR_W + 4, 1);
+    rect(this.boss, COL.bronzeDark, BAR_X - 2, 8, BAR_W + 4, 1);
+    this.bossGhost = rect(this.boss, COL.bone, BAR_X, 4, BAR_W, 3);
+    this.bossFill = rect(this.boss, COL.rustLight, BAR_X, 4, BAR_W, 3);
+    this.bossTimer.position.set(BAR_X + BAR_W + 6, 2);
     this.bossTimer.set('', COL.bone);
-    this.dotsOn.position.set(0, 21);
-    this.dotsOff.position.set(0, 21);
+    this.dotsOn.position.set(0, 2);
+    this.dotsOff.position.set(0, 2);
     this.dotsOn.set('', COL.boneLight);
     this.dotsOff.set('', COL.smoke);
-    this.phaseName.position.set(192, 30);
+    this.phaseName.position.set(192, 21);
     this.phaseName.set('', COL.boneDark, 'center');
     this.c.addChild(this.boss);
     this.tip.position.set(192, 196);
@@ -280,11 +282,15 @@ export class Hud {
       const left = total - b.phase;
       this.dotsOn.set(rep(ICON.dot, left));
       this.dotsOff.set(rep(ICON.ring, b.phase));
-      const x0 = 192 - Math.floor((total * 6 - 1) / 2);
+      const x0 = BAR_X - 4 - total * 6;
+      this.nameT = 0;
       this.dotsOn.x = x0;
       this.dotsOff.x = x0 + left * 6;
       this.phaseName.set(tk(def.phases[b.phase].name ?? ''));
     }
+    // Names announce each phase, then get out of the way of boss and bullets.
+    this.nameT += dtMs;
+    this.bossName.alpha = this.phaseName.alpha = Math.max(0, Math.min(1, (NAME_MS - this.nameT) / 500));
     const r = Math.max(0, Math.min(1, b.hp / b.maxHp));
     this.ghost = Math.max(r, this.ghost - dtMs / 1200);
     this.bossFill.width = BAR_W * r;
