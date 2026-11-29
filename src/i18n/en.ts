@@ -127,7 +127,6 @@ export const en: Record<keyof typeof de, string> = {
   'ui.end.practice.here': 'PRACTICE THIS SPOT',
   'ui.end.practice.boss': 'PRACTICE: {0}, PHASE {1}',
   'ui.end.practicenote': 'PRACTICE IS UNRANKED',
-  'ui.daily.stage': 'STAGE',
   'ui.daily.ship': 'SHIP',
   'ui.daily.ups': 'RITES',
   'ui.daily.today': 'TODAY',

@@ -125,7 +125,6 @@ export const de = {
   'ui.end.practice.here': 'DIESE STELLE ÜBEN',
   'ui.end.practice.boss': 'ÜBEN: {0}, PHASE {1}',
   'ui.end.practicenote': 'ÜBUNG ZÄHLT NICHT',
-  'ui.daily.stage': 'STAGE',
   'ui.daily.ship': 'SCHIFF',
   'ui.daily.ups': 'WEIHEN',
   'ui.daily.today': 'HEUTE',

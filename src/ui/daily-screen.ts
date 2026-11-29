@@ -17,7 +17,7 @@ export function drawDaily(p: Page, spec: DailySpec): void {
   p.frame(60, 8, 264, 194);
   p.t(0, t('ui.menu.daily'), 192, 18, 2, COL.boneLight, 'center');
   p.t(10, dayText(spec.day), 192, 38, 1, COL.bronzeLight, 'center');
-  row(p, 11, t('ui.daily.stage'), tk(STAGES[spec.stage].name), 52);
+  row(p, 11, '', tk(STAGES[spec.stage].name), 52); // no label: the longest stage names need the whole line
   row(p, 13, t('ui.daily.ship'), tk(SHIP_CLASSES[spec.cls].name), 63);
   const ids = [...new Set(spec.ups)];
   for (let i = 0; i < ids.length; i++) {
