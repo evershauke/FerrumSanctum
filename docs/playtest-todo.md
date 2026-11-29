@@ -40,6 +40,11 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] **Längere Stücke** (neu): Stage-Tracks dauern jetzt rund 100–125 s statt 55–70 s, Boss-Tracks 70–80 s statt 45–50 s, jeweils mit neuen Teilen (Bridge, Ausdünnen, Aufbau, eigene Grooves); in der Schleife entfällt das Intro. Eine ganze Stage plus Bosskampf hören, auch mehrmals hintereinander: Ermüdet die Musik weniger? Sind die vier Stages am Klang unterscheidbar (Hämmer, halbes Tempo, Marsch, Prozession)? Wirkt ein leiser Teil wie Absicht oder wie ein Aussetzer, treiben die Boss-Stücke durchgehend, klingt irgendwo ein Ton schief, und kommen Schüsse, Explosionen und Todes-Sound weiter durch?
 - [ ] Dialog-Tippton je Figur unterscheidbar? Klingt der Funkfilter gut (braucht eine echte Sprachaufnahme)?
 
+## Das Eisen erinnert sich
+
+- [ ] **Wracks früherer Läufe** (`?stage=2&t=1&wreck=8`, `?stage=1&t=1&wreck=10&cls=2`; echt: mehrmals normal sterben, dann neuer Lauf): Ist das Wrack als eigenes Schiff erkennbar, wirkt es nie wie Gegner, Item oder Kugel (auch bei dichtem Feuer und mit gedimmtem Hintergrund)? Ist das Echo beim Vorbeiflug schön oder störend? Passt der Funkspruch ab Stage 2 (Texte DE/EN freigeben)?
+- [ ] **Der Chor reagiert auf deine Spielweise** (`?stage=2&t=0`, `?stage=3&boss=1` für eine makellose Phase): viel grazen (60 in einer Stage), 3 Bomben in einer Stage, 2 Continues, eine Bossphase ohne Treffer und Bombe. Kommt der Spruch zeitnah genug, um als Antwort zu wirken, stört er nie, ist er selten genug? Stimmen die Schwellen? Texte DE/EN in `data/dialogue/<sprache>/common.ts` (`choir.*`) freigeben; „Gefäß“ im Phasenlob deutet das Ende an: zu früh?
+
 ## Story & Text (Entscheidungen des Nutzers)
 
 - [x] Englische Pontifex-Zeile: „always empty for long“ → in `never empty for long` korrigiert (`src/data/dialogue/en/common.ts`).
