@@ -20,6 +20,12 @@ Eine Zahl ist die Rundenzahl (Standard 1, höchstens 5), übriger Text ist der S
 - Commit und Push nach `main` sind für diesen Skill erlaubt. Ein Push veröffentlicht das Spiel auf GitHub Pages, deshalb geht nur Geprüftes raus.
 - Frag während der Runden nicht nach Kleinigkeiten. Wähle den naheliegenden Weg und nenne die Annahme im Bericht.
 
+## Umfang und Subagents
+
+Neben Fehlern und Feinschliff sind ausdrücklich erwünscht: neue Funktionen, Gegner, Level und Modi sowie bessere Grafik und Musik (alles im Code erzeugt). Story-Ablauf und Finale baust du dabei nicht ohne Rücksprache um.
+
+Du darfst die Arbeit auf Subagents verteilen: je ein abgeschlossenes Paket in einem eigenen Worktree (`isolation: "worktree"`), mit möglichst getrennten Dateien. Sie committen nur lokal und pushen nie. Du übernimmst die Commits einzeln, prüfst jeden selbst nach Abschnitt 3 und pushst. Danach entfernst du ihre Worktrees und Branches. Läuft ein Paket, wartet der Wecker in `/loop` lang (1800 s), weil sich der Subagent selbst meldet. Dann zählt jedes übernommene Paket als Runde.
+
 ## Vor der ersten Runde
 
 1. `git status`, `git fetch`, `git log --oneline -15`, `git worktree list`. Liegen fremde uncommittete Änderungen da, arbeitet vielleicht gerade jemand anderes (ein zweiter Agent) im Ordner: Kläre das mit dem Nutzer. Ist niemand erreichbar, arbeite in einem eigenen Worktree auf Basis von `origin/main` und entferne ihn am Ende wieder.
