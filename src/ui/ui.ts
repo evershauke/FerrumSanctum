@@ -127,6 +127,8 @@ export class Ui {
   private pendingEntry = false;
   private hiRow = -1;
   private settingsFrom: Scene = 'menu';
+  private controlsFrom: Scene = 'menu';
+  private controlsRow = 0;
   private pStage = 0;
   private pStart = 0;
   private pPhase = 0;
@@ -809,10 +811,10 @@ export class Ui {
 
   private renderScores(): void {
     const p = this.page;
-    p.frame(8, 8, 368, 200);
+    p.frame(4, 4, 376, 208);
     const cnt = this.tab === 2 ? ' ' + achieved.size + '/' + ACHIEVEMENTS.length : '';
-    this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 8);
-    p.t(59, t('ui.sc.hint'), 192, 199, 1, COL.bone, 'center');
+    this.title(ICON.left + ' ' + t(TAB_KEYS[this.tab]) + cnt + ' ' + ICON.right, 10);
+    p.t(59, t('ui.sc.hint'), 192, 198, 1, COL.bone, 'center');
     if (this.tab === 0) {
       if (!scores.length) p.t(1, t('ui.sc.empty'), 192, 100, 1, COL.boneDark, 'center');
       for (let i = 0; i < scores.length; i++) {
@@ -1257,6 +1259,13 @@ export class Ui {
     return true;
   }
 
+  /** Esc returns to the screen and row the controls page was opened from. */
+  private openControls(): void {
+    this.controlsFrom = this.scene;
+    this.controlsRow = this.sel;
+    this.go('controls');
+  }
+
   private back(to: Scene): void {
     this.audio.ui('back');
     this.go(to);
@@ -1297,7 +1306,7 @@ export class Ui {
             case 2: this.go('practice'); break;
             case 3: this.hiRow = -1; this.tab = 0; this.go('scores'); break;
             case 4: this.settingsFrom = 'menu'; this.go('settings'); break;
-            default: this.go('controls'); break;
+            default: this.openControls(); break;
           }
         }
         break;
@@ -1498,7 +1507,7 @@ export class Ui {
     }
     if (ok && this.sel === ROW_CONTROLS) {
       this.audio.ui('select');
-      this.go('controls');
+      this.openControls();
       return;
     }
     if (this.sel <= 2 && lr) {
@@ -1521,8 +1530,8 @@ export class Ui {
   private navControls(m: number, isBack: boolean, ok: boolean): void {
     if (this.move(m, ACTION_COUNT + 2)) return;
     if (isBack || (ok && this.sel === ACTION_COUNT + 1)) {
-      this.back('settings');
-      this.sel = ROW_CONTROLS;
+      this.back(this.controlsFrom);
+      this.sel = this.controlsRow;
       this.render();
       return;
     }
