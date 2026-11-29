@@ -96,6 +96,7 @@ export const de = {
   'ui.dlg.all': 'AN',
   'ui.dlg.boss': 'NUR BOSSE',
   'ui.dlg.off': 'AUS',
+  'ui.dlg.keys': '{0}: WEITER · {1}: ENDE',
   'ui.set.controls': 'STEUERUNG...',
   'ui.set.hint': 'LINKS / RECHTS: ÄNDERN',
   'ui.on': 'AN',

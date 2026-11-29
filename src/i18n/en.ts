@@ -97,6 +97,7 @@ export const en: Record<keyof typeof de, string> = {
   'ui.set.dlg': 'DIALOGUE',
   'ui.dlg.all': 'ON',
   'ui.dlg.boss': 'BOSSES ONLY',
+  'ui.dlg.keys': '{0}: NEXT · {1}: SKIP',
   'ui.dlg.off': 'OFF',
   'ui.set.controls': 'CONTROLS...',
   'ui.set.hint': 'LEFT / RIGHT: CHANGE',

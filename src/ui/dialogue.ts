@@ -44,6 +44,9 @@ export class Dialogue {
   private readonly text: Label[] = [];
   private readonly starts = new Int32Array(MAX_LINES);
   private readonly more: Label;
+  private readonly help: Label;
+  /** Key hint shown on blocking dialogues ('' on touch). */
+  keyHelp = '';
 
   constructor(private readonly atlas: Atlas, private readonly audio: AudioEngine) {
     rect(this.root, COL.bronze, BOX_X - 1, BOX_Y - 1, BOX_W + 2, BOX_H + 2);
@@ -60,6 +63,8 @@ export class Dialogue {
       l.position.set(tx, BOX_Y + 3 + (i + 1) * (GLYPH_H + 1));
       this.text.push(l);
     }
+    this.help = new Label(this.root);
+    this.help.position.set(BOX_X + BOX_W - 14, BOX_Y + BOX_H - GLYPH_H - 1);
     this.more = new Label(this.root);
     this.more.position.set(BOX_X + BOX_W - 4, BOX_Y + BOX_H - GLYPH_H - 1);
     this.root.visible = false;
@@ -138,6 +143,8 @@ export class Dialogue {
     this.len = at;
     this.shown = 0;
     this.hold = 0;
+    // Shares the bottom row with a third line of text; boss names are too long for the name row.
+    this.help.set(this.blocking && rows.length < MAX_LINES ? this.keyHelp : '', COL.boneDark, 'right');
     this.more.set(this.idx < this.lines.length - 1 ? '>' : '\x06', COL.bronzeLight, 'right');
     for (let i = 0; i < MAX_LINES; i++) this.text[i].reveal(0);
   }

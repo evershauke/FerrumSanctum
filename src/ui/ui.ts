@@ -496,7 +496,12 @@ export class Ui {
     if (!this.dlgOn || w.loop !== 1 || settings.dlg === 2 || (settings.dlg === 1 && !blocking)) return;
     if (this.dlg.blocking) return;
     const lines = dialogue(lang, w.player.cls, id);
+    this.dlg.keyHelp = this.dialogueKeys();
     if (lines) this.dlg.open(lines, blocking, bossId, bossName);
+  }
+
+  private dialogueKeys(): string {
+    return this.input.usedTouch ? '' : tf('ui.dlg.keys', this.input.label(settings.keys[4][0]), this.input.label(settings.keys[6][0]));
   }
 
   private updateDialogue(w: World, dt: number): void {
@@ -1157,6 +1162,7 @@ export class Ui {
       const lines = w && SHIP_CLASSES.every((_, i) => bests.clsWon[i]) ? dialogue(lang, w.player.cls, 'end.choir') : undefined;
       if (lines) {
         this.page.c.addChild(this.dlg.root);
+        this.dlg.keyHelp = this.dialogueKeys();
         this.dlg.open(lines, true);
         return;
       }
@@ -1350,6 +1356,8 @@ export class Ui {
       }
     }
     if (!e.repeat) {
+      // Enter advances boss dialogue too. shortcut: binding fire to Enter would advance two lines.
+      if (s === 'game' && this.dlg.blocking && (e.code === 'Enter' || e.code === 'NumpadEnter')) this.dlgOk = true;
       if (e.code === 'KeyR' && (s === 'pause' || s === 'gameover' || s === 'victory')) {
         this.audio.ui('select');
         this.restart();
