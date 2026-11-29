@@ -233,6 +233,12 @@ export class Ui {
       else if (this.scene === 'game' && this.watching) this.endWatch();
     });
     window.addEventListener('keydown', unlock);
+    // Closing the tab must not drop an earned highscore.
+    // shortcut: a page restored from the back/forward cache keeps playing although its score is already stored
+    // (a second loop could then list twice); track the stored row if that ever shows up.
+    window.addEventListener('pagehide', () => {
+      if (this.inRun) this.autoCommit();
+    });
     this.applySettings();
     this.input.setKeys(settings.keys);
 
@@ -568,8 +574,9 @@ export class Ui {
   private autoCommit(): void {
     saveBests(); // play time and kill count of an abandoned run
     const w = this.world;
-    // Choosing the second loop postpones the entry of the won run; quitting mid-loop must not drop it.
-    if (w && w.loop > 1 && w.continues === 0 && this.ranked) {
+    // Two cases have no pending entry yet: quitting mid second loop (the won run's entry was postponed)
+    // and quitting during the death animation, before the game over screen.
+    if (w && (w.loop > 1 || w.state === 'gameover') && w.continues === 0 && this.ranked) {
       const rank = { score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop };
       this.pendingEntry ||= qualifies(rank) || classQualifies({ ...rank, cls: w.player.cls });
     }

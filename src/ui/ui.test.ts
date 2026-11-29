@@ -190,6 +190,34 @@ describe('Ui navigation & state flows', () => {
     expect(save.scores.map((e) => e.score)).toEqual([7000, 5000]);
   });
 
+  it('keeps the highscore when the tab closes on game over or during the death animation', async () => {
+    const { ui, listeners } = await setupUi();
+    const save = await import('./save');
+    const state = ui as unknown as {
+      world: { scoring: { score: number }; state: string };
+      startRun(cfg: object): void;
+      enterGameOver(): void;
+    };
+    const run = { stage: 0, startS: 0, practice: false, stress: false };
+    const closeTab = (): void => listeners.pagehide.forEach((f) => f({} as Event));
+
+    state.startRun(run);
+    state.world.scoring.score = 5000;
+    closeTab(); // quitting a living first run is abandoning it
+    expect(save.scores).toEqual([]);
+
+    state.world.state = 'gameover';
+    closeTab(); // game over screen not reached yet
+    expect(save.scores.map((e) => e.score)).toEqual([5000]);
+
+    state.startRun(run);
+    state.world.scoring.score = 6000;
+    state.world.state = 'gameover';
+    state.enterGameOver();
+    closeTab();
+    expect(save.scores.map((e) => e.score)).toEqual([6000, 5000]);
+  });
+
   it('skips boss introduction dialogue when practicing a later phase', async () => {
     const { ui } = await setupUi();
     const state = ui as unknown as {
