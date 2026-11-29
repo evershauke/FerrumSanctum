@@ -345,7 +345,7 @@ export class Ui {
     const w = this.world;
     const showHud = this.inRun && w !== null && (this.scene === 'game' || this.scene === 'pause' || this.scene === 'gameover');
     this.hud.c.visible = showHud;
-    this.hud.tipHold = this.dlg.active;
+    this.hud.tipHold = this.dlg.active || this.scene !== 'game';
     // The campaign high score is no target in the boss rush.
     if (showHud) this.hud.update(w, dt, this.runCfg.rush ? -1 : scores.length ? scores[0].score : 0);
 
