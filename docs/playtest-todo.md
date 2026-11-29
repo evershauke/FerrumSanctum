@@ -6,10 +6,10 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 ## Spielgefühl & Schwierigkeit
 
 - [ ] Schwierigkeitskurve: Fühlt sich Stage 3 schwerer an als Stage 2, und ist Stage 4 ein fairer Höhepunkt oder eine Wand? Besonders: Wände mit gezielter Lücke (Belagerungspanzer P2, Festungskern P2, Excubitor P2/P3, Pontifex P2–P4).
-  - Aktuelle Bot-Messung (2026-11-29, Vorausblick 0,6 s, Zelot, 24 Seeds, Fehler/Bomben): S1 1,13/0,13 · S2 1,00/0,42 · S3 1,42/0,42 · S4 1,50/0,54. Fehler steigen jetzt von Stage 2 bis 4; die Werte sind keine menschliche Fairnessbewertung.
-  - Ausweichprobe (2026-11-29, `VITE_DODGE=15`): alle Stages geschafft, Fehler 0/1/2/2, 0 Continues. Der Bottest belegt die Probe, ersetzt keinen menschlichen Playtest.
-  - Stage 4 bei t=88: Eine Seraph-Welle durch einen Gargoyle ersetzt, um die Gegnerrollen im Seraph-lastigen Abschnitt zu variieren. Bot-Werte oben enthalten die Änderung; bitte im Playtest prüfen, ob der Wechsel lesbar und fair wirkt.
-  - Stage 2 bewusst schwerer gemacht (2026-11-29): vier zusätzliche schießende Gruppen bei t=89/94/106/116 s, Fregatte Phase 1 Fächer 9→11 Kugeln alle 1,4 statt 1,5 s, Salve alle 2,0 statt 2,2 s. Bot Stage 2: 1,13/0,54 → 1,25/0,83. Fühlt sich der Mittelteil von Stage 2 und die Fregatte noch fair an?
+  - Aktuelle Bot-Messung (2026-11-29, Stand bccae87, Replay v:11; Vorausblick 0,6 s, Zelot, 24 Seeds, Fehler/Bomben): S1 0,92/0,08 · S2 0,54/0,50 · S3 1,21/0,50 · S4 0,88/0,04. Die Kurve steigt für den Bot nicht (Spitze in S3); das ist keine menschliche Fairnessbewertung.
+  - Ausweichprobe (gleicher Stand, `VITE_DODGE=15`): alle Stages geschafft, Fehler 0/1/0/1, 0 Continues. Ersetzt keinen menschlichen Playtest.
+  - Stage 4 bei t=88: Eine Seraph-Welle durch einen Gargoyle ersetzt, um die Gegnerrollen im Seraph-lastigen Abschnitt zu variieren. Bitte prüfen, ob der Wechsel lesbar und fair wirkt.
+  - Stage 2 wurde verschärft (vier zusätzliche schießende Gruppen bei t=89/94/106/116 s, dichtere Fregatten-Phase 1). Bitte den Mittelteil und die Fregatte auf Fairness prüfen, bevor Stage 2 weiter verschärft wird.
 - [ ] Übung: Bossphase wählbar. Hilft das beim gezielten Üben? (Ab Phase 2 wird das Phase-1-Intro übersprungen; Neustart behält die gewählte Phase.)
 - [ ] Touch auf dem Handy testen: Menüeinträge antippen (erstes Tippen wählt, zweites bestätigt; implementiert in `src/ui/ui.ts`), Wischen und Steuerung im Spiel; nach einem Sprachwechsel im Menü müssen Fokus- und Bombenknopf die neue Sprache zeigen; auf iPhone Safari müssen Touch-Knöpfe auch ohne Vollbild-API funktionieren.
 - [ ] **Boss-Lanzen** (neu): Debug `?stage=2&boss=2&phase=3`, `?stage=3&boss=2&phase=4`, `?stage=4&boss=2&phase=4` (auch Stage 1 Plattform Phase 3, Excubitor Phase 3, Pontifex Phase 3). Reicht die Warnlinie (1,0–1,2 s)? Ist die Trefferfläche glaubwürdig (schmaler als der Strahl)? Passt der Klang beim Zünden? Der Boss hält während der Lanze still: wirkt das wie Aufladen oder wie Hängen?
@@ -19,6 +19,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Optionales Gamepad: Während einer gehaltenen Aktion Tab wechseln oder Controller trennen und erneut verbinden; keine Aktion darf danach hängen bleiben.
 - [ ] Frust-Momente, bei denen unklar war, was getroffen hat?
 - [ ] 60-Hz-Monitor: gleiches Tempo, kein Ruckeln.
+- [ ] Risiko-Belohnung: Lohnt sich bewusstes Grazing und das Vorrücken für Nahkampf-Kills spürbar, ohne dass Bomben zum Punkte-Werkzeug werden?
 
 - [ ] **Gefahr zuerst** (neu): Eigene Schüsse liegen jetzt halb durchsichtig ohne additives Leuchten (vorher additiv), rote Rauten sind 1 px größer gezeichnet (Hitbox unverändert). In Graustufen sind Gegnerkugeln deutlich heller als eigene Schüsse (`?stage=1&t=88&cls=1`). Prüfen: Wirkt das eigene Feuer noch kräftig? Sind kleine rote Rauten in Stage 4 gut sichtbar (`?stage=4&boss=2&phase=3`)? Stellschraube: `shots.layer.alpha` in `render/renderer.ts`.
 
@@ -35,12 +36,13 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Stage 1 heißt im Spiel „Orbit über Ignis Prime“, laut Story-Bibel ist es Calyx. Umbenennen?
 - [ ] Finale Dialogtexte (alle Zeilen sind Platzhalter), Autorenzeile im Abspann.
 - [ ] Seit 2026-11-29 deutlich mehr Dialogzeilen (alle neu und Platzhalter, auch Boss-Zeilen und die Worte des Pontifex): Passen Stimmen und Story? Stören bis zu vier Boss-Dialoge pro Stage den Spielfluss?
+- [ ] Bossdialog am unteren Spielfeldrand: Das Schiff bleibt im Headless-Chrome-Test sichtbar, wenn der Kasten beim Öffnen nach oben springt. Im menschlichen Spiel prüfen, ob der Positionswechsel gut lesbar und angenehm wirkt.
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.
 
 ## Grafik
 
 - [ ] Boss-Trefferfeedback: Der weiße Trefferblitz ist für Bosse gedämpft; unter Dauerfeuer prüfen, ob Treffer weiter klar lesbar sind und die Bosse ihre Farben behalten.
-- [ ] HUD und Upgrade-Karten: Prüfen, ob Bossname und Lebensbalken getrennt bleiben und der Bombenring auf der Upgrade-Karte keinen Beschreibungstext überdeckt.
+- [ ] HUD und Upgrade-Karten: Im Sichttest liegen Bossname und Lebensleiste getrennt, und auf der Upgrade-Karte „Zweite Purgatio“ verdeckt der Bombenring den Beschreibungstext nicht. Im menschlichen Spiel prüfen, ob die HUD-Anordnung lesbar bleibt.
 - [ ] Finale Sprites statt prozeduraler Platzhalter.
 - [ ] **Lesbare Bosskämpfe** (neu): Dichte Boss-Ringe starten jetzt außerhalb des Rumpfs, die schnellsten mit kleineren Kugeln; Pontifex P3/P4 haben dafür breitere gezielte Fächer. Bot-Fehler Stage 4: 0,88 → 0,63. Prüfen: Ist Stage 4 noch der Höhepunkt (`?stage=4&boss=2&phase=4`)? Im Nahkampf: Wirkt der Ring-Start am Rumpfrand fair? Boss-HUD: Reicht es, dass Boss- und Phasenname nach 3 s verschwinden?
 - [ ] **Treibminen und Rammengel** (neu): Stage 2 bringt Minen, die beim Abschuss einen langsamen Ring mit Lücke Richtung Schiff werfen (`?stage=2&t=37`). Stage 4 bringt Rammengel, die kurz glühen und dann auf die Position des Schiffs stürzen (`?stage=4&t=16`, Schwarm: `t=87`). Prüfen: Ist beim ersten Treffen klar, was passiert? Reicht das Glühen (0,8 s) plus Warnton als Ankündigung? Ist der Ring bei Abschuss aus nächster Nähe fair?

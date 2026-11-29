@@ -154,13 +154,15 @@ Persistierte Spieler-Kürzel werden ebenfalls auf das Format der Eingabemaske (d
 
 Der gespeicherte Maximalmultiplikator wird auf den Simulationshöchstwert begrenzt, damit beschädigte Werte die Bestenübersicht nicht mit einer unmöglichen Zahl belegen.
 
-Touch-Menüs wählen beim ersten Tippen die getroffene Zeile und bestätigen sie beim zweiten; Tippstellen außerhalb der Zeilen lösen keine Aktion mehr aus. Nach einem Sprachwechsel werden die Touch-Tasten neu beschriftet. Die Bedienung auf echten Geräten bleibt offen.
+Touch-Menüs wählen beim ersten Tippen die getroffene Zeile und bestätigen sie beim zweiten; Tippstellen außerhalb der Zeilen lösen keine Aktion mehr aus. Nach einem Sprachwechsel werden die Touch-Tasten neu beschriftet. Ein Unit-Test prüft den Menütap ohne verfügbare Fullscreen-API; die Bedienung auf echten Geräten bleibt offen.
 
 Nach Blur oder Gamepad-Trennung lösen gehaltene Buttons beim nächsten Poll keine neue Menüaktion aus; Release und erneutes Drücken funktionieren weiterhin. Das ist per Unit-Test geprüft, der reale Controller-Playtest bleibt offen.
 
 Der Offline-Test für den SFX-Synthesizer prüft alle Sounds auf endliche Samples, einen Mindestpegel und fehlendes Clipping. Hörbarkeit, Unterscheidbarkeit und Mix bleiben Playtest-Punkte.
 
 Ein UI-Regressionstest sichert ab, dass der Übungsmodus bei Auswahl einer späteren Bossphase den Boss-Introtext überspringt. Ob die Übungsstarts beim Spielen hilfreich sind, bleibt offen.
+
+Der blockierende Bossdialog wechselt bei jedem Update anhand der aktuellen Spielerposition nach oben, damit er das Schiff auch beim Öffnen an der unteren Schwelle nicht überdeckt. Ein Unit-Test prüft das; ob der Positionswechsel gut wirkt, bleibt Playtest.
 
 Ein Dialogtext-Test stellt sicher, dass alle deutschen und englischen Zeilen in die drei sichtbaren Zeilen mit höchstens 48 Zeichen pro Zeile passen. Längere Texte brauchen eine Pagination, weil der Dialogrenderer Umbruchzeilen danach verwirft.
 
@@ -171,6 +173,8 @@ Replay-Scores werden wie Highscores auf nichtnegative sichere Ganzzahlen begrenz
 Der Bossname sitzt einen Pixel höher, damit sein Textschatten die Lebensbalkenlinie nicht berührt. Die Bombenring-Vorschau auf Upgrade-Karten ist kleiner skaliert, damit sie mit der zweifachen Karten-Skalierung Abstand zum Beschreibungstext hält; beides ist im Spiel noch visuell zu prüfen.
 
 **Nachtrag C3 (2026-11-29):** Nach den jüngsten Stage-Daten-Änderungen ergab die Zelot-Probe (24 Seeds, 0,6 s Vorausblick, Fehler/Bomben je Stage) 1,13/0,13 · 1,00/0,42 · 1,42/0,42 · 1,50/0,54. Die Ausweichprobe (`VITE_DODGE=15`) schaffte alle Stages mit 0/1/2/2 Fehlern und 0 Continues. In Stage 4 ersetzt bei t=88 ein Gargoyle eine Seraph-Welle, um die Gegnerrollen stärker zu mischen; Bot-Proben zeigen einen leichten Anstieg gegenüber Stage 3. Ob der Abschnitt dadurch abwechslungsreicher und fair bleibt, muss ein Mensch spielen.
+
+Der Unit-Test `src/sim/scoring.test.ts` schützt den D1-Nahkampfbonus (bis ×2, linear zurück auf ×1) einschließlich der Multiplikator-Kette sowie die Schwellen der Stage-Ränge. Ob Grazing und Vorrücken die Gefahr im tatsächlichen Spiel lohnend machen, bleibt menschlicher Playtest.
 
 Schema 1 (alt, A Performance · B Flüssigkeit · C Gameplay · D Visuell · E Audio), nicht direkt vergleichbar:
 
