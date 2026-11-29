@@ -29,15 +29,17 @@ export const STAGE2: StageDef = {
     { t: 33, spawn: 'lancer', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.82, wait: 3.5 },
     { t: 35, spawn: 'wraith', n: 10, every: 0.2, path: 'chase', pos: 0.5, amp: 30, speed: 105 },
 
+    // First mines: two alone, so the player learns what shooting them does
+    { t: 37.5, spawn: 'mine', n: 2, every: 0.9, path: 'linear', pos: [0.3, 0.7], speed: 55 },
     // First bulwark alone
     { t: 40, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.76, wait: 9 },
     // Drifting derelicts block the lanes
     { t: 45, banner: 'banner.s2.1' },
     { t: 46, spawn: 'husk', n: 3, every: 2.2, path: 'linear', pos: [0.25, 0.75, 0.5], speed: 34 },
     { t: 52, spawn: 'wraith', n: 12, every: 0.18, path: 'sine', pos: 0.3, amp: 30, freq: 0.9, speed: 120 },
-    { t: 52.5, spawn: 'wraith', n: 12, every: 0.18, path: 'sine', pos: 0.7, amp: 30, freq: 0.9, speed: 120 },
+    { t: 52.5, spawn: 'mine', n: 4, every: 0.7, path: 'sine', pos: [0.62, 0.8, 0.68, 0.86], amp: 12, freq: 0.4, speed: 65 },
     { t: 55, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.25, 0.75], stop: 0.7, wait: 4 },
-    { t: 59, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', from: 'top', pos: 0.5, speed: 110 },
+    { t: 59, spawn: 'mine', n: 5, every: 0.45, path: 'linear', pos: [0.15, 0.5, 0.85, 0.32, 0.68], speed: 60 },
     { t: 59.5, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', from: 'bottom', pos: 0.7, speed: 110 },
 
     // Mid-boss (timeline waits)
@@ -59,7 +61,7 @@ export const STAGE2: StageDef = {
     { t: 87, spawn: 'chorister', path: 'stop', pos: 0.75, stop: 0.84, wait: 5 },
     { t: 89, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.3, step: 0.2, stop: 0.82, wait: 3 },
     { t: 92, spawn: 'wraith', n: 10, every: 0.18, path: 'linear', from: 'left', pos: 0.2, speed: 130 },
-    { t: 93, spawn: 'wraith', n: 10, every: 0.18, path: 'linear', from: 'left', pos: 0.8, speed: 130 },
+    { t: 93, spawn: 'mine', n: 5, every: 0.5, path: 'linear', pos: [0.8, 0.6, 0.86, 0.5, 0.72], speed: 62 },
     { t: 94, spawn: 'harpy', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.6, step: 0.15, stop: 0.22, wait: 2.5, leave: 'up' },
     { t: 96, spawn: 'lancer', n: 3, every: 0.5, path: 'stop', from: 'top', pos: 0.5, step: 0.12, stop: 0.2, wait: 3.5 },
     { t: 100, spawn: 'harpy', n: 4, every: 0.35, path: 'stop', from: 'top', pos: 0.35, step: 0.15, stop: 0.2, wait: 2.5, leave: 'up' },
@@ -67,7 +69,7 @@ export const STAGE2: StageDef = {
     { t: 102, spawn: 'husk', path: 'linear', pos: 0.5, speed: 40 },
     { t: 104, spawn: 'bulwark', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 8 },
     { t: 106, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.25, stop: 0.84, wait: 3 },
-    { t: 107, spawn: 'wraith', n: 12, every: 0.2, path: 'chase', pos: 0.5, amp: 35, speed: 105 },
+    { t: 107, spawn: 'mine', n: 6, every: 0.5, path: 'sine', pos: [0.2, 0.7, 0.35, 0.85, 0.5, 0.15], amp: 20, freq: 0.35, speed: 58 },
     { t: 113, spawn: 'lancer', n: 2, every: 0.4, path: 'stop', from: 'bottom', pos: 0.6, step: 0.15, stop: 0.8, wait: 3.5 },
     { t: 114, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.25, step: 0.25, stop: 0.84, wait: 3 },
     { t: 116, spawn: 'lancer', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.3, step: 0.2, stop: 0.2, wait: 3 },
@@ -75,7 +77,7 @@ export const STAGE2: StageDef = {
     { t: 122, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.72, wait: 7 },
     { t: 123, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.2, 0.8], stop: 0.86, wait: 4 },
     { t: 125, spawn: 'husk', n: 2, every: 1.2, path: 'linear', pos: [0.3, 0.7], speed: 48 },
-    { t: 127, spawn: 'wraith', n: 12, every: 0.15, path: 'sine', pos: 0.5, amp: 80, freq: 0.3, speed: 120, emitters: [] },
+    { t: 127, spawn: 'mine', n: 8, every: 0.35, path: 'linear', pos: [0.12, 0.62, 0.37, 0.87, 0.25, 0.75, 0.5, 0.4], speed: 70 },
 
     // Radio lines in quiet phases (the UI sorts them by time, the sim ignores them)
     { t: 24, say: 's2.radio1' },

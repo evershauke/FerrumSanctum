@@ -8,7 +8,7 @@ afterEach(() => {
 it('migrates legacy scores and rejects a corrupt replay while loading storage', async () => {
   const values = new Map<string, string>([
     ['fs1.scores', JSON.stringify({ list: [{ name: 'PIL', score: 100, stage: 3, win: false, cls: 0, debug: 'discard' }] })],
-    ['fs1.replay', JSON.stringify({ r: { v: 9, seed: 1, cls: 0, score: Number.MAX_SAFE_INTEGER + 1, ticks: 1, data: [0, 1], marks: [] } })],
+    ['fs1.replay', JSON.stringify({ r: { v: 10, seed: 1, cls: 0, score: Number.MAX_SAFE_INTEGER + 1, ticks: 1, data: [0, 1], marks: [] } })],
   ]);
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => values.get(key) ?? null,

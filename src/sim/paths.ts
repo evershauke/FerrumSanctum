@@ -1,9 +1,11 @@
+import { Ev } from '../core/events';
 import { hasBeam } from './beams';
 import type { Enemy } from './enemies';
 import { DT, H, TICK_HZ, W } from './tuning';
 import type { World } from './world';
 
 const LEAVE_ACC = 220; // px/s² when an enemy leaves after stopping
+const RAM_SPEED = 230;
 const BOSS_FOLLOW = 0.03; // per-tick smoothing towards the hover target
 
 /** Sets the enemy's start position and travel direction from its spawn event. */
@@ -78,6 +80,35 @@ export function updatePath(w: World, e: Enemy): void {
         else if (leave === 'down') e.y += d;
         else if (leave === 'left') e.x -= d;
         else e.x += d;
+        e.leaving = true;
+      }
+      break;
+    }
+    case 'ram': {
+      if (e.leaving) {
+        e.x += e.dirX * RAM_SPEED * DT;
+        e.y += e.dirY * RAM_SPEED * DT;
+        break;
+      }
+      const start = e.dirX !== 0 ? e.x0 : e.y0;
+      const dist = Math.abs((sp.stop ?? 0.8) * (e.dirX !== 0 ? W : H) - start);
+      const enterT = (2 * dist) / speed;
+      const u = Math.max(0, 1 - t / enterT);
+      const s = dist * (1 - u * u);
+      e.x = e.x0 + e.dirX * s;
+      e.y = e.y0 + e.dirY * s;
+      if (t < enterT) break;
+      const hold = sp.wait ?? 0.8;
+      e.charge = Math.min(1, (t - enterT) / hold);
+      if (e.age === Math.ceil(enterT * TICK_HZ)) w.events.push(Ev.Telegraph, e.x, e.y, e.def.radius);
+      if (t >= enterT + hold) {
+        // The aim is locked here: stepping aside dodges the charge.
+        const dx = w.player.x - e.x;
+        const dy = w.player.y - e.y;
+        const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
+        e.dirX = dx / d;
+        e.dirY = dy / d;
+        e.charge = 0;
         e.leaving = true;
       }
       break;

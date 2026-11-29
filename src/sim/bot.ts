@@ -49,8 +49,8 @@ export class Bot {
           }
           for (const e of w.enemies) {
             if (!e.active) continue;
-            const ex = e.x - qx;
-            const ey = e.y - qy;
+            const ex = e.x + (e.x - e.px) * k - qx;
+            const ey = e.y + (e.y - e.py) * k - qy;
             const c = Math.sqrt(ex * ex + ey * ey) - e.def.radius;
             if (c < clear) clear = c;
           }

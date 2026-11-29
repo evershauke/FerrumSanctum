@@ -93,10 +93,12 @@ export interface EnemyDef {
    * evenly over `arc` degrees around `angle` (defaults: all around; 180 = left). They never fire.
    */
   split?: { spawn: string; n: number; speed: number; arc?: number; angle?: number };
+  /** Fired from the wreck when the enemy is shot down (mines). */
+  deathShot?: EmitterDef;
   boss?: { name: string; phases: PhaseDef[] };
 }
 
-export type PathId = 'linear' | 'sine' | 'stop' | 'arc' | 'chase' | 'boss';
+export type PathId = 'linear' | 'sine' | 'stop' | 'arc' | 'chase' | 'ram' | 'boss';
 export type From = 'right' | 'left' | 'top' | 'bottom';
 
 export interface SpawnEvent {
@@ -120,7 +122,10 @@ export interface SpawnEvent {
   amp?: number;
   /** sine: Hz. */
   freq?: number;
-  /** stop: travel-axis coordinate (fraction) where the enemy stops, seconds it waits. */
+  /**
+   * stop: travel-axis coordinate (fraction) where the enemy stops, seconds it waits.
+   * ram: after `wait` seconds of glowing it charges at where the player is.
+   */
   stop?: number;
   wait?: number;
   leave?: 'up' | 'down' | 'left' | 'right';

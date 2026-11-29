@@ -122,6 +122,11 @@ const list: EnemyDef[] = [
       { pattern: 'fan', every: 2.0, delay: 2, aim: true, count: 5, spread: 36, speed: 80, size: 2 },
     ],
   },
+  // Derelict mine: harmless while it drifts, answers with a slow ring (hole towards the ship) when shot.
+  {
+    id: 'mine', hp: 7, radius: 7, sprite: 'mine', score: 260, popcorn: true, emitters: [],
+    deathShot: { pattern: 'ring', every: 1, count: 12, gap: 3, speed: 52, size: 1 },
+  },
   {
     id: 'frigate', hp: 0, radius: 22, sprite: 'frigate', score: 40000, drops: 24, emitters: [],
     boss: {
@@ -303,6 +308,8 @@ const list: EnemyDef[] = [
       { pattern: 'aimed', every: 1.6, delay: 1.5, count: 3, spread: 18, speed: 105, size: 0 },
     ],
   },
+  // Ram angel: takes position, glows, then charges where the ship was (use with path 'ram').
+  { id: 'cherub', hp: 9, radius: 8, sprite: 'cherub', score: 350, popcorn: true, emitters: [] },
   {
     id: 'warden', hp: 0, radius: 26, sprite: 'warden', score: 60000, drops: 30, emitters: [],
     boss: {

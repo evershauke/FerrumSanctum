@@ -39,6 +39,8 @@ export class Enemy {
   flash = 0;
   /** 0..1 telegraph glow before a strong volley. */
   glow = 0;
+  /** 0..1 wind-up before a ram (path 'ram'). */
+  charge = 0;
   leaving = false;
   /** Boss ran out of time and flies off. */
   fleeing = false;
@@ -101,6 +103,7 @@ export function spawnEnemy(w: World, def: EnemyDef, sp: SpawnEvent | null, membe
   e.onScreen = -1;
   e.flash = 0;
   e.glow = 0;
+  e.charge = 0;
   e.leaving = false;
   e.fleeing = false;
   e.invuln = false;
@@ -131,7 +134,7 @@ function fire(w: World, e: Enemy, i: number): void {
 }
 
 function updateEmitters(w: World, e: Enemy): void {
-  e.glow = 0;
+  e.glow = e.charge;
   const canFire = e.onScreen >= GRACE_TICKS && inside(e) && !e.leaving && !e.invuln && w.player.lives > 0;
   if (!canFire) return;
   for (let i = 0; i < e.emit.length && i < MAX_EMITTERS; i++) {
@@ -258,6 +261,7 @@ export function killEnemy(w: World, e: Enemy): void {
   for (let k = 0; k < (def.drops ?? 0); k++) w.spawnItem(e.x + w.rng.range(-8, 8), e.y + w.rng.range(-8, 8));
   if ((def.drops ?? 0) >= REPAIR_MIN_DROPS) w.spawnRepair(e.x, e.y);
   if (def.split) splitEnemy(w, e, def.split);
+  if (def.deathShot && inside(e)) firePattern(w, e.x, e.y, def.deathShot, 0, 0);
   deactivate(w, e);
 }
 

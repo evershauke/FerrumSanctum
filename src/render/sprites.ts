@@ -368,6 +368,37 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    id: 'mine', R: 8, draw: (S) => {
+      S.map([
+        '.......Z.......',
+        '..Z....b....Z..',
+        '...b..kkk..b...',
+        '....kkbbbkk....',
+        '....kbBBBbk....',
+        '...kbBrrrBbk...',
+        '..kbBrLLLrBbk..',
+        'Zbkbr' + 'LFwFL' + 'rbkbZ',
+      ]);
+    },
+  },
+  {
+    id: 'cherub', R: 11, draw: (S) => {
+      S.map([
+        '..............WWk....',
+        '.............WKKk....',
+        '............WKKkk....',
+        '...........WKKKk.....',
+        '..........WKKKk......',
+        '.........kKKkk.......',
+        '.......ZZkkk.........',
+        '.....ZBBBZk..kk......',
+        '...ZBBFFBBbkkrrk.....',
+        '.ZBBFwFBBBBbbrrrkk...',
+        'wFBBFFBBBBbbrrRRLffF.',
+      ]);
+    },
+  },
+  {
     id: 'wraith', R: 7, draw: (S) => {
       S.map([
         '........g...g..',
