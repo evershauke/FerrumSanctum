@@ -567,6 +567,12 @@ export class Ui {
   /** Stores a pending highscore with the last used name (instant restart must not block on name entry). */
   private autoCommit(): void {
     saveBests(); // play time and kill count of an abandoned run
+    const w = this.world;
+    // Choosing the second loop postpones the entry of the won run; quitting mid-loop must not drop it.
+    if (w && w.loop > 1 && w.continues === 0 && this.ranked) {
+      const rank = { score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop };
+      this.pendingEntry ||= qualifies(rank) || classQualifies({ ...rank, cls: w.player.cls });
+    }
     if (this.pendingEntry) this.commit(bests.name);
   }
 
@@ -1479,9 +1485,9 @@ export class Ui {
     const w = this.world;
     this.audio.ui('select');
     if (id === 'cont' && w && w.state === 'gameover') {
+      this.autoCommit(); // the score up to here was earned without a continue; store it before it is zeroed
       w.continueRun();
       this.recording = false;
-      this.pendingEntry = false;
       this.endT = 0;
       this.audio.playMusic(w.music || 'none');
       this.go('game');

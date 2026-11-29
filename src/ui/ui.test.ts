@@ -159,6 +159,37 @@ describe('Ui navigation & state flows', () => {
     expect((ui as unknown as { sel: number }).sel).toBe(4);
   });
 
+  it('keeps the highscore when the player continues or quits the second loop', async () => {
+    const { ui } = await setupUi();
+    const save = await import('./save');
+    const state = ui as unknown as {
+      world: { scoring: { score: number }; state: string; loop: number };
+      startRun(cfg: object): void;
+      enterGameOver(): void;
+      doEnd(id: string): void;
+      toTitle(): void;
+    };
+    const run = { stage: 0, startS: 0, practice: false, stress: false };
+
+    state.startRun(run);
+    state.world.scoring.score = 5000;
+    state.world.state = 'gameover';
+    state.enterGameOver();
+    state.doEnd('cont');
+    expect(save.scores.map((e) => e.score)).toEqual([5000]);
+
+    // The continued run itself never counts.
+    state.world.scoring.score = 9000;
+    state.toTitle();
+    expect(save.scores.map((e) => e.score)).toEqual([5000]);
+
+    state.startRun(run);
+    state.world.loop = 2;
+    state.world.scoring.score = 7000;
+    state.toTitle();
+    expect(save.scores.map((e) => e.score)).toEqual([7000, 5000]);
+  });
+
   it('skips boss introduction dialogue when practicing a later phase', async () => {
     const { ui } = await setupUi();
     const state = ui as unknown as {
