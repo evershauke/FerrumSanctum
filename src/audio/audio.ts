@@ -164,6 +164,11 @@ export class AudioEngine {
 
   private multStep = 1;
 
+  /** New run: multiplier chimes start at ×1 again. Pauses and results keep the last in-game step. */
+  resetRun(): void {
+    this.multStep = 1;
+  }
+
   handle(ev: EventQueue, w: World | null): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -212,9 +217,12 @@ export class AudioEngine {
       }
     }
     // Audible multiplier steps: a rising chime each time the multiplier crosses a whole number.
-    const step = w ? Math.floor(w.scoring.mult) : 1;
-    if (step > this.multStep) this.play(S.Select, 0.9, 2 ** ((step - 2) / 6));
-    this.multStep = step;
+    // Only update while a world exists so pause/results do not retrigger the chime on resume.
+    if (w) {
+      const step = Math.floor(w.scoring.mult);
+      if (step > this.multStep) this.play(S.Select, 0.9, 2 ** ((step - 2) / 6));
+      this.multStep = step;
+    }
     const firing = w !== null && w.player.firing && !this.paused;
     if (!firing) this.stopFire();
     else if (!this.fireSrc || this.fireFocus !== this.focus) this.startFire(this.focus);

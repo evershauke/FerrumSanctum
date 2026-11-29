@@ -77,18 +77,24 @@ export function buildAtlas(): Atlas {
     rows.forEach((row, y) => [...row].forEach((ch, x) => colors[ch] && pxl(ox + x, oy + y, colors[ch])));
   };
 
-  // Bullets
+  // Bullets: shape follows color role so patterns stay readable in grayscale and color-blindness (0 diamond, 1 circle, 2 square-rune).
   const bullets: Rectangle[] = [];
   for (let k = 0; k < BULLET_KIND_COUNT; k++) {
     const r = BULLET_SIZES[(k / 3) | 0];
-    const [rim, body, core] = BULLET_COLORS[k % 3];
+    const col = k % 3;
+    const [rim, body, core] = BULLET_COLORS[col];
     const d = r * 2 + 1;
+    const cut = col === 0 ? r + 0.25 : col === 2 ? r + 0.45 : r + 0.5;
+    const rimAt = col === 0 ? r - 0.75 : r - 0.6;
+    const coreAt = r * (col === 0 ? 0.45 : 0.5);
     bullets.push(place(d, d, (_, ox, oy) => {
       for (let y = 0; y < d; y++) {
         for (let x = 0; x < d; x++) {
-          const dist = Math.hypot(x - r, y - r);
-          if (dist > r + 0.5) continue;
-          pxl(ox + x, oy + y, dist > r - 0.6 ? rim : dist < r * 0.5 ? core : body);
+          const dx = Math.abs(x - r);
+          const dy = Math.abs(y - r);
+          const dist = col === 0 ? dx + dy : col === 2 ? Math.max(dx, dy) + Math.min(dx, dy) * 0.2 : Math.hypot(dx, dy);
+          if (dist > cut) continue;
+          pxl(ox + x, oy + y, dist > rimAt ? rim : dist < coreAt ? core : body);
         }
       }
     }));

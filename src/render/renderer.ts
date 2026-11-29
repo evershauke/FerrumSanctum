@@ -245,7 +245,7 @@ export class Renderer {
         o.visible = true;
         o.tint = 0xffffff;
         // Fade with the remaining flash ticks and flicker, so constant fire never paints the enemy solid white.
-        o.alpha = flashA * (e.flash / ENEMY_FLASH_TICKS) * ((w.tick & 2) ? 0.35 : 1);
+        o.alpha = flashA * (e.def.boss ? 0.6 : 1) * (e.flash / ENEMY_FLASH_TICKS) * ((w.tick & 2) ? 0.35 : 1);
       } else if (e.glow > 0) {
         // Telegraph: pulsing pink-white glow growing with the charge.
         o.visible = true;
