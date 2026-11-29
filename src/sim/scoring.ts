@@ -2,7 +2,7 @@ import { Ev } from '../core/events';
 import type { Enemy } from './enemies';
 import {
   BOMB_MULT_FACTOR, CLOSE_KILL_R, DT, EXTRA_LIFE_SCORES, FAR_KILL_R, GRAZE_CHARGE_FULL, GRAZE_SCORE, ITEM_SCORE, MULT_DECAY_PER_S,
-  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, POINT_BLANK_FACTOR, POINT_BLANK_GAP, RANK_GRAZES, RANK_MULT, RANKS,
+  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, POINT_BLANK_FACTOR, POINT_BLANK_GAP, RANK_GRAZES, RANK_MULT, RANKS, VOW_BONUS,
 } from './tuning';
 import type { World } from './world';
 
@@ -14,9 +14,13 @@ export function stageRank(misses: number, bombs: number, maxMult: number, grazes
   return RANKS[Math.min(RANKS.length - 1, pts)];
 }
 
+export const vowFactor = (vows: number): number => VOW_BONUS.reduce((f, b, i) => (vows & (1 << i) ? f + b : f), 1);
+
 /** One multiplier ×1..×8 (docs/architecture.md 1.2) plus run statistics for the results screen. */
 export class Scoring {
   score = 0;
+  /** Score factor of the run's vows. */
+  factor = 1;
   mult = 1;
   maxMult = 1;
   idleTicks = 0;
@@ -40,19 +44,21 @@ export class Scoring {
     this.idleTicks = 0;
   }
 
-  add(w: World, points: number): void {
-    this.score += Math.round(points);
+  /** Returns the points actually booked (with the vow factor), so popups show what was counted. */
+  add(w: World, points: number): number {
+    const got = Math.round(points * this.factor);
+    this.score += got;
     while (this.nextLife < EXTRA_LIFE_SCORES.length && this.score >= EXTRA_LIFE_SCORES[this.nextLife]) {
       this.nextLife++;
       w.player.lives++;
       w.events.push(Ev.ExtraLife, w.player.x, w.player.y);
     }
+    return got;
   }
 
   /** Points that ignore the multiplier, with a popup. */
   addFlat(w: World, points: number, x: number, y: number): void {
-    this.add(w, points);
-    w.events.push(Ev.Score, x, y, points);
+    w.events.push(Ev.Score, x, y, this.add(w, points));
   }
 
   onKill(w: World, e: Enemy): void {
@@ -63,11 +69,11 @@ export class Scoring {
     const blank = d - e.def.radius <= POINT_BLANK_GAP;
     const close = blank ? POINT_BLANK_FACTOR : 1 + Math.max(0, Math.min(1, (FAR_KILL_R - d) / (FAR_KILL_R - CLOSE_KILL_R)));
     const pts = Math.round((e.def.score * close * this.mult) / 10) * 10;
-    this.add(w, pts);
+    const got = this.add(w, pts);
     this.kills++;
     this.bump(e.def.popcorn ? MULT_POPCORN : MULT_KILL);
-    w.events.push(Ev.Score, e.x, e.y, pts);
-    if (blank) w.events.push(Ev.PointBlank, e.x, e.y, pts);
+    w.events.push(Ev.Score, e.x, e.y, got);
+    if (blank) w.events.push(Ev.PointBlank, e.x, e.y, got);
   }
 
   onGraze(w: World, n: number): void {
@@ -81,8 +87,7 @@ export class Scoring {
   onItem(w: World, value: number): number {
     const pts = Math.round(ITEM_SCORE * value * this.mult);
     this.items++;
-    this.add(w, pts);
-    return pts;
+    return this.add(w, pts);
   }
 
   onHit(): void {

@@ -19,6 +19,8 @@ export interface Replay {
   seed: number;
   /** Ship class; missing in older replays (= 1, Zealot). */
   cls?: number;
+  /** Vows of the run (bit mask); missing = none. */
+  vows?: number;
   score: number;
   ticks: number;
   data: number[];
@@ -58,7 +60,7 @@ export class Recorder {
     this.marks.push({ at: this.n, kind, up });
   }
 
-  finish(seed: number, score: number, cls: number): Replay {
+  finish(seed: number, score: number, cls: number, vows = 0): Replay {
     const data: number[] = [];
     for (let i = 0; i < this.n; ) {
       const b = this.buf[i];
@@ -67,7 +69,7 @@ export class Recorder {
       data.push(b, k);
       i += k;
     }
-    return { v: 14, seed, cls, score, ticks: this.n, data, marks: this.marks.slice() };
+    return { v: 14, seed, cls, vows, score, ticks: this.n, data, marks: this.marks.slice() };
   }
 }
 
@@ -126,6 +128,7 @@ export function isReplay(v: unknown): v is Replay {
   if (typeof r.ticks !== 'number' || !Number.isSafeInteger(r.ticks) || r.ticks <= 0 || r.ticks > MAX_REPLAY_TICKS) return false;
   if (typeof r.score !== 'number' || !Number.isSafeInteger(r.score) || r.score < 0) return false;
   if (r.cls !== undefined && r.cls !== 0 && r.cls !== 1 && r.cls !== 2) return false;
+  if (r.vows !== undefined && !(Number.isInteger(r.vows) && r.vows >= 0 && r.vows <= 7)) return false;
   if (!Array.isArray(r.data) || r.data.length === 0 || r.data.length % 2 !== 0 || r.data.length > MAX_REPLAY_TICKS * 2) return false;
   let total = 0;
   for (let i = 0; i < r.data.length; i += 2) {

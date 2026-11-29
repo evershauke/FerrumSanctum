@@ -17,12 +17,13 @@ import { Recorder, ReplayPlayer, type Replay } from '../sim/replay';
 import { MAX_STRESS_LEVEL } from '../sim/stress';
 import { TICK_HZ } from '../sim/tuning';
 import { World } from '../sim/world';
+import { vowFactor } from '../sim/scoring';
 import { dialogue } from '../data/dialogue';
 import { COL, ICON, Label, rect, wrap } from './font';
 import { Dialogue } from './dialogue';
 import { ChoirVoice } from './choir';
 import { WreckTrail, type Wreck } from './wrecks';
-import { fmt, Hud } from './hud';
+import { fmt, Hud, vowSeal } from './hud';
 import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
@@ -63,6 +64,8 @@ interface RunCfg {
   ups?: readonly UpgradeId[];
   /** Daily rite: one stage with a fixed seed. Runs as practice, so no other record can change. */
   daily?: DailySpec;
+  /** Vows (bit mask); default none. */
+  vows?: number;
 }
 
 interface Row {
@@ -76,6 +79,7 @@ const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach',
 const TAB_REPLAYS = 3;
 const ACH_PER_PAGE = 12;
 const TOAST_MS = 3200;
+const VOW_KEYS: readonly Key[] = ['ui.vow.0', 'ui.vow.1', 'ui.vow.2'];
 const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 420;
@@ -226,6 +230,8 @@ export class Ui {
   private ironOn = false;
   // Boss rush
   private rushPick = false;
+  /** Vows chosen on the ship screen; for this session only, default none. */
+  private vows = 0;
   private rushKills = 0;
   /** Live ticks of the run so far (no pause, hitstop or upgrade menus). */
   private rushTicks = 0;
@@ -293,7 +299,7 @@ export class Ui {
     this.applySettings();
     this.input.setKeys(settings.keys);
 
-    // Debug start: ?stage=N&t=SEK, or ?stage=N&boss=K(1 = mid, 2 = end)&phase=P, optional &cls=0..2; or ?stress
+    // Debug start: ?stage=N&t=SEK, or ?stage=N&boss=K(1 = mid, 2 = end)&phase=P, optional &cls=0..2 and &vows=0..7; or ?stress
     const q = new URLSearchParams(location.search);
     if (q.has('stress')) this.startRun({ stage: 0, startS: 0, practice: true, stress: true });
     else if (q.has('stage') || q.has('t')) {
@@ -303,7 +309,7 @@ export class Ui {
       const cls = Number(q.get('cls'));
       this.startRun({
         stage: st - 1, startS: bossStart ?? Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false, phase,
-        cls: cls === 0 || cls === 2 ? cls : undefined,
+        cls: cls === 0 || cls === 2 ? cls : undefined, vows: Number(q.get('vows')) & 7,
         wreck: q.has('wreck') ? Number(q.get('wreck')) || 0 : undefined,
       });
       if (q.has('ending')) this.startEnding();
@@ -494,6 +500,7 @@ export class Ui {
     this.demoT = 0;
     const w = new World(this.seed);
     w.player.setClass(cfg.cls ?? (mode === 'demo' ? 1 : settings.ship));
+    w.setVows(cfg.vows ?? 0);
     this.taken = cfg.ups?.slice() ?? [];
     for (const u of this.taken) w.player.applyUpgrade(u);
     this.world = w;
@@ -607,7 +614,7 @@ export class Ui {
 
   private startReplay(r: Replay, from: Scene): void {
     this.replayFrom = from;
-    this.startRun({ stage: 0, startS: 0, practice: true, stress: false, mode: 'replay', cls: r.cls ?? 1 }, r.seed);
+    this.startRun({ stage: 0, startS: 0, practice: true, stress: false, mode: 'replay', cls: r.cls ?? 1, vows: r.vows ?? 0 }, r.seed);
     this.replayer = new ReplayPlayer(r);
     if (from !== 'title') this.audio.playMusic(this.world?.music || 'none');
   }
@@ -649,7 +656,7 @@ export class Ui {
     const w = this.world;
     if (!this.recording || !w || w.continues > 0) return;
     this.ghost.offer(w.scoring.score, w.player.cls);
-    if (this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score, w.player.cls));
+    if (this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score, w.player.cls, w.vows));
   }
 
   private restart(): void {
@@ -706,7 +713,7 @@ export class Ui {
     this.pendingEntry = false;
     bests.name = name;
     saveBests();
-    const rows = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop, cls: w.player.cls });
+    const rows = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop, cls: w.player.cls, vows: w.vows || undefined });
     this.hiRow = rows.row;
     this.hiClassRow = rows.clsRow;
     this.scoreClass = rows.row >= 0 ? -1 : w.player.cls;
@@ -1038,7 +1045,7 @@ export class Ui {
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
         const lp = (e.loop ?? 1) > 1;
-        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + t('ui.sc.letters')[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? t(lp ? 'ui.sc.win2' : 'ui.sc.win') : tf(lp ? 'ui.sc.st2' : 'ui.sc.st', e.stage));
+        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + t('ui.sc.letters')[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? t(lp ? 'ui.sc.win2' : 'ui.sc.win') : tf(lp ? 'ui.sc.st2' : 'ui.sc.st', e.stage)) + (e.vows ? ' · ' + vowSeal(e.vows) : '');
         const hi = this.scoreClass < 0 ? i === this.hiRow : i === this.hiClassRow;
         p.t(3 + i, line, 90, 40 + i * 13, 1, hi ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
       }
@@ -1327,7 +1334,16 @@ export class Ui {
     p.dim.alpha = 0.8;
     this.extras.visible = true;
     this.title(t(this.rushPick ? 'ui.rush.title' : 'ui.ship.title'), 14, COL.fireLight);
-    p.t(1, t(this.rushPick ? 'ui.rush.note' : 'ui.ship.note'), 192, 34, 1, COL.boneDark, 'center');
+    const vowRow = !this.rushPick && this.col > 0; // col 1..3 = a vow below the cards has the focus
+    const vowNote = !this.rushPick && (vowRow || this.vows > 0);
+    p.t(1, vowNote ? tf('ui.vow.note', vowFactor(this.vows)) : t(this.rushPick ? 'ui.rush.note' : 'ui.ship.note'), 192, 34, 1, vowNote ? COL.bronzeLight : COL.boneDark, 'center');
+    if (!this.rushPick) {
+      for (let k = 0; k < 3; k++) {
+        const focus = this.col === k + 1;
+        const text = (focus ? ICON.right + ' ' : '') + (this.vows & (1 << k) ? ICON.dot : ICON.ring) + ' ' + t(VOW_KEYS[k]);
+        p.t(50 + k, text, 68 + k * 124, 190, 1, focus ? COL.white : this.vows & (1 << k) ? COL.bronzeLight : COL.boneDark, 'center');
+      }
+    }
     for (let i = 0; i < 3; i++) {
       const c = SHIP_CLASSES[i];
       const on = i === this.sel;
@@ -1359,7 +1375,7 @@ export class Ui {
         p.t(10 + i * 12 + 6, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 26, 1, COL.fire, 'center');
       }
     }
-    this.hint(t('ui.ship.hint'));
+    this.hint(t(vowRow ? 'ui.vow.hint' : this.rushPick ? 'ui.ship.hint' : 'ui.ship.hint.vow'));
   }
 
   private buildOffer(): void {
@@ -1564,7 +1580,15 @@ export class Ui {
         }
         break;
       case 'ship':
-        if (m === Menu.Left || m === Menu.Right || m === Menu.Up || m === Menu.Down) {
+        if (!this.rushPick && (this.col > 0 ? !isBack : m === Menu.Down)) {
+          // Vow row: left/right choose, OK toggles, up returns to the ships.
+          if (this.col === 0) this.col = 1;
+          else if (ok) this.vows ^= 1 << (this.col - 1);
+          else if (m === Menu.Up) this.col = 0;
+          else if (m === Menu.Left || m === Menu.Right) this.col = 1 + ((this.col - 1 + (m === Menu.Right ? 1 : 2)) % 3);
+          a.ui(ok ? 'select' : 'move');
+          this.render();
+        } else if (m === Menu.Left || m === Menu.Right || m === Menu.Up || m === Menu.Down) {
           this.sel = (this.sel + (m === Menu.Right || m === Menu.Down ? 1 : 2)) % 3;
           a.ui('move');
           this.render();
@@ -1574,7 +1598,7 @@ export class Ui {
           settings.ship = this.sel;
           saveSettings();
           this.debugPhase = 0;
-          this.startRun({ stage: 0, startS: 0, practice: this.rushPick, stress: false, rush: this.rushPick });
+          this.startRun({ stage: 0, startS: 0, practice: this.rushPick, stress: false, rush: this.rushPick, vows: this.rushPick ? 0 : this.vows });
         }
         break;
       case 'daily':

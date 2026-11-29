@@ -109,6 +109,9 @@ export const CLEAN_BANNER_TICKS = 144; // about the boss phase pause
 export const LOOP_BULLET_SPEED = 1.15;
 export const REVENGE_SPEED = 70;
 
+/** Self-imposed vows (bits 1 no bomb, 2 no armor, 4 focus only): each adds this much to the score factor. */
+export const VOW_BONUS = [0.25, 0.5, 0.25];
+
 // Stage rank: points for no miss (2), no bomb (1), stage max multiplier and grazes; S >= 5 … D < 2
 export const RANK_MULT = [5, 7];
 export const RANK_GRAZES = [50, 120];

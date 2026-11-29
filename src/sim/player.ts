@@ -22,6 +22,8 @@ export class Player {
   /** -1..1 vertical input, for the renderer's bank frames. */
   tilt = 0;
   firing = false;
+  /** Vow "focus only": the ship flies and fires focused the whole run. */
+  focusOnly = false;
 
   /** Ship class (index into SHIP_CLASSES); 1 = Zealot, the original ship. Set via setClass before the run. */
   cls = 1;
@@ -109,7 +111,7 @@ export class Player {
       return; // frozen during the short death-bomb window
     }
 
-    const focusTarget = input.held[Action.Focus];
+    const focusTarget = this.focusOnly ? 1 : input.held[Action.Focus];
     const blend = DT / FOCUS_BLEND_S;
     this.focusT = focusTarget ? Math.min(1, this.focusT + blend) : Math.max(0, this.focusT - blend);
 

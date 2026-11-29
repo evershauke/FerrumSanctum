@@ -27,10 +27,13 @@ const TIPS: Array<[(w: World) => boolean, (k: string[]) => string]> = [
   [(w) => w.tick > TICK_HZ * 9, () => t('hud.tip.hitbox')],
   [(w) => w.scoring.grazes > 0, () => t('hud.tip.graze')],
   [(w) => w.scoring.mult >= 2, () => t('hud.tip.mult')],
-  [(w) => w.tick > TICK_HZ * 25, (k) => tf('hud.tip.bomb', k[2])],
-  [(w) => w.totalHits > 0, () => t('hud.tip.armor')],
-  [(w) => w.player.shield === 0 && w.player.respawn === 0, () => t('hud.tip.last')],
+  [(w) => w.tick > TICK_HZ * 25 && w.player.maxBombs > 0, (k) => tf('hud.tip.bomb', k[2])],
+  [(w) => w.totalHits > 0 && w.player.shieldMax > 0, () => t('hud.tip.armor')],
+  [(w) => w.player.shield === 0 && w.player.shieldMax > 0 && w.player.maxBombs > 0 && w.player.respawn === 0, () => t('hud.tip.last')],
 ];
+
+/** Seal of a vow mask: one letter per vow (HUD and highscore list). */
+export const vowSeal = (vows: number): string => [...t('ui.vow.letters')].filter((_, i) => vows & (1 << i)).join('');
 
 function rep(s: string, n: number): string {
   return n > 0 ? s.repeat(n) : '';
@@ -50,6 +53,8 @@ export class Hud {
   private readonly shield = new Label(this.c);
   private readonly shieldOff = new Label(this.c);
   private readonly grazeFill: Sprite;
+  private readonly vows = new Label(this.c);
+  private lastVows = -1;
   /** Short shout next to the ship or a kill ("PENANCE PULSE"); the newest one wins. */
   private readonly callout = new Label(this.c);
   private calloutT = CALLOUT_MS;
@@ -104,6 +109,8 @@ export class Hud {
     this.score.set('0', COL.boneLight);
     this.hi.position.set(6, 23);
     this.hi.set('', COL.boneDark);
+    this.vows.position.set(6, 32);
+    this.vows.set('', COL.bronze);
 
     this.multBox.position.set(379, 4);
     this.mult.scale.set(2);
@@ -179,6 +186,7 @@ export class Hud {
     this.score.set('0');
     this.calloutT = CALLOUT_MS;
     this.callout.visible = false;
+    this.lastVows = -1;
   }
 
   private shout(text: string, x: number, y: number): void {
@@ -209,7 +217,7 @@ export class Hud {
     if (this.lang !== lang) {
       // language switched: force the cached texts to rebuild
       this.lang = lang;
-      this.hiShown = this.lastPhase = -1;
+      this.hiShown = this.lastPhase = this.lastVows = -1;
       this.lastBanner = '';
     }
 
@@ -280,6 +288,11 @@ export class Hud {
     const small = this.boss.visible && this.lastShown >= 1_000_000;
     this.score.scale.set(small ? 1 : 2);
     this.hi.y = small ? 14 : 23;
+    if (w.vows !== this.lastVows) {
+      this.lastVows = w.vows;
+      this.vows.set(w.vows ? tf('hud.vows', vowSeal(w.vows), s.factor) : '');
+    }
+    this.vows.y = this.hi.y + 9;
     this.updateBanner(w, dtMs);
     if (this.tipKeys) this.updateTips(w, dtMs);
 
@@ -288,7 +301,7 @@ export class Hud {
     this.multBox.alpha += ((covered(w, 334, 0, 384, 26) ? 0.25 : 1) - this.multBox.alpha) * fade;
     const sa = covered(w, 0, 0, small ? 70 : 100, 32) ? 0.25 : 1;
     this.score.alpha += (sa - this.score.alpha) * fade;
-    this.hi.alpha = this.score.alpha;
+    this.hi.alpha = this.vows.alpha = this.score.alpha;
   }
 
   private updateTips(w: World, dtMs: number): void {

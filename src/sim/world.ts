@@ -9,7 +9,7 @@ import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets
 import type { StageDef, UpgradeId } from './defs';
 import { damageEnemy, Enemy, orbitAngle, segmentDistance, tetherLive, updateEnemies } from './enemies';
 import { Player, ShotKind } from './player';
-import { Scoring, stageRank } from './scoring';
+import { Scoring, stageRank, vowFactor } from './scoring';
 import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import { HITSTOP_HIT,
@@ -21,6 +21,9 @@ import { HITSTOP_HIT,
 
 /** Item kinds in `items.kind`: 0 = score item. */
 export const ITEM_REPAIR = 1;
+
+/** Vow bits (see VOW_BONUS in tuning). */
+export const Vow = { NoBomb: 1, NoArmor: 2, FocusOnly: 4 } as const;
 
 export type WorldState = 'play' | 'clear' | 'gameover';
 
@@ -60,6 +63,8 @@ export class World {
   result: StageResult | null = null;
   /** Number of continues used (a continued run does not count for highscores). */
   continues = 0;
+  /** Vows of this run (bit mask), set before the first stage. */
+  vows = 0;
   /** 1 = first run through all stages, 2 = harder second loop after a win. */
   loop = 1;
   /** Presentation hints set by the stage timeline. */
@@ -93,6 +98,16 @@ export class World {
     return this.scoring.grazes;
   }
 
+  /** Call after setClass and before the first startStage. */
+  setVows(vows: number): void {
+    const p = this.player;
+    this.vows = vows;
+    this.scoring.factor = vowFactor(vows);
+    if (vows & Vow.NoBomb) p.bombs = p.maxBombs = 0;
+    if (vows & Vow.NoArmor) p.shield = p.shieldMax = 0;
+    p.focusOnly = (vows & Vow.FocusOnly) !== 0;
+  }
+
   startStage(index: number, startS = 0): void {
     this.stageIndex = index;
     this.stage = new StageRunner(this.stages[index], this, startS);
@@ -123,7 +138,9 @@ export class World {
       spread: p.spread, rate: p.rate, lance: p.lance, drones: p.drones,
       bombs: p.maxBombs - SHIP_CLASSES[p.cls].bombs, shield: p.shieldMax - SHIP_CLASSES[p.cls].armor, life: 0,
     };
-    const pool = UPGRADES.filter((u) => taken[u.id] < u.max);
+    // A vow also rules out the upgrade that would give the forsworn thing back.
+    const banned = (id: UpgradeId): boolean => (id === 'bombs' && (this.vows & Vow.NoBomb) !== 0) || (id === 'shield' && (this.vows & Vow.NoArmor) !== 0);
+    const pool = UPGRADES.filter((u) => taken[u.id] < u.max && !banned(u.id));
     while (out.length < 3 && pool.length > 0) out.push(pool.splice(Math.floor(this.rng.next() * pool.length), 1)[0].id);
   }
 
@@ -455,10 +472,14 @@ export class World {
       stageMaxMult: s.stageMaxMult,
       rank: stageRank(s.stageMisses, s.stageBombs, s.stageMaxMult, s.stageGrazes),
       noMissBonus: s.stageMisses === 0 ? NO_MISS_BONUS * lvl : 0,
-      noBombBonus: s.stageBombs === 0 ? NO_BOMB_BONUS * lvl : 0,
+      noBombBonus: s.stageBombs === 0 && !(this.vows & Vow.NoBomb) ? NO_BOMB_BONUS * lvl : 0, // the vow factor already pays for it
       bombBonus: this.player.bombs * BOMB_LEFT_BONUS * lvl,
     };
     s.add(this, r.noMissBonus + r.noBombBonus + r.bombBonus);
+    // The results screen lists what was booked.
+    r.noMissBonus = Math.round(r.noMissBonus * s.factor);
+    r.noBombBonus = Math.round(r.noBombBonus * s.factor);
+    r.bombBonus = Math.round(r.bombBonus * s.factor);
     this.result = r;
     this.state = 'clear';
     this.events.push(Ev.StageClear, 0, 0);

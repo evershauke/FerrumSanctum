@@ -4,7 +4,8 @@ import { Ev } from '../core/events';
 import { Rng } from '../core/rng';
 import { BulletStore, bulletKind, updateEnemyBullets } from './bullets';
 import { DT, ENEMY_BULLET_CAP, GRAZE_CHARGE_FULL, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, PULSE_R, W } from './tuning';
-import { World } from './world';
+import { Vow, World } from './world';
+import type { UpgradeId } from './defs';
 import { killEnemy, spawnEnemy } from './enemies';
 import { ENEMIES } from '../data/enemies';
 import { STAGES } from '../data/stages';
@@ -240,6 +241,27 @@ describe('Point blank', () => {
     expect(w.events.type.subarray(0, w.events.count)).toContain(Ev.PointBlank);
     expect(kill(150)).toBeLessThan(ENEMIES.boulder.score * 2);
     expect(w.events.type.subarray(0, w.events.count)).not.toContain(Ev.PointBlank);
+  });
+});
+
+describe('Vows', () => {
+  it('forbid bomb, armor and unfocused flight, rule out their upgrades and raise the score', () => {
+    const w = new World(1);
+    w.setVows(Vow.NoBomb | Vow.NoArmor | Vow.FocusOnly);
+    w.startStage(0);
+    const p = w.player;
+    expect([p.bombs, p.maxBombs, p.shield, p.shieldMax]).toEqual([0, 0, 0, 0]);
+    for (let t = 0; t < 60; t++) w.step(fakeInput());
+    expect(p.focusT).toBe(1);
+    const offer: UpgradeId[] = [];
+    for (let i = 0; i < 50; i++) {
+      w.offerUpgrades(offer);
+      expect(offer).not.toContain('bombs');
+      expect(offer).not.toContain('shield');
+    }
+    const before = w.scoring.score;
+    w.scoring.add(w, 100);
+    expect(w.scoring.score - before).toBe(200);
   });
 });
 
