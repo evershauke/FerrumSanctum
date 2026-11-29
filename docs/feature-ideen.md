@@ -1,6 +1,6 @@
 # Feature-Ideen: Was Ferrum Sanctum besonders machen könnte
 
-Stand 2026-11-29. Zum Einschätzen und Abarbeiten. **2026-11-29: Alle 14 Ideen hat der Nutzer zur Umsetzung freigegeben (auch die mit ⚠).**
+Stand 2026-11-29. Zum Einschätzen und Abarbeiten. Alle 14 sind als erste spielbare Fassung umgesetzt; offene Prüffragen stehen in `docs/playtest-todo.md`. Die Texte unten beschreiben den Stand vor dem Bau. **2026-11-29: Alle 14 Ideen hat der Nutzer zur Umsetzung freigegeben (auch die mit ⚠).**
 
 ## So benutzt du die Datei
 
@@ -17,20 +17,20 @@ Das Spiel hat das Übliche eines guten Shmups schon: Graze, Multiplikator, Klass
 
 | Nr | Idee | Wirkung | Aufwand | ⚠ | Urteil | Status |
 |----|------|---------|---------|---|--------|--------|
-| E1 | Dein Vorgänger ist der Endgegner | hoch | L | ⚠ | ja | in Arbeit |
-| E2 | Wracks früherer Läufe | mittel–hoch | M | ⚠ | ja | in Arbeit |
-| E3 | Der Chor reagiert auf deine Spielweise | mittel | M | ⚠ | ja | in Arbeit |
-| S1 | Cancel als Belohnung ausbauen | hoch | S–M | | ja | in Arbeit |
-| S2 | Graze lädt etwas Spürbares auf | mittel–hoch | M | ⚠ | ja | in Arbeit |
-| S3 | Nähe-Bonus (Point Blank) | mittel | S | | ja | in Arbeit |
-| M1 | Ghost: gegen den eigenen Bestlauf fliegen | mittel | M | | ja | in Arbeit |
-| M2 | Tagesritus (Lauf des Tages) | mittel | M | | ja | in Arbeit |
-| M3 | Gelübde: freiwillige Erschwernisse | mittel | S–M | ⚠ | ja | in Arbeit |
-| M4 | Replay als Datei teilen | niedrig–mittel | S | | ja | in Arbeit |
-| L1 | Übungsangebot nach dem Game Over | mittel | S | | ja | in Arbeit |
-| L2 | Punkte-Aufschlüsselung während des Laufs | niedrig–mittel | S | | ja | in Arbeit |
-| P1 | Ein unvergesslicher Moment je Stage | hoch | L | | ja | in Arbeit |
-| P2 | Eigene Bosssprache je Stage | mittel–hoch | M | | ja | in Arbeit |
+| E1 | Dein Vorgänger ist der Endgegner | hoch | L | ⚠ | ja | erledigt (d873dc7) |
+| E2 | Wracks früherer Läufe | mittel–hoch | M | ⚠ | ja | erledigt (77ffb90) |
+| E3 | Der Chor reagiert auf deine Spielweise | mittel | M | ⚠ | ja | erledigt (639efd1) |
+| S1 | Cancel als Belohnung ausbauen | hoch | S–M | | ja | erledigt (773c778) |
+| S2 | Graze lädt etwas Spürbares auf | mittel–hoch | M | ⚠ | ja | erledigt (a00276b) |
+| S3 | Nähe-Bonus (Point Blank) | mittel | S | | ja | erledigt (1d24c92) |
+| M1 | Ghost: gegen den eigenen Bestlauf fliegen | mittel | M | | ja | erledigt (4211708) |
+| M2 | Tagesritus (Lauf des Tages) | mittel | M | | ja | erledigt (55bf8dc) |
+| M3 | Gelübde: freiwillige Erschwernisse | mittel | S–M | ⚠ | ja | erledigt (970ffa8) |
+| M4 | Replay als Datei teilen | niedrig–mittel | S | | ja | erledigt (3504a55) |
+| L1 | Übungsangebot nach dem Game Over | mittel | S | | ja | erledigt (f9ce24e) |
+| L2 | Punkte-Aufschlüsselung während des Laufs | niedrig–mittel | S | | ja | erledigt (f0d231b) |
+| P1 | Ein unvergesslicher Moment je Stage | hoch | L | | ja | erledigt (5ed2b94) |
+| P2 | Eigene Bosssprache je Stage | mittel–hoch | M | | ja | erledigt (c1eb335, 9a60c1c) |
 
 ## E · Eigenes aus der Story
 
