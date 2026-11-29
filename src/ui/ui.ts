@@ -807,6 +807,7 @@ export class Ui {
         else if (this.pendingEntry) p.t(11, t('ui.newhigh'), 192, 82, 1, COL.fireLight, 'center');
         else if (this.classRecord()) p.t(11, this.classRecord(), 192, 82, 1, COL.fireLight, 'center');
         this.endMenu(['cont', 'restart', 'name', 'title'], 100);
+        p.t(12, this.ids[this.sel] === 'cont' ? t('ui.end.contnote') : '', 192, 168, 1, COL.rustLight, 'center');
         break;
       }
       case 'victory': {

@@ -118,6 +118,7 @@ export const en: Record<keyof typeof de, string> = {
   'ui.credits': 'CREDITS USED: {0} · NOT RANKED',
   'ui.newhigh': 'NEW HIGH SCORE!',
   'ui.end.cont': 'CONTINUE (C)',
+  'ui.end.contnote': 'SCORE RESETS · UNRANKED',
   'ui.end.name': 'ENTER NAME',
   'ui.end.loop': 'SECOND LOOP',
   'ui.win': 'VICTORY',

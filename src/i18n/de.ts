@@ -116,6 +116,7 @@ export const de = {
   'ui.credits': 'CREDITS GENUTZT: {0} · NICHT GEWERTET',
   'ui.newhigh': 'NEUER HIGHSCORE!',
   'ui.end.cont': 'FORTSETZEN (C)',
+  'ui.end.contnote': 'PUNKTE AUF 0 · NICHT GEWERTET',
   'ui.end.name': 'NAMEN EINTRAGEN',
   'ui.end.loop': '2. DURCHLAUF',
   'ui.win': 'SIEG',
