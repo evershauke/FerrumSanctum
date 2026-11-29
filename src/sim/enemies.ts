@@ -7,7 +7,7 @@ import { firePattern } from './patterns';
 import {
   BIG_KILL_RADIUS, BOSS_CLEAN_BONUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, CLEAN_BANNER_TICKS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
   ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, W, secToTicks,
-  SHUTTER_WARN_TICKS, TETHER_ARM_TICKS,
+  SHUTTER_WARN_TICKS, TETHER_ARM_TICKS, HEIR_PAUSE_TICKS,
 } from './tuning';
 import type { World } from './world';
 
@@ -278,6 +278,24 @@ export function nextPhase(w: World, e: Enemy, bonus: boolean): void {
   e.phaseFaults = w.scoring.stageMisses + w.scoring.stageBombs;
 }
 
+/** The beaten Pontifex rises as the ship that won last time. Same enemy slot, so the stage keeps waiting. */
+export function becomeHeir(w: World, e: Enemy): void {
+  e.def = ENEMIES.heir;
+  e.phase = 0;
+  e.phaseTicks = 0;
+  e.pause = HEIR_PAUSE_TICKS;
+  e.hp = e.def.boss!.phases[0].hp;
+  setEmitters(e, e.def.boss!.phases[0].emitters);
+  e.phaseFaults = w.scoring.stageMisses + w.scoring.stageBombs;
+  w.cancelBullets(0, true);
+  w.freezeTicks = HITSTOP_BOSS;
+  w.spawnRepair(e.x, e.y);
+  w.events.push(Ev.BossPhase, e.x, e.y, 1);
+  w.banner = 'banner.heir';
+  w.bannerTicks = HEIR_PAUSE_TICKS;
+  w.bannerWarning = true;
+}
+
 export function updateEnemies(w: World): void {
   for (let i = 0; i < w.enemies.length; i++) {
     const e = w.enemies[i];
@@ -311,6 +329,7 @@ export function damageEnemy(w: World, e: Enemy, dmg: number): boolean {
   w.scoring.add(w, HIT_SCORE * dmg * w.scoring.mult);
   if (e.hp > 0) return true;
   if (e.def.boss && e.phase + 1 < e.def.boss.phases.length) nextPhase(w, e, true);
+  else if (w.heir && e.def.id === 'pontifex') becomeHeir(w, e);
   else killEnemy(w, e);
   return true;
 }

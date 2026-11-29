@@ -369,6 +369,23 @@ const list: EnemyDef[] = [
     },
   },
   {
+    // Final guardian when an earlier victory is stored: drawn as that ship, flies its path (see sim/heir.ts).
+    id: 'heir', hp: 0, radius: 15, sprite: 'pontifex', score: 300000, drops: 60, emitters: [],
+    boss: {
+      name: 'boss.heir.name',
+      phases: [
+        {
+          hp: 1500, time: 60, name: 'boss.heir.p1',
+          emitters: [
+            { pattern: 'fan', every: 1.1, aim: true, count: 7, spread: 70, speed: 78, size: 1 },
+            { pattern: 'wall', every: 3.6, delay: 2, count: 24, gap: 5, aim: true, speed: 60, telegraph: 0.45 },
+            { pattern: 'aimed', every: 2.0, delay: 1.2, burst: 3, burstGap: 0.1, count: 3, spread: 18, speed: 105, size: 0, color: 2 },
+          ],
+        },
+      ],
+    },
+  },
+  {
     id: 'pontifex', hp: 0, radius: 32, sprite: 'pontifex', score: 250000, drops: 60, emitters: [],
     boss: {
       name: 'boss.pontifex.name',

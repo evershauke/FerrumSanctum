@@ -1,7 +1,7 @@
 import { Ev } from '../core/events';
 import { hasBeam } from './beams';
 import type { Enemy } from './enemies';
-import { DT, H, TICK_HZ, W } from './tuning';
+import { DT, H, HEIR_EVERY, HEIR_MIN_X, HEIR_STEP, TICK_HZ, W } from './tuning';
 import type { World } from './world';
 
 const LEAVE_ACC = 220; // px/s² when an enemy leaves after stopping
@@ -114,6 +114,10 @@ export function updatePath(w: World, e: Enemy): void {
       break;
     }
     case 'boss': {
+      if (w.heir && e.def.id === 'heir' && !e.fleeing) {
+        followHeir(w.heir.d, e);
+        break;
+      }
       // Holds still while a lance is out, so the warning line shows exactly where it will burn.
       if (!e.fleeing && hasBeam(w, e.uid)) break;
       const ph = e.def.boss!.phases[e.phase];
@@ -125,4 +129,14 @@ export function updatePath(w: World, e: Enemy): void {
       break;
     }
   }
+}
+
+/** The predecessor flies the winner's own path, mirrored to the boss side; during its entrance it holds still. */
+function followHeir(d: readonly number[], e: Enemy): void {
+  if (e.pause > 0) return;
+  const i = (Math.floor(e.phaseTicks / HEIR_EVERY) % (d.length / 2)) * 2;
+  const tx = Math.max(HEIR_MIN_X, Math.min(W - 20, W - d[i]));
+  const ty = Math.max(14, Math.min(H - 14, d[i + 1]));
+  e.x += Math.max(-HEIR_STEP, Math.min(HEIR_STEP, tx - e.x));
+  e.y += Math.max(-HEIR_STEP, Math.min(HEIR_STEP, ty - e.y));
 }

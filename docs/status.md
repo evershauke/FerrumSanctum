@@ -26,7 +26,8 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Übung: Bossphase wählbar.
 - Hinweiszeilen warten, solange ein Dialog läuft.
 - Tests für gleiches Tempo bei 60–165 Hz und Eingabeflanken (`core/loop.test.ts`, `core/input.test.ts`).
-- Replay-Format v:15.
+- Der Vorgänger (E1, `sim/heir.ts`, `ui/heir.ts`): Nach einem Kampagnensieg werden Klasse, Ausbaustufe und der Weg im Pontifex-Kampf gespeichert (15 Hz, höchstens 2 min). In späteren Läufen (Kampagne und Übung, nicht Boss-Rush und Tagesritus) steht der geschlagene Pontifex als dieses Schiff wieder auf: eigene Muster, gespiegelter Weg. Ohne gespeicherten Sieg bleibt das Finale unverändert. Der Weg ist Teil des Replays. Debug: `?stage=4&boss=2&phase=5&heir&cls=C`.
+- Replay-Format v:16.
 - Items bremsen quer zur Flugrichtung (`ITEM_SIDE_DAMP`), damit sie das Schiff nicht umkreisen.
 - Dialoge je Klasse in jeder Stage: Start, 2 Funksprüche, vor und nach beiden Bossen (Platzhalter); je Slot erst `common`, dann Klasse.
 - Messhilfen: `?hz=60` (emuliert langsamere Monitore), F3 zeigt die Eingabelatenz.

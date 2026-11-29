@@ -12,7 +12,7 @@ import { UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
 import type { UpgradeId } from '../sim/defs';
 import { Bot } from '../sim/bot';
-import { nextPhase } from '../sim/enemies';
+import { becomeHeir, nextPhase } from '../sim/enemies';
 import { Recorder, ReplayPlayer, type Replay } from '../sim/replay';
 import { MAX_STRESS_LEVEL } from '../sim/stress';
 import { TICK_HZ } from '../sim/tuning';
@@ -22,6 +22,8 @@ import { dialogue } from '../data/dialogue';
 import { COL, ICON, Label, rect, wrap } from './font';
 import { Dialogue } from './dialogue';
 import { ChoirVoice } from './choir';
+import { HeirTrack, SAMPLE_HEIR } from './heir';
+import type { Heir } from '../sim/heir';
 import { WreckTrail, type Wreck } from './wrecks';
 import { fmt, Hud, vowSeal } from './hud';
 import { ACHIEVEMENTS, AchievementTracker } from './achievements';
@@ -66,6 +68,8 @@ interface RunCfg {
   daily?: DailySpec;
   /** Vows (bit mask); default none. */
   vows?: number;
+  /** Predecessor to face; missing = the stored one in campaign and practice, null = none. */
+  heir?: Heir | null;
 }
 
 interface Row {
@@ -121,13 +125,13 @@ export function touchedRow(y: number, y0: number, step: number, scale: number, c
   return row >= 0 && row < count ? row : -1;
 }
 
-function startsOf(i: number): { label: string; s: number; phases: number }[] {
+function startsOf(i: number, heir = false): { label: string; s: number; phases: number }[] {
   const out = [{ label: t('ui.start.begin'), s: 0, phases: 0 }];
   let n = 0;
   for (const ev of STAGES[i].events) {
     if ('boss' in ev) {
       n++;
-      out.push({ label: n === 1 ? t('ui.start.mid') : n === 2 ? t('ui.start.end') : tf('ui.start.boss', n), s: Math.max(0, ev.t - 4), phases: ENEMIES[ev.boss].boss?.phases.length ?? 0 });
+      out.push({ label: n === 1 ? t('ui.start.mid') : n === 2 ? t('ui.start.end') : tf('ui.start.boss', n), s: Math.max(0, ev.t - 4), phases: (ENEMIES[ev.boss].boss?.phases.length ?? 0) + (heir && ev.boss === 'pontifex' ? 1 : 0) });
     }
   }
   return out;
@@ -227,6 +231,7 @@ export class Ui {
   // The iron remembers (UI only, like the dialogue)
   private readonly trail = new WreckTrail();
   private readonly choir = new ChoirVoice();
+  private readonly heirTrack = new HeirTrack();
   private ironOn = false;
   // Boss rush
   private rushPick = false;
@@ -310,6 +315,7 @@ export class Ui {
       this.startRun({
         stage: st - 1, startS: bossStart ?? Math.max(0, Number(q.get('t') ?? 0) || 0), practice: true, stress: false, phase,
         cls: cls === 0 || cls === 2 ? cls : undefined, vows: Number(q.get('vows')) & 7,
+        heir: q.has('heir') ? this.heirTrack.best ?? SAMPLE_HEIR : undefined,
         wreck: q.has('wreck') ? Number(q.get('wreck')) || 0 : undefined,
       });
       if (q.has('ending')) this.startEnding();
@@ -335,6 +341,9 @@ export class Ui {
       if (this.debugPhase > 0 && w.boss?.def.boss && w.boss.phase + 1 < w.boss.def.boss.phases.length) {
         nextPhase(w, w.boss, false);
         this.debugPhase--;
+      } else if (this.debugPhase > 0 && w.heir && w.boss?.def.id === 'pontifex') {
+        becomeHeir(w, w.boss);
+        this.debugPhase--;
       }
       this.input.poll();
       this.input.steer(w.player.x, w.player.y);
@@ -349,6 +358,7 @@ export class Ui {
       const before = w.tick;
       w.step(this.input);
       this.ghost.step(w);
+      this.heirTrack.step(w);
       // Stops at the last warden (that is the record time) and at the clear: how long that lasts depends on the frame rate.
       if (w.state === 'play' && this.rushKills < RUSH_BOSSES) this.rushTicks += w.tick - before;
     }
@@ -501,6 +511,8 @@ export class Ui {
     const w = new World(this.seed);
     w.player.setClass(cfg.cls ?? (mode === 'demo' ? 1 : settings.ship));
     w.setVows(cfg.vows ?? 0);
+    w.heir = cfg.heir !== undefined ? cfg.heir : mode === 'play' && !cfg.rush && !cfg.daily && !cfg.stress ? this.heirTrack.best : null;
+    this.heirTrack.reset();
     this.taken = cfg.ups?.slice() ?? [];
     for (const u of this.taken) w.player.applyUpgrade(u);
     this.world = w;
@@ -614,7 +626,7 @@ export class Ui {
 
   private startReplay(r: Replay, from: Scene): void {
     this.replayFrom = from;
-    this.startRun({ stage: 0, startS: 0, practice: true, stress: false, mode: 'replay', cls: r.cls ?? 1, vows: r.vows ?? 0 }, r.seed);
+    this.startRun({ stage: 0, startS: 0, practice: true, stress: false, mode: 'replay', cls: r.cls ?? 1, vows: r.vows ?? 0, heir: r.heir ?? null }, r.seed);
     this.replayer = new ReplayPlayer(r);
     if (from !== 'title') this.audio.playMusic(this.world?.music || 'none');
   }
@@ -656,7 +668,7 @@ export class Ui {
     const w = this.world;
     if (!this.recording || !w || w.continues > 0) return;
     this.ghost.offer(w.scoring.score, w.player.cls);
-    if (this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score, w.player.cls, w.vows));
+    if (this.rec.ok) offerReplay(this.rec.finish(this.seed, w.scoring.score, w.player.cls, w.vows, w.heir));
   }
 
   private restart(): void {
@@ -1431,6 +1443,7 @@ export class Ui {
       if (this.ranked) {
         bests.wins++;
         this.ach.victory(w);
+        if (!this.runCfg.rush) this.heirTrack.offer(w.player.cls, w.player.level);
       }
       const rank = { score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop };
       this.pendingEntry = w.continues === 0 && !this.runCfg.practice && (qualifies(rank) || classQualifies({ ...rank, cls: w.player.cls }));
@@ -1626,7 +1639,7 @@ export class Ui {
           a.ui('move');
           this.render();
         } else if (lr && this.sel === 2) {
-          const n = startsOf(this.pStage)[this.pStart].phases;
+          const n = startsOf(this.pStage, !!this.heirTrack.best)[this.pStart].phases;
           if (n) {
             this.pPhase = (this.pPhase + lr + n) % n;
             a.ui('move');
@@ -1775,7 +1788,7 @@ export class Ui {
     } else if (id === 'practice' && w) {
       this.autoCommit();
       const s = retrySpot(w);
-      this.startRun({ stage: w.stageIndex, startS: s.startS, phase: s.phase, practice: true, stress: false, cls: w.player.cls, ups: this.taken });
+      this.startRun({ stage: w.stageIndex, startS: s.startS, phase: s.phase, practice: true, stress: false, cls: w.player.cls, ups: this.taken, heir: w.heir });
     } else if (id === 'restart') this.restart();
     else if (id === 'title') this.toTitle();
     else if (id === 'name') {

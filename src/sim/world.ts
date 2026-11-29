@@ -6,6 +6,7 @@ import { SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
 import { Beam, BEAM_CAP, BEAM_HIT_FACTOR, cancelBeams, rayDistance, updateBeams } from './beams';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
+import type { Heir } from './heir';
 import type { MomentDef, StageDef, UpgradeId } from './defs';
 import { damageEnemy, Enemy, orbitAngle, segmentDistance, tetherLive, updateEnemies } from './enemies';
 import { hazardDistance, updateMoment } from './moments';
@@ -67,6 +68,8 @@ export class World {
   continues = 0;
   /** Vows of this run (bit mask), set before the first stage. */
   vows = 0;
+  /** The predecessor this run faces after the Pontifex (set before the first stage; null = none). */
+  heir: Heir | null = null;
   /** 1 = first run through all stages, 2 = harder second loop after a win. */
   loop = 1;
   /** Presentation hints set by the stage timeline. */

@@ -28,6 +28,9 @@ const EMBER = num(PAL.ember);
 // Boss body darkens with every phase lost (soot and scorch).
 const WEAR = [0xffffff, 0xece0d6, 0xd8c4b6, 0xc2a898];
 // Idle animation per sprite: 1 wing flap, 2 slow turn, 3 glowing heat pulse.
+/** Ashen, so it is not mistaken for the own ship. */
+const HEIR_TINT = 0xb09a8c;
+const HEIR_SCALE = 1.5;
 const ANIM: Record<string, number> = { gargoyle: 1, core: 2, pontifex: 3, sentinel: 3, chorister: 3, mine: 3, cherub: 1 };
 
 /** A ParticleContainer with one pre-created Particle per store slot; unused slots sit off-screen. */
@@ -277,6 +280,15 @@ export class Renderer {
         o.scale.copyFrom(b.scale);
         b.rotation = o.rotation = 0;
         this.slotAnim[i] = ANIM[e.def.sprite] ?? 0;
+        o.blendMode = 'normal';
+      }
+      // The predecessor wears the winner's ship, turned to face the player.
+      const heir = e.def.id === 'heir' ? w.heir : null;
+      if (heir) {
+        b.texture = o.texture = this.atlas.ship[heir.cls * 4 + heir.lv][1];
+        o.blendMode = 'add';
+        b.scale.set(-HEIR_SCALE, HEIR_SCALE);
+        o.scale.copyFrom(b.scale);
       }
       const anim = this.slotAnim[i];
       if (anim === 1) o.scale.y = b.scale.y = b.scale.x * (1 + 0.12 * Math.sin(this.time * 9 + i));
@@ -287,7 +299,7 @@ export class Renderer {
         b.texture = s.tex;
         o.texture = s.white;
       }
-      b.tint = e.def.boss ? WEAR[Math.min(3, e.phase)] : 0xffffff;
+      b.tint = heir ? HEIR_TINT : e.def.boss ? WEAR[Math.min(3, e.phase)] : 0xffffff;
       let x = e.px + (e.x - e.px) * a;
       let y = e.py + (e.y - e.py) * a;
       if (e.flash > 0) {

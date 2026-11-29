@@ -135,3 +135,13 @@ export const ITEM_STAGGER_MAX = 96;
 
 export const STAGE_CLEAR_DELAY_TICKS = secToTicks(3);
 export const BANNER_TICKS = secToTicks(3);
+
+// The predecessor (feature E1): the last winner's ship as the final guardian.
+export const HEIR_EVERY = 8;
+/** Two minutes of path; a longer fight keeps its first two minutes. */
+export const HEIR_MAX_SAMPLES = 1800;
+/** The path is mirrored to the boss side and kept right of this line. */
+export const HEIR_MIN_X = 210;
+/** Fastest the predecessor moves (px per tick), so jumps in the path never teleport it onto the player. */
+export const HEIR_STEP = 1.6;
+export const HEIR_PAUSE_TICKS = TICK_HZ * 2.5;

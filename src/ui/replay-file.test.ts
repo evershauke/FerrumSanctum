@@ -15,6 +15,9 @@ it('reads back a saved replay and keeps only known fields', () => {
   const r = sample([next('rate')]);
   expect(parseReplayFile(toReplayFile({ ...r, extra: 1 } as Replay))).toEqual({ r });
   expect(parseReplayFile(toReplayFile({ ...r, vows: 5 })).r?.vows).toBe(5);
+  const heir = { cls: 1, lv: 2, d: [10, 20] };
+  expect(parseReplayFile(toReplayFile({ ...r, heir })).r?.heir).toEqual(heir);
+  expect(parse({ ...r, heir: { ...heir, cls: 9 } })).toBe('ui.rep.err.data');
 });
 
 it('names what is wrong with a foreign file', () => {
