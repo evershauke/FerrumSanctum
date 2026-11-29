@@ -14,8 +14,8 @@ export const STAGE1: StageDef = {
     { t: 2, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
     { t: 4.5, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },
     { t: 7, spawn: 'mite', n: 8, every: 0.2, path: 'sine', pos: 0.5, amp: 40, freq: 0.6, speed: 85 },
-    { t: 10, spawn: 'mite', n: 5, every: 0.3, path: 'arc', pos: 0.15, amp: 45, speed: 100 },
-    { t: 10.5, spawn: 'mite', n: 5, every: 0.3, path: 'arc', pos: 0.85, amp: -45, speed: 100 },
+    // First chain twins, alone: the chain arms visibly, shooting one end snaps it
+    { t: 9.5, spawn: 'shackle', n: 2, every: 0, path: 'linear', pos: [0.36, 0.64], speed: 60 },
 
     // First shooters
     { t: 13, spawn: 'mite_shooter', n: 8, every: 0.3, path: 'sine', pos: 0.4, amp: 30, freq: 0.5, speed: 80 },
@@ -27,7 +27,7 @@ export const STAGE1: StageDef = {
     { t: 24, spawn: 'censer', path: 'stop', pos: 0.5, stop: 0.75, wait: 4.5 },
     { t: 26, spawn: 'mite_shooter', n: 6, every: 0.3, path: 'arc', pos: 0.9, amp: -50, speed: 95 },
     { t: 30, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.8, wait: 3 },
-    { t: 31, spawn: 'mite', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 60, freq: 0.4, speed: 100 },
+    { t: 31, spawn: 'shackle', n: 2, every: 0, path: 'sine', pos: [0.32, 0.62], amp: 30, freq: 0.25, speed: 65 },
 
     // Choristers introduced alone, then combined
     { t: 35, spawn: 'chorister', path: 'stop', pos: 0.25, stop: 0.82, wait: 4 },
@@ -54,7 +54,7 @@ export const STAGE1: StageDef = {
     { t: 71.5, banner: 'banner.s1.2' },
     { t: 71.5, music: 'stage1' },
     { t: 74, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.1, amp: 35, speed: 90 },
-    { t: 76, spawn: 'mite', n: 8, every: 0.25, path: 'arc', pos: 0.9, amp: -35, speed: 90 },
+    { t: 76, spawn: 'shackle', n: 4, every: 0, path: 'linear', pos: [0.58, 0.86, 0.14, 0.42], speed: 55 },
 
     // Escalation
     { t: 80, spawn: 'gunner', n: 4, every: 0.4, path: 'stop', pos: 0.15, step: 0.23, stop: 0.85, wait: 2.5 },
@@ -68,7 +68,7 @@ export const STAGE1: StageDef = {
     { t: 96, spawn: 'reliquary', path: 'stop', pos: 0.3, stop: 0.8, wait: 7 },
     { t: 98, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', from: 'top', pos: 0.55, step: 0.12, stop: 0.2, wait: 3 },
     { t: 104, spawn: 'mite_shooter', n: 12, every: 0.2, path: 'sine', pos: 0.3, amp: 25, freq: 0.7, speed: 115 },
-    { t: 104.5, spawn: 'mite_shooter', n: 12, every: 0.2, path: 'sine', pos: 0.7, amp: 25, freq: 0.7, speed: 115 },
+    { t: 104.5, spawn: 'shackle', n: 2, every: 0, path: 'sine', pos: [0.58, 0.86], amp: 20, freq: 0.4, speed: 70 },
     { t: 109, spawn: 'censer', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.78, wait: 4 },
     { t: 110, spawn: 'chorister', path: 'stop', pos: 0.5, stop: 0.9, wait: 5 },
     { t: 116, spawn: 'reliquary', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.78, wait: 7 },

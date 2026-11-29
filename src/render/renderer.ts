@@ -267,6 +267,12 @@ export class Renderer {
       const anim = this.slotAnim[i];
       if (anim === 1) o.scale.y = b.scale.y = b.scale.x * (1 + 0.12 * Math.sin(this.time * 9 + i));
       else if (anim === 2) o.rotation = b.rotation = this.time * 0.35;
+      const lid = e.def.shutter;
+      if (lid) {
+        const s = this.atlas.enemy(e.invuln ? e.def.sprite : lid.sprite);
+        b.texture = s.tex;
+        o.texture = s.white;
+      }
       b.tint = e.def.boss ? WEAR[Math.min(3, e.phase)] : 0xffffff;
       let x = e.px + (e.x - e.px) * a;
       let y = e.py + (e.y - e.py) * a;

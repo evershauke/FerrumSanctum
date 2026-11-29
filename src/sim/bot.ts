@@ -1,7 +1,8 @@
 import { Action } from '../core/input';
 import { rayDistance } from './beams';
 import { HIT_R } from './bullets';
-import { DT } from './tuning';
+import { segmentDistance } from './enemies';
+import { DT, TETHER_ARM_TICKS, TETHER_HALF } from './tuning';
 import { SHIP_CLASSES } from '../data/ships';
 import type { World } from './world';
 
@@ -53,6 +54,11 @@ export class Bot {
             const ey = e.y + (e.y - e.py) * k - qy;
             const c = Math.sqrt(ex * ex + ey * ey) - e.def.radius;
             if (c < clear) clear = c;
+            const o = e.mate;
+            if (o && e.tether > 0 && e.tether + k >= TETHER_ARM_TICKS) {
+              const t = segmentDistance(qx, qy, e.x + (e.x - e.px) * k, e.y + (e.y - e.py) * k, o.x + (o.x - o.px) * k, o.y + (o.y - o.py) * k) - TETHER_HALF;
+              if (t < clear) clear = t;
+            }
           }
         }
         const sc = Math.min(clear, 12) * 10 - Math.abs(p.y + DY[d] * 10 - ty) * 0.5 - Math.abs(p.x + DX[d] * 10 - 70) * 0.3;

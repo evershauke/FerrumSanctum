@@ -7,7 +7,7 @@ import { UPGRADES } from '../data/upgrades';
 import { Beam, BEAM_CAP, BEAM_HIT_FACTOR, cancelBeams, rayDistance, updateBeams } from './beams';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
 import type { UpgradeId } from './defs';
-import { damageEnemy, Enemy, orbitAngle, updateEnemies } from './enemies';
+import { damageEnemy, Enemy, orbitAngle, segmentDistance, tetherLive, updateEnemies } from './enemies';
 import { Player, ShotKind } from './player';
 import { Scoring, stageRank } from './scoring';
 import { StageRunner } from './stage-runner';
@@ -16,7 +16,7 @@ import { HITSTOP_HIT,
   BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_R, H, INVULN_TICKS,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
-  DEATHBOMB_TICKS, LOOP_BULLET_SPEED, POD_HIT_R,
+  DEATHBOMB_TICKS, LOOP_BULLET_SPEED, POD_HIT_R, TETHER_HALF,
 } from './tuning';
 
 /** Item kinds in `items.kind`: 0 = score item. */
@@ -314,6 +314,13 @@ export class World {
       if (dx * dx + dy * dy < r * r) {
         this.totalHits++;
         this.events.push(Ev.HitBy, e.x, e.y, 99);
+        this.onPlayerHit();
+        return;
+      }
+      const m = e.mate;
+      if (m && tetherLive(e) && segmentDistance(p.x, p.y, e.x, e.y, m.x, m.y) < TETHER_HALF + PLAYER_HITBOX_R) {
+        this.totalHits++;
+        this.events.push(Ev.HitBy, p.x, p.y, 99);
         this.onPlayerHit();
         return;
       }

@@ -98,6 +98,16 @@ export interface EnemyDef {
    * evenly over `arc` degrees around `angle` (defaults: all around; 180 = left). They never fire.
    */
   split?: { spawn: string; n: number; speed: number; arc?: number; angle?: number };
+  /**
+   * Members of one spawn group pair up (0+1, 2+3, ...). Once both are on screen a chain arms between them
+   * (warning line), then it is lethal to touch until one end dies. Spawn with `every: 0`.
+   */
+  tether?: boolean;
+  /**
+   * Armoured lid: `closed` seconds invulnerable and silent, then `open` seconds vulnerable and able to fire,
+   * repeating from the moment it is on screen. `sprite` is the opened art.
+   */
+  shutter?: { closed: number; open: number; sprite: string };
   /** Fired from the wreck when the enemy is shot down (mines). */
   deathShot?: EmitterDef;
   boss?: { name: string; phases: PhaseDef[] };

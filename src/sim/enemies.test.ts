@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES } from '../data/enemies';
 import { Action, type Input } from '../core/input';
-import { killEnemy, orbitAngle, spawnEnemy } from './enemies';
+import { damageEnemy, killEnemy, orbitAngle, spawnEnemy, tetherLive } from './enemies';
 import { firePattern } from './patterns';
 import { TICK_HZ } from './tuning';
 import { World } from './world';
@@ -45,6 +45,69 @@ describe('ram path', () => {
     w.player.y = 10;
     for (let i = 0; i < 20; i++) w.step(input);
     expect([e.dirX, e.dirY]).toEqual(dir);
+  });
+});
+
+describe('chain twins', () => {
+  it('arm before they hurt, hit a ship between them and snap when one end dies', () => {
+    const w = new World(1);
+    const sp = { t: 0, spawn: 'shackle', path: 'linear' as const, pos: [0.3, 0.7], speed: 0 };
+    const a = spawnEnemy(w, ENEMIES.shackle, sp, 0)!;
+    const b = spawnEnemy(w, ENEMIES.shackle, sp, 1)!;
+    expect(a.mate).toBe(b);
+    a.x0 = b.x0 = 200;
+    const touch = (): void => {
+      w.player.invuln = 0;
+      w.player.x = b.x;
+      w.player.y = (a.y + b.y) / 2;
+      (w as unknown as { bodyCollision(): void }).bodyCollision();
+    };
+    const run = (ticks: number): void => {
+      w.player.invuln = 100000;
+      w.player.y = 5;
+      for (let i = 0; i < ticks; i++) w.step(input);
+    };
+    run(3);
+    expect(Math.min(a.glow, b.glow)).toBeGreaterThan(0);
+    touch();
+    expect(w.totalHits).toBe(0);
+    run(TICK_HZ);
+    expect(tetherLive(b)).toBe(true);
+    touch();
+    expect(w.totalHits).toBe(1);
+    killEnemy(w, a);
+    expect(b.mate).toBeNull();
+    expect(tetherLive(b)).toBe(false);
+  });
+});
+
+describe('shutter', () => {
+  it('shrugs off damage while closed, warns, then opens, takes damage and fires once per opening', () => {
+    const w = new World(1);
+    const e = spawnEnemy(w, ENEMIES.casket, { t: 0, spawn: 'casket', path: 'linear', pos: 0.5, speed: 0 }, 0)!;
+    e.x0 = 300;
+    w.player.invuln = 100000;
+    w.player.y = 20;
+    w.step(input);
+    expect(damageEnemy(w, e, 1)).toBe(false);
+    let warned = 0;
+    while (e.invuln) {
+      w.step(input);
+      if (e.invuln) warned = Math.max(warned, e.glow);
+    }
+    expect(warned).toBeGreaterThan(0.9);
+    expect(w.enemyBullets.count).toBe(0);
+    expect(damageEnemy(w, e, 1)).toBe(true);
+    let volleys = 0;
+    for (let i = 0; i < Math.round(2.8 * 2 * TICK_HZ); i++) {
+      w.enemyBullets.clear();
+      w.step(input);
+      if (w.enemyBullets.count > 0) {
+        volleys++;
+        expect(e.invuln).toBe(false);
+      }
+    }
+    expect(volleys).toBe(2);
   });
 });
 

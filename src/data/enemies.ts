@@ -8,6 +8,8 @@ const list: EnemyDef[] = [
     id: 'mite_shooter', hp: 3, radius: 5, sprite: 'mite', score: 150, popcorn: true,
     emitters: [{ pattern: 'aimed', every: 1.6, delay: 0.6, speed: 75, size: 0 }],
   },
+  // Chain twins: harmless alone, but the chain between a pair is lethal until one of them dies.
+  { id: 'shackle', hp: 3, radius: 6, sprite: 'shackle', score: 150, popcorn: true, tether: true, emitters: [] },
   // --- Pressure: aimed bursts ---
   {
     id: 'gunner', hp: 26, radius: 8, sprite: 'gunner', score: 600, drops: 2,
@@ -126,6 +128,13 @@ const list: EnemyDef[] = [
   {
     id: 'mine', hp: 7, radius: 7, sprite: 'mine', score: 260, popcorn: true, emitters: [],
     deathShot: { pattern: 'ring', every: 1, count: 12, gap: 3, speed: 52, size: 1 },
+  },
+  // Reliquary shrine: shots glance off the closed lid; it glows, opens, answers with one claw fan and shuts again.
+  {
+    id: 'casket', hp: 8, radius: 9, sprite: 'casket', score: 300, popcorn: true, drops: 1,
+    shutter: { closed: 1.2, open: 1.6, sprite: 'casket_open' },
+    // The cooldown only runs while open, so `every` = the open time gives exactly one volley per opening.
+    emitters: [{ pattern: 'fan', every: 1.6, delay: 0.5, aim: true, count: 3, spread: 44, speed: 75, size: 1, telegraph: 0.35 }],
   },
   {
     id: 'frigate', hp: 0, radius: 22, sprite: 'frigate', score: 40000, drops: 24, emitters: [],

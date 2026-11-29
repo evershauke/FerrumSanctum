@@ -7,6 +7,7 @@ import { firePattern } from './patterns';
 import {
   BIG_KILL_RADIUS, BOSS_CLEAN_BONUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, CLEAN_BANNER_TICKS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
   ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, W, secToTicks,
+  SHUTTER_WARN_TICKS, TETHER_ARM_TICKS,
 } from './tuning';
 import type { World } from './world';
 
@@ -46,6 +47,12 @@ export class Enemy {
   fleeing = false;
   /** Cannot be damaged right now (renderer: no flash on hit). */
   invuln = false;
+  /** Index in the spawn group. */
+  member = 0;
+  /** Other end of the chain (set on both ends), null once either one is gone. */
+  mate: Enemy | null = null;
+  /** Ticks the chain has been arming; counts on the second end only, lethal at TETHER_ARM_TICKS. */
+  tether = 0;
   // Boss state
   phase = 0;
   phaseTicks = 0;
@@ -107,6 +114,19 @@ export function spawnEnemy(w: World, def: EnemyDef, sp: SpawnEvent | null, membe
   e.leaving = false;
   e.fleeing = false;
   e.invuln = false;
+  e.member = member;
+  e.mate = null;
+  e.tether = 0;
+  if (def.tether && member % 2 === 1) {
+    for (let i = 0; i < w.enemies.length; i++) {
+      const o = w.enemies[i];
+      if (o !== e && o.active && o.def === def && o.sp === e.sp && o.member === member - 1) {
+        e.mate = o;
+        o.mate = e;
+        break;
+      }
+    }
+  }
   e.phase = 0;
   e.phaseTicks = 0;
   e.phaseFaults = w.scoring.stageMisses + w.scoring.stageBombs;
@@ -123,6 +143,42 @@ export function spawnEnemy(w: World, def: EnemyDef, sp: SpawnEvent | null, membe
 function deactivate(w: World, e: Enemy): void {
   e.active = false;
   if (w.boss === e) w.boss = null;
+  if (e.mate) {
+    // The chain snaps; the survivor is a harmless drone.
+    e.mate.mate = null;
+    e.mate.charge = 0;
+    e.mate.tether = 0;
+    e.mate = null;
+  }
+}
+
+/** True while the chain from `e` to its mate is lethal (only ever true for one of the two ends). */
+export const tetherLive = (e: Enemy): boolean => e.mate !== null && e.tether >= TETHER_ARM_TICKS;
+
+/** Distance of (x, y) to the segment a–b. */
+export function segmentDistance(x: number, y: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(ax + dx * u - x, ay + dy * u - y);
+}
+
+/** Arms the chain once both ends are on screen; both ends glow while it charges. */
+function updateTether(w: World, e: Enemy): void {
+  const m = e.mate!;
+  if (e.onScreen < 0 || m.onScreen < 0 || e.tether >= TETHER_ARM_TICKS) return;
+  if (e.tether++ === 0) w.events.push(Ev.Telegraph, e.x, e.y, e.def.radius);
+  e.charge = m.charge = e.tether < TETHER_ARM_TICKS ? e.tether / TETHER_ARM_TICKS : 0;
+}
+
+/** Armoured lid cycle; the glow before it opens reuses the ram wind-up field. */
+function updateShutter(w: World, e: Enemy, s: NonNullable<EnemyDef['shutter']>): void {
+  const closed = secToTicks(s.closed);
+  const t = e.onScreen < 0 ? 0 : e.onScreen % (closed + secToTicks(s.open));
+  e.invuln = t < closed;
+  const left = closed - t;
+  e.charge = e.invuln && left <= SHUTTER_WARN_TICKS ? 1 - left / SHUTTER_WARN_TICKS : 0;
+  if (left === SHUTTER_WARN_TICKS) w.events.push(Ev.Telegraph, e.x, e.y, e.def.radius);
 }
 
 const inside = (e: Enemy): boolean => e.x >= 0 && e.x <= W && e.y >= 0 && e.y <= H;
@@ -241,6 +297,8 @@ export function updateEnemies(w: World): void {
       deactivate(w, e); // flew away: no score
       continue;
     }
+    if (e.def.shutter) updateShutter(w, e, e.def.shutter);
+    if (e.mate && e.member % 2 === 1) updateTether(w, e);
     updateEmitters(w, e);
   }
 }

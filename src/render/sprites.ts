@@ -892,6 +892,50 @@ export const ENEMY_ART: EnemyArt[] = [
       S.box(2, -2, 6, 2, P.bronzeDark);
     },
   },
+  {
+    // Chain twin: an iron manacle block with two forward hooks.
+    id: 'shackle', R: 6, draw: (S) => {
+      S.map([
+        '..KKK........',
+        '.KW..........',
+        '.K..bbbbbb...',
+        '.KkkbZZZBBb..',
+        '..kkbBBBBBbkK',
+        '....bBnnnBbs.',
+        '....bBnHHBbsr',
+      ]);
+    },
+  },
+  {
+    // Reliquary shrine, shut: a long bone coffin lid with a bronze cross, seam along the middle.
+    id: 'casket', R: 9, draw: (S) => {
+      S.map([
+        '.....kkkk..........',
+        '...kkKWWbkkkkk.....',
+        '.kkKWWWWbWWWWWkkkk.',
+        'kKWWbbbbZbbbbWWKKsk',
+        'kKWWWWWWbWWWWWWWKsk',
+        'kKKKKKKKbKKKKKKKKsk',
+        'bbbbbbbbbbbbbbbbbbb',
+      ]);
+    },
+  },
+  {
+    // The same shrine opened: both lid halves lifted off a dark inside with a skull.
+    id: 'casket_open', R: 9, draw: (S) => {
+      S.map([
+        '.....kkkk..........',
+        '...kkKWWbkkkkk.....',
+        '.kkKWbbbZbbbWWkkkk.',
+        'kKKKKKKKbKKKKKKKKk.',
+        '...b.W.W.W.W.W.b...',
+        '...bnnnnnnnnnnnbs..',
+        '..bnnWWWWnnnrrrbss.',
+        '..bnWnnWWWnrRRRbsr.',
+        '..bnWWWnWWnrRLRbsr.',
+      ]);
+    },
+  },
 ];
 
 // --- Player ship (faces right) --------------------------------------------------------------------------

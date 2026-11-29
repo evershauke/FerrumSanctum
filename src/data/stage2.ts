@@ -19,7 +19,8 @@ export const STAGE2: StageDef = {
 
     // Wraiths start shooting
     { t: 14, spawn: 'wraith', n: 8, every: 0.25, path: 'sine', pos: 0.35, amp: 40, freq: 0.5, speed: 105 },
-    { t: 18, spawn: 'wraith', n: 8, every: 0.25, path: 'sine', pos: 0.65, amp: 40, freq: 0.5, speed: 105 },
+    // First shrines, alone: shots glance off until the lid opens
+    { t: 17.5, spawn: 'casket', n: 2, every: 1.4, path: 'linear', pos: [0.62, 0.4], speed: 55 },
     // Lancers alone
     { t: 22, spawn: 'lancer', path: 'stop', pos: 0.3, stop: 0.8, wait: 4.5 },
     { t: 24, spawn: 'lancer', path: 'stop', pos: 0.7, stop: 0.75, wait: 4.5 },
@@ -40,7 +41,7 @@ export const STAGE2: StageDef = {
     { t: 52.5, spawn: 'mine', n: 4, every: 0.7, path: 'sine', pos: [0.62, 0.8, 0.68, 0.86], amp: 12, freq: 0.4, speed: 65 },
     { t: 55, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.25, 0.75], stop: 0.7, wait: 4 },
     { t: 59, spawn: 'mine', n: 5, every: 0.45, path: 'linear', pos: [0.15, 0.5, 0.85, 0.32, 0.68], speed: 60 },
-    { t: 59.5, spawn: 'wraith', n: 8, every: 0.2, path: 'linear', from: 'bottom', pos: 0.7, speed: 110 },
+    { t: 59.5, spawn: 'casket', n: 2, every: 1, path: 'linear', pos: [0.78, 0.22], speed: 60 },
 
     // Mid-boss (timeline waits)
     { t: 65, banner: 'banner.s2.2' },
@@ -56,7 +57,7 @@ export const STAGE2: StageDef = {
 
     // Escalation
     { t: 79, spawn: 'lancer', n: 4, every: 0.4, path: 'stop', pos: 0.15, step: 0.23, stop: 0.85, wait: 3 },
-    { t: 81, spawn: 'wraith', n: 12, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 110 },
+    { t: 81, spawn: 'casket', n: 4, every: 0.7, path: 'sine', pos: [0.3, 0.7, 0.45, 0.58], amp: 24, freq: 0.3, speed: 60 },
     { t: 85, spawn: 'bulwark', path: 'stop', pos: 0.3, stop: 0.78, wait: 8 },
     { t: 87, spawn: 'chorister', path: 'stop', pos: 0.75, stop: 0.84, wait: 5 },
     { t: 89, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.3, step: 0.2, stop: 0.82, wait: 3 },
@@ -73,7 +74,7 @@ export const STAGE2: StageDef = {
     { t: 113, spawn: 'lancer', n: 2, every: 0.4, path: 'stop', from: 'bottom', pos: 0.6, step: 0.15, stop: 0.8, wait: 3.5 },
     { t: 114, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.25, step: 0.25, stop: 0.84, wait: 3 },
     { t: 116, spawn: 'lancer', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.3, step: 0.2, stop: 0.2, wait: 3 },
-    { t: 118, spawn: 'wraith', n: 14, every: 0.15, path: 'sine', pos: 0.5, amp: 85, freq: 0.3, speed: 125 },
+    { t: 118, spawn: 'casket', n: 5, every: 0.5, path: 'linear', pos: [0.15, 0.7, 0.4, 0.85, 0.28], speed: 65 },
     { t: 122, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.72, wait: 7 },
     { t: 123, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.2, 0.8], stop: 0.86, wait: 4 },
     { t: 125, spawn: 'husk', n: 2, every: 1.2, path: 'linear', pos: [0.3, 0.7], speed: 48 },
