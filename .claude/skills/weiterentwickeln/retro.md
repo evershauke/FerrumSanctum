@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Funkbox und Start-Hänger
+- Geliefert: 1 kleine eigene Runde (Funkbox), 1 Befund nur untersucht (Start: erster WebGL-Kontext und Shader, keine Änderung).
+- Verschwendung: Etwa zehn Screenshots, um eine Szene mit Gegner hinter der Funkbox zu finden. Schneller war, das Prüf-Rechteck kurz zu vergrößern und die Verdrahtung so zu zeigen.
+- Geändert: nichts am Skill. Alle übrigen Befunde der Bewertung warten auf den Playtest, die Schleife endet hier.
+
 ## 2026-11-29, Bewertung 84a7256 mit Dialog-Tasten und Pink-Kugeln
 - Geliefert: Bewertung (Subagent: 135k Token, 66 Werkzeugaufrufe, 16 min), 2 kleine eigene Runden.
 - Mix: Die Bewertung hat sich gelohnt: Enter ohne Wirkung im Boss-Dialog war mir bei allen eigenen Prüfungen entgangen. Beide Runden waren danach billig.

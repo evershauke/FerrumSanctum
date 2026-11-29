@@ -27,6 +27,9 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 - [ ] **Kleine rote Rauten** (neu): Die kleinsten Rauten sind jetzt 9 px statt 7 px groß, mit breitem blassem Kern, rotem Ring und dunklem Rand; die Hitbox ist gleich (`?stage=3&t=88&cls=1`). Mit emulierter Rot-Grün-Schwäche sahen sie vorher wie gelbe Funken aus. Prüfen: Wirken sie jetzt wie Geschosse? Wirken sie größer, als sie treffen? Sind dichte Fächer noch lesbar?
 
+- [ ] Start im echten Browser (Produktionsstand, Seite neu laden): Hängt etwas spürbar, bevor der Titel erscheint? Headless gemessen: eine Aufgabe von rund 340 ms, davon der Großteil für den ersten WebGL-Kontext, danach zwei von 60–125 ms beim ersten Bildaufbau (Shader, Puffer; Zuordnung aus dem Profil geschlossen). Vor dem ersten Tastendruck; im Code nicht geändert.
+- [ ] `?stage=1&t=98.5` Funkbox: Sie wird jetzt durchsichtig, wenn ein Gegner dahinter fliegt. Reicht das, und bleibt der Funktext lesbar genug?
+
 ## Audio
 
 - [ ] Klarheit: Schuss, Treffer, Explosion, eigener Tod, Boss-Warnung unterscheidbar.
