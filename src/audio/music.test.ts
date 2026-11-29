@@ -35,4 +35,9 @@ it('stage music resumes where the mid-boss interrupted it', () => {
   seq.play('title');
   seq.play('stage1');
   expect(pos()).toBe('0:0'); // a fresh start elsewhere does not resume
+  // After one full pass the loop skips the intro.
+  const { bpm, secs } = MUSIC.stage1;
+  const bars = secs.reduce((n, s) => n + s[0], 0);
+  ctx.currentTime += bars * (240 / bpm); seq.tick(0.1);
+  expect(pos()).toBe('1:0');
 });

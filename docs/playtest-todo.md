@@ -29,6 +29,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Klarheit: Schuss, Treffer, Explosion, eigener Tod, Boss-Warnung unterscheidbar.
 - [ ] Mix: Musik übertönt keine wichtigen Effekte.
 - [ ] Soundtrack: Stage- und Boss-Tracks, Übergänge.
+- [ ] **Längere Stücke** (neu): Stage-Tracks dauern jetzt rund 100–125 s statt 55–70 s, Boss-Tracks 70–80 s statt 45–50 s, jeweils mit neuen Teilen (Bridge, Ausdünnen, Aufbau, eigene Grooves); in der Schleife entfällt das Intro. Eine ganze Stage plus Bosskampf hören, auch mehrmals hintereinander: Ermüdet die Musik weniger? Sind die vier Stages am Klang unterscheidbar (Hämmer, halbes Tempo, Marsch, Prozession)? Wirkt ein leiser Teil wie Absicht oder wie ein Aussetzer, treiben die Boss-Stücke durchgehend, klingt irgendwo ein Ton schief, und kommen Schüsse, Explosionen und Todes-Sound weiter durch?
 - [ ] Dialog-Tippton je Figur unterscheidbar? Klingt der Funkfilter gut (braucht eine echte Sprachaufnahme)?
 
 ## Story & Text (Entscheidungen des Nutzers)
