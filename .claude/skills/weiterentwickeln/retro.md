@@ -2,6 +2,11 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-29, Runde "Boss-Warntext"
+- Geliefert: 1 eigene Runde, kein Subagent. Ursache: die Banner-Abdunklung lag ÜBER dem Text, alle Banner waren betroffen.
+- Mix: klein und günstig. Der Bewerter-Vorschlag (Farbe ändern) allein hätte kaum geholfen; erst der Blick auf das Nachher-Bild zeigte die Ursache.
+- Geändert: Skill verlangt, die Ursache einer Bewerter-Beobachtung zu suchen, statt den Lösungsvorschlag zu übernehmen.
+
 ## 2026-11-29, Bewertung und Runde "kleine Rauten"
 - Geliefert: Bewertung 0f67680 (Subagent: 138k Token, 12 min), 1 eigene Runde (Rauten bei Farbfehlsicht).
 - Mix: Die eigene Runde mit Vorher/Nachher-Bild war klein und schnell; die Bewertung ist der teuerste Posten ohne spürbares Ergebnis, bleibt aber bei alle 5 Runden.

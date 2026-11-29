@@ -55,7 +55,7 @@ Nimm genau eine Verbesserung, in dieser Reihenfolge:
 3. offene Punkte der letzten Bewertung, schwächste Note zuerst
 4. was dir beim Spielen im Browser selbst auffällt
 
-Sie soll spürbar sein. Aufräumen, zusätzliche Tests oder Doku allein sind keine Runde. Sieh dir die betroffene Stelle im Spiel oder per Messung an, bevor du etwas änderst, damit du ein echtes Problem löst und kein vermutetes. Prüfe auch, ob der Punkt schon behoben ist, denn die Notizen können veraltet sein.
+Bewerter nennen Symptome: Such die Ursache, statt den Lösungsvorschlag zu übernehmen, und prüfe im Nachher-Bild, ob das Symptom wirklich weg ist. Sie soll spürbar sein. Aufräumen, zusätzliche Tests oder Doku allein sind keine Runde. Sieh dir die betroffene Stelle im Spiel oder per Messung an, bevor du etwas änderst, damit du ein echtes Problem löst und kein vermutetes. Prüfe auch, ob der Punkt schon behoben ist, denn die Notizen können veraltet sein.
 
 Wiederhole keine Arbeit, deren Wirkung noch niemand prüfen konnte. Wartet ein Punkt auf den Playtest (typisch: Schwierigkeitskurve, Gegner-Anteile, Gefühl neuer Mechaniken), schraube nicht weiter daran. Bot-Werte zeigen Ausreißer, ersetzen aber kein menschliches Urteil.
 

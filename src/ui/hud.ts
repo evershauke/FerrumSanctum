@@ -137,6 +137,7 @@ export class Hud {
 
     // Banner / warning
     this.bannerBack = rect(this.banner, COL.void, 0, 56, 384, 52, 0.55);
+    this.banner.addChildAt(this.bannerBack, 0); // bannerText is a field initializer: it would sit underneath
     for (let i = 0; i < STRIPES; i++) {
       this.stripesA.push(rect(this.banner, COL.red, 0, 52, STRIPE_W, 6));
       this.stripesB.push(rect(this.banner, COL.red, 0, 106, STRIPE_W, 6));
@@ -315,9 +316,9 @@ export class Hud {
       this.lastBanner = w.banner;
       this.bannerAge = 0;
       const warn = w.bannerWarning;
-      this.bannerText.set(tk(w.banner).replace('{0}', String(w.loop)), warn ? COL.red : COL.boneLight);
+      this.bannerText.set(tk(w.banner).replace('{0}', String(w.loop)), COL.boneLight);
       this.bannerText.scale.set(Math.max(1, Math.min(warn ? 3 : 2, Math.floor(360 / this.bannerText.tw))));
-      this.bannerText.setShadow(warn ? COL.redRim : COL.void);
+      this.bannerText.setShadow(COL.void);
       for (let i = 0; i < STRIPES; i++) this.stripesA[i].visible = this.stripesB[i].visible = warn;
       this.lineA.visible = this.lineB.visible = !warn;
       const lw = this.bannerText.tw * this.bannerText.scale.x + 24;
@@ -336,8 +337,7 @@ export class Hud {
         this.stripesB[i].x = x;
         this.stripesA[i].tint = this.stripesB[i].tint = i % 2 ? COL.void : COL.red;
       }
-      this.bannerText.visible = ((w.bannerTicks / 16) | 0) % 2 === 0;
-    } else this.bannerText.visible = true;
+    }
     this.bannerBack.tint = warn ? COL.redRim : COL.void;
   }
 }
