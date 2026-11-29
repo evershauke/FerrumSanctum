@@ -52,6 +52,8 @@ export const STAGE2: StageDef = {
     { t: 70, bg: 'wreck_core' },
     { t: 70.5, banner: 'banner.s2.3' },
     { t: 70.5, music: 'stage2' },
+    // Stage moment: the flagship's broadside (the stage clock waits)
+    { t: 72.5, moment: 'broadside' },
     { t: 73, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
     { t: 75, spawn: 'mite', n: 8, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },
 

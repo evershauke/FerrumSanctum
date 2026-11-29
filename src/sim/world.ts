@@ -327,7 +327,8 @@ export class World {
     if (this.scoring.charge >= GRAZE_CHARGE_FULL && p.alive && this.state === 'play') this.grazePulse();
     this.updateShots();
     this.updateItems();
-    if (this.state === 'play') this.scoring.update();
+    // No enemies during a stage moment, so the multiplier does not decay there.
+    if (this.state === 'play' && !this.moment) this.scoring.update();
     this.checkStageClear();
   }
 

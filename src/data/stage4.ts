@@ -79,6 +79,8 @@ export const STAGE4: StageDef = {
     { t: 128.5, say: 's4.choir1' },
     // Calm before the storm, then the warning
     { t: 136, music: 'none' },
+    // Stage moment: the Vigil opens its eyes before the Pontifex (the stage clock waits)
+    { t: 137.5, moment: 'vigil' },
     { t: 139, warning: 'warn.s4' },
     { t: 139, music: 'boss4' },
     { t: 143, boss: 'pontifex', blocking: true },

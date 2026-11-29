@@ -193,7 +193,7 @@ export class Renderer {
       this.syncEnemies(w, a);
       this.syncPods(w, a);
       this.beams.sync(w, a, this.time);
-      this.moments.sync(w, a, this.time);
+      this.moments.sync(w, a, this.time, this.fx.options.reduceFlash);
       this.syncBullets(w, a);
       this.syncShots(w, a);
       this.syncItems(w, a);

@@ -12,10 +12,10 @@ const NX = Math.floor((W - 2 * PLAYER_MARGIN_X) / CELL) + 1;
 const NY = Math.floor((H - 2 * PLAYER_MARGIN_Y) / CELL) + 1;
 
 describe('stage moments', () => {
-  it('every stage references known moments, at most one each', () => {
+  it('every stage has exactly one known moment', () => {
     for (const s of STAGES) {
       const ids = s.events.flatMap((e) => ('moment' in e ? [e.moment] : []));
-      expect(ids.length).toBeLessThanOrEqual(1);
+      expect(ids.length).toBe(1);
       for (const id of ids) expect(MOMENTS[id]).toBeDefined();
     }
   });

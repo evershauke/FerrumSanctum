@@ -48,6 +48,8 @@ export const STAGE3: StageDef = {
     { t: 71, bg: 'fortress' },
     { t: 71.5, banner: 'banner.s3.2' },
     { t: 71.5, music: 'stage3' },
+    // Stage moment: the closing fortress tunnel (the stage clock waits)
+    { t: 73, moment: 'tunnel' },
     { t: 74, spawn: 'rock', n: 8, every: 0.25, path: 'arc', pos: 0.15, amp: 40, speed: 90 },
     { t: 76, spawn: 'mite', n: 8, every: 0.2, path: 'arc', pos: 0.85, amp: -40, speed: 95 },
 
