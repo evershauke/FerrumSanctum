@@ -648,7 +648,7 @@ export class Ui {
     this.tapRows(y0, step, scale, items.length);
     for (let i = 0; i < items.length; i++) {
       const on = i === this.sel;
-      this.page.t(base + i, on ? ICON.right + ' ' + items[i] + ' ' + ICON.left : items[i], 192, y0 + i * step, scale, on ? COL.boneLight : COL.boneDark, 'center');
+      this.page.t(base + i, on ? ICON.right + ' ' + items[i] + ' ' + ICON.left : items[i], 192, y0 + i * step, scale, on ? COL.boneLight : COL.bone, 'center');
     }
   }
 
@@ -668,7 +668,7 @@ export class Ui {
         this.setLogo(true);
         p.dim.alpha = 0.35;
         p.t(1, t('ui.title.keys'), 192, 176, 1, COL.boneDark, 'center');
-        p.t(2, t('ui.title.early'), 192, 204, 1, COL.smoke, 'center');
+        p.t(2, t('ui.title.early'), 192, 204, 1, COL.boneDark, 'center');
         break;
       case 'menu':
         this.setLogo(false);
@@ -812,7 +812,7 @@ export class Ui {
         else if (this.pendingEntry) p.t(16, t('ui.newhigh'), 192, 108, 1, COL.fireLight, 'center');
         else if (this.classRecord()) p.t(16, this.classRecord(), 192, 108, 1, COL.fireLight, 'center');
         this.endMenu(['name', 'loop', 'restart', 'title'], 124);
-        if (this.ids.includes('loop')) p.t(17, t('ui.win.loophint'), 192, 190, 1, COL.smoke, 'center');
+        if (this.ids.includes('loop')) p.t(17, t('ui.win.loophint'), 192, 190, 1, COL.boneDark, 'center');
         break;
       }
       case 'name': {
@@ -945,7 +945,7 @@ export class Ui {
     p.dim.alpha = 0.75;
     p.frame(48, 8, 288, 200, COL.void, 0.9);
     p.t(0, tf('ui.res.cleared', r.stage + 1), 192, 18, 2, COL.fireLight, 'center');
-    p.t(1, tk(STAGES[r.stage].name), 192, 35, 1, COL.boneDark, 'center');
+    p.t(1, tk(STAGES[r.stage].name), 192, 37, 1, COL.boneDark, 'center');
   }
 
   private updateResults(dt: number): void {
@@ -964,7 +964,7 @@ export class Ui {
       const big = i === this.rows.length - 1;
       const txt = row.kind === 'x' ? '×' + (row.target * k).toFixed(1) : row.kind === 'b' ? (row.target === 0 ? '-' : '+' + fmt(row.target * k)) : fmt(row.target * k);
       p.t(10 + i * 2, row.label, 72, y, 1, big ? COL.bronzeLight : COL.bone);
-      p.t(11 + i * 2, txt, 312, y - (big ? 4 : 0), big ? 2 : 1, row.kind === 'b' && row.target === 0 ? COL.smoke : big ? COL.fireLight : COL.boneLight, 'right');
+      p.t(11 + i * 2, txt, 312, y - (big ? 4 : 0), big ? 2 : 1, row.kind === 'b' && row.target === 0 ? COL.boneDark : big ? COL.fireLight : COL.boneLight, 'right');
     }
     // Rank stamp: slams in after the last row.
     const r = this.world?.result;
@@ -975,7 +975,7 @@ export class Ui {
         this.audio.ui('select');
       }
       const k = Math.min(1, tr / 160);
-      const col = r.rank === 'S' ? COL.fireLight : r.rank === 'A' ? COL.bronzeLight : r.rank === 'B' ? COL.bone : r.rank === 'C' ? COL.boneDark : COL.smoke;
+      const col = r.rank === 'S' ? COL.fireLight : r.rank === 'A' ? COL.bronzeLight : r.rank === 'B' ? COL.bone : r.rank === 'C' ? COL.boneDark : COL.rustLight;
       p.t(41, t('ui.sc.rank'), 148, 167, 1, COL.boneDark, 'right');
       p.t(42, r.rank, 164, 160 - (1 - k) * 12, 3 + (1 - k) * 3, col, 'center');
       const rec = !this.runCfg.practice && r.stageScore > this.prevBest;
