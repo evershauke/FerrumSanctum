@@ -40,10 +40,10 @@ export class Loop {
     this.last = now;
 
     const t0 = performance.now();
+    this.steps = 0;
     if (!this.paused) {
       this.acc += Math.min(this.frameMs, MAX_FRAME_MS);
       let steps = 0;
-      this.steps = 0;
       while (this.acc >= TICK_MS && steps < MAX_STEPS_PER_FRAME) {
         this.step();
         this.acc -= TICK_MS;

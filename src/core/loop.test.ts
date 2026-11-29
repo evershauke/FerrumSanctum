@@ -77,9 +77,12 @@ describe('Loop: gleiches Tempo bei jeder Bildwiederholrate (B2)', () => {
   it('Pause: keine Ticks, Render läuft weiter', () => {
     const { loop, r } = makeLoop();
     cb!(1000);
+    cb!(1009);
+    expect(r.steps).toBe(1);
     loop.paused = true;
-    cb!(1500);
-    expect(r.steps).toBe(0);
-    expect(r.alphas.length).toBe(2);
+    cb!(1509);
+    expect(r.steps).toBe(1);
+    expect(loop.steps).toBe(0);
+    expect(r.alphas.length).toBe(3);
   });
 });
