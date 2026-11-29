@@ -42,6 +42,8 @@ export class Input implements InputState {
   readonly pressed = new Uint8Array(ACTION_COUNT);
   /** Menu event sink (set by the UI). */
   onMenu: ((m: number) => void) | null = null;
+  /** Game-px y of a touch tap while its Menu.Ok is handled (-1 = not a tap). */
+  tapY = -1;
   /** While set, the next key press goes here instead of the game (rebinding). */
   capture: ((code: string) => void) | null = null;
   keys: string[][] = DEFAULT_KEYS.map((k) => k.slice());

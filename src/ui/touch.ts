@@ -96,7 +96,12 @@ export function initTouch(input: Input, canvas: HTMLCanvasElement): void {
     const m = Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX ? Menu.Ok
       : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? Menu.Right : Menu.Left)
       : dy > 0 ? Menu.Down : Menu.Up;
+    if (m === Menu.Ok) {
+      const r = canvas.getBoundingClientRect();
+      input.tapY = ((e.clientY - r.top) * H) / r.height;
+    }
     input.onMenu?.(m);
+    input.tapY = -1;
   };
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);

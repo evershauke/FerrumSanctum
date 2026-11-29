@@ -4,6 +4,8 @@ import { DT } from './tuning';
 import { SHIP_CLASSES } from '../data/ships';
 import type { World } from './world';
 
+/* Lookahead in ticks (0.6 s): short enough to stay human, long enough to reach the gap of a wall. */
+const H = 72;
 const DX = [0, 1, -1, 0, 0, 1, 1, -1, -1];
 const DY = [0, 0, 0, 1, -1, 1, -1, 1, -1];
 
@@ -30,7 +32,7 @@ export class Bot {
       for (let d = 0; d < 9; d++) {
         const n = DX[d] && DY[d] ? Math.SQRT1_2 : 1;
         let clear = 30;
-        for (let k = 2; k <= 24; k += 2) {
+        for (let k = 3; k <= H; k += 3) {
           const qx = Math.min(376, Math.max(8, p.x + DX[d] * n * v * DT * k));
           const qy = Math.min(208, Math.max(8, p.y + DY[d] * n * v * DT * k));
           for (let i = 0; i < b.count; i++) {

@@ -14,6 +14,9 @@ const BOX_Y = 172;
 const BOX_W = 332;
 const BOX_H = 38;
 const PORTRAIT = 24;
+/** Player below this y would sit under the box: radio fades, a boss dialogue moves to the top. */
+const COVER_Y = BOX_Y - 12;
+const TOP_SHIFT = 40 - BOX_Y;
 
 /** Voice pitch per speaker, so each one is recognizable without the portrait. */
 const RATE: Record<Speaker, number> = { ysolde: 1.3, hask: 0.85, oren: 1.0, choir: 0.55, boss: 0.7 };
@@ -35,6 +38,7 @@ export class Dialogue {
   private hold = 0;
   private bossTex = '';
   private bossName = '';
+  private py = -1;
   private readonly portrait = new Sprite();
   private readonly name: Label;
   private readonly text: Label[] = [];
@@ -81,8 +85,10 @@ export class Dialogue {
   }
 
   /** Per frame. `ok` / `skip` are fresh presses; they only count in blocking dialogues. */
-  update(dtMs: number, ok: boolean, skip: boolean): void {
+  update(dtMs: number, ok: boolean, skip: boolean, playerY = -1): void {
+    this.py = playerY;
     if (!this.active) return;
+    if (!this.blocking) this.root.alpha += ((playerY > COVER_Y ? 0.3 : 1) - this.root.alpha) * Math.min(1, dtMs / 120);
     if (this.blocking && skip) return this.close();
     const typed = this.shown >= this.len;
     if (this.blocking && ok) {
@@ -110,6 +116,8 @@ export class Dialogue {
   /** Sets up the current line (allocates once per line, not per frame). */
   private show(): void {
     const line = this.lines[this.idx];
+    this.root.y = this.blocking && this.py > COVER_Y ? TOP_SHIFT : 0;
+    this.root.alpha = 1;
     const boss = line.who === 'boss';
     // Recordings per language only (public/assets/voice/<lang>/…), so voice and subtitles never differ.
     if (line.audio) this.audio.speak(import.meta.env.BASE_URL + 'assets/voice/' + lang + '/' + line.audio, line.who === 'choir');

@@ -451,7 +451,7 @@ export class Ui {
     }
     const s = w.stage;
     if (s && this.dlgSayAt < this.dlgSays.length && this.dlgSays[this.dlgSayAt].t <= s.seconds) this.say(w, this.dlgSays[this.dlgSayAt++].say, false);
-    this.dlg.update(dt, this.dlgOk, this.dlgSkip);
+    this.dlg.update(dt, this.dlgOk, this.dlgSkip, w.player.y);
     this.dlgOk = this.dlgSkip = false;
   }
 
@@ -584,6 +584,7 @@ export class Ui {
     for (const e of this.cardBack) e.visible = false;
     for (const e of this.cardArt) e.visible = false;
     this.nameCursor.visible = false;
+    this.rowN = 0;
     this.render();
   }
 
@@ -600,7 +601,21 @@ export class Ui {
     this.logoLine.position.set(192 - lw / 2, big ? 124 : 64);
   }
 
+  /** Tap targets of the current vertical list (touch): first row's text top, row step, glyph scale, count. */
+  private rowY0 = 0;
+  private rowStep = 0;
+  private rowScale = 1;
+  private rowN = 0;
+
+  private tapRows(y0: number, step: number, scale: number, n: number): void {
+    this.rowY0 = y0;
+    this.rowStep = step;
+    this.rowScale = scale;
+    this.rowN = n;
+  }
+
   private menu(items: string[], y0: number, step: number, scale: number, base = 1): void {
+    this.tapRows(y0, step, scale, items.length);
     for (let i = 0; i < items.length; i++) {
       const on = i === this.sel;
       this.page.t(base + i, on ? ICON.right + ' ' + items[i] + ' ' + ICON.left : items[i], 192, y0 + i * step, scale, on ? COL.boneLight : COL.boneDark, 'center');
@@ -679,8 +694,8 @@ export class Ui {
         break;
       }
       case 'settings': {
-        p.frame(40, 24, 304, 168);
-        this.title(t('ui.set.title'), 36);
+        p.frame(40, 14, 304, 188);
+        this.title(t('ui.set.title'), 24);
         const vol = (v: number): string => {
           const n = Math.round(v * 10);
           return rep(ICON.dot, n) + rep(ICON.ring, 10 - n) + ' ' + String(n * 10).padStart(3) + '%';
@@ -700,8 +715,9 @@ export class Ui {
           t('ui.set.controls'),
           t('ui.back'),
         ];
-        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 52 + i * 12, 1, i === this.sel ? COL.boneLight : COL.boneDark);
-        p.t(10, t('ui.set.hint'), 192, 186, 1, COL.smoke, 'center');
+        this.tapRows(48, 12, 1, SETTING_ROWS);
+        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 48 + i * 12, 1, i === this.sel ? COL.boneLight : COL.boneDark);
+        p.t(20, t('ui.set.hint'), 192, 184, 1, COL.smoke, 'center');
         break;
       }
       case 'controls': {
@@ -1241,6 +1257,14 @@ export class Ui {
     const isBack = m === Menu.Back || m === Menu.Pause;
     const ok = m === Menu.Ok;
     const a = this.audio;
+    // Touch: tapping a list row selects it; tapping the selected row confirms.
+    const tap = ok && this.rowN > 0 && this.input.tapY >= 0 ? Math.floor((this.input.tapY - this.rowY0 + (this.rowStep - 7 * this.rowScale) / 2) / this.rowStep) : -1;
+    if (tap >= 0 && tap < this.rowN && tap !== this.sel) {
+      this.sel = tap;
+      a.ui('move');
+      this.render();
+      return;
+    }
     switch (this.scene) {
       case 'title':
         if (ok) this.pressStart();
