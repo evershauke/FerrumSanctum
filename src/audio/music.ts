@@ -370,17 +370,21 @@ export class Sequencer {
     this.echoIn.connect(this.echoDelay).connect(lp).connect(fb).connect(this.echoDelay);
     lp.connect(dest);
     // Hall: synthetic impulse response (decaying stereo noise), no asset needed.
-    const len = Math.floor(sr * 2.6), ir = ctx.createBuffer(2, len, sr);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
-    }
     const conv = ctx.createConvolver();
-    conv.buffer = ir;
     this.revIn = ctx.createGain();
     this.revIn.gain.value = 0.5;
     this.revIn.connect(conv).connect(dest);
+    // Own task: filling it inside the first keypress pushed that task far past 50 ms.
+    setTimeout(() => {
+      const len = Math.floor(sr * 2.6), ir = ctx.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+      }
+      conv.buffer = ir;
+    }, 0);
   }
+
 
   play(id: string): void {
     if (id === this.id) return;
