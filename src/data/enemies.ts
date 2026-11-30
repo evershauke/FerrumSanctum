@@ -77,9 +77,11 @@ const list: EnemyDef[] = [
         {
           hp: 500, time: 28, x: 0.8, y: 0.5, ampY: 50, freqY: 0.1, name: 'boss.platform.p1',
           emitters: [
-            { pattern: 'aimed', every: 1.1, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: -18 },
-            { pattern: 'aimed', every: 1.1, delay: 0.95, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: 18 },
-            { pattern: 'fan', every: 2.2, delay: 1.2, angle: 180, count: 7, spread: 120, speed: 55, size: 2, trick: 'burst', fuse: 1.7 },
+            // Opening: slag broadside. Only heavy shells in a slow boom-boom (upper muzzle, lower muzzle); the two fans
+            // interleave, so wait for the burst and step through the splinters. The violet shell hunts the ship.
+            { pattern: 'fan', every: 2.4, angle: 180, count: 6, spread: 125, speed: 66, size: 2, trick: 'burst', fuse: 1.5, telegraph: 0.4, oy: -18 },
+            { pattern: 'fan', every: 2.4, delay: 1.6, angle: 180, count: 5, spread: 100, speed: 66, size: 2, trick: 'burst', fuse: 1.5, telegraph: 0.4, oy: 18 },
+            { pattern: 'fan', every: 2.4, delay: 1.0, aim: true, count: 1, speed: 96, size: 2, color: 2, trick: 'burst', fuse: 0.9 },
           ],
         },
         {
@@ -172,9 +174,10 @@ const list: EnemyDef[] = [
         {
           hp: 750, time: 30, x: 0.8, y: 0.5, ampY: 55, freqY: 0.1, name: 'boss.battlecruiser.p1',
           emitters: [
-            { pattern: 'fan', every: 1.8, aim: true, count: 7, spread: 120, speed: 115, acc: -95, size: 2, color: 2, trick: 'wake', fuse: 1.15, wake: 78 },
-            { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: -20 },
-            { pattern: 'aimed', every: 1.3, delay: 0.65, burst: 3, burstGap: 0.12, count: 5, spread: 30, speed: 100, size: 0, oy: 20 },
+            // Opening: dead fleet. Nothing but wreckage: a wide crescent is thrown, hangs, turns red and closes on the
+            // ship; then a second, deeper one. Rhythm throw - hang - rush: wait, then break out in one long move.
+            { pattern: 'fan', every: 2.8, angle: 180, count: 13, spread: 140, speed: 130, acc: -100, size: 1, color: 2, trick: 'wake', fuse: 1.3, wake: 74, telegraph: 0.4 },
+            { pattern: 'fan', every: 2.8, delay: 1.8, angle: 180, count: 8, spread: 84, speed: 170, acc: -125, size: 2, color: 2, trick: 'wake', fuse: 1.35, wake: 74 },
           ],
         },
         {
@@ -374,10 +377,11 @@ const list: EnemyDef[] = [
         {
           hp: 980, time: 34, x: 0.8, y: 0.5, ampY: 60, freqY: 0.09, name: 'boss.pontifex.p1',
           emitters: [
-            { pattern: 'fan', every: 1.4, aim: true, count: 11, spread: 100, speed: 70, size: 1 },
-            { pattern: 'aimed', every: 1.3, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: -22 },
-            { pattern: 'aimed', every: 1.3, delay: 0.65, burst: 3, burstGap: 0.1, count: 5, spread: 30, speed: 100, size: 0, oy: 22 },
-            { pattern: 'ring', every: 1.0, delay: 0.5, count: 20, gap: 3, rot: 8, speed: 44, size: 2, color: 1, turn: 95, trick: 'sway', fuse: 0.8 },
+            // Opening: two swung censers. Unbroken braided ribbons that wag slowly up and down (glide along with them);
+            // every toll adds a braided red arc aimed at the ship.
+            { pattern: 'wave', every: 0.17, count: 1, spread: 80, freq: 0.19, speed: 68, size: 1, color: 1, turn: 80, trick: 'sway', fuse: 0.7, oy: -28 },
+            { pattern: 'wave', every: 0.17, count: 1, spread: 80, freq: -0.19, speed: 68, size: 1, color: 2, turn: 80, trick: 'sway', fuse: 0.7, oy: 28 },
+            { pattern: 'fan', every: 2.8, delay: 1.8, aim: true, count: 7, spread: 90, speed: 74, size: 2, color: 0, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
           ],
         },
         {
