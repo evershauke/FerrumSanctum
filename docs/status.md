@@ -57,3 +57,17 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Geist (ui/ghost.ts + ghost-view.ts): jeder Kampagnenlauf wird mit 15 Positionen und Punkteständen je Sekunde pro Stage aufgezeichnet; der höchste volle Lauf ohne Continue liegt in fs1.ghost. Einstellung GEIST (BESTLAUF), Standard aus: kaltes, halb durchsichtiges Schiff unter Schüssen und Kugeln, nahe am eigenen Schiff fast weg, dazu Punkteabstand unter dem Rekord. Nicht in Übung, Boss-Rush, Replays. An die Replay-Version gebunden.
 - Tagesritus (ui/daily.ts, daily-screen.ts; Hauptmenü, Debug ?daily): aus dem UTC-Datum Startwert, Stage, Klasse und Stage+1 Weihen; ein Lauf über genau diese Stage ohne Dialoge und ohne Continue. Eigene Werte in fs1.daily (Tagesbestwert, bester Tag, Tagesserie); nur beendete Versuche (Game Over oder Sieg) zählen. Läuft als Übung: keine Highscores, Statistik, Erfolge, Replay, Geist. Eine Änderung an dailySpec oder an den Stage-Daten ändert den Ritus eines Tages.
 - Replay-Dateien (ui/replay-file.ts): vierte Seite REPLAYS unter REKORDE - Bestlauf ansehen, als Datei speichern, fremde Datei laden und ansehen. Geprüft werden Größe (5 MB), Format, Replay-Version, Wertebereiche und mögliche Stage-Wechsel/Weihen; Fehler stehen auf der Seite. Geladene Läufe werden nie gespeichert und zählen nirgends. Der Dateidialog öffnet nur per Taste, Klick oder Tippen, nicht per Gamepad.
+
+## Z1 · Laufzeit-Messung (30.11.2026, Replay v16, vor dem Kürzen)
+
+Probe: `VITE_RUNTIME=12 npx vitest run src/sim/runtime.test.ts --silent=false` (`VITE_NORATE=1` ohne Feuerraten-Upgrade). Bot(15), verwundbar, ganze Kampagne, 12 Seeds je Klasse, immer die erste angebotene Karte. Menschenzeiten sind geschätzt: Lesen 17 Zeichen/s + 0,4 s je Zeile, Stage-Abschluss 1,8 s, Ergebnis 6 s, Upgrade-Wahl 6 s. Nicht enthalten: Schlusssequenz (ca. 35 s), Titel und Schiffswahl, der Vorgänger (E1, bis 60 s).
+
+| Klasse | Median gesamt (min–max) | Stage | Boss | Dialog | Menüs | ohne Feuerrate |
+|---|---|---|---|---|---|---|
+| Pilger | 19,3 min (18,5–20,3) | 11,1 | 5,1 | 2,5 | 0,7 | 20,0 min, Boss 5,7 |
+| Zelot | 19,9 min (18,5–20,1) | 11,1 | 5,7 | 2,4 | 0,7 | 19,9 min, Boss 5,7 |
+| Bastion | 20,2 min (18,9–20,4) | 11,1 | 6,0 | 2,4 | 0,7 | 20,2 min, Boss 6,0 |
+
+Median je Boss in Sekunden (Pilger/Zelot/Bastion): Frachter 20/19/20, Geschützplattform 60/60/60, Fregatte 25/37/39, Schlachtkreuzer 42/53/58, Belagerungspanzer 25/31/31, Festungskern 60/60/60, Wächter 23/23/33, Pontifex 53/56/60.
+
+Phasen im Timeout: nur bei der Geschützplattform (mit Standardwahl 22/8/6 %, ohne Feuerrate 22/8/6 %), kein Boss ist entkommen. **Ergebnis: rund 5 bis 8 Minuten über dem Ziel, es muss gekürzt werden.**
