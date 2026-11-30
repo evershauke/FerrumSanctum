@@ -16,6 +16,9 @@ const BOX_Y = 172;
 const BOX_W = 332;
 const BOX_H = 38;
 const PORTRAIT = 24;
+/** Radio lines run during combat: no frame, see-through, only as high as their text (at least the portrait). */
+const RADIO_ALPHA = 0.6;
+const RADIO_MIN_H = PORTRAIT + 7;
 /** Player below this y would sit under the box: radio fades, a boss dialogue moves to the top. */
 const COVER_Y = BOX_Y - 12;
 const TOP_SHIFT = 40 - BOX_Y;
@@ -46,9 +49,12 @@ export class Dialogue {
   private bossTex = '';
   private bossName = '';
   private py = -1;
+  private drop = 0;
   /** Speakers already introduced in this run: only their first line names the role. */
   private readonly met = new Set<string>();
   private readonly portrait = new Sprite();
+  private readonly border: Sprite;
+  private readonly fill: Sprite;
   private readonly name: Label;
   private readonly text: Label[] = [];
   private readonly starts = new Int32Array(MAX_LINES);
@@ -58,11 +64,11 @@ export class Dialogue {
   keyHelp = '';
 
   constructor(private readonly atlas: Atlas, private readonly audio: AudioEngine) {
-    rect(this.root, COL.bronze, BOX_X - 1, BOX_Y - 1, BOX_W + 2, BOX_H + 2);
-    rect(this.root, COL.void, BOX_X, BOX_Y, BOX_W, BOX_H, 0.92);
-    rect(this.root, COL.boneDark, BOX_X + 4, BOX_Y + 6, PORTRAIT + 2, PORTRAIT + 2);
+    this.border = rect(this.root, COL.bronze, BOX_X - 1, BOX_Y - 1, BOX_W + 2, BOX_H + 2);
+    this.fill = rect(this.root, COL.void, BOX_X, BOX_Y, BOX_W, BOX_H, 0.92);
+    rect(this.root, COL.boneDark, BOX_X + 4, BOX_Y + 3, PORTRAIT + 2, PORTRAIT + 2);
     this.portrait.anchor.set(0.5);
-    this.portrait.position.set(BOX_X + 5 + PORTRAIT / 2, BOX_Y + 7 + PORTRAIT / 2);
+    this.portrait.position.set(BOX_X + 5 + PORTRAIT / 2, BOX_Y + 4 + PORTRAIT / 2);
     this.root.addChild(this.portrait);
     const tx = BOX_X + PORTRAIT + 12;
     this.name = new Label(this.root);
@@ -106,10 +112,10 @@ export class Dialogue {
   update(dtMs: number, ok: boolean, skip: boolean, playerY = -1, w: World | null = null): void {
     this.py = playerY;
     if (!this.active) return;
-    if (this.blocking) this.root.y = playerY > COVER_Y ? TOP_SHIFT : 0;
+    if (this.blocking) this.root.y = playerY > COVER_Y ? TOP_SHIFT : this.drop;
     else {
       // The radio box also steps back for enemies under it; their bullets are drawn above it anyway.
-      const hide = playerY > COVER_Y || (w !== null && covered(w, BOX_X, BOX_Y, BOX_X + BOX_W, BOX_Y + BOX_H, false));
+      const hide = playerY > COVER_Y || (w !== null && covered(w, BOX_X, BOX_Y + this.drop, BOX_X + BOX_W, BOX_Y + BOX_H, false));
       this.root.alpha += ((hide ? 0.3 : 1) - this.root.alpha) * Math.min(1, dtMs / 120);
     }
     if (this.blocking && skip) return this.close();
@@ -139,7 +145,6 @@ export class Dialogue {
   /** Sets up the current line (allocates once per line, not per frame). */
   private show(): void {
     const line = this.lines[this.idx];
-    this.root.y = this.blocking && this.py > COVER_Y ? TOP_SHIFT : 0;
     this.root.alpha = 1;
     const boss = line.who === 'boss';
     // Recordings per language only (public/assets/voice/<lang>/…), so voice and subtitles never differ.
@@ -164,6 +169,15 @@ export class Dialogue {
       at += (rows[i] ?? '').length;
     }
     this.len = at;
+    const h = this.blocking ? BOX_H : Math.max(RADIO_MIN_H, (Math.min(rows.length, MAX_LINES) + 1) * (GLYPH_H + 1) + 5);
+    // Everything is laid out for the full box; the shorter radio box slides down to the same bottom edge.
+    this.drop = BOX_H - h;
+    this.border.visible = this.blocking;
+    this.fill.alpha = this.blocking ? 0.92 : RADIO_ALPHA;
+    this.fill.height = h;
+    this.root.y = this.blocking && this.py > COVER_Y ? TOP_SHIFT : this.drop;
+    this.name.setShadow(COL.void);
+    for (const l of this.text) l.setShadow(COL.void);
     this.shown = 0;
     this.hold = 0;
     // Shares the bottom row with a third line of text; boss names are too long for the name row.

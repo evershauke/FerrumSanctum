@@ -23,7 +23,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Durchlauf, kein Übungslauf): Weißblende, Stille, Abspann, neuer Büßer in Stage 1; haben alle drei Klassen gewonnen (`bests.clsWon`), folgt die Chor-Szene (`end.choir`).
 - Debug: `?stage=4&ending&cls=C`.
 - Touch: Menüeinträge antippen wählt (zweites Tippen bestätigt).
-- Funksprüche werden durchsichtig, Boss-Dialoge weichen nach oben aus, wenn das Schiff unten steht.
+- Funksprüche laufen ohne Rahmen, durchscheinend und nur so hoch wie ihr Text; bei Schiff oder Gegner darunter treten sie weiter zurück. Boss-Dialoge weichen nach oben aus, wenn das Schiff unten steht.
 - Bot schaut 0,6 s voraus (erreicht Wandlücken).
 - Übung: Bossphase wählbar.
 - Hinweiszeilen warten, solange ein Dialog läuft.
