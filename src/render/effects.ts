@@ -33,8 +33,9 @@ const COLOR_CORE = [C.redCore, C.pink, C.violet];
 const T_PX = 0;
 const T_GLOW = 1;
 const T_RING = 2;
+const T_STAR = 3;
 /** Only in the `mark` pool: the bullet textures follow, indexed by bullet kind. */
-const T_BULLET = 3;
+const T_BULLET = 4;
 
 /** One additive or normal-blend particle layer; dense SoA, swap-remove, fixed capacity. */
 class Pool {
@@ -172,7 +173,7 @@ export class Effects {
   private readonly popSprites: Sprite[] = [];
 
   constructor(private readonly atlas: Atlas) {
-    const texs = [atlas.px, atlas.glow, atlas.ring];
+    const texs = [atlas.px, atlas.glow, atlas.ring, atlas.star];
     this.norm = new Pool(1024, texs, false);
     this.add = new Pool(1536, texs, true);
     this.mark = new Pool(64, [...texs, ...atlas.bullets], false);
@@ -331,7 +332,10 @@ export class Effects {
         case Ev.ShotImpact:
           if (a > 0) {
             this.sparks(this.add, x, y, 3, 40, 130, 0.1, 0.25, 1.5, SPARK, Math.PI, 2.2);
-            this.glow(x, y, 8, 3, 0.07, C.fire, 0.7);
+            this.glow(x, y, 10, 3, 0.07, C.fire, 0.7);
+            // Impact star, upright or tilted, and a chip of hull knocked back toward the shooter.
+            this.add.spawn(T_STAR, x, y, 0, 0, 0.08, rnd(11, 15), 5, C.fireLight, this.options.reduceFlash ? 0.5 : 1, 0, Math.random() < 0.5 ? 0 : TAU / 8);
+            this.norm.spawn(T_PX, x, y, rnd(-150, -50), rnd(-90, 90), rnd(0.25, 0.45), 2, 1.5, DEBRIS[(Math.random() * DEBRIS.length) | 0], 1, 2.5, rnd(0, TAU), rnd(-14, 14));
           } else {
             this.sparks(this.add, x, y, 3, 30, 110, 0.12, 0.3, 1.5, GREY, Math.PI, 3);
             this.norm.spawn(T_PX, x, y, rnd(-60, -20), rnd(-40, 40), 0.15, 2, 1, C.bone, 1, 4);

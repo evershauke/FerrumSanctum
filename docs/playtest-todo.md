@@ -13,6 +13,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Spielgefühl & Schwierigkeit
 
+- [ ] **Einschlag-Stern und Metallsplitter** (neu): `?stage=1&boss=1&cls=1`, alle drei Klassen (`cls=0..2`). Wirken die Einschläge kraftvoll? Bleiben Gegner-Kugeln direkt am Einschlagpunkt gut lesbar, oder ist es an dicken Zielen zu viel Geflimmer?
+
 - [ ] **Gegner zucken bei Treffern** (neu): `?stage=1&t=20&cls=1`, Bosse `?stage=1&boss=1&cls=1`. Getroffene Gegner springen kurz nach hinten und stauchen sich. Spürst du den Treffer, oder wirkt es unter Dauerfeuer wie Zittern? Ist der Ausschlag bei Bossen (viel kleiner) richtig?
 
 - Beim Überholen des Highscores erscheint einmal „NEUER REKORD!“ und die Rekordzeile wird golden (normaler Lauf mit vorhandenem Highscore): Bemerkt man es im Gefecht? Fehlt ein eigener Klang?

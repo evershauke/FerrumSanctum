@@ -33,6 +33,7 @@ export interface Atlas {
   glow: Texture; // soft 32×32 radial
   ring: Texture; // crisp 64×64 ring
   px: Texture; // 2×2 white
+  star: Texture; // 9×9 white impact burst
   enemy(id: string): EnemySprite;
   /** 24×24 dialogue portrait; unknown ids fall back to the choir. */
   portrait(id: string): Texture;
@@ -232,6 +233,7 @@ export function buildAtlas(): Atlas {
       }
     }
   });
+  const star = place(9, 9, map(['....w....', '....w....', '..w.w.w..', '...www...', 'wwwwwwwww', '...www...', '..w.w.w..', '....w....', '....w....'], { w: PAL.white }));
   const px = place(2, 2, () => {
     ctx.fillStyle = PAL.white;
     ctx.fillRect(cx, cy, 2, 2);
@@ -270,6 +272,7 @@ export function buildAtlas(): Atlas {
     glow: tex(glow),
     ring: tex(ring),
     px: tex(px),
+    star: tex(star),
     enemy: (id) => enemies.get(id) ?? generic,
     portrait: (id) => {
       const key = portraits.has(id) ? id : 'choir';
