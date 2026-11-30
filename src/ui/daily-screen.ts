@@ -36,7 +36,7 @@ export function drawDailyEnd(p: Page, spec: DailySpec, score: number, lost: bool
   p.dim.alpha = 0.7;
   p.frame(64, 28, 256, 160, COL.void, 0.9);
   p.t(0, t(lost ? 'ui.over.title' : 'ui.daily.done'), 192, 38, 2, lost ? COL.red : COL.fireLight, 'center');
-  p.t(1, t('ui.menu.daily') + ' ' + dayText(spec.day), 192, 58, 1, COL.boneDark, 'center');
+  p.t(1, t('ui.menu.daily') + ' ' + dayText(spec.day), 192, 58, 1, COL.bone, 'center');
   row(p, 10, t('ui.win.total'), fmt(score), 76);
   row(p, 12, t('ui.daily.daybest'), fmt(todayBest(daily, spec.day)), 89);
   row(p, 14, t('ui.daily.streak'), tf('ui.daily.days', liveStreak(daily, dayOf()), daily.bestStreak), 102);

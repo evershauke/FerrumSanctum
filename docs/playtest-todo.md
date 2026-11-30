@@ -74,6 +74,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.
 
 ## Grafik
+- Menütexte heller (Schiffswahl, Upgrade-Karten, Hinweise, Ergebnis): Sind die nicht gewählten Karten jetzt gut vergleichbar, und bleibt die Auswahl trotzdem sofort erkennbar?
 - Festung in Stage 3 neu (`?stage=3&t=55`, Boss `?stage=3&boss=2`): Felshöhle mit runden Panzertoren in Violettgrau statt rostroter Türme. Unterscheidet sie sich spürbar von Stage 1, und bleiben die Kugeln vor den Toren gut sichtbar?
 - [ ] **Punkte-Items als Ringe** (neu): Punkte-Items sind jetzt hohle Goldringe statt kleiner Rauten, damit sie auch bei Rot-Grün-Schwäche nie wie die roten Rauten-Kugeln aussehen (`?stage=3&boss=2&phase=1`, Phase brechen). Prüfen: Liest sich der Ring sofort als Belohnung, wirkt der Item-Strom noch so befriedigend wie vorher?
 

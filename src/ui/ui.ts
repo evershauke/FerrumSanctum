@@ -895,8 +895,8 @@ export class Ui {
       case 'title':
         this.setLogo(true);
         p.dim.alpha = 0.35;
-        p.t(1, t('ui.title.keys'), 192, 176, 1, COL.boneDark, 'center');
-        p.t(2, t('ui.title.early'), 192, 204, 1, COL.boneDark, 'center');
+        p.t(1, t('ui.title.keys'), 192, 176, 1, COL.bone, 'center');
+        p.t(2, t('ui.title.early'), 192, 204, 1, COL.bone, 'center');
         p.t(3, __VERSION__, 380, 4, 1, COL.boneDark, 'right');
         break;
       case 'menu':
@@ -924,7 +924,7 @@ export class Ui {
           t('ui.back'),
         ];
         this.menu(items, 72, 14, 1);
-        p.t(10, t('ui.practice.lr'), 192, 150, 1, COL.boneDark, 'center');
+        p.t(10, t('ui.practice.lr'), 192, 150, 1, COL.bone, 'center');
         p.t(11, t('ui.practice.nocount'), 192, 164, 1, COL.rustLight, 'center');
         const rk = bests.ranks[this.pStage];
         p.t(12, tf('ui.practice.rank', rk || '-'), 192, 56, 1, rk === 'S' ? COL.fireLight : COL.bronze, 'center');
@@ -1014,12 +1014,12 @@ export class Ui {
           for (let s = 0; s < SLOTS; s++) {
             const on = this.sel === a && this.col === s;
             const txt = on && this.rebinding ? '...' : this.input.label(k[a][s]);
-            p.t(2 + a * 3 + s, (on ? ICON.right + ' ' : '  ') + txt, 130 + s * 110, y, 1, on ? COL.fire : COL.boneDark);
+            p.t(2 + a * 3 + s, (on ? ICON.right + ' ' : '  ') + txt, 130 + s * 110, y, 1, on ? COL.fire : COL.bone);
           }
         }
         p.t(25, (this.sel === 7 ? ICON.right + ' ' : '  ') + t('ui.ctl.default'), 50, 138, 1, this.sel === 7 ? COL.boneLight : COL.bone);
         p.t(26, (this.sel === 8 ? ICON.right + ' ' : '  ') + t('ui.back'), 50, 151, 1, this.sel === 8 ? COL.boneLight : COL.bone);
-        p.t(27, tf('ui.ctl.pad', t(this.input.padConnected ? 'ui.ctl.pad.yes' : 'ui.ctl.pad.no')), 50, 170, 1, COL.boneDark);
+        p.t(27, tf('ui.ctl.pad', t(this.input.padConnected ? 'ui.ctl.pad.yes' : 'ui.ctl.pad.no')), 50, 170, 1, COL.bone);
         p.t(28, this.rebinding ? '' : t('ui.ctl.pad1'), 50, 181, 1, COL.bone);
         p.t(29, this.rebinding ? '' : t('ui.ctl.pad2'), 50, 192, 1, COL.bone);
         break;
@@ -1079,7 +1079,7 @@ export class Ui {
         else if (this.pendingEntry) p.t(16, t('ui.newhigh'), 192, 108, 1, COL.fireLight, 'center');
         else if (this.classRecord()) p.t(16, this.classRecord(), 192, 108, 1, COL.fireLight, 'center');
         this.endMenu(['name', 'loop', 'restart', 'share', 'title'], 119);
-        if (this.ids.includes('loop')) p.t(17, t('ui.win.loophint'), 192, 190, 1, COL.boneDark, 'center');
+        if (this.ids.includes('loop')) p.t(17, t('ui.win.loophint'), 192, 190, 1, COL.bone, 'center');
         break;
       }
       case 'name': {
@@ -1091,8 +1091,8 @@ export class Ui {
         this.extras.visible = true;
         this.nameCursor.visible = true;
         this.nameCursor.position.set(192 - 48 + this.nameCur * 48 - 12, 130);
-        p.t(6, t('ui.name.ud'), 192, 146, 1, COL.boneDark, 'center');
-        p.t(7, t('ui.name.lr'), 192, 158, 1, COL.boneDark, 'center');
+        p.t(6, t('ui.name.ud'), 192, 146, 1, COL.bone, 'center');
+        p.t(7, t('ui.name.lr'), 192, 158, 1, COL.bone, 'center');
         break;
       }
       case 'game':
@@ -1140,14 +1140,14 @@ export class Ui {
     // Up/down does something different on each tab.
     p.t(59, t(this.tab === 0 ? 'ui.sc.hint' : this.tab === 1 ? 'ui.sc.hint.tab' : this.tab === 2 ? 'ui.sc.hint.ach' : 'ui.sc.hint.rep'), 192, 199, 1, COL.bone, 'center');
     if (this.tab === TAB_REPLAYS) {
-      p.t(1, bestReplay ? tf('ui.rep.best', fmt(bestReplay.score), tk(SHIP_CLASSES[bestReplay.cls ?? 1].name)) : t('ui.rep.none'), 192, 42, 1, bestReplay ? COL.bronzeLight : COL.boneDark, 'center');
+      p.t(1, bestReplay ? tf('ui.rep.best', fmt(bestReplay.score), tk(SHIP_CLASSES[bestReplay.cls ?? 1].name)) : t('ui.rep.none'), 192, 42, 1, bestReplay ? COL.bronzeLight : COL.bone, 'center');
       this.menu([t('ui.rep.watch'), t('ui.rep.save'), t('ui.rep.load'), t('ui.back')], 66, 18, 1, 2);
       p.t(10, this.repMsg ? t(this.repMsg) : '', 192, 150, 1, this.repMsg === 'ui.rep.saved' ? COL.fireLight : COL.rustLight, 'center');
-      p.t(11, t('ui.rep.note'), 192, 176, 1, COL.boneDark, 'center');
+      p.t(11, t('ui.rep.note'), 192, 176, 1, COL.bone, 'center');
     } else if (this.tab === 0) {
       const list = this.scoreClass < 0 ? scores : classScores[this.scoreClass];
-      p.t(1, this.scoreClass < 0 ? t('ui.sc.all') : tk(SHIP_CLASSES[this.scoreClass].name), 192, 29, 1, COL.boneDark, 'center');
-      if (!list.length) p.t(2, t('ui.sc.empty'), 192, 100, 1, COL.boneDark, 'center');
+      p.t(1, this.scoreClass < 0 ? t('ui.sc.all') : tk(SHIP_CLASSES[this.scoreClass].name), 192, 29, 1, COL.bone, 'center');
+      if (!list.length) p.t(2, t('ui.sc.empty'), 192, 100, 1, COL.bone, 'center');
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
         const lp = (e.loop ?? 1) > 1;
@@ -1159,9 +1159,9 @@ export class Ui {
     } else if (this.tab === 1) {
       const n = STAGES.length;
       const loops = bests.stageBest.length > n || bests.ranks.length > n ? 2 : 1;
-      p.t(1, t('ui.sc.stage'), 40, 34, 1, COL.boneDark);
-      p.t(2, t('ui.sc.best'), 280, 34, 1, COL.boneDark, 'right');
-      p.t(3, t('ui.sc.rank'), 320, 34, 1, COL.boneDark, 'center');
+      p.t(1, t('ui.sc.stage'), 40, 34, 1, COL.bone);
+      p.t(2, t('ui.sc.best'), 280, 34, 1, COL.bone, 'right');
+      p.t(3, t('ui.sc.rank'), 320, 34, 1, COL.bone, 'center');
       for (let k = 0; k < n * loops; k++) {
         const y = 45 + k * 10;
         const rk = bests.ranks[k] || '-';
@@ -1179,11 +1179,11 @@ export class Ui {
       for (let i = 0; i < stats.length; i++) {
         const x = i % 2 ? 200 : 24;
         const y = y0 + (i >> 1) * 12;
-        p.t(30 + i * 2, stats[i][0], x, y, 1, COL.boneDark);
+        p.t(30 + i * 2, stats[i][0], x, y, 1, COL.bone);
         p.t(31 + i * 2, stats[i][1], x + 152, y, 1, COL.boneLight, 'right');
       }
       const cb = (i: number): string => tk(SHIP_CLASSES[i].name).slice(0, 3) + ' ' + (bests.classBest[i] ? fmt(bests.classBest[i]) : '-');
-      p.t(45, t('ui.sc.classbest'), 192, y0 + 38, 1, COL.boneDark, 'center');
+      p.t(45, t('ui.sc.classbest'), 192, y0 + 38, 1, COL.bone, 'center');
       p.t(44, cb(0) + '   ' + cb(1) + '   ' + cb(2), 192, y0 + 48, 1, COL.bronzeLight, 'center');
     } else {
       for (let i = 0; i < ACH_PER_PAGE; i++) {
@@ -1259,7 +1259,7 @@ export class Ui {
     p.frame(48, 8, 288, 200, COL.void, 0.9);
     p.t(0, tf('ui.res.cleared', r.stage + 1), 192, 18, 2, COL.fireLight, 'center');
     const fled = w.scoring.stageEscapes > 0;
-    p.t(1, fled ? t('ui.res.escaped') : tk(STAGES[r.stage].name), 192, 37, 1, fled ? COL.red : COL.boneDark, 'center');
+    p.t(1, fled ? t('ui.res.escaped') : tk(STAGES[r.stage].name), 192, 37, 1, fled ? COL.red : COL.bone, 'center');
   }
 
   private updateResults(dt: number): void {
@@ -1290,11 +1290,11 @@ export class Ui {
       }
       const k = Math.min(1, tr / 160);
       const col = r.rank === 'S' ? COL.fireLight : r.rank === 'A' ? COL.bronzeLight : r.rank === 'B' ? COL.bone : r.rank === 'C' ? COL.boneDark : COL.rustLight;
-      p.t(41, t('ui.sc.rank'), 148, 167, 1, COL.boneDark, 'right');
+      p.t(41, t('ui.sc.rank'), 148, 167, 1, COL.bone, 'right');
       p.t(42, r.rank, 164, 160 - (1 - k) * 12, 3 + (1 - k) * 3, col, 'center');
       const rec = !this.runCfg.practice && r.stageScore > this.prevBest;
       p.t(43, rec ? t('ui.res.record') : '', 72, 167, 1, ((this.time / 250) | 0) % 2 ? COL.fireLight : COL.boneLight);
-      p.t(44, this.prevBest ? tf('ui.res.prev', fmt(this.prevBest)) : '', 312, 167, 1, COL.boneDark, 'right');
+      p.t(44, this.prevBest ? tf('ui.res.prev', fmt(this.prevBest)) : '', 312, 167, 1, COL.bone, 'right');
     }
     if (this.resultsDone()) p.t(40, t('ui.res.continue'), 192, 195, 1, ((this.time / 400) | 0) % 2 ? COL.boneDark : COL.boneLight, 'center');
   }
@@ -1414,7 +1414,7 @@ export class Ui {
     this.extras.visible = true;
     this.title(t('ui.up.title'), 14, COL.fireLight);
     const lv = (w?.player.level ?? 0) + 1;
-    p.t(1, tf('ui.up.level', lv, Math.min(4, lv + 1)), 192, 34, 1, COL.boneDark, 'center');
+    p.t(1, tf('ui.up.level', lv, Math.min(4, lv + 1)), 192, 34, 1, COL.bone, 'center');
     for (let i = 0; i < this.offer.length; i++) {
       const on = i === this.sel;
       const x = 12 + i * (CARD_W + 6);
@@ -1434,7 +1434,7 @@ export class Ui {
       art.visible = true;
       art.position.set(cx, y + 58);
       art.alpha = on ? 1 : 0.6;
-      for (let l = 0; l < 5; l++) p.t(10 + i * 9 + 2 + l, t.desc[l] ?? '', cx, y + 84 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
+      for (let l = 0; l < 5; l++) p.t(10 + i * 9 + 2 + l, t.desc[l] ?? '', cx, y + 84 + l * 10, 1, on ? COL.boneLight : COL.bone, 'center');
     }
     this.hint(t('ui.up.hint'));
   }
@@ -1449,12 +1449,12 @@ export class Ui {
     const campaign = !this.rushPick && !this.prologPick;
     const vowRow = campaign && this.col > 0; // col 1..3 = a vow below the cards has the focus
     const vowNote = campaign && (vowRow || this.vows > 0);
-    p.t(1, vowNote ? tf('ui.vow.note', vowFactor(this.vows)) : t(this.prologPick ? 'ui.prolog.note' : this.rushPick ? 'ui.rush.note' : 'ui.ship.note'), 192, 34, 1, vowNote ? COL.bronzeLight : COL.boneDark, 'center');
+    p.t(1, vowNote ? tf('ui.vow.note', vowFactor(this.vows)) : t(this.prologPick ? 'ui.prolog.note' : this.rushPick ? 'ui.rush.note' : 'ui.ship.note'), 192, 34, 1, vowNote ? COL.bronzeLight : COL.bone, 'center');
     if (campaign) {
       for (let k = 0; k < 3; k++) {
         const focus = this.col === k + 1;
         const text = (focus ? ICON.right + ' ' : '') + (this.vows & (1 << k) ? ICON.dot : ICON.ring) + ' ' + t(VOW_KEYS[k]);
-        p.t(50 + k, text, 68 + k * 124, 190, 1, focus ? COL.white : this.vows & (1 << k) ? COL.bronzeLight : COL.boneDark, 'center');
+        p.t(50 + k, text, 68 + k * 124, 190, 1, focus ? COL.white : this.vows & (1 << k) ? COL.bronzeLight : COL.bone, 'center');
       }
     }
     for (let i = 0; i < 3; i++) {
@@ -1484,7 +1484,7 @@ export class Ui {
         s.scale.set(1.5);
         s.tint = 0xffffff;
       });
-      for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, tk(c.desc[l]), cx, y + 84 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
+      for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, tk(c.desc[l]), cx, y + 84 + l * 10, 1, on ? COL.boneLight : COL.bone, 'center');
       if (this.rushPick) {
         const time = rushBests.time[i];
         p.t(10 + i * 12 + 7, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 26, 1, COL.fire, 'center');
