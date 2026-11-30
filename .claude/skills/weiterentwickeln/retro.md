@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-30, zweimal 5 Runden: Lesbarkeit und Anzeigen, dann Schwerpunkt Trefferfeedback
+- Geliefert: 5 Runden (bis 40b9292), Freeze-Fix 2ec7e6d, Trefferfeedback: Klang 390921a (Subagent), ec44616, 7d30e1b, a9eec25, 56dcdbc; Bewertungen 40b9292 (A 2) und fd0a9e8 (A 4).
+- Subagent-Token: Klang 95k (3 min), Bewertungen 156k (18 min) und 164k (29 min).
+- Fehler: Ablauf einer Boss-Phase fror seit 4d4ad60 das Bild ein; keine Prüfung hatte eine Boss-Zeit mit laufendem Audio ablaufen lassen. Erst der Bewerter fand es.
+- Nacharbeit: Neue Sprites sind in Pixi anfangs sichtbar; das warf Fehler in jedem Frame, die Browser-Prüfung fing es vor dem Push.
+- Geändert: SKILL.md verlangt die Browser-Prüfung mit gestartetem Audio.
+
 ## 2026-11-30, 5 Runden: Overlays, Funkbox, Festung, Menütexte, Boss-Eröffnungen
 - Geliefert: 4 eigene Runden (8ab1faf, bdde884, 9075674, be45e02), 1 Subagent-Runde (9b234f7), Bewertung. Alle Noten unverändert.
 - Subagent-Token: Eröffnungen 159k (11 min), Bewertung 148k (16 min).
