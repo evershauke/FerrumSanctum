@@ -76,7 +76,7 @@ Intensität
 
 | Wert | Start | Begründung |
 |---|---|---|
-| Spieler-Tempo normal / Fokus | 160 / 105 px/s | ~1.3 s für die volle Höhe, Fokus ≈ ⅔ |
+| Spieler-Tempo normal / Fokus | 160 / 80 px/s | ~1.3 s für die volle Höhe, Fokus ≈ ½ |
 | Fokus-Übergang | 80 ms | weich, aber nicht träge |
 | Spieler-Hitbox / Graze-Radius | 1.5 / 12 px | |
 | Gegner-Bullet-Tempo | 45–150 px/s | eher langsam, Dichte statt Tempo |

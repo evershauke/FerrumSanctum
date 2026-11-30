@@ -12,6 +12,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Englische Fassung einmal ansehen (Texte sind nur per Test auf Länge geprüft, nicht im Bild).
 
 ## Spielgefühl & Schwierigkeit
+- [ ] **Fokus jetzt halbes Tempo** (Replay v20, `?stage=1&t=4&cls=0`, Pilger 90 / Zelot 80 / Bastion 70 px/s): Spürt man das Abbremsen beim Drücken von Shift? Zu zäh? Besonders Bastion in den Stage-Momenten (`?stage=4&t=58`; mit gehaltenem Fokus nur knapp schaffbar, ohne locker). Bot-Kurve (Fehler S1–S4) 1,08/0,83/1,13/0,46 → 0,38/0,29/0,25/0,50: Der Bot hält immer Fokus und steuert jetzt feiner; ob es für Menschen leichter ist, zeigt nur der Playtest.
 
 - [ ] **Angeschlagene Gegner qualmen** (neu): `?stage=1&boss=1&cls=1` (Boss unter 40 % je Phase), große Gegner in `?stage=2&t=40&cls=1`. Zähe Gegner stoßen unter 40 % Leben Rauch und Funken aus. Merkst du daran, dass sich Dranbleiben lohnt? Verdeckt der Qualm im Bosskampf irgendetwas Wichtiges?
 

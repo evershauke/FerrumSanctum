@@ -16,7 +16,7 @@ export interface ReplayMark {
 /** Bump `v` whenever sim rules or stage/enemy data change: old replays would desync. */
 /** A whole run as seed + one input byte per tick (run-length encoded as [byte, count, ...]). */
 export interface Replay {
-  v: 19;
+  v: 20;
   /** Predecessor the run had to face (sim input); missing = none. */
   heir?: Heir;
   seed: number;
@@ -72,7 +72,7 @@ export class Recorder {
       data.push(b, k);
       i += k;
     }
-    return { v: 19, heir: heir ?? undefined, seed, cls, vows, score, ticks: this.n, data, marks: this.marks.slice() };
+    return { v: 20, heir: heir ?? undefined, seed, cls, vows, score, ticks: this.n, data, marks: this.marks.slice() };
   }
 }
 
@@ -126,7 +126,7 @@ const PACKAGE_IDS = new Set(PACKAGES.map((k) => k.id));
 export function isReplay(v: unknown): v is Replay {
   if (!v || typeof v !== 'object') return false;
   const r = v as Partial<Replay>;
-  if (r.v !== 19) return false;
+  if (r.v !== 20) return false;
   if (r.heir !== undefined && !isHeir(r.heir)) return false;
   if (typeof r.seed !== 'number' || !Number.isSafeInteger(r.seed) || r.seed < 0) return false;
   if (typeof r.ticks !== 'number' || !Number.isSafeInteger(r.ticks) || r.ticks <= 0 || r.ticks > MAX_REPLAY_TICKS) return false;

@@ -151,7 +151,7 @@ Diese Regeln aus Genre-Leitfäden und Klassikern (CAVE-Spiele, Touhou, R-Type, G
 - Gleiche Geschwindigkeit auf allen Achsen, diagonal normalisiert, keine Trägheit. Flüssigkeit kommt aus der Optik: Nachbilder, Triebwerks-Trails, Neigungs-Animation.
 - Hitbox mittig, konstant und gut sichtbar als eigener leuchtender Punkt, der nicht wie ein Bullet aussieht.
 - Eigene Schüsse schnell, dick, dicht und etwas chaotisch, mit großer Hitbox und Einschlag-Splash.
-- Normalschuss breit, Fokus-Schuss konzentriert und stärker (z. B. Laser). Fokus-Tempo etwa ⅔ vom Normaltempo, mit weichem Übergang.
+- Normalschuss breit, Fokus-Schuss konzentriert und stärker (z. B. Laser). Fokus-Tempo etwa die Hälfte vom Normaltempo, mit weichem Übergang.
 - Upgrades wirken stärker, als sie sind: mehr Breite, Tempo, Farbe und Sound statt großer Schadenssprünge. Das hält das Balancing im Griff.
 
 ### Fairness & Lesbarkeit

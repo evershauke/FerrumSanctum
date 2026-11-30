@@ -25,7 +25,7 @@ export interface ShipClass {
 export const SHIP_CLASSES: ShipClass[] = [
   {
     name: 'ship.1.name', desc: ['ship.1.d1', 'ship.1.d2', 'ship.1.d3'],
-    speed: 180, focusSpeed: 115, streams: 1, every: 3, everyFast: 2, shotDmg: 1.5, focusDmg: 1.1, heavy: false, armor: 2, bombs: 3,
+    speed: 180, focusSpeed: 90, streams: 1, every: 3, everyFast: 2, shotDmg: 1.5, focusDmg: 1.1, heavy: false, armor: 2, bombs: 3,
   },
   {
     name: 'ship.2.name', desc: ['ship.2.d1', 'ship.2.d2', 'ship.2.d3'],
@@ -34,7 +34,7 @@ export const SHIP_CLASSES: ShipClass[] = [
   },
   {
     name: 'ship.3.name', desc: ['ship.3.d1', 'ship.3.d2', 'ship.3.d3'],
-    speed: 140, focusSpeed: 95, streams: 1, every: 6, everyFast: 5, shotDmg: 3.5, focusDmg: 2.25, heavy: true, armor: 3, bombs: 2,
+    speed: 140, focusSpeed: 70, streams: 1, every: 6, everyFast: 5, shotDmg: 3.5, focusDmg: 2.25, heavy: true, armor: 3, bombs: 2,
   },
 ];
 

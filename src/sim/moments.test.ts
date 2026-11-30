@@ -6,8 +6,8 @@ import { HAZARD_LIVE, hazardAt, hazardDistance, hazardRect } from './moments';
 import { PLAYER_MARGIN_X, PLAYER_MARGIN_Y, H, TICK_HZ, W } from './tuning';
 import { World } from './world';
 
-const CELL = 3;
-const STEP_TICKS = 4; // 90 px/s: below the slowest focus speed, so there is room for human reaction
+const CELL = 2.3;
+const STEP_TICKS = 4; // 69 px/s: just below the slowest focus speed (Bastion 70); releasing Focus gives the room to react
 const NX = Math.floor((W - 2 * PLAYER_MARGIN_X) / CELL) + 1;
 const NY = Math.floor((H - 2 * PLAYER_MARGIN_Y) / CELL) + 1;
 

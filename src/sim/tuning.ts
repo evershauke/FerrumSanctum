@@ -27,7 +27,7 @@ export const POD_HIT_R = 5; // body hit radius of a boss gun pod, px
 
 // Player movement
 export const PLAYER_SPEED = 160;
-export const PLAYER_FOCUS_SPEED = 105;
+export const PLAYER_FOCUS_SPEED = 80;
 export const FOCUS_BLEND_S = 0.08;
 export const PLAYER_MARGIN_X = 8;
 export const PLAYER_MARGIN_Y = 6;

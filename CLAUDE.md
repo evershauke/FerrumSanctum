@@ -53,7 +53,7 @@ public/assets/   docs/design.md   docs/architecture.md
 
 ## Gameplay-Entscheidungen
 
-- **Steuerung:** Pfeiltasten/WASD bewegen, **Auto-Feuer** (Standard AN, Einstellung; Leertaste halten = Feuerpause, bei AUS = Dauerfeuer, frei belegbar), **Shift = Fokus** (⅔ Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional. **Touch** (`ui/touch.ts`): ein Finger steuert relativ und feuert, Knöpfe Fokus/Bombe/Pause, in Menüs Tippen = OK und Wischen = Richtung; Vollbild + Querformat-Hinweis.
+- **Steuerung:** Pfeiltasten/WASD bewegen, **Auto-Feuer** (Standard AN, Einstellung; Leertaste halten = Feuerpause, bei AUS = Dauerfeuer, frei belegbar), **Shift = Fokus** (halbes Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional. **Touch** (`ui/touch.ts`): ein Finger steuert relativ und feuert, Knöpfe Fokus/Bombe/Pause, in Menüs Tippen = OK und Wischen = Richtung; Vollbild + Querformat-Hinweis.
 - **Schiffsklassen** (`data/ships.ts`, Auswahl vor dem Lauf): Pilger (1 schneller Strahl, wendig, 3 Bomben), Zelot (3er-Fächer, Referenz fürs Balancing), Bastion (schwere Geschosse, langsam, +1 Panzerung). Upgrade-Pakete gleich für alle, eine gemeinsame Highscore-Liste mit Klassenkürzel.
 - **Bewegung:** gleiches Tempo auf allen Achsen, Diagonale normalisiert, **keine Trägheit**. Weichheit nur über Optik (Trails, Neigungs-Frames). Weicher Übergang beim Fokus-Tempo.
 - **Hitbox:** winziger, mittiger, leuchtender Punkt, der nicht wie ein Bullet aussieht.
