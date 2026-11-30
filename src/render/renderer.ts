@@ -60,6 +60,11 @@ class Slots {
 /** Squared speed (px/s) above which a score item turns into a streak: only homing items get this fast. */
 const ITEM_STREAK_SPEED2 = 120 * 120;
 
+/** Hit recoil: duration, push away from the player's fire (logical px), squash share. */
+const KICK_S = 0.09;
+const KICK_PX = 3;
+const KICK_SQUASH = 0.22;
+
 export class Renderer {
   /** Top layer in game pixels (384×216); never shaken. */
   readonly ui = new Container();
@@ -83,6 +88,10 @@ export class Renderer {
   private readonly overlays: Sprite[] = [];
   private readonly slotDef: (EnemyDef | null)[] = [];
   private readonly slotAnim: number[] = [];
+  /** Hit recoil per enemy slot: undistorted scale, last seen hp, time of the running kick. */
+  private readonly slotScale: number[] = [];
+  private readonly slotHp: number[] = [];
+  private readonly slotKick: number[] = [];
   private readonly shots: Slots;
   private readonly items: Slots;
   private readonly bullets: Slots;
@@ -268,6 +277,9 @@ export class Renderer {
       this.overlays.push(o);
       this.slotDef.push(null);
       this.slotAnim.push(0);
+      this.slotScale.push(1);
+      this.slotHp.push(0);
+      this.slotKick.push(-1);
       this.enemyLayer.addChild(b, o);
     }
     for (let i = 0; i < w.enemies.length; i++) {
@@ -283,8 +295,9 @@ export class Renderer {
         const s = this.atlas.enemy(e.def.sprite);
         b.texture = s.tex;
         o.texture = s.white;
-        b.scale.set(e.def.radius / s.R);
-        o.scale.copyFrom(b.scale);
+        this.slotScale[i] = e.def.radius / s.R;
+        this.slotHp[i] = e.hp;
+        this.slotKick[i] = -1;
         b.rotation = o.rotation = 0;
         this.slotAnim[i] = ANIM[e.def.sprite] ?? 0;
         o.blendMode = 'normal';
@@ -294,12 +307,19 @@ export class Renderer {
       if (heir) {
         b.texture = o.texture = this.atlas.ship[heir.cls * 4 + heir.lv][1];
         o.blendMode = 'add';
-        b.scale.set(-HEIR_SCALE, HEIR_SCALE);
-        o.scale.copyFrom(b.scale);
       }
       const anim = this.slotAnim[i];
-      if (anim === 1) o.scale.y = b.scale.y = b.scale.x * (1 + 0.12 * Math.sin(this.time * 9 + i));
-      else if (anim === 2) o.rotation = b.rotation = this.time * 0.35;
+      // A hit shoves the sprite back and squashes it. Not restarted before it is mostly over, so constant fire pulses.
+      if (e.hp < this.slotHp[i] && this.time - this.slotKick[i] > KICK_S * 0.6) this.slotKick[i] = this.time;
+      this.slotHp[i] = e.hp;
+      const since = this.time - this.slotKick[i];
+      const kick = this.slotKick[i] >= 0 && since < KICK_S ? (1 - since / KICK_S) * (e.def.boss ? 0.25 : 1) : 0;
+      const sx = heir ? -HEIR_SCALE : this.slotScale[i];
+      let sy = heir ? HEIR_SCALE : sx;
+      if (anim === 1) sy *= 1 + 0.12 * Math.sin(this.time * 9 + i);
+      b.scale.set(sx * (1 - KICK_SQUASH * kick), sy * (1 + KICK_SQUASH * 0.8 * kick));
+      o.scale.copyFrom(b.scale);
+      if (anim === 2) o.rotation = b.rotation = this.time * 0.35;
       const lid = e.def.shutter;
       if (lid) {
         const s = this.atlas.enemy(e.invuln ? e.def.sprite : lid.sprite);
@@ -307,7 +327,7 @@ export class Renderer {
         o.texture = s.white;
       }
       b.tint = heir ? HEIR_TINT : e.def.boss ? WEAR[Math.min(3, e.phase)] : 0xffffff;
-      let x = e.px + (e.x - e.px) * a;
+      let x = e.px + (e.x - e.px) * a + KICK_PX * kick;
       let y = e.py + (e.y - e.py) * a;
       if (e.flash > 0) {
         x += (Math.random() - 0.5) * 1.2;

@@ -13,6 +13,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Spielgefühl & Schwierigkeit
 
+- [ ] **Gegner zucken bei Treffern** (neu): `?stage=1&t=20&cls=1`, Bosse `?stage=1&boss=1&cls=1`. Getroffene Gegner springen kurz nach hinten und stauchen sich. Spürst du den Treffer, oder wirkt es unter Dauerfeuer wie Zittern? Ist der Ausschlag bei Bossen (viel kleiner) richtig?
+
 - Beim Überholen des Highscores erscheint einmal „NEUER REKORD!“ und die Rekordzeile wird golden (normaler Lauf mit vorhandenem Highscore): Bemerkt man es im Gefecht? Fehlt ein eigener Klang?
 
 - Game Over zeigt jetzt z. B. „STAGE 1 · END-BOSS: NOCH 75 %“ (`?stage=1&boss=2&cls=1`, sterben): Motiviert das zum nächsten Versuch oder ist es egal?
