@@ -90,6 +90,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.
 
 ## Grafik
+- [ ] Abgeschossene Gegner zerbrechen in die vier Viertel ihres eigenen Sprites (`?stage=1&t=4&cls=1`, größere ab `?stage=2&t=30&cls=1`, Boss-Tod): Sieht man das im Getümmel, und werden Trümmer je für Gegner, Kugeln oder Items gehalten?
 - [ ] Schiffe tragen Klassenfarben und Beschläge, die mit jeder Ausbaustufe zunehmen (Schiffswahl; `?stage=4&t=20&cls=2`): Erkennt man die Klassen und den Zuwachs im Spiel? Findet das Auge das Schiff so schnell wie vorher (Streifen machen es etwas weniger hell)?
 - [ ] Gegner leben: flackernde Triebwerksflammen und pulsende Kerne (`?stage=1&t=4&cls=1` Popcorn, `?stage=3&boss=2&cls=1` Festungskern, `?stage=4&boss=2&cls=1` Pontifex). Werden die kleinen orangen Flammen hinter Popcorn je mit Schüssen verwechselt? Ist das Pulsen zu unruhig? `?stress` unverändert 6,07 ms im Mittel.
 - [ ] Drei neue Boss-Silhouetten (`?stage=2&boss=2&cls=1` Wrack mit Bruchstelle, `?stage=4&boss=1&cls=1` Wächter aus drei Teilen, `?stage=4&boss=2&cls=1` Pontifex mit Orgelpfeifen): Sind die drei sofort auseinanderzuhalten? Fühlen sich Treffer an den Lücken (Bruch im Wrack, Spalt beim Wächter) fair an? Die Trefferfläche ist unverändert ein Kreis.

@@ -12,6 +12,7 @@ import { num, PAL } from './palette';
 import { Parallax } from './parallax';
 import { Scenery } from './scenery';
 import { LAMP, SHIP_RX } from './sprites';
+import { ShardLayer } from './shards';
 import { WreckLayer } from './wrecks';
 import type { EnemyDef } from '../sim/defs';
 
@@ -94,6 +95,7 @@ export class Renderer {
 
   private readonly enemyLayer = new Container();
   private readonly burstLayer = new Container();
+  private readonly shards: ShardLayer;
   private readonly burstSprites: Sprite[] = [];
   private readonly burstAge = new Float32Array(BURSTS).fill(BURST_S);
   private readonly burstSx = new Float32Array(BURSTS);
@@ -140,6 +142,7 @@ export class Renderer {
     const a = this.atlas;
     this.fx = new Effects(a);
     this.wrecks = new WreckLayer(a);
+    this.shards = new ShardLayer(a);
 
     this.shots = new Slots(PLAYER_SHOT_CAP, a.shots[0], true);
     // Normal blend, half opacity: stacked own shots must never glow brighter than enemy bullets (grayscale, colour-blind).
@@ -182,7 +185,7 @@ export class Renderer {
       this.burstSprites.push(this.burstLayer.addChild(s));
     }
     this.world.addChild(
-      this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.lampLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.lampLayer, this.shards.container, this.ghost, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.burstLayer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
@@ -244,6 +247,7 @@ export class Renderer {
       const a = w.freezeTicks > 0 ? 1 : alpha;
       this.syncEnemies(w, a, dt);
       this.syncBursts(dt);
+      this.shards.update(dt);
       this.syncPods(w, a);
       this.beams.sync(w, a, this.time);
       this.moments.sync(w, a, this.time, this.fx.options.reduceFlash);
@@ -277,6 +281,7 @@ export class Renderer {
     for (let i = 0; i < this.bodies.length; i++) this.bodies[i].visible = this.overlays[i].visible = false;
     for (let i = 0; i < this.lamps.length; i++) this.lamps[i].visible = false;
     this.burstAge.fill(BURST_S);
+    this.shards.clear();
     for (let i = 0; i < BURSTS; i++) this.burstSprites[i].visible = false;
   }
 
@@ -358,7 +363,10 @@ export class Renderer {
       const o = this.overlays[i];
       if (!e.active) {
         // Gone with no hp left means destroyed; enemies that merely fly off keep theirs.
-        if (b.visible && e.hp <= 0) this.burst(o, !!e.def.boss);
+        if (b.visible && e.hp <= 0) {
+          this.burst(o, !!e.def.boss);
+          this.shards.spawn(b, !!e.def.boss);
+        }
         b.visible = o.visible = false;
         continue;
       }
