@@ -24,6 +24,8 @@ const SPARK = [C.fireLight, C.white, C.fire];
 const GREY = [C.boneDark, C.bone, C.smoke];
 const DEBRIS = [C.boneDark, C.rust, C.bronzeDark, C.smoke, C.rustLight, C.bronze];
 const SMOKE = [C.smoke, C.dusk, C.rustDark];
+/** Paler than SMOKE: damage smoke has to show against the night. */
+const SOOT = [C.boneDark, C.smoke, C.boneDark];
 const HURT = [C.redCore, C.rustLight, C.fire, C.white, C.boneLight];
 const HOLY = [C.fireLight, C.boneLight, C.white];
 const GLASS = [C.greenLight, C.boneLight, C.white];
@@ -278,6 +280,19 @@ export class Effects {
     }
     for (let i = 0; i < 2 + ((r * 0.25) | 0); i++) {
       this.norm.spawn(T_GLOW, x + rnd(-r, r) * 0.5, y + rnd(-r, r) * 0.5, rnd(-14, 14), rnd(-14, 14), rnd(0.8, 1.4), r * 0.9, r * 2.6, SMOKE[i % 3], 0.5, 1.2);
+    }
+  }
+
+  /** Smoke and the odd spark leaking from a damaged hull: this one is about to go. `bad` runs 0..1. */
+  wounded(x: number, y: number, r: number, bad: number, dt: number): void {
+    const size = Math.max(1, r / 12); // a big hull leaks in more places
+    if (Math.random() < dt * (14 + 26 * bad) * size) {
+      this.norm.spawn(T_GLOW, x + rnd(-r, r) * 0.7, y + rnd(-r, r) * 0.7, rnd(-55, -20), rnd(-32, -10), rnd(0.55, 0.95), rnd(6, 9), 12 + r * 0.5, SOOT[(Math.random() * SOOT.length) | 0], 0.85, 1);
+    }
+    if (Math.random() < dt * (7 + 18 * bad) * size) {
+      const px = x + rnd(-r, r) * 0.7, py = y + rnd(-r, r) * 0.7;
+      this.glow(px, py, rnd(9, 14), 3, 0.18, C.fire, 0.95);
+      this.sparks(this.add, px, py, 4, 30, 110, 0.25, 0.5, 1.5, SPARK);
     }
   }
 

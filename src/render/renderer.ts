@@ -68,6 +68,9 @@ const KICK_SQUASH = 0.22;
 const BURST_S = 0.16;
 const BURST_GROW = 0.9;
 const BURSTS = 12;
+/** Tough enemies below this share of their hp trail smoke and sparks; popcorn dies too fast to need it. */
+const WOUND_SHARE = 0.4;
+const WOUND_MIN_HP = 10;
 const BURST_TINT = num(PAL.fireLight);
 
 export class Renderer {
@@ -230,7 +233,7 @@ export class Renderer {
       this.wrecks.update(w, dt);
       // During hitstop the sim does not advance px/x, so interpolating would jitter: show the latest state.
       const a = w.freezeTicks > 0 ? 1 : alpha;
-      this.syncEnemies(w, a);
+      this.syncEnemies(w, a, dt);
       this.syncBursts(dt);
       this.syncPods(w, a);
       this.beams.sync(w, a, this.time);
@@ -319,7 +322,7 @@ export class Renderer {
     }
   }
 
-  private syncEnemies(w: World, a: number): void {
+  private syncEnemies(w: World, a: number, dt: number): void {
     const fx = this.fx;
     const flashA = fx.options.reduceFlash ? 0.45 : 0.9;
     while (this.bodies.length < w.enemies.length) {
@@ -390,6 +393,8 @@ export class Renderer {
         x += (Math.random() - 0.5) * 1.2;
         y += (Math.random() - 0.5) * 1.2;
       }
+      const left = e.hp / e.maxHp;
+      if (e.maxHp >= WOUND_MIN_HP && left < WOUND_SHARE && !e.invuln) fx.wounded(x, y, e.def.radius, 1 - left / WOUND_SHARE, dt);
       b.visible = true;
       b.position.set(x, y);
       o.position.set(x, y);

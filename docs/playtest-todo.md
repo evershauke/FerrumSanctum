@@ -13,6 +13,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Spielgefühl & Schwierigkeit
 
+- [ ] **Angeschlagene Gegner qualmen** (neu): `?stage=1&boss=1&cls=1` (Boss unter 40 % je Phase), große Gegner in `?stage=2&t=40&cls=1`. Zähe Gegner stoßen unter 40 % Leben Rauch und Funken aus. Merkst du daran, dass sich Dranbleiben lohnt? Verdeckt der Qualm im Bosskampf irgendetwas Wichtiges?
+
 - [ ] **Abschüsse zerreißen die Silhouette** (neu): `?stage=1&t=20&cls=1`. Beim Abschuss bläht sich der Umriss des Gegners kurz hell auf. Wirkt der Abschuss dadurch satter? Stört es bei vielen gleichzeitigen Abschüssen (Bombe) die Übersicht? Mit „Blitze reduzieren“ deutlich schwächer?
 
 - [ ] **Einschlag-Stern und Metallsplitter** (neu): `?stage=1&boss=1&cls=1`, alle drei Klassen (`cls=0..2`). Wirken die Einschläge kraftvoll? Bleiben Gegner-Kugeln direkt am Einschlagpunkt gut lesbar, oder ist es an dicken Zielen zu viel Geflimmer?
