@@ -24,6 +24,9 @@ const SHOT_RATE = [1.3, 1, 0.62];
 const BIG_KILL = [S.Clink, S.Shield, S.Impact, S.Telegraph];
 const BIG_KILL_RATE = [0.55, 0.6, 0.45, 0.4];
 const SHOT_GAIN = [0.8, 1, 1.35];
+/** Continuous fire: full level for FIRE_HOLD_S, then it settles to FIRE_SETTLE of it. */
+const FIRE_HOLD_S = 0.6;
+const FIRE_SETTLE = 0.5;
 
 // Voice layers: [playback rate, gain, delay s]. The choir is one recording, detuned and smeared.
 const SOLO = [[1, 1, 0]] as const;
@@ -46,7 +49,7 @@ function radioChain(ctx: AudioContext, out: AudioNode): GainNode {
 
 /** Prozedurales Audio (WebAudio). Vor unlock() sind alle Methoden wirkungslos (Musikwunsch wird gemerkt). */
 export class AudioEngine {
-  volumes = { master: 0.8, music: 0.6, sfx: 0.8 };
+  volumes = { master: 0.8, music: 0.6, sfx: 0.8, shot: 0.6 };
   private ctx: AudioContext | null = null;
   private bufs: AudioBuffer[] = [];
   private master!: GainNode;
@@ -62,6 +65,7 @@ export class AudioEngine {
   private fireSrc: AudioBufferSourceNode | null = null;
   private fireGain: GainNode | null = null;
   private fireFocus = false;
+  private fireAt = 0;
   private focus = false;
   private pickupChain = 0;
   private lastPickup = -9;
@@ -189,7 +193,7 @@ export class AudioEngine {
           // Per class: Pilger higher and lighter, Bastion deep and heavy.
           const c = w?.player.cls ?? 1;
           this.focus = a === 1;
-          this.play(S.Shot, (this.focus ? 1.2 : 1) * SHOT_GAIN[c], (this.focus ? 0.8 : 1) * SHOT_RATE[c]);
+          this.play(S.Shot, (this.focus ? 1.1 : 1) * SHOT_GAIN[c] * this.fireLevel(), (this.focus ? 0.8 : 1) * SHOT_RATE[c]);
           break;
         }
         case Ev.ShotImpact:
@@ -285,13 +289,23 @@ export class AudioEngine {
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = this.bufs[focus ? S.FireF : S.Fire];
     src.loop = true;
-    g.gain.setValueAtTime(0, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(focus ? 0.55 : 0.4, ctx.currentTime + 0.02);
+    // Full bite when firing starts or switches mode, then it steps back behind hits and explosions.
+    const full = (focus ? 0.45 : 0.4) * this.volumes.shot * 1.6, now = ctx.currentTime;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(full, now + 0.02);
+    g.gain.setTargetAtTime(full * FIRE_SETTLE, now + FIRE_HOLD_S, 0.25);
+    this.fireAt = now;
     src.connect(g).connect(this.sfxBus);
     src.start();
     this.fireSrc = src;
     this.fireGain = g;
     this.fireFocus = focus;
+  }
+
+  /** Shot volume factor for single shot sounds: same envelope as the loop. */
+  private fireLevel(): number {
+    const settled = this.fireSrc && this.ctx && this.ctx.currentTime - this.fireAt > FIRE_HOLD_S;
+    return this.volumes.shot * 1.6 * (settled ? FIRE_SETTLE : 1);
   }
 
   private stopFire(): void {

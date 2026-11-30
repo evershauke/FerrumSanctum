@@ -12,6 +12,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Englische Fassung einmal ansehen (Texte sind nur per Test auf Länge geprüft, nicht im Bild).
 
 ## Spielgefühl & Schwierigkeit
+- [ ] **Finale härter** (Replay v21): Excubitor und Pontifex feuern dichter und schneller, Pontifex P1 mit zusätzlicher gezielter Dreiersalve, P2/P3 mit Wänden, deren Lücke dort sitzt, wo das Schiff war (`?stage=4&boss=2&phase=2`). Bot-Fehler Stage 4 (Zelot, 24 Seeds) 0,50 → 0,75, Pilger 0,79, Bastion 1,00; Stages 1–3 liegen bei 0,25–0,38. Ist das Finale jetzt der Höhepunkt, oder eine Wand?
 - [x] **Stage-Rang gestuft** (`?stage=1` bis zum Ergebnisbildschirm): Passt der Buchstabe jetzt zum Gefühl der Runde? Kommen C und B bei einer durchschnittlichen Runde heraus, ist S noch etwas Besonderes? Die Schwellen sind geschätzt. → **Nutzer 2026-11-30:** Passt.
 - [x] **Fokus jetzt halbes Tempo** (Replay v20, `?stage=1&t=4&cls=0`, Pilger 90 / Zelot 80 / Bastion 70 px/s): Spürt man das Abbremsen beim Drücken von Shift? Zu zäh? Besonders Bastion in den Stage-Momenten (`?stage=4&t=58`; mit gehaltenem Fokus nur knapp schaffbar, ohne locker). Bot-Kurve (Fehler S1–S4) 1,08/0,83/1,13/0,46 → 0,38/0,29/0,25/0,50: Der Bot hält immer Fokus und steuert jetzt feiner; ob es für Menschen leichter ist, zeigt nur der Playtest. → **Nutzer 2026-11-30:** Passt.
 
@@ -69,6 +70,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] **Gelübde** (neu, M3): Schiffswahl, Pfeil runter (auf Touch: wischen, tippen schaltet um, hoch wischen und tippen startet); direkt: `?stage=1&t=20&vows=7`. Prüfen: Wird die Zeile gefunden? Sind die Faktoren (+25 % ohne Bombe, +50 % ohne Panzer, +25 % nur Fokus) dem Verzicht angemessen? Reicht das Buchstaben-Siegel in der Bestenliste?
 
 ## Audio
+- [ ] **Schussklang** (neu): Dauerfeuer setzt kräftig ein und tritt nach 0,6 s auf die halbe Lautstärke zurück, Fokus etwas leiser als vorher; neuer Regler EINSTELLUNGEN → SCHUSSKLANG (Standard 60 %). Ist es jetzt angenehm, fehlt dem Schießen Wucht?
 
 - [ ] **Saftigere Treffer- und Abschussklänge** (neu): `?stage=1&t=20&cls=1` und `?stage=1&boss=1&cls=1`, auch über kleine Lautsprecher. Klingen Treffer saftig statt matschig oder nervig? Erkennst du das helle „Abprallen“ an unverwundbaren Zielen? Hörst du den Größenunterschied der Explosionen, gefällt das Ansteigen der Tonhöhe bei schnellen Abschüssen, und bleiben Gefahrensignale hörbar? → **Nutzer 2026-11-30:** Dauerfeuer akustisch etwas zu laut; Lösung noch zu entscheiden.
 

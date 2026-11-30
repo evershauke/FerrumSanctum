@@ -124,6 +124,7 @@ export const de = {
   'ui.set.master': 'GESAMT',
   'ui.set.music': 'MUSIK',
   'ui.set.sfx': 'EFFEKTE',
+  'ui.set.shot': 'SCHUSSKLANG',
   'ui.set.shake': 'SCREEN SHAKE',
   'ui.set.flash': 'BLITZE REDUZIEREN',
   'ui.set.bg': 'HINTERGRUND',

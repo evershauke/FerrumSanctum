@@ -169,7 +169,7 @@ describe('Ui navigation & state flows', () => {
     nav(Menu.Ok);
     expect(ui.scene).toBe('settings');
 
-    for (let i = 0; i < 10; i++) nav(Menu.Down); // controls...
+    for (let i = 0; i < 11; i++) nav(Menu.Down); // controls...
     nav(Menu.Ok);
     expect(ui.scene).toBe('controls');
 
@@ -184,10 +184,10 @@ describe('Ui navigation & state flows', () => {
     expect(input.capture).toBeNull();
     expect(settings.keys[Action.Up][0]).toBe('KeyI');
 
-    // Esc from controls returns to settings (row 10), Esc from settings returns to menu (row 6)
+    // Esc from controls returns to settings (row 11), Esc from settings returns to menu (row 6)
     nav(Menu.Pause);
     expect(ui.scene).toBe('settings');
-    expect((ui as unknown as { sel: number }).sel).toBe(10);
+    expect((ui as unknown as { sel: number }).sel).toBe(11);
     nav(Menu.Pause);
     expect(ui.scene).toBe('menu');
     expect((ui as unknown as { sel: number }).sel).toBe(6);

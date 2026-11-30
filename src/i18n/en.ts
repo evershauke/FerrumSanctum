@@ -126,6 +126,7 @@ export const en: Record<keyof typeof de, string> = {
   'ui.set.master': 'MASTER',
   'ui.set.music': 'MUSIC',
   'ui.set.sfx': 'EFFECTS',
+  'ui.set.shot': 'SHOT SOUND',
   'ui.set.shake': 'SCREEN SHAKE',
   'ui.set.flash': 'REDUCE FLASHES',
   'ui.set.bg': 'BACKGROUND',

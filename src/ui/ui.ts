@@ -97,13 +97,13 @@ const VOW_KEYS: readonly Key[] = ['ui.vow.0', 'ui.vow.1', 'ui.vow.2'];
 const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ROW_MS = 260;
-const SETTING_ROWS = 12;
-/** Settings row indices (the others are volume/toggle rows 0-6). */
-const ROW_LANG = 7;
-const ROW_DLG = 8;
-const ROW_GHOST = 9;
-const ROW_CONTROLS = 10;
-const ROW_BACK = 11;
+const SETTING_ROWS = 13;
+/** Settings row indices (the others are volume/toggle rows 0-7). */
+const ROW_LANG = 8;
+const ROW_DLG = 9;
+const ROW_GHOST = 10;
+const ROW_CONTROLS = 11;
+const ROW_BACK = 12;
 const DLG_KEYS: readonly Key[] = ['ui.dlg.all', 'ui.dlg.boss', 'ui.dlg.off'];
 /** Delay between a boss kill and its after-dialogue, so the explosion plays first. */
 const DLG_POST_MS = 900;
@@ -1001,6 +1001,7 @@ export class Ui {
           lbl('ui.set.master') + vol(settings.master),
           lbl('ui.set.music') + vol(settings.music),
           lbl('ui.set.sfx') + vol(settings.sfx),
+          lbl('ui.set.shot') + vol(settings.shot),
           lbl('ui.set.shake') + onOff(settings.shake),
           lbl('ui.set.flash') + onOff(settings.reduceFlash),
           lbl('ui.set.bg') + t(settings.dimBg ? 'ui.bg.dim' : 'ui.bg.norm'),
@@ -1011,8 +1012,8 @@ export class Ui {
           t('ui.set.controls'),
           t('ui.back'),
         ];
-        this.tapRows(45, 12, 1, SETTING_ROWS);
-        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 45 + i * 12, 1, i === this.sel ? COL.boneLight : COL.boneDark);
+        this.tapRows(44, 11, 1, SETTING_ROWS);
+        for (let i = 0; i < SETTING_ROWS; i++) p.t(1 + i, (i === this.sel ? ICON.right + ' ' : '  ') + rows[i], 62, 44 + i * 11, 1, i === this.sel ? COL.boneLight : COL.boneDark);
         p.t(20, t('ui.set.hint'), 192, 188, 1, COL.bone, 'center');
         break;
       }
@@ -2031,6 +2032,7 @@ export class Ui {
     this.audio.volumes.master = settings.master;
     this.audio.volumes.music = settings.music;
     this.audio.volumes.sfx = settings.sfx;
+    this.audio.volumes.shot = settings.shot;
     this.audio.applyVolumes();
     this.renderer.options.shake = settings.shake;
     this.renderer.options.reduceFlash = settings.reduceFlash;
@@ -2053,13 +2055,13 @@ export class Ui {
       this.openControls();
       return;
     }
-    if (this.sel <= 2 && lr) {
-      const key = (['master', 'music', 'sfx'] as const)[this.sel];
+    if (this.sel <= 3 && lr) {
+      const key = (['master', 'music', 'sfx', 'shot'] as const)[this.sel];
       s[key] = Math.max(0, Math.min(1, Math.round((s[key] + lr * 0.1) * 10) / 10));
-    } else if (this.sel === 3 && (lr || ok)) s.shake = !s.shake;
-    else if (this.sel === 4 && (lr || ok)) s.reduceFlash = !s.reduceFlash;
-    else if (this.sel === 5 && (lr || ok)) s.dimBg = !s.dimBg;
-    else if (this.sel === 6 && (lr || ok)) s.autoFire = !s.autoFire;
+    } else if (this.sel === 4 && (lr || ok)) s.shake = !s.shake;
+    else if (this.sel === 5 && (lr || ok)) s.reduceFlash = !s.reduceFlash;
+    else if (this.sel === 6 && (lr || ok)) s.dimBg = !s.dimBg;
+    else if (this.sel === 7 && (lr || ok)) s.autoFire = !s.autoFire;
     else if (this.sel === ROW_LANG && (lr || ok)) {
       s.lang = LANGS[(LANGS.indexOf(lang) + (lr || 1) + LANGS.length) % LANGS.length];
       setLang(s.lang);

@@ -13,6 +13,8 @@ export interface Settings {
   master: number;
   music: number;
   sfx: number;
+  /** Own fire loop, relative to the effects. */
+  shot: number;
   shake: boolean;
   reduceFlash: boolean;
   dimBg: boolean;
@@ -110,11 +112,12 @@ export function cleanKeys(k: unknown): string[][] {
 const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
 export const settings: Settings = (() => {
-  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shake: true, reduceFlash: false, dimBg: false, autoFire: true, ghost: false, keys: [], ship: 1, dlg: 0, lang: browserLang() });
+  const s = load<Settings>('settings', { master: 0.8, music: 0.7, sfx: 0.9, shot: 0.6, shake: true, reduceFlash: false, dimBg: false, autoFire: true, ghost: false, keys: [], ship: 1, dlg: 0, lang: browserLang() });
   return {
     master: clamp01(s.master, 0.8),
     music: clamp01(s.music, 0.7),
     sfx: clamp01(s.sfx, 0.9),
+    shot: clamp01(s.shot, 0.6),
     shake: s.shake !== false,
     reduceFlash: s.reduceFlash === true,
     dimBg: s.dimBg === true,
