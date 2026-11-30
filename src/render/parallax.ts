@@ -109,34 +109,41 @@ const rocks = (g: G, seed: number, n: number, minS: number, maxS: number, a: num
   }
 };
 
-/** Crenellated fortress wall with arched embrasures and bastion towers. */
-const rampart = (g: G, top: number, body: string, edge: string, seed: number, towers: number): void => {
-  rect(g, 0, top, TW, TH - top, body);
-  rect(g, 0, top, TW, 1, edge, 0.7);
-  for (let x = 0; x < TW; x += 16) {
-    rect(g, x, top - 6, 9, 6, body);
-    rect(g, x, top - 6, 9, 1, edge, 0.7);
-  }
-  for (let y = top + 8, row = 0; y < TH; y += 8, row++) {
-    rect(g, 0, y, TW, 1, edge, 0.18);
-    for (let x = row & 1 ? 8 : 0; x < TW; x += 16) rect(g, x, y - 7, 1, 7, edge, 0.18);
-  }
-  for (let x = 24; x < TW; x += 48) {
-    vault(g, x, top + 36, 13, 24, edge, 0.45);
-    vault(g, x, top + 36, 9, 21, P.void, 0.9);
-  }
+/** Jagged rock hanging from the top edge (dir 1) or rising from the bottom (dir -1); `h` is its periodic depth. */
+const cavern = (g: G, seed: number, h: (x: number) => number, dir: 1 | -1, body: string, rim: string, rimA: number): void => {
   const r = mk(seed);
-  for (let i = 0; i < towers; i++) {
-    const x = Math.round((i * TW) / towers + 6 + r() * 30);
-    const w = 18 + ((r() * 8) | 0);
-    const h = 24 + ((r() * 30) | 0);
-    const s = (r() * 1000) | 0;
-    wrap(g, () => {
-      tower(g, x, TH, w, TH - top + h, body, edge, P.bronzeDark, 1, s);
-      rect(g, x - 3, top - h + 10, w + 6, 4, body);
-      rect(g, x - 3, top - h + 10, w + 6, 1, edge, 0.7);
-    });
+  for (let x = 0; x < TW; x += 4) {
+    const d = h(x) + ((r() * 7) | 0);
+    const edge = dir > 0 ? d : TH - d;
+    rect(g, x, dir > 0 ? 0 : edge, 4, d, body);
+    rect(g, x, dir > 0 ? edge - 1 : edge, 4, 1, rim, rimA);
   }
+};
+
+/** Armoured round gate set into the rock: the silhouette of the fortress core's turret rings. */
+const gunGate = (g: G, cx: number, cy: number, r: number): void => {
+  const ring = (rad: number, thick: number, c: string, a: number): void => {
+    const n = Math.ceil(rad * TAU);
+    for (let k = 0; k < n; k++) {
+      const an = (k / n) * TAU;
+      rect(g, cx + Math.cos(an) * rad - thick / 2, cy + Math.sin(an) * rad - thick / 2, thick, thick, c, a);
+    }
+  };
+  for (let y = -r; y <= r; y++) {
+    const hw = Math.round(Math.sqrt(r * r - y * y));
+    rect(g, cx - hw, cy + y, hw * 2 + 1, 1, P.night);
+  }
+  ring(r, 6, P.dusk, 1);
+  ring(r + 3, 1, P.smoke, 0.8);
+  ring(r * 0.66, 3, P.dusk, 1);
+  ring(r * 0.32, 4, P.smoke, 0.7);
+  for (let k = 0; k < 8; k++) {
+    const an = (k / 8) * TAU + 0.2;
+    rect(g, cx + Math.cos(an) * r - 3, cy + Math.sin(an) * r - 3, 7, 7, P.smoke, 0.85);
+    rect(g, cx + Math.cos(an) * r - 1, cy + Math.sin(an) * r - 1, 2, 2, P.bronzeDark, 0.9);
+    for (let d = r * 0.34; d < r * 0.64; d += 2) rect(g, cx + Math.cos(an) * d - 1, cy + Math.sin(an) * d - 1, 2, 2, P.dusk);
+  }
+  rect(g, cx - 2, cy - 2, 5, 5, P.rustDark);
 };
 
 const BACKGROUNDS: Record<string, LayerDef[]> = {
@@ -305,18 +312,36 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
     { speed: 12, draw: (g) => rocks(g, 42, 8, 10, 26, 0.8) },
     { speed: 36, draw: (g) => rocks(g, 43, 11, 3, 8, 0.7) },
   ],
+  // Inside the hollowed asteroid: cold violet stone, round gates and iron bracing — no spires, unlike stage 1.
   fortress: [
-    { speed: 3, draw: (g) => { base(g, '#14090c', '#2a1218', 40, 51); light(g, 256, 190, 220, P.rustDark, 0.45); } },
-    { speed: 14, draw: (g) => rampart(g, 174, P.night, P.smoke, 52, 4) },
+    { speed: 3, draw: (g) => { base(g, P.void, '#1b1826', 0, 51); light(g, 256, 108, 190, P.smoke, 0.6); } },
+    {
+      speed: 14, draw: (g) => {
+        for (let i = 0; i < 3; i++) {
+          const x = Math.round((i * TW) / 3 + 60);
+          wrap(g, () => gunGate(g, x, i === 1 ? 128 : 104, i === 1 ? 58 : 42));
+        }
+        cavern(g, 52, ridge(53, 30, 9), 1, P.night, P.smoke, 0.75);
+        cavern(g, 54, ridge(55, 34, 10), -1, P.night, P.smoke, 0.75);
+        // Iron decks bolted onto the rock.
+        for (const y of [48, 188]) {
+          rect(g, 0, y, TW, 6, P.dusk);
+          rect(g, 0, y, TW, 1, P.smoke, 0.8);
+          for (let x = 6; x < TW; x += 16) rect(g, x, y + 2, 2, 2, P.bronzeDark, 0.8);
+          for (let x = 0; x < TW; x += 32) for (let k = 0; k < 16; k++) rect(g, x + k, y + (y < 128 ? -k : 6 + k), 2, 1, P.dusk);
+        }
+      },
+    },
     {
       speed: 38, draw: (g) => {
+        cavern(g, 56, ridge(57, 10, 5), 1, P.void, P.dusk, 0.8);
+        cavern(g, 58, ridge(59, 12, 6), -1, P.void, P.dusk, 0.8);
         for (let i = 0; i < 4; i++) {
           const x = i * 128 + 30;
-          rect(g, x, 0, 14, 40, P.void, 0.7);
-          rect(g, x - 3, 36, 20, 6, P.void, 0.7);
-          rect(g, x, TH - 46, 14, 46, P.void, 0.7);
-          spire(g, x + 7, TH - 46, 20, 16, P.void, 0.7);
-          wrap(g, () => { for (let k = 0; k < 56; k += 3) rect(g, x + 14 + k * 2, 8 + 18 * Math.sin((Math.PI * k) / 56), 6, 2, P.void, 0.65); });
+          rect(g, x, 0, 12, 40, P.void, 0.75);
+          rect(g, x - 5, 36, 22, 7, P.void, 0.75);
+          rect(g, x + 64, TH - 40, 12, 40, P.void, 0.75);
+          rect(g, x + 59, TH - 43, 22, 7, P.void, 0.75);
         }
       },
     },
