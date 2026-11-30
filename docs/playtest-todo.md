@@ -60,6 +60,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Audio
 
+- [ ] **Saftigere Treffer- und Abschussklänge** (neu): `?stage=1&t=20&cls=1` und `?stage=1&boss=1&cls=1`, auch über kleine Lautsprecher. Klingen Treffer saftig statt matschig oder nervig? Erkennst du das helle „Abprallen“ an unverwundbaren Zielen? Hörst du den Größenunterschied der Explosionen, gefällt das Ansteigen der Tonhöhe bei schnellen Abschüssen, und bleiben Gefahrensignale hörbar?
+
 - [ ] Klarheit: Schuss, Treffer, Explosion, eigener Tod, Boss-Warnung unterscheidbar.
 - [ ] Mix: Musik übertönt keine wichtigen Effekte.
 - [ ] Soundtrack: Stage- und Boss-Tracks, Übergänge.
