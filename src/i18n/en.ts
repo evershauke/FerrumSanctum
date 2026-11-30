@@ -357,7 +357,7 @@ export const en: Record<keyof typeof de, string> = {
   'upgrade.spread.name': 'Fan of Penance',
   'upgrade.spread.desc': 'Normal shot +2 streams, wider',
   'upgrade.rate.name': 'Iron Litany',
-  'upgrade.rate.desc': 'Fire rate +33 %',
+  'upgrade.rate.desc': 'Fire rate +{0} %',
   'upgrade.lance.name': 'Lance of Wrath',
   'upgrade.lance.desc': 'Focus shot +1 lane',
   'upgrade.drones.name': 'Reliquary Turrets',

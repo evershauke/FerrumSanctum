@@ -355,7 +355,7 @@ export const de = {
   'upgrade.spread.name': 'Fächer der Buße',
   'upgrade.spread.desc': 'Normalschuss +2 Ströme, breiter',
   'upgrade.rate.name': 'Eiserne Litanei',
-  'upgrade.rate.desc': 'Feuerrate +33 %',
+  'upgrade.rate.desc': 'Feuerrate +{0} %',
   'upgrade.lance.name': 'Lanze des Zorns',
   'upgrade.lance.desc': 'Fokusschuss +1 Bahn',
   'upgrade.drones.name': 'Reliquien-Türmchen',

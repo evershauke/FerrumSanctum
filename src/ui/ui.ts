@@ -7,7 +7,7 @@ import { Ev, EventQueue } from '../core/events';
 import { STAGES } from '../data/stages';
 import { RUSH, RUSH_BOSSES } from '../data/rush';
 import { ENEMIES } from '../data/enemies';
-import { SHIP_CLASSES } from '../data/ships';
+import { rateBonus, SHIP_CLASSES } from '../data/ships';
 import { UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
 import type { UpgradeId } from '../sim/defs';
@@ -1411,7 +1411,7 @@ export class Ui {
     this.offerText = this.offer.map((id) => {
       const u = UPGRADES.find((x) => x.id === id);
       // 16 glyphs (96 px) keep a margin inside the card; long names may break after a hyphen.
-      return { name: wrap(tk(u?.name ?? id).replace(/-/g, '- '), 16), desc: wrap(tk(u?.desc ?? ''), 16) };
+      return { name: wrap(tk(u?.name ?? id).replace(/-/g, '- '), 16), desc: wrap(tk(u?.desc ?? '').replace('{0}', String(rateBonus(this.world?.player.cls ?? 1))), 16) };
     });
     const lv = Math.min(3, (this.world?.player.level ?? 0) + 1);
     this.offer.forEach((id, i) => {

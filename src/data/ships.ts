@@ -37,3 +37,6 @@ export const SHIP_CLASSES: ShipClass[] = [
     speed: 140, focusSpeed: 95, streams: 1, every: 6, everyFast: 5, shotDmg: 3.5, focusDmg: 2.25, heavy: true, armor: 3, bombs: 2,
   },
 ];
+
+/** What the fire-rate upgrade really adds to this class, in percent (shown on its card). */
+export const rateBonus = (cls: number): number => Math.round((SHIP_CLASSES[cls].every / SHIP_CLASSES[cls].everyFast - 1) * 100);
