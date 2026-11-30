@@ -1,4 +1,4 @@
-import { shipDim } from './ship-dim';
+import { clearOfShip, shipDim } from './ship-dim';
 import { Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import { BULLET_CANCEL_EVENT_CAP, Ev, type EventQueue } from '../core/events';
 import { H, PULSE_R, W } from '../sim/tuning';
@@ -166,6 +166,8 @@ export class Effects {
   private readonly popMax = new Float32Array(POPS);
   private readonly popX = new Float32Array(POPS);
   private readonly popY = new Float32Array(POPS);
+  /** Shift that kept the number off the ship when it appeared (popY stays the wreck, for merging). */
+  private readonly popOff = new Float32Array(POPS);
   private readonly popVal = new Float64Array(POPS);
   private readonly popSprites: Sprite[] = [];
 
@@ -613,7 +615,9 @@ export class Effects {
       const width = nd * 6 * big + 1;
       const x0 = Math.min(W - 2 - width, Math.max(2, this.popX[i] - width / 2));
       const m = Math.min(1, age / 0.5);
-      const y0 = this.popY[i] - 4 - 12 * (1 - (1 - m) * (1 - m));
+      const base0 = this.popY[i] - 4;
+      if (age <= dt) this.popOff[i] = clearOfShip(w, x0, x0 + width, base0, 9 * big, 12, false) - base0;
+      const y0 = base0 + this.popOff[i] - 12 * (1 - (1 - m) * (1 - m));
       // big blinking at the start, calm bone afterwards, fade-out in the last 0.3 s
       const blink = age < 0.3 ? (((age * 22) | 0) & 1 ? C.fire : C.white) : age < 0.45 ? C.fireLight : C.boneLight;
       const alpha = Math.min(1, this.popLife[i] / 0.3) * shipDim(w, x0, y0, x0 + width, y0 + 9 * big);

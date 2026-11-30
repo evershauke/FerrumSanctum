@@ -5,7 +5,7 @@ import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
 import { lang, t, tf, tk, type Key } from '../i18n';
 import { settings } from './save';
-import { shipDim } from '../render/ship-dim';
+import { clearOfShip, shipDim } from '../render/ship-dim';
 
 const STRIPES = 36;
 const STRIPE_W = 12;
@@ -209,19 +209,19 @@ export class Hud {
     this.lastVows = -1;
   }
 
-  private shout(text: string, x: number, y: number): void {
+  private shout(text: string, x: number, y: number, w: World | null = null): void {
     this.callout.set(text, COL.white, 'center');
     const half = this.callout.tw / 2;
     this.callout.x = Math.round(Math.min(380 - half, Math.max(4 + half, x)));
-    this.calloutY = Math.max(36, y);
+    this.calloutY = clearOfShip(w, this.callout.x - half, this.callout.x + half, Math.max(36, y), 8, 8, true);
     this.calloutT = 0;
   }
 
   private updateCallout(w: World, dtMs: number): void {
     const ev = w.events;
     for (let i = 0; i < ev.count; i++) {
-      if (ev.type[i] === Ev.GrazePulse) this.shout(t('hud.pulse'), ev.x[i], ev.y[i] - 16);
-      else if (ev.type[i] === Ev.PointBlank) this.shout(tf('hud.pointblank', POINT_BLANK_FACTOR), ev.x[i], ev.y[i] + 9); // under the number
+      if (ev.type[i] === Ev.GrazePulse) this.shout(t('hud.pulse'), ev.x[i], ev.y[i] - 16, w);
+      else if (ev.type[i] === Ev.PointBlank) this.shout(tf('hud.pointblank', POINT_BLANK_FACTOR), ev.x[i], ev.y[i] + 9, w); // under the number
     }
     this.calloutT += dtMs;
     this.callout.visible = this.calloutT < CALLOUT_MS;
