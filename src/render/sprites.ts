@@ -1186,6 +1186,48 @@ const SHIP_MAPS = [
 /** Level 0 dart; each level adds side cannons, relic wings and finally the cathedral frigate nave. */
 export function drawShip(S: Pix, lv: number, cls = 1): void {
   S.map(SHIP_MAPS[cls][lv]);
+  // Livery and fittings only recolour hull pixels, so the silhouette stays as the maps draw it.
+  S.ctx.globalCompositeOperation = 'source-atop';
+  shipDetails(S, lv, cls);
+  S.ctx.globalCompositeOperation = 'source-over';
+}
+
+/** Class colours (dark, light): Pilger green, Zealot red, Bastion bronze. */
+const LIVERY = [[P.green, P.greenLight], [P.rust, P.rustLight], [P.bronzeDark, P.bronze]] as const;
+
+/** Each level adds fittings; the dark core around the hitbox stays untouched. */
+function shipDetails(S: Pix, lv: number, cls: number): void {
+  const [dark, light] = LIVERY[cls];
+  const rx = SHIP_RX[lv];
+  const ry = SHIP_RY[lv] + 1;
+  // Heraldic band across the wings, a second one from level 1, and a painted prow.
+  S.box(-6, -ry, -6, -3, dark);
+  S.box(-5, -ry, -5, -3, light);
+  if (lv >= 1) S.box(-rx + 2, -ry, -rx + 2, -3, dark);
+  S.box(rx - 6, -1, rx - 5, 1, dark, false);
+  S.box(rx - 4, 0, rx - 4, 0, light, false);
+  // Engine block.
+  S.box(-rx + 3, -2, -rx + 3, 2, P.bronzeDark, false);
+  if (lv >= 2) {
+    // Bronze keel to both sides of the core and a row of lit lancet windows.
+    S.box(-rx + 4, 0, -6, 0, P.bronzeLight, false);
+    for (let x = -3; x <= 3; x += 3) {
+      S.box(x, -5, x, -4, P.night);
+      S.dot(x, -4, P.fireLight);
+    }
+  }
+  if (lv === 3) {
+    // The cathedral frigate: stained glass down the nave and a rose window astern.
+    for (let i = 0; i < 4; i++) {
+      const x = 5 + i * 3;
+      S.box(x, -3, x, -2, i & 1 ? P.greenLight : P.rustLight);
+      S.dot(x, -4, P.bronzeDark);
+    }
+    S.ell(-10, 0, 2, 2, P.bronzeDark, false);
+    S.ell(-10, 0, 1, 1, light, false);
+    S.dot(-10, 0, P.fireLight, false);
+    for (let x = -13; x <= 1; x += 7) S.box(x, -ry, x + 1, -ry + 4, dark);
+  }
 }
 
 export const FLAME_W = 12;
