@@ -2,13 +2,13 @@ import { Ev } from '../core/events';
 import type { Enemy } from './enemies';
 import {
   BOMB_MULT_FACTOR, CLOSE_KILL_R, DT, EXTRA_LIFE_SCORES, FAR_KILL_R, GRAZE_CHARGE_FULL, GRAZE_SCORE, ITEM_SCORE, MULT_DECAY_PER_S,
-  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, POINT_BLANK_FACTOR, POINT_BLANK_GAP, RANK_GRAZES, RANK_MULT, RANKS, VOW_BONUS,
+  MULT_GRAZE, MULT_IDLE_TICKS, MULT_KILL, MULT_MAX, MULT_POPCORN, POINT_BLANK_FACTOR, POINT_BLANK_GAP, RANK_BOMB_PTS, RANK_GRAZES, RANK_MISS_PTS, RANK_MULT, RANKS, VOW_BONUS,
 } from './tuning';
 import type { World } from './world';
 
 /** Stage rank S…D from the stage statistics. */
 export function stageRank(misses: number, bombs: number, maxMult: number, grazes: number): string {
-  let pts = (misses === 0 ? 2 : 0) + (bombs === 0 ? 1 : 0);
+  let pts = RANK_MISS_PTS[Math.min(misses, RANK_MISS_PTS.length - 1)] + RANK_BOMB_PTS[Math.min(bombs, RANK_BOMB_PTS.length - 1)];
   for (const m of RANK_MULT) if (maxMult >= m) pts++;
   for (const g of RANK_GRAZES) if (grazes >= g) pts++;
   return RANKS[Math.min(RANKS.length - 1, pts)];

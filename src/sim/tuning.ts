@@ -121,10 +121,13 @@ export const REVENGE_SPEED = 70;
 /** Self-imposed vows (bits 1 no bomb, 2 no armor, 4 focus only): each adds this much to the score factor. */
 export const VOW_BONUS = [0.25, 0.5, 0.25];
 
-// Stage rank: points for no miss (2), no bomb (1), stage max multiplier and grazes; S >= 5 … D < 2
-export const RANK_MULT = [6, 8];
-export const RANK_GRAZES = [25, 60];
-export const RANKS = ['D', 'D', 'C', 'B', 'A', 'S'];
+// Stage rank: graded points (index = count, the last entry covers everything above it) plus one point per
+// stage max multiplier and graze threshold reached; RANKS is indexed by the sum (0..9).
+export const RANK_MISS_PTS = [3, 2, 1, 1, 0];
+export const RANK_BOMB_PTS = [2, 1, 1, 0];
+export const RANK_MULT = [3, 5];
+export const RANK_GRAZES = [10, 30];
+export const RANKS = ['D', 'D', 'D', 'C', 'C', 'B', 'A', 'A', 'S', 'S'];
 
 // Items: they fly to the player on their own
 export const ITEM_COLLECT_R = 10;

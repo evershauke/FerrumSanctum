@@ -21,8 +21,10 @@ it('rewards close kills up to double points and fades to the base score at range
 });
 
 it('applies the documented stage-rank thresholds', () => {
-  expect(stageRank(1, 1, 1, 0)).toBe('D');
-  expect(stageRank(0, 0, 1, 0)).toBe('B');
-  expect(stageRank(0, 0, 6, 24)).toBe('A');
-  expect(stageRank(0, 0, 6, 25)).toBe('S');
+  expect(stageRank(5, 4, 2, 5)).toBe('D'); // weak
+  expect(stageRank(2, 2, 3.5, 12)).toBe('C'); // average
+  expect(stageRank(1, 1, 4, 15)).toBe('B'); // good
+  expect(stageRank(0, 0, 4, 9)).toBe('A');
+  expect(stageRank(0, 0, 5, 30)).toBe('S');
+  expect(stageRank(4, 3, 1, 0)).toBe('D');
 });

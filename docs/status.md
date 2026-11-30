@@ -127,6 +127,7 @@ Gestrichen bzw. geändert:
 - **Übergänge:** Stage-Ende 3 → 2 s (`STAGE_CLEAR_DELAY_TICKS`), Wartezeit bis zum Ergebnis 1,8 → 1,2 s, Ergebnis-Zeilen 420 → 260 ms, Dialog-Nachlauf 1,2 → 0,9 s.
 - **Rang:** `RANK_MULT` 5/7 → 6/8, `RANK_GRAZES` 50/120 → 25/60. Grazes je Lauf haben sich halbiert (Bot 148 → 74). Verteilung über 96 Stage-Wertungen S/A/B/C/D: vorher 16/36/14/24/6, nachher 17/38/13/15/13.
 - **Unverändert:** Extra-Leben-Schwellen und Punkte-Erfolge (Punktemedian 6,82 → 7,03 Mio., gleich viele Extra-Leben, gemessen vor dem letzten Feinschliff an Heir-Anteil und Stage 1), Graze-Erfolge 100/500 (500 ist mit halb so vielen Gelegenheiten schwerer geworden).
+- **Rang, jetzt gestuft** (2026-11-30, ersetzt die Zeile darüber): Treffer 0/1/2–3 = 3/2/1 Punkte, Bomben 0/1–2 = 2/1, höchster Multiplikator ab ×3/×5 je 1, Grazes ab 10/30 je 1; D 0–2, C 3–4, B 5, A 6–7, S 8–9. Vorher bekamen Läufe ohne fehlerfreie Stage fast immer D. Dodge-Bot (S1–S4): A, S, S, A.
 - **Dialoge:** nicht geändert. In `common.ts` hat `s4.end.post` 3 Zeilen (über dem Ziel von 1–2); Textänderungen brauchen die Freigabe.
 
 Bot-Kurve (Zelot, 24 Seeds, Treffer/Bomben/Grazes/Boss-s), vorher → nachher: S1 1,21/0,38/72/91 → 1,33/0,54/32/54 · S2 0,92/1,00/64/106 → 0,33/0,75/38/68 · S3 1,21/0,96/76/147 → 1,13/0,71/31/80 · S4 0,96/0,13/88/154 → 0,50/0,33/64/107. **S2 und S4 sind für den Bot deutlich leichter geworden**; die Spitze liegt jetzt in S1 (Welle bei 78 s, Plattform P3). Nicht nachbalanciert, Playtest offen. Ausweichprobe (`VITE_DODGE=15`): alle 4 Stages geschafft, 0 Continues.
