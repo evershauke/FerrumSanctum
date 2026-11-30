@@ -22,7 +22,7 @@ import { dialogue } from '../data/dialogue';
 import { COL, ICON, Label, rect, wrap } from './font';
 import { Dialogue } from './dialogue';
 import { PROLOGUE, PrologueView } from './prologue';
-import { TRANSIT_MS, TransitView } from './transit';
+import { BOOST_MS, LATCH_MS, SWAP_MS, TRANSIT_MS, TransitView } from './transit';
 import { ChoirVoice } from './choir';
 import { HeirTrack, SAMPLE_HEIR } from './heir';
 import type { Heir } from '../sim/heir';
@@ -255,6 +255,8 @@ export class Ui {
   private readonly transit: TransitView;
   /** Package picked for the stage the transit leads to. */
   private transitUp: PackageId | '' = '';
+  /** Cues of the flight already fired: 1 latch, 2 ignition, 3 background swap. */
+  private transitStep = 0;
   private prologCls = 0;
   private prologFrame = 0;
   /** What follows the prologue: the run it precedes, or back to the menu. */
@@ -474,6 +476,7 @@ export class Ui {
       case 'prologue': this.prologue.update(dt); break;
       case 'transit':
         this.transit.update(dt);
+        this.transitCues(this.transit.t);
         if (this.transit.t >= TRANSIT_MS) this.nextStage(this.transitUp);
         break;
       case 'name':
@@ -1423,10 +1426,28 @@ export class Ui {
     this.transitUp = up;
     this.go('transit');
     this.page.dim.alpha = 0.15;
-    this.renderer.idleBg = next.bg;
-    this.transit.show(w.player.cls * 4 + w.player.level);
+    this.transitStep = 0;
+    this.transit.calm = this.renderer.options.reduceFlash;
+    this.renderer.idleBg = w.bg || w.stages[w.stageIndex].bg;
+    this.transit.show(w.player.cls * 4 + w.player.level, w.player.level, w.stageIndex + 1);
     const name = tk(next.name);
     this.page.t(0, name, 192, 170, name.length > 30 ? 1 : 2, COL.boneLight, 'center');
+  }
+
+  private transitCues(t: number): void {
+    const w = this.world;
+    if (this.transitStep < 1 && t >= LATCH_MS) {
+      this.transitStep = 1;
+      if (w && w.player.level > 0) this.audio.transitBoost('latch');
+    }
+    if (this.transitStep < 2 && t >= BOOST_MS - 100) {
+      this.transitStep = 2;
+      this.audio.transitBoost();
+    }
+    if (this.transitStep < 3 && t >= SWAP_MS && w) {
+      this.transitStep = 3;
+      this.renderer.idleBg = w.stages[w.stageIndex + 1].bg;
+    }
   }
 
   private nextStage(up: PackageId | ''): void {

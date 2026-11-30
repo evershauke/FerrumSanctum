@@ -92,6 +92,7 @@ async function setupUi(storedScores: unknown[] = []) {
     resetRun() {},
     voice() {},
     stopVoice() {},
+    transitBoost() {},
     handle() {},
   };
   const ui = new Ui({ renderer: renderer as never, audio: audio as never, input, loop });

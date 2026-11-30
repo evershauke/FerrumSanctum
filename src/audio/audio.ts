@@ -8,7 +8,7 @@ export const LIM: ReadonlyArray<readonly [number, number, number]> = [
   [1, 0, 1], [1, 0, 1], [2, 0.07, 0.5], [3, 0.05, 0.45], [2, 0.07, 0.5], [6, 0.02, 0.65], [6, 0.04, 0.82], [4, 0.08, 0.92],
   [1, 0, 1], [1, 0.2, 1], [1, 0.05, 0.6], [3, 0.03, 0.7], [1, 0.3, 1], [1, 0.1, 1], [1, 0.5, 1], [1, 0.5, 0.9],
   [1, 2, 0.9], [3, 0.1, 0.6], [2, 0.12, 0.5], [2, 0.1, 0.8], [1, 0.3, 0.8], [1, 1, 1], [1, 1, 1], [1, 0.3, 1],
-  [2, 0.03, 0.8], [2, 0.03, 0.8], [2, 0.03, 0.8], [1, 0.3, 0.9],
+  [2, 0.03, 0.8], [2, 0.03, 0.8], [2, 0.03, 0.8], [1, 0.3, 0.9], [1, 0.5, 1],
 ];
 const MAXV = 6;
 const PICKUP_NOTE_S = 0.055;
@@ -316,5 +316,14 @@ export class AudioEngine {
     src.stop(ctx.currentTime + 0.1);
     this.fireSrc = null;
     this.fireGain = null;
+  }
+
+  /** Level transition: the new fittings click into place (kind 'latch') or the afterburner lights (kind 'ignite'). */
+  transitBoost(kind: 'latch' | 'ignite' = 'ignite'): void {
+    if (kind === 'ignite') this.play(S.Ignite);
+    else {
+      this.play(S.Clink, 1.3, 0.7);
+      this.play(S.Impact, 1, 0.8);
+    }
   }
 }

@@ -4,7 +4,7 @@
 export const Snd = {
   Fire: 0, FireF: 1, Shot: 2, Impact: 3, Clink: 4, ExpS: 5, ExpM: 6, ExpL: 7, BossDie: 8, BossPhase: 9,
   Graze: 10, Pickup: 11, Bomb: 12, Hit: 13, Death: 14, Extra: 15, Warning: 16, Telegraph: 17, EnemyFire: 18,
-  Shield: 19, Respawn: 20, Clear: 21, GameOver: 22, Upgrade: 23, Move: 24, Select: 25, Back: 26, Escape: 27,
+  Shield: 19, Respawn: 20, Clear: 21, GameOver: 22, Upgrade: 23, Move: 24, Select: 25, Back: 26, Escape: 27, Ignite: 28,
 } as const;
 
 /** w: 0 Rechteck, 1 Saege, 2 Rauschen (S&H bei Frequenz f), 3 Sinus, 4 Dreieck. */
@@ -89,6 +89,8 @@ const DEFS: Array<[number, Sp[]]> = [
   [0.12, [L(0, 500, 0.1, { s: 220, v: 0.3, duty: 0.25 })]],
   // Boss timeout: a falling two-note horn and a fading rush, unlike any hit or kill sound.
   [1.5, [...seq(1, [392, 294], 0.28, 0.5, 0.35, { lp: 0.3, vib: 0.02 }), L(1, 196, 0.95, { s: 98, o: 0.56, v: 0.4, lp: 0.2, dc: 1 }), L(2, 2500, 1.4, { s: 120, a: 0.2, lp: 0.12, v: 0.35, dc: 1.2 })]],
+  // Ignite: a sub thump, a rising turbine whine and a roaring noise wash for the afterburner.
+  [1.5, [L(3, 70, 0.5, { s: 30, v: 0.9, dc: 1.2 }), L(1, 140, 1.2, { s: 900, a: 0.5, v: 0.22, lp: 0.3, cr: 6, dc: 0.6 }), L(2, 300, 1.4, { s: 3000, a: 0.35, lp: 0.2, v: 0.6, dc: 1.1 }), L(2, 9000, 0.06, { v: 0.4, a: 0.0005 })]],
 ];
 
 /** Fixed render rate; WebAudio resamples to the context rate on playback. */
