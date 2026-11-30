@@ -1608,7 +1608,12 @@ export class Ui {
   }
 
   private readonly nav = (m: number): void => {
-    if (this.input.capture || (m === Menu.Ok && this.time < this.lockUntil)) return;
+    if (this.input.capture) {
+      // Input swallows keys while rebinding, so this is touch or pad: neither can press a key, so it cancels.
+      this.input.capture('Escape');
+      return;
+    }
+    if (m === Menu.Ok && this.time < this.lockUntil) return;
     const isBack = m === Menu.Back || m === Menu.Pause;
     const ok = m === Menu.Ok;
     const a = this.audio;

@@ -401,4 +401,17 @@ describe('boss rush', () => {
       vi.resetModules();
     }
   });
+
+  it('lets touch and pad leave key rebinding', async () => {
+    const { ui, input } = await setupUi();
+    const u = ui as unknown as { nav: (m: number) => void; go: (s: string) => void; rebinding: boolean };
+    u.go('controls');
+    u.nav(Menu.Ok);
+    expect(input.capture).not.toBeNull();
+    u.nav(Menu.Ok);
+    expect(input.capture).toBeNull();
+    expect(u.rebinding).toBe(false);
+    u.nav(Menu.Down);
+    expect(ui.scene).toBe('controls');
+  });
 });
