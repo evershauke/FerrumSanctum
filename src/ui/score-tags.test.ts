@@ -39,3 +39,11 @@ it('labels a graze only now and then, a few times per run, and not at all when o
   }
   expect(shows).toBe(PER_RUN);
 });
+
+it('names the real bonus and keeps the word clear of the point popup', async () => {
+  const { closeTag, tagY } = await import('./score-tags');
+  expect(closeTag('hud.tag.close', 1.5)).toBe('NAH ×1,5');
+  // Popup covers wreck-22 (risen) .. wreck+4 (start, big digits); the word (8 px) must miss both ends.
+  for (const y of [40, 120, 182]) expect(tagY(y)).toBeGreaterThan(y + 4);
+  for (const y of [183, 210]) expect(tagY(y) + 8).toBeLessThan(y - 22);
+});

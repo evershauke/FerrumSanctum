@@ -35,7 +35,7 @@ import { dailySpec, dayOf, daily as dailyBests, offerDaily, todayBest, type Dail
 import { drawDaily, drawDailyEnd } from './daily-screen';
 import { GhostTrack } from './ghost';
 import { GhostView } from './ghost-view';
-import { ScoreTags } from './score-tags';
+import { closeTag, ScoreTags } from './score-tags';
 
 type Scene =
   | 'daily' | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
@@ -761,7 +761,11 @@ export class Ui {
     this.logo.visible = false;
     for (const e of this.cardEdge) e.visible = false;
     for (const e of this.cardBack) e.visible = false;
-    for (const e of this.cardArt) e.visible = false;
+    for (const e of this.cardArt) {
+      e.visible = false;
+      e.alpha = 1;
+      e.scale.set(2);
+    }
     this.nameCursor.visible = false;
     this.rowN = 0;
     this.render();
@@ -881,6 +885,19 @@ export class Ui {
         const dx = Math.min(14 + lw + 8, 370 - dw);
         for (let i = 0; i < lines.length; i++) p.t(2 + i * 2, lines[i][1], dx, 30 + i * 12, 1, COL.bone);
         p.t(40, t('ui.help.hint'), 192, 198, 1, COL.bone, 'center');
+        // Example picture for the score bonus, in the free cells left of the multiplier rows: points, wreck, label.
+        p.t(41, '1200', 44, 123, 1, COL.boneLight, 'center');
+        p.t(42, closeTag('hud.tag.close', 1.5), 44, 142, 1, COL.fire, 'center');
+        const art = this.cardArt[0];
+        this.extras.visible = art.visible = true;
+        art.scale.set(1);
+        art.position.set(44, 137);
+        art.children.forEach((c, k) => (c.visible = k === 0));
+        const mite = art.children[0] as Sprite;
+        mite.texture = this.renderer.atlas.enemy('mite').tex;
+        mite.position.set(0, 0);
+        mite.scale.set(1);
+        mite.tint = 0xffffff;
         break;
       }
       case 'settings': {

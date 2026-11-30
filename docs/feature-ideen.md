@@ -31,10 +31,10 @@ Das Spiel hat das Übliche eines guten Shmups schon: Graze, Multiplikator, Klass
 | L2 | Punkte-Aufschlüsselung während des Laufs | niedrig–mittel | S | | ja | erledigt (f0d231b) |
 | P1 | Ein unvergesslicher Moment je Stage | hoch | L | | ja | erledigt (5ed2b94) |
 | P2 | Eigene Bosssprache je Stage | mittel–hoch | M | | ja | erledigt (c1eb335, 9a60c1c) |
-| Z1 | Leitlinie: ein Lauf dauert 10–15 Minuten | hoch | S–M | ⚠ | ja | |
+| Z1 | Leitlinie: ein Lauf dauert 10–15 Minuten | hoch | S–M | ⚠ | ja | gemessen (2714dae), Kürzen offen |
 | B1 | Boss-Flucht verständlich machen | hoch | S | | ja | |
 | B2 | Upgrade-Wahl ausbalancieren (Kombi-Pakete) | hoch | M | ⚠ | ja | |
-| B3 | „NAH“-Etikett wirkt wie NaN | mittel | S | | ja | |
+| B3 | „NAH“-Etikett wirkt wie NaN | mittel | S | | ja | erledigt (Commit „B3“) |
 | T1 | Story verständlich machen: Prolog, Funkpartner vorstellen, Auftrag | hoch | M | ⚠ | ja | |
 | N1 | Kopierbare Scorecard | mittel | S | | ja | |
 | N2 | Gemeinsame Online-Bestenliste | hoch | L | ⚠ | später, erst Machbarkeitsprobe | |

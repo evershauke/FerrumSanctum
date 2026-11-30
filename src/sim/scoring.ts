@@ -16,6 +16,9 @@ export function stageRank(misses: number, bombs: number, maxMult: number, grazes
 
 export const vowFactor = (vows: number): number => VOW_BONUS.reduce((f, b, i) => (vows & (1 << i) ? f + b : f), 1);
 
+/** Close-range bonus by kill distance: ×2 below CLOSE_KILL_R, fading to ×1 at FAR_KILL_R. */
+export const closeFactor = (d: number): number => 1 + Math.max(0, Math.min(1, (FAR_KILL_R - d) / (FAR_KILL_R - CLOSE_KILL_R)));
+
 /** One multiplier ×1..×8 (docs/architecture.md 1.2) plus run statistics for the results screen. */
 export class Scoring {
   score = 0;
@@ -67,7 +70,7 @@ export class Scoring {
     const d = Math.sqrt(dx * dx + dy * dy);
     // Close-range bonus: ×2 below CLOSE_KILL_R, fading to ×1 at FAR_KILL_R; at point blank a flat ×3.
     const blank = d - e.def.radius <= POINT_BLANK_GAP;
-    const close = blank ? POINT_BLANK_FACTOR : 1 + Math.max(0, Math.min(1, (FAR_KILL_R - d) / (FAR_KILL_R - CLOSE_KILL_R)));
+    const close = blank ? POINT_BLANK_FACTOR : closeFactor(d);
     const pts = Math.round((e.def.score * close * this.mult) / 10) * 10;
     const got = this.add(w, pts);
     this.kills++;
