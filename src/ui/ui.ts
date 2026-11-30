@@ -83,6 +83,11 @@ interface Row {
 }
 
 const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.rush', 'ui.menu.daily', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls', 'ui.menu.prolog'];
+/** Entries whose name does not say what they do get a line of explanation instead of the key hint. */
+const MAIN_DESC: Partial<Record<Key, Key>> = {
+  'ui.menu.rush': 'ui.menu.rush.desc', 'ui.menu.daily': 'ui.menu.daily.desc', 'ui.menu.practice': 'ui.menu.practice.desc',
+  'ui.menu.records': 'ui.menu.records.desc', 'ui.menu.prolog': 'ui.menu.prolog.desc',
+};
 const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach', 'ui.tab.replays'];
 const TAB_REPLAYS = 3;
 const ACH_PER_PAGE = 12;
@@ -898,7 +903,7 @@ export class Ui {
         this.setLogo(false);
         p.dim.alpha = 0.4;
         this.menu(MAIN_KEYS.map(t), 45, 17, 2);
-        this.hint(t('ui.hint.nav'));
+        this.hint(t(MAIN_DESC[MAIN_KEYS[this.sel]] ?? 'ui.hint.nav'));
         break;
       case 'daily':
         this.dailyShown = dailySpec(dayOf());
