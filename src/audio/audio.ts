@@ -5,13 +5,19 @@ import { prerenderSfx, Snd as S, synthSfx, synthStep } from './synth';
 
 /** Pro Sound: [max. gleichzeitige Stimmen (<= MAXV), Mindestabstand s, Lautstaerke]. Reihenfolge = Snd. */
 export const LIM: ReadonlyArray<readonly [number, number, number]> = [
-  [1, 0, 1], [1, 0, 1], [2, 0.07, 0.5], [3, 0.05, 0.5], [2, 0.07, 0.5], [6, 0.02, 0.8], [6, 0.04, 0.9], [4, 0.08, 1],
+  [1, 0, 1], [1, 0, 1], [2, 0.07, 0.5], [3, 0.05, 0.45], [2, 0.07, 0.5], [6, 0.02, 0.65], [6, 0.04, 0.82], [4, 0.08, 0.92],
   [1, 0, 1], [1, 0.2, 1], [1, 0.05, 0.6], [3, 0.03, 0.7], [1, 0.3, 1], [1, 0.1, 1], [1, 0.5, 1], [1, 0.5, 0.9],
   [1, 2, 0.9], [3, 0.1, 0.6], [2, 0.12, 0.5], [2, 0.1, 0.8], [1, 0.3, 0.8], [1, 1, 1], [1, 1, 1], [1, 0.3, 1],
   [2, 0.03, 0.8], [2, 0.03, 0.8], [2, 0.03, 0.8], [1, 0.3, 0.9],
 ];
 const MAXV = 6;
 const PICKUP_NOTE_S = 0.055;
+// Kills in quick succession climb a quarter tone each, up to four semitones; closer than KILL_STEP_S (a bomb) is one step.
+const KILL_CHAIN_S = 0.6;
+const KILL_STEP_S = 0.04;
+const KILL_CHAIN_MAX = 8;
+/** Random value in 1 ± spread, so rapid repeats never sound identical. */
+const jitter = (spread: number): number => 1 + (Math.random() * 2 - 1) * spread;
 /** Shot sound per ship class (Pilger, Zealot, Bastion): playback rate and gain. */
 const SHOT_RATE = [1.3, 1, 0.62];
 // Large kills get a second layer per stage: metal clang (forge), hissing wreck, cracking rock, deep bell.
@@ -59,6 +65,8 @@ export class AudioEngine {
   private focus = false;
   private pickupChain = 0;
   private lastPickup = -9;
+  private killChain = 0;
+  private lastKill = -9;
   private radioIn!: GainNode;
   private readonly voices = new Map<string, Promise<AudioBuffer | null>>();
   private readonly voiceSrc: AudioBufferSourceNode[] = [];
@@ -184,9 +192,17 @@ export class AudioEngine {
           this.play(S.Shot, (this.focus ? 1.2 : 1) * SHOT_GAIN[c], (this.focus ? 0.8 : 1) * SHOT_RATE[c]);
           break;
         }
-        case Ev.ShotImpact: this.play(a === 1 ? S.Impact : S.Clink); break;
+        case Ev.ShotImpact:
+          if (a === 1) this.play(S.Impact, jitter(0.12), jitter(0.1));
+          else this.play(S.Clink, jitter(0.1), jitter(0.04));
+          break;
         case Ev.EnemyKilled: {
-          this.play(a < 9 ? S.ExpS : a < 16 ? S.ExpM : S.ExpL);
+          const gap = ctx.currentTime - this.lastKill;
+          if (gap >= KILL_STEP_S) {
+            this.killChain = gap < KILL_CHAIN_S ? Math.min(this.killChain + 1, KILL_CHAIN_MAX) : 0;
+            this.lastKill = ctx.currentTime;
+          }
+          this.play(a < 9 ? S.ExpS : a < 16 ? S.ExpM : S.ExpL, 1, 2 ** (this.killChain / 24));
           const st = w ? w.stageIndex & 3 : 0;
           if (a >= 16) this.play(BIG_KILL[st], 1.2, BIG_KILL_RATE[st]);
           break;

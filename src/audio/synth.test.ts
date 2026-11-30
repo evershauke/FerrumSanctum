@@ -24,4 +24,21 @@ it('synthesizes every SFX without clipping or NaN samples', { timeout: 15_000 },
     expect(peak, `SFX ${i} non-silent`).toBeGreaterThan(0.05);
     expect(peak, `SFX ${i} no clipping`).toBeLessThanOrEqual(1);
   }
+
+  // Energy below roughly 200 Hz (two one-pole low-passes at 48 kHz).
+  const low = (id: number) => {
+    const k = 1 - Math.exp((-2 * Math.PI * 200) / 48000);
+    let a = 0, b = 0, e = 0;
+    for (const s of rendered[id]) {
+      a += (s - a) * k;
+      b += (a - b) * k;
+      e += b * b;
+    }
+    return e;
+  };
+  // A damaging hit has body, a blocked one does not; kills get heavier with size.
+  expect(low(Snd.Impact)).toBeGreaterThan(10 * low(Snd.Clink));
+  expect(low(Snd.ExpS)).toBeGreaterThan(10 * low(Snd.Impact));
+  expect(low(Snd.ExpM)).toBeGreaterThan(1.5 * low(Snd.ExpS));
+  expect(low(Snd.ExpL)).toBeGreaterThan(1.1 * low(Snd.ExpM));
 });
