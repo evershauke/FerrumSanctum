@@ -356,6 +356,8 @@ describe('boss rush', () => {
     state.nav(Menu.Ok);
 
     let upgrades = 0;
+    let flights = 0;
+    let last = '';
     const seen = new Set<string>();
     for (let i = 0; i < 60_000 && state.scene !== 'victory'; i++) {
       if (state.scene === 'upgrade') {
@@ -374,9 +376,12 @@ describe('boss rush', () => {
       state.tick();
       state.tick();
       state.update(16);
+      if (state.scene === 'transit' && last !== 'transit') flights++;
+      last = state.scene;
       w.events.clear();
     }
     expect(state.scene).toBe('victory');
+    expect(flights).toBe(3); // each upgrade leads into a flight that ends on its own
     expect(upgrades).toBe(3);
     expect(state.world.player.level).toBe(3);
     expect(seen.size).toBe(RUSH_BOSSES);

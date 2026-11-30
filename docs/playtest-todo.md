@@ -90,6 +90,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.
 
 ## Grafik
+- [ ] Stufenübergang: nach jeder Upgrade-Wahl (schnellster Weg: `?stage=1&boss=2`) ein Flug von 3,4 s. Zu lang oder zu kurz? Nervt er beim dritten Lauf? Fehlt ein eigenes Zünd-Geräusch? Soll dabei eine Funkzeile laufen (Story-Entscheidung)?
 - [ ] Alle acht Kulissen deutlich detaillierter, Stage 2 jetzt graugrün (`?stage=2&t=12`, `?stage=3&t=62`, `?stage=4&t=58`): Sind die grauen Felsen in Stage 3 zu präsent oder wirken sie rammbar? Lenken die grünen Aufbauten in Stage 2 von grünen Gegnern ab? Stören Funken, Rauch oder Kerzen beim Ausweichen? Läuft die Bewegung ohne Ruckler beim Kulissenwechsel (Aufbau jetzt wenige ms länger)?
 - [ ] Abgeschossene Gegner zerbrechen in die vier Viertel ihres eigenen Sprites (`?stage=1&t=4&cls=1`, größere ab `?stage=2&t=30&cls=1`, Boss-Tod): Sieht man das im Getümmel, und werden Trümmer je für Gegner, Kugeln oder Items gehalten?
 - [ ] Schiffe tragen Klassenfarben und Beschläge, die mit jeder Ausbaustufe zunehmen (Schiffswahl; `?stage=4&t=20&cls=2`): Erkennt man die Klassen und den Zuwachs im Spiel? Findet das Auge das Schiff so schnell wie vorher (Streifen machen es etwas weniger hell)?

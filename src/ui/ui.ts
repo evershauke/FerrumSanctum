@@ -22,6 +22,7 @@ import { dialogue } from '../data/dialogue';
 import { COL, ICON, Label, rect, wrap } from './font';
 import { Dialogue } from './dialogue';
 import { PROLOGUE, PrologueView } from './prologue';
+import { TRANSIT_MS, TransitView } from './transit';
 import { ChoirVoice } from './choir';
 import { HeirTrack, SAMPLE_HEIR } from './heir';
 import type { Heir } from '../sim/heir';
@@ -43,7 +44,7 @@ declare const __VERSION__: string;
 
 type Scene =
   | 'daily' | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
-  | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name' | 'ending' | 'prologue';
+  | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name' | 'ending' | 'prologue' | 'transit';
 
 export interface UiDeps {
   renderer: Renderer;
@@ -251,6 +252,9 @@ export class Ui {
   /** The ship screen picks whose prologue to watch (main menu entry). */
   private prologPick = false;
   private readonly prologue: PrologueView;
+  private readonly transit: TransitView;
+  /** Package picked for the stage the transit leads to. */
+  private transitUp: PackageId | '' = '';
   private prologCls = 0;
   private prologFrame = 0;
   /** What follows the prologue: the run it precedes, or back to the menu. */
@@ -303,6 +307,8 @@ export class Ui {
     this.page.c.addChildAt(this.extras, 2); // after dim + frame graphics
     this.prologue = new PrologueView(this.renderer.atlas);
     this.page.c.addChildAt(this.prologue.root, 2);
+    this.transit = new TransitView(this.renderer.atlas);
+    this.page.c.addChildAt(this.transit.root, 2);
 
     this.input.onMenu = (m) => this.nav(m);
     window.addEventListener('keydown', (e) => this.onKey(e));
@@ -406,7 +412,8 @@ export class Ui {
     if (run) w.events.clear();
     // A blocking dialogue holds the sim but not the picture: explosions and flashes play out, nothing jitters.
     const held = this.scene === 'game' && this.dlg.blocking;
-    this.renderer.draw(run ? w : null, held ? 1 : alpha, !run || this.scene === 'game' ? dt : 0);
+    const shown = run && this.scene !== 'transit' ? w : null;
+    this.renderer.draw(shown, held ? 1 : alpha, !shown || this.scene === 'game' ? dt : 0);
   }
 
   /** Esc/blur: never lose a life because the tab lost focus. */
@@ -465,6 +472,10 @@ export class Ui {
       case 'results': this.updateResults(dt); break;
       case 'ending': this.updateEnding(dt); break;
       case 'prologue': this.prologue.update(dt); break;
+      case 'transit':
+        this.transit.update(dt);
+        if (this.transit.t >= TRANSIT_MS) this.nextStage(this.transitUp);
+        break;
       case 'name':
         this.nameCursor.visible = ((tm / 300) | 0) % 2 === 0;
         break;
@@ -834,6 +845,7 @@ export class Ui {
     }
     this.nameCursor.visible = false;
     this.prologue.root.visible = false;
+    this.transit.root.visible = false;
     this.renderer.idleBg = '';
     this.rowN = 0;
     this.copied = false;
@@ -1326,7 +1338,7 @@ export class Ui {
         this.go('upgrade');
         return;
       }
-      this.nextStage('');
+      this.startTransit('');
     } else if (w.loop === 1 && !this.runCfg.practice) this.startEnding();
     else this.enterVictory();
   }
@@ -1400,6 +1412,20 @@ export class Ui {
       this.renderer.radio.addChild(this.dlg.root);
       this.enterVictory();
     }
+  }
+
+  /** The flight to the next stage; the stage itself starts when it ends or is skipped. */
+  private startTransit(up: PackageId | ''): void {
+    const w = this.world;
+    if (!w) return;
+    const next = w.stages[w.stageIndex + 1];
+    this.transitUp = up;
+    this.go('transit');
+    this.page.dim.alpha = 0.15;
+    this.renderer.idleBg = next.bg;
+    this.transit.show(w.player.cls * 4 + w.player.level);
+    const name = tk(next.name);
+    this.page.t(0, name, 192, 170, name.length > 30 ? 1 : 2, COL.boneLight, 'center');
   }
 
   private nextStage(up: PackageId | ''): void {
@@ -1866,10 +1892,14 @@ export class Ui {
           a.ui('select');
           this.world.chooseUpgrade(this.offer[this.sel]);
           this.taken.push(this.offer[this.sel]);
-          this.nextStage(this.offer[this.sel]);
+          this.startTransit(this.offer[this.sel]);
         }
         break;
       }
+      case 'transit':
+        // The first moment ignores input, so a double press on the upgrade card does not skip the flight.
+        if ((ok || isBack) && this.transit.t > 400) this.nextStage(this.transitUp);
+        break;
       case 'ending':
         if (this.endPh === 3) {
           this.dlgOk ||= ok;

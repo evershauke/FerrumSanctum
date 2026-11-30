@@ -43,6 +43,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Punktzahlen, Zurufe und Punkte-Wörter erscheinen von vornherein neben dem Schiff (`clearOfShip`, Zahlen darüber, Wörter darunter).
 - Punktzahlen und Zurufe, die über dem Schiff liegen, werden blass (`render/ship-dim.ts`).
 - Boss-Lanzen in späten Bossphasen (`sim/beams.ts`, Pattern „beam“: Warnlinie, dann tödlicher Strahl; der Boss hält dabei still).
+- Stufenübergang (`ui/transit.ts`): nach der Upgrade-Wahl fliegt das Schiff in seiner neuen Ausbaustufe 3,4 s lang ein und zündet durch, der Hintergrund blendet auf die nächste Stage über, deren Name steht darunter. Überspringbar (OK/Esc, die ersten 0,4 s gesperrt). Auch in der Prüfung der Wächter; Replays zeigen ihn nicht.
 - Boss-Ringe starten außerhalb des Rumpfs (`EmitterDef.start`), Boss-HUD einzeilig, Namen blenden aus.
 - Das ganze HUD liegt unter den Gegner-Kugeln (`Renderer.hud`, gegen den Screen Shake verschoben).
 - Erfolge auf zwei Unterseiten (Hoch/Runter).
