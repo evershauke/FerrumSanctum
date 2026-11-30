@@ -30,7 +30,7 @@ import { fmt, Hud, vowSeal } from './hud';
 import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
-import { retrySpot } from './retry';
+import { howFar, retrySpot } from './retry';
 import { closeCopyBox, copyText, scoreText } from './scorecard';
 import { downloadReplay, pickReplayFile } from './replay-file';
 import { dailySpec, dayOf, daily as dailyBests, offerDaily, todayBest, type DailySpec } from './daily';
@@ -1046,11 +1046,16 @@ export class Ui {
         p.dim.alpha = 0.7;
         p.frame(84, 28, 216, 160, COL.void, 0.9);
         this.title(t('ui.over.title'), 38, COL.red);
-        p.t(10, tf('ui.score', fmt(w?.scoring.score ?? 0)), 192, 62, 1, COL.boneLight, 'center');
-        if (w && w.continues > 0) p.t(11, tf('ui.credits', w.continues), 192, 74, 1, COL.rustLight, 'center');
-        else if (this.pendingEntry) p.t(11, t('ui.newhigh'), 192, 74, 1, COL.fireLight, 'center');
-        else if (this.classRecord()) p.t(11, this.classRecord(), 192, 74, 1, COL.fireLight, 'center');
-        this.endMenu(['cont', 'practice', 'restart', 'share', 'name', 'title'], 86);
+        p.t(10, tf('ui.score', fmt(w?.scoring.score ?? 0)), 192, 58, 1, COL.boneLight, 'center');
+        if (w) {
+          const far = howFar(w);
+          const key = far.boss === 0 ? 'ui.over.stage' : far.boss === 1 ? 'ui.over.mid' : 'ui.over.end';
+          p.t(13, tf(key, w.stageIndex + 1, far.pct), 192, 68, 1, COL.bronzeLight, 'center');
+        }
+        if (w && w.continues > 0) p.t(11, tf('ui.credits', w.continues), 192, 77, 1, COL.rustLight, 'center');
+        else if (this.pendingEntry) p.t(11, t('ui.newhigh'), 192, 77, 1, COL.fireLight, 'center');
+        else if (this.classRecord()) p.t(11, this.classRecord(), 192, 77, 1, COL.fireLight, 'center');
+        this.endMenu(['cont', 'practice', 'restart', 'share', 'name', 'title'], 88);
         const note = this.ids[this.sel] === 'cont' ? t('ui.end.contnote') : this.ids[this.sel] === 'practice' ? t('ui.end.practicenote') : '';
         p.t(12, note, 192, 176, 1, COL.rustLight, 'center');
         break;

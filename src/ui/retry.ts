@@ -7,6 +7,23 @@ const LEAD_S = 10;
 const BOSS_LEAD_S = 4;
 
 /**
+ * How close the run got, for the game over screen: in a boss fight (`boss` as in retrySpot) the share of the
+ * boss's life that was left, else the share of the stage up to its end boss that was flown.
+ */
+export function howFar(w: World): { boss: number; pct: number } {
+  const { boss } = retrySpot(w);
+  const b = w.boss;
+  if (boss > 0 && b?.def.boss) {
+    const n = b.def.boss.phases.length;
+    const left = (n - 1 - b.phase + Math.max(0, Math.min(1, b.hp / b.maxHp))) / n;
+    return { boss, pct: Math.max(1, Math.ceil(left * 100)) };
+  }
+  let end = 1;
+  for (const ev of w.stages[w.stageIndex].events) if ('boss' in ev) end = Math.max(end, ev.t);
+  return { boss: 0, pct: Math.min(99, Math.floor((100 * (w.stage?.seconds ?? 0)) / end)) };
+}
+
+/**
  * Where practice has to start to retry the spot a campaign run ended at.
  * `boss` counts the stage's bosses (1 = mid, 2 = end) and is 0 outside a boss fight.
  */
