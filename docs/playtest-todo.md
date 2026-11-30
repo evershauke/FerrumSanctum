@@ -11,6 +11,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Englische Fassung einmal ansehen (Texte sind nur per Test auf Länge geprüft, nicht im Bild).
 
 ## Spielgefühl & Schwierigkeit
+- [ ] **Text weicht dem Schiff** (neu): Punktzahlen, GRAZE/KETTE/NAH und NAHKAMPF ×3 werden blass, sobald sie über dem Schiff liegen (`?stage=1&t=20&cls=1`, dicht an Gegnern abschießen). Prüfen: Ist das Schiff im Getümmel jetzt immer zu sehen, und bleibt der Zuruf trotzdem bemerkbar?
 - [ ] **Multiplikator-Verlust** (neu): `?stage=1&t=20&cls=1`, hochspielen, dann Treffer einstecken oder bomben. Prüfen: Bemerkt man den Verlust (orange, Ruck, fallende Zahl), ohne vom Ausweichen abgelenkt zu werden? Ist er nach einer Bombe zu streng inszeniert?
 
 - [ ] **Gekürzter Lauf** (Z1): Dauert ein echter Lauf 10–15 Minuten? Wirken die Stages dicht statt gehetzt, besonders die Welle vor dem Boss in Stage 1 (`?stage=1&t=70`)? Fühlen sich die Bosse (Mid 2, End 3 Phasen) noch wie Höhepunkte an oder zu kurz? Passen die kürzeren Übergänge (Stage-Ende, Ergebnis-Zeilen, Dialog-Nachlauf 0,9 s)? Passen die neuen Rang-Schwellen (Multiplikator 6/8, Graze 25/60)? Ist der Erfolg „500 Grazes“ noch erreichbar?

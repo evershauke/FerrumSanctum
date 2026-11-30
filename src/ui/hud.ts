@@ -5,6 +5,7 @@ import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
 import { lang, t, tf, tk, type Key } from '../i18n';
 import { settings } from './save';
+import { shipDim } from '../render/ship-dim';
 
 const STRIPES = 36;
 const STRIPE_W = 12;
@@ -226,7 +227,8 @@ export class Hud {
     this.callout.visible = this.calloutT < CALLOUT_MS;
     if (!this.callout.visible) return;
     this.callout.y = Math.round(this.calloutY - 8 * Math.min(1, this.calloutT / 400));
-    this.callout.alpha = Math.min(1, (CALLOUT_MS - this.calloutT) / 300);
+    const half = this.callout.tw / 2;
+    this.callout.alpha = Math.min(1, (CALLOUT_MS - this.calloutT) / 300) * shipDim(w, this.callout.x - half, this.callout.y, this.callout.x + half, this.callout.y + 8);
     this.callout.set(this.callout.text, this.calloutT < 350 && ((this.calloutT / 70) | 0) & 1 ? COL.bronzeLight : COL.white, 'center');
   }
 

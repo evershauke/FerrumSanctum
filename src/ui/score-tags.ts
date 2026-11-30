@@ -5,6 +5,7 @@ import { closeFactor } from '../sim/scoring';
 import { CLOSE_KILL_R, FAR_KILL_R, TICK_HZ, W } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { COL, Label } from './font';
+import { shipDim } from '../render/ship-dim';
 
 export const Tag = { Graze: 0, Chain: 1, Close: 2 } as const;
 const KEYS: readonly Key[] = ['hud.tag.graze', 'hud.tag.chain', 'hud.tag.close'];
@@ -60,7 +61,7 @@ export class ScoreTags {
       const l = this.labels[k];
       if (!l.visible) continue;
       l.visible = this.age[k] < SHOW_MS;
-      l.alpha = Math.min(1, (SHOW_MS - this.age[k]) / 250);
+      l.alpha = Math.min(1, (SHOW_MS - this.age[k]) / 250) * shipDim(w, l.x - l.tw / 2, l.y, l.x + l.tw / 2, l.y + 8);
     }
     // A point-blank kill has its own callout; two words for one kill would be noise.
     let blank = false;

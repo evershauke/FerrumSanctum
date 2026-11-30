@@ -1,3 +1,4 @@
+import { shipDim } from './ship-dim';
 import { Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import { BULLET_CANCEL_EVENT_CAP, Ev, type EventQueue } from '../core/events';
 import { H, PULSE_R, W } from '../sim/tuning';
@@ -592,10 +593,10 @@ export class Effects {
       this.shakeX = this.shakeY = 0;
     }
 
-    this.updatePopups(dt);
+    this.updatePopups(dt, w);
   }
 
-  private updatePopups(dt: number): void {
+  private updatePopups(dt: number, w: World | null): void {
     const digits = this.atlas.digits;
     for (let i = 0; i < POPS; i++) {
       const base = i * POP_DIGITS;
@@ -615,7 +616,7 @@ export class Effects {
       const y0 = this.popY[i] - 4 - 12 * (1 - (1 - m) * (1 - m));
       // big blinking at the start, calm bone afterwards, fade-out in the last 0.3 s
       const blink = age < 0.3 ? (((age * 22) | 0) & 1 ? C.fire : C.white) : age < 0.45 ? C.fireLight : C.boneLight;
-      const alpha = Math.min(1, this.popLife[i] / 0.3);
+      const alpha = Math.min(1, this.popLife[i] / 0.3) * shipDim(w, x0, y0, x0 + width, y0 + 9 * big);
       let rest = v;
       for (let d = 0; d < POP_DIGITS; d++) {
         const s = this.popSprites[base + d];
