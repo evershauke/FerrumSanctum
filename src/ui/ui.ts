@@ -305,9 +305,7 @@ export class Ui {
     // Closing the tab must not drop an earned highscore.
     // shortcut: a page restored from the back/forward cache keeps playing although its score is already stored
     // (a second loop could then list twice); track the stored row if that ever shows up.
-    window.addEventListener('pagehide', () => {
-      if (this.inRun) this.autoCommit();
-    });
+    window.addEventListener('pagehide', () => this.leavePage());
     this.applySettings();
     this.input.setKeys(settings.keys);
 
@@ -713,6 +711,15 @@ export class Ui {
       bests.grazes = Math.max(bests.grazes, s.grazes);
       saveBests();
     }
+  }
+
+  private leavePage(): void {
+    const w = this.world;
+    if (!this.inRun || !w) return;
+    // A run is won with the last stage clear; results and credits still come before the victory screen books it.
+    const won = !this.watching && w.state === 'clear' && w.stageIndex + 1 >= w.stages.length;
+    if (won && this.scene !== 'victory' && this.scene !== 'name') this.enterVictory();
+    this.autoCommit();
   }
 
   /** Stores a pending highscore with the last used name (instant restart must not block on name entry). */

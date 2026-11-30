@@ -95,7 +95,7 @@ async function setupUi(storedScores: unknown[] = []) {
     handle() {},
   };
   const ui = new Ui({ renderer: renderer as never, audio: audio as never, input, loop });
-  return { ui, input, listeners };
+  return { ui, input, listeners, store };
 }
 
 describe('Ui navigation & state flows', () => {
@@ -381,5 +381,24 @@ describe('boss rush', () => {
     const { cleanRush } = await import('./save');
     expect(cleanRush({})).toEqual({ bosses: [0, 0, 0], time: [0, 0, 0] });
     expect(cleanRush({ bosses: [99, -1, 3.5], time: 'x' as never })).toEqual({ bosses: [8, 0, 0], time: [0, 0, 0] });
+  });
+
+  it('keeps a won run when the tab closes before the victory screen', async () => {
+    for (const scene of ['results', 'ending']) {
+      const { ui, listeners, store } = await setupUi();
+      const u = ui as unknown as { startRun: (c: object) => void; scene: string };
+      u.startRun({ stage: 0, startS: 0, practice: false, stress: false });
+      const w = ui.world!;
+      w.stageIndex = w.stages.length - 1;
+      w.state = 'clear';
+      w.scoring.score = 4321;
+      u.scene = scene;
+      listeners.pagehide.forEach((fn) => fn({} as Event));
+      listeners.pagehide.forEach((fn) => fn({} as Event));
+      const list = JSON.parse(store.get('fs1.scores')!).list;
+      expect(list).toHaveLength(1);
+      expect(list[0]).toMatchObject({ score: 4321, win: true });
+      vi.resetModules();
+    }
   });
 });
