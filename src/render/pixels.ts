@@ -142,7 +142,7 @@ export function ruinShip(g: G, x: number, y: number, s: number, tilt: number, bo
 }
 
 /** Irregular, faceted rock (never a clean disc: round blobs read as bullets), lit from the upper left. */
-export function rock(g: G, cx: number, cy: number, rx: number, ry: number, body: string, lit: string, shade: string, a: number, seed: number): void {
+export function rock(g: G, cx: number, cy: number, rx: number, ry: number, body: string, lit: string, shade: string, a: number, seed: number, under?: string): void {
   const r = rnd(seed);
   const p1 = r() * 7, p2 = r() * 7, p3 = r() * 7;
   const X = Math.ceil(rx * 1.35), Y = Math.ceil(ry * 1.35);
@@ -171,9 +171,104 @@ export function rock(g: G, cx: number, cy: number, rx: number, ry: number, body:
         c = !inside(x - 2, y - 3) ? lit : !inside(x + 3, y + 4) || facet > 1.5 ? shade : facet < -1.7 ? lit : body;
       }
       if (c === cur) continue;
-      if (cur) rect(g, x0 + run, y0 + y, x - run, 1, cur, a);
+      if (cur) {
+        if (under) rect(g, x0 + run, y0 + y, x - run, 1, under); // opaque core, so a low `a` tints without see-through
+        rect(g, x0 + run, y0 + y, x - run, 1, cur, under && cur === lit ? Math.min(1, a * 2) : a);
+      }
       cur = c;
       run = x;
     }
   }
+}
+
+/** 1 px stepped line; `t` thickens it downwards/rightwards (cables, struts, braces). */
+export function line(g: G, x0: number, y0: number, x1: number, y1: number, c: string, a = 1, t = 1): void {
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  for (let i = 0; i <= n; i++) rect(g, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, t, t, c, a);
+}
+
+/** Horizontal lattice girder: two chords, posts and alternating diagonals, riveted along the top. */
+export function truss(g: G, x: number, y: number, w: number, h: number, c: string, edge: string, a = 1): void {
+  rect(g, x, y, w, 2, c, a);
+  rect(g, x, y + h - 2, w, 2, c, a);
+  rect(g, x, y, w, 1, edge, a * 0.7);
+  for (let k = 0, i = 0; k < w; k += h, i++) {
+    rect(g, x + k, y, 2, h, c, a);
+    rect(g, x + k, y + 1, 1, 1, edge, a);
+    const end = Math.min(h, w - k);
+    line(g, x + k, i & 1 ? y : y + h - 1, x + k + end, i & 1 ? y + h - 1 : y, c, a);
+  }
+}
+
+/** Vertical chain: open links seen face-on and edge-on in turn. */
+export function chain(g: G, x: number, y: number, len: number, c: string, a = 1): void {
+  for (let k = 0; k < len; k += 7) {
+    rect(g, x - 1, y + k, 1, 4, c, a);
+    rect(g, x + 1, y + k, 1, 4, c, a);
+    rect(g, x, y + k, 1, 1, c, a);
+    rect(g, x, y + k + 3, 1, 5, c, a);
+  }
+}
+
+/** Horizontal pipe run with a lit top edge and bolted flanges every `step` px. */
+export function pipe(g: G, x: number, y: number, w: number, t: number, c: string, edge: string, a = 1, step = 32): void {
+  rect(g, x, y, w, t, c, a);
+  rect(g, x, y, w, 1, edge, a * 0.7);
+  for (let k = 6; k < w - 2; k += step) {
+    rect(g, x + k, y - 1, 3, t + 2, c, a);
+    rect(g, x + k, y - 1, 1, t + 2, edge, a * 0.7);
+  }
+}
+
+/** Hooded stone guardian on a plinth, both hands on a downward sword; about h/3 wide. */
+export function statue(g: G, cx: number, foot: number, h: number, c: string, edge: string, a = 1): void {
+  const w = Math.max(5, Math.round(h / 3));
+  const ph = Math.max(2, Math.round(h * 0.12));
+  rect(g, cx - (w >> 1) - 2, foot - ph, w + 4, ph, c, a);
+  rect(g, cx - (w >> 1) - 2, foot - ph, w + 4, 1, edge, a);
+  const body = h - ph;
+  const hood = Math.round(body * 0.24);
+  for (let i = 0; i < body - hood; i++) {
+    const hw = Math.round((w / 2) * (1 - (i / body) * 0.5));
+    rect(g, cx - hw, foot - ph - i - 1, hw * 2 + 1, 1, c, a);
+    rect(g, cx - hw, foot - ph - i - 1, 1, 1, edge, a * 0.8);
+  }
+  const neck = foot - ph - (body - hood);
+  spire(g, cx, neck, Math.round(w * 0.65), hood, c, a);
+  rect(g, cx - Math.round(w * 0.55), neck + 2, Math.round(w * 1.1), 2, c, a);
+  rect(g, cx - Math.round(w * 0.55), neck + 2, Math.round(w * 1.1), 1, edge, a * 0.8);
+  if (h < 24) return;
+  rect(g, cx - 1, neck - Math.round(hood * 0.45), 3, 2, P.void, a); // shadowed face
+  for (const s of [-1, 1]) line(g, cx + s * (w >> 1), neck + 4, cx + s, neck + 9, edge, a); // arms folded on the hilt
+  rect(g, cx, neck + 5, 1, body - hood - 7, edge, a);
+  rect(g, cx - 2, neck + 8, 5, 1, edge, a);
+}
+
+/** Hanging banner on a rod with a swallow tail and a barred sigil. */
+export function banner(g: G, cx: number, y: number, w: number, h: number, c: string, trim: string, a = 1): void {
+  const hw = w >> 1;
+  rect(g, cx - hw - 2, y - 2, hw * 2 + 5, 2, trim, a);
+  rect(g, cx - hw, y, hw * 2 + 1, h, c, a);
+  for (let k = 0; k < hw; k++) {
+    rect(g, cx - hw, y + h + k, hw - k, 1, c, a);
+    rect(g, cx + k + 1, y + h + k, hw - k, 1, c, a);
+  }
+  rect(g, cx, y + 4, 1, h - 9, trim, a);
+  rect(g, cx - hw + 2, y + 8, hw * 2 - 3, 1, trim, a);
+  rect(g, cx - 2, y + 13, 5, 1, trim, a);
+}
+
+/** Dock crane: lattice mast on `foot`, jib reaching `jib` px (negative = left), hoist cable with a load. */
+export function crane(g: G, x: number, foot: number, h: number, jib: number, drop: number, c: string, edge: string, a = 1): void {
+  const top = foot - h;
+  rect(g, x, top, 1, h, c, a);
+  rect(g, x + 5, top, 1, h, c, a);
+  for (let y = top, i = 0; y < foot - 5; y += 6, i++) line(g, x, y + (i & 1 ? 6 : 0), x + 5, y + (i & 1 ? 0 : 6), c, a);
+  truss(g, jib < 0 ? x + jib : x - 10, top, Math.abs(jib) + 16, 5, c, edge, a);
+  line(g, x + 2, top - 9, x + jib, top, c, a);
+  rect(g, x + 2, top - 9, 2, 9, c, a);
+  const hx = x + Math.round(jib * 0.8);
+  rect(g, hx, top + 5, 1, drop, c, a);
+  rect(g, hx - 5, top + 5 + drop, 11, 6, c, a);
+  rect(g, hx - 5, top + 5 + drop, 11, 1, edge, a * 0.8);
 }
