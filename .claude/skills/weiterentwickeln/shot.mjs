@@ -1,7 +1,7 @@
 // node shot.mjs <outdir> <url> <name> <step,step,...>   (headless Chrome via CDP: screenshots + console errors)
 // step: seconds since load = screenshot, or Key@seconds = key press (Enter@2.5, Escape@7)
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const [out, url, name, times] = process.argv.slice(2);
@@ -30,6 +30,7 @@ for (const step of times.split(',')) {
   // JS="…" runs right before each screenshot (dev server exposes window.game).
   if (process.env.JS) { await send('Runtime.evaluate', { expression: process.env.JS }); await sleep(Number(process.env.JSWAIT ?? 0)); }
   const s = await send('Page.captureScreenshot', { format: 'png' });
+  mkdirSync(out, { recursive: true });
   writeFileSync(join(out, `${name}-${t}.png`), Buffer.from(s.data, 'base64'));
 }
 ws.close(); chrome.kill();

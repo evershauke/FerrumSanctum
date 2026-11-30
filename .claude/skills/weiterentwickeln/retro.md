@@ -2,6 +2,18 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-30, 5 Runden: Overlays, Funkbox, Festung, Menütexte, Boss-Eröffnungen
+- Geliefert: 4 eigene Runden (8ab1faf, bdde884, 9075674, be45e02), 1 Subagent-Runde (9b234f7), Bewertung. Alle Noten unverändert.
+- Subagent-Token: Eröffnungen 159k (11 min), Bewertung 148k (16 min).
+- Mix: Der Subagent lief parallel zu drei eigenen Runden, so entstand kein Leerlauf.
+- Nacharbeit: Die Bewertung nennt Punktzahlen auf dem Schiff erneut, die erste Runde hat den Punkt also nicht erledigt (nur an einem selbst ausgelösten Fall geprüft, nicht im echten Nahkampf).
+- Geändert: `shot.mjs` legt den Zielordner selbst an. Nichts an SKILL.md.
+
+## 2026-11-30, 3 Runden: Item-Ringe, Menü-Erklärungen, Multiplikator-Verlust
+- Geliefert: d658ec8, 5b31bdc, d0ffb06; danach Bewertung (144k Token, 37 Werkzeugaufrufe, 18 min).
+- Mix: Die laufende Bewertung hat den Start des nächsten Durchlaufs aufgehalten.
+- Geändert: nichts am Skill.
+
 ## 2026-11-30, Schwerpunkt Fehler: Highscore-Verlust, Tastenbelegung, Hilfetexte
 - Geliefert: 3 kleine eigene Runden (b4c196a, 7355b33, 29a9820), kein Subagent.
 - Mix: Gezieltes Lesen der Randpfade in `ui.ts` (Tab schließen, Eingabe ohne Tastatur) fand zwei echte Fehler, die der vorhandene UI-Test-Aufbau billig belegt.
