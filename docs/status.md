@@ -117,3 +117,23 @@ Gestrichen bzw. geändert:
 - **Dialoge:** nicht geändert. In `common.ts` hat `s4.end.post` 3 Zeilen (über dem Ziel von 1–2); Textänderungen brauchen die Freigabe.
 
 Bot-Kurve (Zelot, 24 Seeds, Treffer/Bomben/Grazes/Boss-s), vorher → nachher: S1 1,21/0,38/72/91 → 1,33/0,54/32/54 · S2 0,92/1,00/64/106 → 0,33/0,75/38/68 · S3 1,21/0,96/76/147 → 1,13/0,71/31/80 · S4 0,96/0,13/88/154 → 0,50/0,33/64/107. **S2 und S4 sind für den Bot deutlich leichter geworden**; die Spitze liegt jetzt in S1 (Welle bei 78 s, Plattform P3). Nicht nachbalanciert, Playtest offen. Ausweichprobe (`VITE_DODGE=15`): alle 4 Stages geschafft, 0 Continues.
+
+## N2 · Machbarkeitsprobe Online-Bestenliste (30.11.2026, kein Server gebaut)
+
+Frage: Kann ein Server ein Replay nachspielen und so den Punktestand prüfen? **Ja.** Probe: `VITE_VERIFY=2 npx vitest run src/sim/verify.test.ts --silent=false` (Zeiten unter Vitest sind keine Benchmarks).
+
+Gemessen am Stand B2, also **vor dem Z1-Kürzen** (damals rund 114.000 Ticks je Lauf, seit Z1 rund 77.000), Ryzen 9 5900X, Node 22.19, Bundle ohne Vitest:
+
+- Sim + `ReplayPlayer` ohne Browser gebündelt: 131 KB ESM, 31 KB gzip, keine externen Importe. In nacktem `node:vm` (ohne DOM und `Math.random`) 9/9 Punktestände exakt, in `node:worker_threads` 9/9.
+- Ein ganzes Replay: warm im Median 498 ms Wanduhr / 500 ms CPU (p95 593 ms Wanduhr), nach Kaltstart 666 ms Wanduhr / 969 ms CPU. Replay-JSON 27 KB (gzip 4,9 KB), Heap 27 MB, RSS 104 MB.
+- Anbieter-Limits laut deren Doku (abgerufen 30.11.2026): Cloudflare Workers Free 10 ms CPU je Anfrage (reicht nicht, um das 50- bis 100-Fache), Workers Paid ab 5 $/Monat mit 30 s Standard-CPU (reicht gut), Supabase Edge Functions 2 s CPU (2- bis 4-fache Reserve, auf dem Desktop gemessen). Quellen: developers.cloudflare.com/workers/platform/limits/ und /pricing/, supabase.com/docs/guides/functions/limits.
+- Nicht gemessen: echte Server-Hardware (workerd, Edge). Durable Objects im Free-Tarif: ob dort 30 s CPU gelten, sagt die Doku nicht ausdrücklich; wäre als Erstes zu testen (braucht ein Konto).
+
+Offen vor einer Online-Liste:
+
+- `ReplayPlayer` prüft nicht, ob das gewählte Upgrade-Paket angeboten wurde (`marksFit` in der UI prüft nur Reihenfolge und Passung); die Prüfung gehört nach `sim/`.
+- `heir` ist ungeprüfte Eingabe des Spielers.
+- Die Prüfung belegt nur Eingaben → Punktestand. Bots erkennt sie nicht (ein vom Server vergebener Seed würde vorbereitete Läufe erschweren).
+- Dem Replay fehlt das Modus-Feld; Tagesritus-Läufe werden nicht aufgezeichnet.
+- Der Server braucht exakt dieselbe Sim-Version. Abweichungen der `Math`-Funktionen in Firefox/Safari sind nicht getestet.
+- Beim Hochladen: Tick-Zahl und Größe deckeln, Anfragen begrenzen.

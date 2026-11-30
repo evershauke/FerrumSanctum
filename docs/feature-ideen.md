@@ -37,7 +37,7 @@ Das Spiel hat das Übliche eines guten Shmups schon: Graze, Multiplikator, Klass
 | B3 | „NAH“-Etikett wirkt wie NaN | mittel | S | | ja | erledigt (Commit „B3“) |
 | T1 | Story verständlich machen: Prolog, Funkpartner vorstellen, Auftrag | hoch | M | ⚠ | ja | |
 | N1 | Kopierbare Scorecard | mittel | S | | ja | erledigt (Commit „N1“; PNG-Karte war optional, nicht gebaut) |
-| N2 | Gemeinsame Online-Bestenliste | hoch | L | ⚠ | später, erst Machbarkeitsprobe | |
+| N2 | Gemeinsame Online-Bestenliste | hoch | L | ⚠ | später, erst Machbarkeitsprobe | Machbarkeitsprobe erledigt (machbar, siehe status.md); Server nicht gebaut |
 
 ## E · Eigenes aus der Story
 
