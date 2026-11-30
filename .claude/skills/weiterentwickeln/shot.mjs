@@ -27,6 +27,8 @@ for (const step of times.split(',')) {
     for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[key] });
     continue;
   }
+  // JS="…" runs right before each screenshot (dev server exposes window.game).
+  if (process.env.JS) { await send('Runtime.evaluate', { expression: process.env.JS }); await sleep(Number(process.env.JSWAIT ?? 0)); }
   const s = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(out, `${name}-${t}.png`), Buffer.from(s.data, 'base64'));
 }

@@ -70,6 +70,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.
 
 ## Grafik
+- [ ] **Punkte-Items als Ringe** (neu): Punkte-Items sind jetzt hohle Goldringe statt kleiner Rauten, damit sie auch bei Rot-Grün-Schwäche nie wie die roten Rauten-Kugeln aussehen (`?stage=3&boss=2&phase=1`, Phase brechen). Prüfen: Liest sich der Ring sofort als Belohnung, wirkt der Item-Strom noch so befriedigend wie vorher?
 
 - [ ] **Glutdrohne** (neu gezeichnet): vorher eine glühende orange Kugel, jetzt eine offene Zange aus Metall (`?stage=1&t=20`, auch die Splitter des Schmelzers). Prüfen: Liest sie sich im Schwarm sofort als Gegner und nicht als Geschoss? Ist sie noch gut zu sehen?
 - [ ] Boss-Trefferfeedback: Der weiße Trefferblitz ist für Bosse gedämpft; unter Dauerfeuer prüfen, ob Treffer weiter klar lesbar sind und die Bosse ihre Farben behalten.

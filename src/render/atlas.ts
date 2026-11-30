@@ -187,19 +187,13 @@ export function buildAtlas(): Atlas {
     }),
   ];
 
-  // Items: gold/parchment diamonds, two pulse frames.
-  const items = [0, 1].map((f) => place(7, 7, (_, ox, oy) => {
-    const rim = f ? PAL.fire : PAL.bronzeLight;
-    const mid = f ? PAL.fireLight : PAL.fire;
-    for (let y = -3; y <= 3; y++) {
-      for (let x = -3; x <= 3; x++) {
-        const d = Math.abs(x) + Math.abs(y);
-        if (d > 3) continue;
-        pxl(ox + 3 + x, oy + 3 + y, d === 3 ? rim : d === 2 ? mid : d === 1 ? PAL.boneLight : PAL.white);
-      }
-    }
-  }));
-  // Repair item (items[2]): green cross with a white core, so it never reads as a score diamond or a bullet.
+  // Score items: hollow gold rings, two pulse frames. Every bullet has a solid core, so even with red-green
+  // blindness (where red diamonds turn pale yellow) an item never reads as one.
+  const RING = ['..aaa..', '.wwbba.', 'awb.bba', 'ab...ba', 'abb.bba', '.abbba.', '..aaa..'];
+  const items = [0, 1].map((f) => place(7, 7, map(RING, f
+    ? { a: PAL.fire, b: PAL.fireLight, w: PAL.white }
+    : { a: PAL.bronzeLight, b: PAL.fire, w: PAL.boneLight })));
+  // Repair item (items[2]): green cross with a white core, so it never reads as a score ring or a bullet.
   items.push(place(7, 7, (_, ox, oy) => {
     for (let y = -3; y <= 3; y++) {
       for (let x = -3; x <= 3; x++) {
