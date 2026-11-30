@@ -1,6 +1,6 @@
 import { SHIP_CLASSES } from '../data/ships';
 import { STAGES } from '../data/stages';
-import { UPGRADES } from '../data/upgrades';
+import { PACKAGES } from '../data/upgrades';
 import { t, tf, tk } from '../i18n';
 import { daily, dayOf, dayText, liveStreak, todayBest, type DailySpec } from './daily';
 import { COL } from './font';
@@ -22,7 +22,7 @@ export function drawDaily(p: Page, spec: DailySpec): void {
   const ids = [...new Set(spec.ups)];
   for (let i = 0; i < ids.length; i++) {
     const n = spec.ups.filter((u) => u === ids[i]).length;
-    const name = tk(UPGRADES.find((u) => u.id === ids[i])?.name ?? '');
+    const name = tk(PACKAGES.find((k) => k.id === ids[i])?.name ?? '');
     row(p, 15 + i * 2, i ? '' : t('ui.daily.ups'), n > 1 ? name + ' x' + n : name, 74 + i * 10);
   }
   row(p, 23, t('ui.daily.today'), todayBest(daily, spec.day) ? fmt(daily.best) + (daily.cleared ? ' ' + t('ui.sc.win') : '') : '-', 118);

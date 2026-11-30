@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { STAGES } from '../data/stages';
-import { UPGRADES } from '../data/upgrades';
+import { fits, PACKAGES } from '../data/upgrades';
 import { cleanDaily, dailySpec, dayText, finishDaily, liveStreak } from './daily';
 
 it('draws the same valid rite for a day and varies it between days', () => {
@@ -10,7 +10,7 @@ it('draws the same valid rite for a day and varies it between days', () => {
     expect(dailySpec(day)).toEqual(s);
     expect(s.stage >= 0 && s.stage < STAGES.length && s.cls >= 0 && s.cls < 3 && s.seed > 0).toBe(true);
     expect(s.ups.length).toBe(s.stage + 1);
-    for (const u of UPGRADES) expect(s.ups.filter((x) => x === u.id).length).toBeLessThanOrEqual(u.max);
+    expect(fits({}, s.ups.flatMap((u) => PACKAGES.find((k) => k.id === u)!.parts))).toBe(true);
     seen.add(s.stage + '/' + s.cls);
   }
   expect(seen.size).toBe(STAGES.length * 3);

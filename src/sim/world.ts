@@ -3,11 +3,11 @@ import { Ev, EventQueue } from '../core/events';
 import { Rng } from '../core/rng';
 import { STAGES } from '../data/stages';
 import { SHIP_CLASSES } from '../data/ships';
-import { UPGRADES } from '../data/upgrades';
+import { fits, PACKAGES } from '../data/upgrades';
 import { Beam, BEAM_CAP, BEAM_HIT_FACTOR, cancelBeams, rayDistance, updateBeams } from './beams';
 import { BulletStore, updateEnemyBullets, type BulletHitResult } from './bullets';
 import type { Heir } from './heir';
-import type { MomentDef, StageDef, UpgradeId } from './defs';
+import type { MomentDef, PackageDef, PackageId, StageDef, UpgradeId } from './defs';
 import { damageEnemy, Enemy, orbitAngle, segmentDistance, tetherLive, updateEnemies } from './enemies';
 import { hazardDistance, updateMoment } from './moments';
 import { updateTricks } from './tricks';
@@ -27,6 +27,10 @@ export const ITEM_REPAIR = 1;
 
 /** Vow bits (see VOW_BONUS in tuning). */
 export const Vow = { NoBomb: 1, NoArmor: 2, FocusOnly: 4 } as const;
+/** What a package gives under the vows of a run: a vow drops the part that would hand the forsworn thing back. */
+export function partsOf(k: PackageDef, vows: number): UpgradeId[] {
+  return k.parts.filter((id) => !(id === 'bombs' && vows & Vow.NoBomb) && !(id === 'shield' && vows & Vow.NoArmor));
+}
 
 export type WorldState = 'play' | 'clear' | 'gameover';
 
@@ -139,23 +143,35 @@ export class World {
     this.player.shield = this.player.shieldMax;
   }
 
-  /** Three different upgrades the player can still take, from the world RNG. */
-  offerUpgrades(out: UpgradeId[]): void {
+  /** Three different packages the player can still take (at least one rather defensive), from the world RNG. */
+  offerUpgrades(out: PackageId[]): void {
     out.length = 0;
     const p = this.player;
     const taken: Record<UpgradeId, number> = {
       spread: p.spread, rate: p.rate, lance: p.lance, drones: p.drones,
       bombs: p.maxBombs - SHIP_CLASSES[p.cls].bombs, shield: p.shieldMax - SHIP_CLASSES[p.cls].armor, life: 0,
     };
-    // A vow also rules out the upgrade that would give the forsworn thing back.
-    const banned = (id: UpgradeId): boolean => (id === 'bombs' && (this.vows & Vow.NoBomb) !== 0) || (id === 'shield' && (this.vows & Vow.NoArmor) !== 0);
-    const pool = UPGRADES.filter((u) => taken[u.id] < u.max && !banned(u.id));
-    while (out.length < 3 && pool.length > 0) out.push(pool.splice(Math.floor(this.rng.next() * pool.length), 1)[0].id);
+    const pool = PACKAGES.filter((k) => fits(taken, partsOf(k, this.vows)));
+    const draw = (list: PackageDef[]): PackageDef => list[Math.floor(this.rng.next() * list.length)];
+    const take = (k: PackageDef): void => {
+      pool.splice(pool.indexOf(k), 1);
+      out.push(k.id);
+    };
+    // A vow can strip a guard of its defence; then it no longer counts.
+    const defended = pool.filter((k) => partsOf(k, this.vows).some((id) => id === 'shield' || id === 'life' || id === 'bombs'));
+    // Under "no armor" every guard can be used up; any package with some defence then stands in.
+    const guards = defended.some((k) => k.guard) ? defended.filter((k) => k.guard) : defended;
+    if (guards.length > 0) take(draw(guards));
+    while (out.length < 3 && pool.length > 0) take(draw(pool));
+    // The sure guard must not always sit on the left.
+    const j = Math.floor(this.rng.next() * out.length);
+    if (j > 0) [out[0], out[j]] = [out[j], out[0]];
   }
 
-  chooseUpgrade(id: UpgradeId): void {
-    this.player.applyUpgrade(id);
-    this.events.push(Ev.Upgrade, this.player.x, this.player.y, UPGRADES.findIndex((u) => u.id === id));
+  chooseUpgrade(id: PackageId): void {
+    const i = PACKAGES.findIndex((k) => k.id === id);
+    this.player.applyPackage(partsOf(PACKAGES[i], this.vows));
+    this.events.push(Ev.Upgrade, this.player.x, this.player.y, i);
   }
 
   /** Second loop: back to stage 1 with everything kept, enemies shoot faster and leave revenge bullets. */

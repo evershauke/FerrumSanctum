@@ -27,7 +27,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Hinweiszeilen warten, solange ein Dialog läuft.
 - Tests für gleiches Tempo bei 60–165 Hz und Eingabeflanken (`core/loop.test.ts`, `core/input.test.ts`).
 - Der Vorgänger (E1, `sim/heir.ts`, `ui/heir.ts`): Nach einem Kampagnensieg werden Klasse, Ausbaustufe und der Weg im Pontifex-Kampf gespeichert (15 Hz, höchstens 2 min). In späteren Läufen (Kampagne und Übung, nicht Boss-Rush und Tagesritus) steht der geschlagene Pontifex als dieses Schiff wieder auf: eigene Muster, gespiegelter Weg. Ohne gespeicherten Sieg bleibt das Finale unverändert. Der Weg ist Teil des Replays. Debug: `?stage=4&boss=2&phase=5&heir&cls=C`.
-- Replay-Format v:17.
+- Replay-Format v:18.
 - Items bremsen quer zur Flugrichtung (`ITEM_SIDE_DAMP`), damit sie das Schiff nicht umkreisen.
 - Dialoge je Klasse in jeder Stage: Start, 2 Funksprüche, vor und nach beiden Bossen (Platzhalter); je Slot erst `common`, dann Klasse.
 - Messhilfen: `?hz=60` (emuliert langsamere Monitore), F3 zeigt die Eingabelatenz.
@@ -82,3 +82,10 @@ Phasen im Timeout: nur bei der Geschützplattform (mit Standardwahl 22/8/6 %, oh
 ## N1 · Scorecard
 
 - Am Laufende (Game Over, Sieg, Boss-Rush, Tagesritus; nicht in der Übung) kopiert „ERGEBNIS KOPIEREN“ einen Textblock in der Spielsprache (`ui/scorecard.ts`); beim Tagesritus mit Datum und Tagesnummer (#1 = 29.11.2026). Ist die Zwischenablage gesperrt, steht der Text markiert in einem Feld (Esc oder Tippen daneben schließt).
+
+## B2 · Upgrade-Pakete (30.11.2026, Replay v18)
+
+- 6 Kombi-Pakete (`data/upgrades.ts` `PACKAGES`), 3 zur Wahl, mindestens eines eher defensiv, nur was noch ganz passt. Panzerung ist jetzt zweimal ausbaubar (sonst schlössen sich Eiserne Wacht und Gerichtslanze aus). Gelübde streichen nur den betroffenen Teil. Ist unter „Ohne Panzer“ kein Schutzpaket mehr übrig, springt ein anderes Paket mit Verteidigungsteil ein. Tagesritus zieht ebenfalls Pakete. Alte Bestenlisten-Einträge tragen „v1“.
+- Bot-Vergleich (`VITE_PACK=<id> VITE_RUNTIME=12`, genau ein Paket vor Stage 2, sonst keines; gleiche Seeds). Boss-Zeit je Lauf in Minuten, Pilger/Zelot/Bastion: Chor der Klingen 4,9/5,1/5,6 · Gerichtslanze 5,7/5,6/5,3 · Märtyrerzorn 5,8/6,1/6,2 · Eiserne Wacht 6,0/6,0/6,3 · Weiter Segen 8,0/7,8/7,3 · Letzte Ölung 8,0/7,8/7,3.
+- Einordnung: Die vier Angriffspakete liegen nah beieinander, der reine Angriff (Chor) vorn, Letzte Ölung (kein Angriff) wie gewollt hinten.
+- **Grenzen der Probe:** Der Bot fliegt immer im Fokus, der Streuschuss aus Weiter Segen wirkt deshalb gar nicht (Werte identisch mit Letzte Ölung). Der Verteidigungswert ist nicht messbar (0 Continues bei jedem Paket). Beides braucht den Playtest.

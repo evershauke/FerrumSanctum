@@ -1,6 +1,6 @@
 import { Action, ACTION_COUNT } from '../core/input';
-import { UPGRADES } from '../data/upgrades';
-import type { UpgradeId } from './defs';
+import { PACKAGES } from '../data/upgrades';
+import type { PackageId } from './defs';
 import { isHeir, type Heir } from './heir';
 import { TICK_HZ } from './tuning';
 import type { World } from './world';
@@ -9,14 +9,14 @@ import type { World } from './world';
 export interface ReplayMark {
   at: number;
   kind: 'next' | 'loop';
-  /** Chosen upgrade for 'next' ('' = none offered). */
-  up: UpgradeId | '';
+  /** Chosen package for 'next' ('' = none offered). */
+  up: PackageId | '';
 }
 
 /** Bump `v` whenever sim rules or stage/enemy data change: old replays would desync. */
 /** A whole run as seed + one input byte per tick (run-length encoded as [byte, count, ...]). */
 export interface Replay {
-  v: 17;
+  v: 18;
   /** Predecessor the run had to face (sim input); missing = none. */
   heir?: Heir;
   seed: number;
@@ -59,7 +59,7 @@ export class Recorder {
     this.buf[this.n++] = b;
   }
 
-  mark(kind: ReplayMark['kind'], up: UpgradeId | '' = ''): void {
+  mark(kind: ReplayMark['kind'], up: PackageId | '' = ''): void {
     this.marks.push({ at: this.n, kind, up });
   }
 
@@ -72,7 +72,7 @@ export class Recorder {
       data.push(b, k);
       i += k;
     }
-    return { v: 17, heir: heir ?? undefined, seed, cls, vows, score, ticks: this.n, data, marks: this.marks.slice() };
+    return { v: 18, heir: heir ?? undefined, seed, cls, vows, score, ticks: this.n, data, marks: this.marks.slice() };
   }
 }
 
@@ -82,7 +82,7 @@ export class ReplayPlayer {
   private run = 0;
   private left = 0;
   private mark = 0;
-  private readonly offer: UpgradeId[] = [];
+  private readonly offer: PackageId[] = [];
 
   constructor(readonly r: Replay) {}
 
@@ -108,7 +108,7 @@ export class ReplayPlayer {
 }
 
 /** The same world calls the UI makes between stages, in the same order (RNG use must match). */
-export function applyMark(w: World, m: ReplayMark, offer: UpgradeId[]): void {
+export function applyMark(w: World, m: ReplayMark, offer: PackageId[]): void {
   if (m.kind === 'loop') {
     w.startLoop();
     return;
@@ -120,13 +120,13 @@ export function applyMark(w: World, m: ReplayMark, offer: UpgradeId[]): void {
 
 /** Longest run the recorder can hold (one hour at 120 Hz). */
 const MAX_REPLAY_TICKS = TICK_HZ * 60 * 60;
-const UPGRADE_IDS = new Set(UPGRADES.map((u) => u.id));
+const PACKAGE_IDS = new Set(PACKAGES.map((k) => k.id));
 
 /** Strict shape check for data read back from storage. */
 export function isReplay(v: unknown): v is Replay {
   if (!v || typeof v !== 'object') return false;
   const r = v as Partial<Replay>;
-  if (r.v !== 17) return false;
+  if (r.v !== 18) return false;
   if (r.heir !== undefined && !isHeir(r.heir)) return false;
   if (typeof r.seed !== 'number' || !Number.isSafeInteger(r.seed) || r.seed < 0) return false;
   if (typeof r.ticks !== 'number' || !Number.isSafeInteger(r.ticks) || r.ticks <= 0 || r.ticks > MAX_REPLAY_TICKS) return false;
@@ -149,7 +149,7 @@ export function isReplay(v: unknown): v is Replay {
     if (!Number.isInteger(m.at) || m.at < lastMark || m.at > r.ticks) return false;
     lastMark = m.at;
     if (m.kind !== 'next' && m.kind !== 'loop') return false;
-    if (m.up !== '' && !UPGRADE_IDS.has(m.up)) return false;
+    if (m.up !== '' && !PACKAGE_IDS.has(m.up)) return false;
   }
   return true;
 }

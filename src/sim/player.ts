@@ -66,8 +66,13 @@ export class Player {
     return this.alive && this.invuln === 0;
   }
 
-  applyUpgrade(id: UpgradeId): void {
+  /** One package raises the ship one level, however many parts it has. */
+  applyPackage(parts: readonly UpgradeId[]): void {
     this.level = Math.min(3, this.level + 1);
+    for (const id of parts) this.applyPart(id);
+  }
+
+  private applyPart(id: UpgradeId): void {
     switch (id) {
       case 'spread': this.spread++; break;
       case 'rate': this.rate++; break;

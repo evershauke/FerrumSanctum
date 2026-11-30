@@ -8,15 +8,15 @@ import { STAGES } from '../data/stages';
 import { RUSH, RUSH_BOSSES } from '../data/rush';
 import { ENEMIES } from '../data/enemies';
 import { rateBonus, SHIP_CLASSES } from '../data/ships';
-import { UPGRADES } from '../data/upgrades';
+import { PACKAGES, UPGRADES } from '../data/upgrades';
 import type { Renderer } from '../render/renderer';
-import type { UpgradeId } from '../sim/defs';
+import type { PackageId, UpgradeId } from '../sim/defs';
 import { Bot } from '../sim/bot';
 import { becomeHeir, nextPhase } from '../sim/enemies';
 import { Recorder, ReplayPlayer, type Replay } from '../sim/replay';
 import { MAX_STRESS_LEVEL } from '../sim/stress';
 import { TICK_HZ } from '../sim/tuning';
-import { World } from '../sim/world';
+import { World, partsOf } from '../sim/world';
 import { vowFactor } from '../sim/scoring';
 import { dialogue } from '../data/dialogue';
 import { COL, ICON, Label, rect, wrap } from './font';
@@ -64,7 +64,7 @@ interface RunCfg {
   /** Debug (`?wreck=SEC`): a wreck of your class at that stage second. */
   wreck?: number;
   /** Upgrades the ship starts with. */
-  ups?: readonly UpgradeId[];
+  ups?: readonly PackageId[];
   /** Daily rite: one stage with a fixed seed. Runs as practice, so no other record can change. */
   daily?: DailySpec;
   /** Vows (bit mask); default none. */
@@ -111,6 +111,10 @@ const RUSH_LOCK_MS = 700;
 const MAX_REC_TICKS = TICK_HZ * 60 * 60;
 const CARD_W = 116;
 const CARD_H = 124;
+/** A card sprite: [texture, x, y, rotation, scale, tint]. */
+type Art = [Texture, number, number, number?, number?, number?];
+/** Upgrade cards are taller: two parts need their symbols and texts. */
+const OFFER_H = 140;
 const CARD_Y = 58;
 
 const rep = (s: string, n: number): string => (n > 0 ? s.repeat(n) : '');
@@ -190,9 +194,9 @@ export class Ui {
   /** Class best before this run (-1 = not read yet), for the class record line. */
   private classPrev = -1;
   private rowSnd = 0;
-  private offer: UpgradeId[] = [];
+  private offer: PackageId[] = [];
   /** Upgrades the current run's ship has (for practising the spot it died at). */
-  private taken: UpgradeId[] = [];
+  private taken: PackageId[] = [];
   private offerText: { name: string[]; desc: string[] }[] = [];
   private ids: string[] = [];
   private nameIdx = [0, 0, 0];
@@ -270,7 +274,7 @@ export class Ui {
       this.cardBack.push(rect(this.extras, COL.night, 0, 0, CARD_W - 4, CARD_H - 4));
       const art = new Container();
       art.scale.set(2);
-      for (let k = 0; k < 6; k++) art.addChild(new Sprite()).anchor.set(0.5);
+      for (let k = 0; k < 7; k++) art.addChild(new Sprite()).anchor.set(0.5); // ship + two parts of three
       this.cardArt.push(this.extras.addChild(art));
     }
     this.nameCursor = rect(this.extras, COL.fire, 0, 0, 24, 2);
@@ -519,7 +523,7 @@ export class Ui {
     w.heir = cfg.heir !== undefined ? cfg.heir : mode === 'play' && !cfg.rush && !cfg.daily && !cfg.stress ? this.heirTrack.best : null;
     this.heirTrack.reset();
     this.taken = cfg.ups?.slice() ?? [];
-    for (const u of this.taken) w.player.applyUpgrade(u);
+    for (const u of this.taken) w.player.applyPackage(partsOf(PACKAGES.find((k) => k.id === u)!, w.vows));
     this.world = w;
     this.inRun = true;
     this.pendingEntry = false;
@@ -730,7 +734,7 @@ export class Ui {
     this.pendingEntry = false;
     bests.name = name;
     saveBests();
-    const rows = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop, cls: w.player.cls, vows: w.vows || undefined });
+    const rows = addScore({ name, score: w.scoring.score, stage: w.stageIndex + 1, win: this.winFlag, loop: w.loop, cls: w.player.cls, vows: w.vows || undefined, season: 2 });
     this.hiRow = rows.row;
     this.hiClassRow = rows.clsRow;
     this.scoreClass = rows.row >= 0 ? -1 : w.player.cls;
@@ -1081,7 +1085,7 @@ export class Ui {
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
         const lp = (e.loop ?? 1) > 1;
-        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + t('ui.sc.letters')[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? t(lp ? 'ui.sc.win2' : 'ui.sc.win') : tf(lp ? 'ui.sc.st2' : 'ui.sc.st', e.stage)) + (e.vows ? ' · ' + vowSeal(e.vows) : '');
+        const line = String(i + 1).padStart(2, '0') + '  ' + e.name.padEnd(3) + ' ' + t('ui.sc.letters')[e.cls ?? 1] + ' ' + fmt(e.score).padStart(10) + '  ' + (e.win ? t(lp ? 'ui.sc.win2' : 'ui.sc.win') : tf(lp ? 'ui.sc.st2' : 'ui.sc.st', e.stage)) + (e.vows ? ' · ' + vowSeal(e.vows) : '') + (e.season ? '' : ' v1');
         const hi = this.scoreClass < 0 ? i === this.hiRow : i === this.hiClassRow;
         p.t(3 + i, line, 90, 40 + i * 13, 1, hi ? COL.fireLight : i === 0 ? COL.bronzeLight : COL.bone);
       }
@@ -1327,7 +1331,7 @@ export class Ui {
     }
   }
 
-  private nextStage(up: UpgradeId | ''): void {
+  private nextStage(up: PackageId | ''): void {
     const w = this.world;
     if (!w) return;
     if (this.recording) this.rec.mark('next', up);
@@ -1352,16 +1356,19 @@ export class Ui {
       this.cardEdge[i].visible = this.cardBack[i].visible = true;
       this.cardEdge[i].position.set(x, y);
       this.cardBack[i].position.set(x + 2, y + 2);
+      this.cardEdge[i].height = OFFER_H;
+      this.cardBack[i].height = OFFER_H - 4;
       this.cardEdge[i].tint = on ? COL.boneLight : COL.bronzeDark;
       this.cardBack[i].tint = on ? COL.dusk : COL.night;
       const t = this.offerText[i];
       const cx = x + CARD_W / 2;
-      for (let l = 0; l < 3; l++) p.t(10 + i * 12 + l, t.name[l] ?? '', cx, y + 10 + l * 10, 1, on ? COL.bronzeLight : COL.bronze, 'center');
+      // Seven text slots per card; slot 40 is the hint.
+      for (let l = 0; l < 2; l++) p.t(10 + i * 9 + l, t.name[l] ?? '', cx, y + 10 + l * 10, 1, on ? COL.bronzeLight : COL.bronze, 'center');
       const art = this.cardArt[i];
       art.visible = true;
-      art.position.set(cx, y + 56);
+      art.position.set(cx, y + 58);
       art.alpha = on ? 1 : 0.6;
-      for (let l = 0; l < 4; l++) p.t(10 + i * 12 + 3 + l, t.desc[l] ?? '', cx, y + 80 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
+      for (let l = 0; l < 5; l++) p.t(10 + i * 9 + 2 + l, t.desc[l] ?? '', cx, y + 84 + l * 10, 1, on ? COL.bone : COL.boneDark, 'center');
     }
     this.hint(t('ui.up.hint'));
   }
@@ -1391,6 +1398,8 @@ export class Ui {
       this.cardEdge[i].visible = this.cardBack[i].visible = true;
       this.cardEdge[i].position.set(x, y);
       this.cardBack[i].position.set(x + 2, y + 2);
+      this.cardEdge[i].height = CARD_H;
+      this.cardBack[i].height = CARD_H - 4;
       this.cardEdge[i].tint = on ? COL.boneLight : COL.bronzeDark;
       this.cardBack[i].tint = on ? COL.dusk : COL.night;
       const cx = x + CARD_W / 2;
@@ -1418,16 +1427,34 @@ export class Ui {
   }
 
   private buildOffer(): void {
-    this.offerText = this.offer.map((id) => {
-      const u = UPGRADES.find((x) => x.id === id);
-      // 16 glyphs (96 px) keep a margin inside the card; long names may break after a hyphen.
-      return { name: wrap(tk(u?.name ?? id).replace(/-/g, '- '), 16), desc: wrap(tk(u?.desc ?? '').replace('{0}', String(rateBonus(this.world?.player.cls ?? 1))), 16) };
+    const w = this.world;
+    const cls = w?.player.cls ?? 1;
+    // Under a vow a card only lists what it really gives.
+    const cards = this.offer.map((id) => {
+      const k = PACKAGES.find((x) => x.id === id)!;
+      return { name: k.name, parts: partsOf(k, w?.vows ?? 0) };
     });
-    const lv = Math.min(3, (this.world?.player.level ?? 0) + 1);
-    this.offer.forEach((id, i) => {
-      const parts = this.upgradeArt(id, lv);
-      this.cardArt[i].children.forEach((c, k) => {
-        const s = c as Sprite;
+    // 16 glyphs (96 px) keep a margin inside the card; long names may break after a hyphen.
+    this.offerText = cards.map((c) => ({
+      name: wrap(tk(c.name).replace(/-/g, '- '), 16),
+      desc: [...new Set(c.parts)].flatMap((id, n) => {
+        const u = UPGRADES.find((x) => x.id === id)!;
+        const twice = c.parts.filter((x) => x === id).length > 1;
+        const lines = wrap(tk((twice && u.desc2) || u.desc).replace('{0}', String(rateBonus(cls))), 16);
+        return n > 0 ? ['', ...lines] : lines; // a gap sets the two parts apart
+      }),
+    }));
+    const ship = this.renderer.atlas.ship[cls * 4 + Math.min(3, (w?.player.level ?? 0) + 1)][1];
+    cards.forEach((c, i) => {
+      // Card art in game px (drawn at scale 2): the next ship on top, one symbol per part below.
+      const parts: Art[] = [[ship, 0, -5]];
+      const ids = [...new Set(c.parts)];
+      ids.forEach((id, n) => {
+        const dx = ids.length > 1 ? (n ? 14 : -14) : 0;
+        for (const [tex, x, y, ...rest] of this.partArt(id, ship)) parts.push([tex, x + dx, y + 5.5, ...rest]);
+      });
+      this.cardArt[i].children.forEach((child, k) => {
+        const s = child as Sprite;
         const q = parts[k];
         s.visible = !!q;
         if (!q) return;
@@ -1440,21 +1467,18 @@ export class Ui {
     });
   }
 
-  /** Sprites for an upgrade card: [texture, x, y, rotation, scale, tint], in game px around the card centre. */
-  private upgradeArt(id: UpgradeId, lv: number): Array<[Texture, number, number, number?, number?, number?]> {
+  /** Symbol of an upgrade part: at most three sprites around (0, 0). */
+  private partArt(id: UpgradeId, ship: Texture): Art[] {
     const a = this.renderer.atlas;
-    const k = (this.world?.player.cls ?? 1) * 4 + lv;
-    const ship: [Texture, number, number] = [a.ship[k][1], -8, 0];
     const shot = a.shots[0];
     switch (id) {
-      case 'spread': return [ship, [shot, 12, -6, -0.45], [shot, 14, -3, -0.2], [shot, 15, 0], [shot, 14, 3, 0.2], [shot, 12, 6, 0.45]];
-      case 'rate': return [[a.ship[k][1], -12, 0], [shot, 7, -3], [shot, 19, -3], [shot, 13, 3]];
-      case 'lance': return [ship, [a.shots[1], 14, -3], [a.shots[1], 14, 0], [a.shots[1], 14, 3], [a.hitbox, -8, 0]];
-      case 'drones': return [ship, [a.drone[0], -14, -7], [a.drone[0], -14, 7], [a.shots[2], -2, -7], [a.shots[2], -2, 7]];
-      case 'bombs': return [[a.ring, -6, 0, 0, 0.3, COL.rustLight], ship];
-      case 'shield': return [[a.ring, -8, 0, 0, 0.3, COL.greenLight], ship, [a.items[2], 8, -8]];
-      case 'life': return [[a.glow, -8, 0, 0, 1.2, COL.fire], ship];
-      default: return [ship];
+      case 'spread': return [[shot, -1, -2.5, -0.35, 0.6], [shot, 1, 0, 0, 0.6], [shot, -1, 2.5, 0.35, 0.6]];
+      case 'rate': return [[shot, -5, -2, 0, 0.8], [shot, 5, -2, 0, 0.8], [shot, 0, 2, 0, 0.8]];
+      case 'lance': return [[a.shots[1], 0, -2, 0, 0.6], [a.shots[1], 0, 0, 0, 0.6], [a.shots[1], 0, 2, 0, 0.6]];
+      case 'drones': return [[a.drone[0], -4, 0], [a.shots[2], 5, 0, 0, 0.8]];
+      case 'bombs': return [[a.ring, 0, 0, 0, 0.15, COL.fireLight], [a.glow, 0, 0, 0, 0.3, COL.fire]];
+      case 'shield': return [[a.items[2], 0, 0]];
+      case 'life': return [[a.glow, 0, 0, 0, 0.6, COL.fire], [ship, 0, 0, 0, 0.5]];
     }
   }
 
@@ -1832,7 +1856,7 @@ export class Ui {
     } else if (id === 'practice' && w) {
       this.autoCommit();
       const s = retrySpot(w);
-      this.startRun({ stage: w.stageIndex, startS: s.startS, phase: s.phase, practice: true, stress: false, cls: w.player.cls, ups: this.taken, heir: w.heir });
+      this.startRun({ stage: w.stageIndex, startS: s.startS, phase: s.phase, practice: true, stress: false, cls: w.player.cls, vows: w.vows, ups: this.taken, heir: w.heir });
     } else if (id === 'restart') this.restart();
     else if (id === 'share' && w) this.share(w);
     else if (id === 'title') this.toTitle();

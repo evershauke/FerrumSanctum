@@ -5,7 +5,7 @@ import { ENEMIES } from '../data/enemies';
 import { RUSH } from '../data/rush';
 import { SHIP_CLASSES } from '../data/ships';
 import { STAGES } from '../data/stages';
-import { UPGRADES } from '../data/upgrades';
+import { PACKAGES, UPGRADES } from '../data/upgrades';
 import { ACHIEVEMENTS } from '../ui/achievements';
 import { de } from './de';
 import { en } from './en';
@@ -36,7 +36,8 @@ it('every text key used in data exists', () => {
     for (const p of e.boss.phases) if (p.name) used.push(p.name);
   }
   for (const c of SHIP_CLASSES) used.push(c.name, ...c.desc);
-  for (const u of Object.values(UPGRADES)) used.push(u.name, u.desc);
+  for (const u of UPGRADES) used.push(u.desc, u.desc2 ?? u.desc);
+  for (const k of PACKAGES) used.push(k.name);
   for (const a of ACHIEVEMENTS) used.push(a.name, a.desc);
   const missing = used.filter((k) => !(k in de));
   expect(missing).toEqual([]);

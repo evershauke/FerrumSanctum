@@ -1,7 +1,7 @@
 import { Rng } from '../core/rng';
 import { STAGES } from '../data/stages';
-import { UPGRADES } from '../data/upgrades';
-import type { UpgradeId } from '../sim/defs';
+import { fits, PACKAGES } from '../data/upgrades';
+import type { PackageId, UpgradeId } from '../sim/defs';
 import { load, store } from './save';
 
 /** The daily rite: the same one-stage run for everyone on a calendar day (UTC). */
@@ -12,8 +12,8 @@ export interface DailySpec {
   seed: number;
   stage: number;
   cls: number;
-  /** Upgrades the ship starts with. */
-  ups: UpgradeId[];
+  /** Packages the ship starts with. */
+  ups: PackageId[];
 }
 
 export const dayOf = (ms = Date.now()): number => Math.floor(ms / 86_400_000);
@@ -25,11 +25,14 @@ export function dailySpec(day: number): DailySpec {
   const pick = (n: number): number => Math.floor(r.next() * n);
   const stage = pick(STAGES.length);
   const cls = pick(3);
-  const ups: UpgradeId[] = [];
-  // One more upgrade than the campaign has at this stage, so even the first one plays differently.
+  const ups: PackageId[] = [];
+  const taken: Partial<Record<UpgradeId, number>> = {};
+  // One more package than the campaign has at this stage, so even the first one plays differently.
   while (ups.length < stage + 1) {
-    const pool = UPGRADES.filter((u) => ups.filter((x) => x === u.id).length < u.max);
-    ups.push(pool[pick(pool.length)].id);
+    const pool = PACKAGES.filter((k) => fits(taken, k.parts));
+    const k = pool[pick(pool.length)];
+    ups.push(k.id);
+    for (const id of k.parts) taken[id] = (taken[id] ?? 0) + 1;
   }
   return { day, seed: pick(0xffffffff) + 1, stage, cls, ups };
 }

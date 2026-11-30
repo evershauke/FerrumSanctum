@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { Bot } from './bot';
-import type { UpgradeId } from './defs';
+import type { PackageId } from './defs';
 import { isReplay, Recorder, ReplayPlayer } from './replay';
 import { Vow, World } from './world';
 
@@ -12,7 +12,7 @@ it('replays a recorded run tick-exactly', () => {
   const pressed = new Uint8Array(7);
   const bot = new Bot(8);
   const rec = new Recorder(120 * 60 * 20);
-  const offer: UpgradeId[] = [];
+  const offer: PackageId[] = [];
   w.setVows(Vow.NoArmor | Vow.FocusOnly); // vows are part of the replay
   w.startStage(0);
   const tick = (): void => {

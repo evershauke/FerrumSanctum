@@ -1,5 +1,7 @@
 import { STAGES } from '../data/stages';
-import { UPGRADES } from '../data/upgrades';
+import { fits, PACKAGES } from '../data/upgrades';
+import type { UpgradeId } from '../sim/defs';
+import { partsOf } from '../sim/world';
 import { isReplay, Recorder, type Replay } from '../sim/replay';
 
 /** Replays only play back under the sim rules and stage data they were recorded with. */
@@ -17,16 +19,18 @@ export const toReplayFile = (r: Replay): string => JSON.stringify({ app: APP, r 
 function marksFit(r: Replay): boolean {
   let stage = 0;
   let loops = 0;
-  const taken = new Map<string, number>();
+  const taken: Partial<Record<UpgradeId, number>> = {};
   for (const m of r.marks) {
     if (m.kind === 'loop') {
       if (stage !== STAGES.length - 1 || ++loops > 1) return false;
       stage = 0;
     } else if (++stage >= STAGES.length) return false;
     if (m.up) {
-      const n = (taken.get(m.up) ?? 0) + 1;
-      if (m.kind !== 'next' || n > (UPGRADES.find((u) => u.id === m.up)?.max ?? 0)) return false;
-      taken.set(m.up, n);
+      const k = PACKAGES.find((x) => x.id === m.up);
+      if (m.kind !== 'next' || !k) return false;
+      const parts = partsOf(k, r.vows ?? 0);
+      if (!fits(taken, parts)) return false;
+      for (const id of parts) taken[id] = (taken[id] ?? 0) + 1;
     }
   }
   return true;

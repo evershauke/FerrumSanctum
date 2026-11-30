@@ -54,10 +54,10 @@ public/assets/   docs/design.md   docs/architecture.md
 ## Gameplay-Entscheidungen
 
 - **Steuerung:** Pfeiltasten/WASD bewegen, **Auto-Feuer** (Standard AN, Einstellung; Leertaste halten = Feuerpause, bei AUS = Dauerfeuer, frei belegbar), **Shift = Fokus** (⅔ Tempo, Hitbox sichtbar, konzentrierter stärkerer Schuss), Bombe, Esc = Pause. Gamepad optional. **Touch** (`ui/touch.ts`): ein Finger steuert relativ und feuert, Knöpfe Fokus/Bombe/Pause, in Menüs Tippen = OK und Wischen = Richtung; Vollbild + Querformat-Hinweis.
-- **Schiffsklassen** (`data/ships.ts`, Auswahl vor dem Lauf): Pilger (1 schneller Strahl, wendig, 3 Bomben), Zelot (3er-Fächer, Referenz fürs Balancing), Bastion (schwere Geschosse, langsam, +1 Panzerung). Upgrades gleich für alle, eine gemeinsame Highscore-Liste mit Klassenkürzel.
+- **Schiffsklassen** (`data/ships.ts`, Auswahl vor dem Lauf): Pilger (1 schneller Strahl, wendig, 3 Bomben), Zelot (3er-Fächer, Referenz fürs Balancing), Bastion (schwere Geschosse, langsam, +1 Panzerung). Upgrade-Pakete gleich für alle, eine gemeinsame Highscore-Liste mit Klassenkürzel.
 - **Bewegung:** gleiches Tempo auf allen Achsen, Diagonale normalisiert, **keine Trägheit**. Weichheit nur über Optik (Trails, Neigungs-Frames). Weicher Übergang beim Fokus-Tempo.
 - **Hitbox:** winziger, mittiger, leuchtender Punkt, der nicht wie ein Bullet aussieht.
-- **Leben:** 3 Leben, Extra-Leben an Punkteschwellen. Jedes Leben hat **Panzerung** (`ARMOR_START` = 2, +1 je Schild-Upgrade): die ersten Treffer kosten nur ein Panzer-Pip, erst der Treffer ohne Panzerung kostet das Leben. Grüne Reparatur-Kreuze (große Gegner, Boss-Phasenwechsel) geben ein Pip zurück. Beim Tod geht **nur ein Leben** verloren, keine Upgrades. Jeder Treffer zählt als Fehler und senkt den Multiplikator.
+- **Leben:** 3 Leben, Extra-Leben an Punkteschwellen. Jedes Leben hat **Panzerung** (`ARMOR_START` = 2, +1 je Paket mit Panzerung, höchstens +2): die ersten Treffer kosten nur ein Panzer-Pip, erst der Treffer ohne Panzerung kostet das Leben. Grüne Reparatur-Kreuze (große Gegner, Boss-Phasenwechsel) geben ein Pip zurück. Beim Tod geht **nur ein Leben** verloren, keine Upgrades. Jeder Treffer zählt als Fehler und senkt den Multiplikator.
 - **Nach Tod/Treffer:** treffende Kugel kurz markieren, alle Gegner-Bullets löschen, ca. 2 s Unverwundbarkeit mit Blinken (nach Panzer-Treffer halb so lang).
 - **Bombe („Purgatio“):** 2 Ladungen pro Leben, löscht alle Gegner-Bullets, Flächenschaden, kurze Unverwundbarkeit. **Death-Bomb-Puffer:** Bombe innerhalb weniger Frames nach dem Treffer hebt den Tod auf.
 - **Eigene Schüsse:** Startschuss eher schmal (Breite kommt über Upgrades), schnell, dick, dicht, etwas chaotisch, große Hitbox, Einschlag-Splash.
@@ -87,7 +87,7 @@ public/assets/   docs/design.md   docs/architecture.md
 ## Stages & Bosse (Gesamtspiel)
 
 4 Stages (ganzer Lauf 10–15 Minuten), jeweils Mid-Boss und End-Boss mit 2–4 Phasen und Lebensbalken je Phase.
-Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff eine sichtbare Ausbaustufe an (4 Stufen bis zur Kathedralen-Fregatte). Upgrades steigern vor allem Breite, Tempo, Farbe und Sound, Schaden nur leicht (~×1.1 pro Stufe).
+Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrade-Paketen (6 Kombi-Pakete in `data/upgrades.ts`, mindestens eines je Angebot eher defensiv). Jede Wahl hebt das Schiff eine sichtbare Ausbaustufe an (4 Stufen bis zur Kathedralen-Fregatte). Upgrades steigern vor allem Breite, Tempo, Farbe und Sound, Schaden nur leicht (~×1.1 pro Stufe).
 
 | Stage | Setting | Mid-Boss | End-Boss |
 |---|---|---|---|

@@ -34,7 +34,18 @@ Der Spieler hat einige Leben und verliert beim Tod nur ein Leben, keine Upgrades
 
 ## Schiff & Upgrades
 
-Es gibt ein Schiff, das sich durch Upgrades sichtbar verändert. Nach jeder Stage wählt der Spieler eins aus mehreren Upgrades (Vorschlag: 1 aus 3).
+Es gibt ein Schiff, das sich durch Upgrades sichtbar verändert. Nach Stage 1–3 wählt der Spieler eins aus 3 **Kombi-Paketen** (`data/upgrades.ts`), jedes hebt das Schiff eine Stufe an. Die Wahl ist eine Frage der Spielweise:
+
+| Paket | Inhalt | eher defensiv |
+|---|---|---|
+| Märtyrerzorn | Feuerrate + 1 Leben | |
+| Eiserne Wacht | 1 Panzerung + 1 Begleitgeschütz | ja |
+| Weiter Segen | Streuschuss + 1 Bombe pro Leben | |
+| Gerichtslanze | Fokusschuss + 1 Panzerung | ja |
+| Chor der Klingen | 2 Begleitgeschütze | |
+| Letzte Ölung | 2 Leben + 1 Bombe pro Leben | ja |
+
+Jedes Angebot enthält mindestens ein defensives Paket. Gezogen wird nur, was noch ganz aufs Schiff passt. Ein Gelübde streicht den betroffenen Teil, der Rest des Pakets bleibt.
 
 Mögliche Upgrade-Kategorien:
 

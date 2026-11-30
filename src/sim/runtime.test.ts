@@ -1,14 +1,16 @@
 import { it } from 'vitest';
 import { dialogue } from '../data/dialogue';
 import { Bot } from './bot';
-import type { UpgradeId } from './defs';
+import type { PackageId } from './defs';
 import { World } from './world';
 
 // Run length probe (Z1) and boss timeouts (B1): VITE_RUNTIME=<seeds> npx vitest run src/sim/runtime.test.ts --silent=false
-// VITE_NORATE=1 never takes the fire-rate upgrade. A vulnerable bot (15 ticks reaction) plays the whole campaign.
+// VITE_NORATE=1 never takes the package with the fire rate. VITE_PACK=<id> compares packages: exactly that one, before stage 2.
+// A vulnerable bot (15 ticks reaction) plays the whole campaign.
 // Sim time is measured. Everything on the UI side is estimated with the constants below (German texts).
 const SEEDS = Number(import.meta.env.VITE_RUNTIME);
 const NORATE = !!import.meta.env.VITE_NORATE;
+const PACK = import.meta.env.VITE_PACK as PackageId | undefined;
 const READ_CPS = 17; // reading speed in blocking dialogues
 const LINE_S = 0.4; // key press per line
 const POST_S = 1.2; // DLG_POST_MS
@@ -39,14 +41,14 @@ it.skipIf(!SEEDS)('run length', { timeout: 3_600_000 }, () => {
       const w = new World(seed);
       const held = new Uint8Array(7), pressed = new Uint8Array(7);
       const bot = new Bot(15);
-      const offer: UpgradeId[] = [];
+      const offer: PackageId[] = [];
       let ticks = 0, bossTicks = 0, c = 0;
       w.player.setClass(cls);
       dlg = 0;
       for (let s = 0; s < 4; s++) {
         if (s > 0) {
           w.offerUpgrades(offer);
-          const pick = offer.find((u) => !(NORATE && u.includes('rate'))) ?? offer[0];
+          const pick = PACK ? (s === 1 ? PACK : undefined) : (offer.find((u) => !(NORATE && u === 'martyr')) ?? offer[0]);
           if (pick) w.chooseUpgrade(pick);
         }
         w.startStage(s);

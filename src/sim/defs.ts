@@ -216,8 +216,18 @@ export interface StageDef {
 export type UpgradeId = 'spread' | 'rate' | 'lance' | 'drones' | 'bombs' | 'shield' | 'life';
 export interface UpgradeDef {
   id: UpgradeId;
-  name: string;
   desc: string;
+  /** Card text when a package grants this part twice. */
+  desc2?: string;
   /** How often it can be taken. */
   max: number;
+}
+export type PackageId = 'martyr' | 'watch' | 'blessing' | 'judgement' | 'choir' | 'rites';
+/** What an upgrade card gives: several building blocks at once, one ship level. */
+export interface PackageDef {
+  id: PackageId;
+  name: string;
+  parts: readonly UpgradeId[];
+  /** Rather defensive: every offer holds at least one of these. */
+  guard?: boolean;
 }

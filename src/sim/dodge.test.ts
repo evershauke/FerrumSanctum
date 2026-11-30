@@ -1,6 +1,6 @@
 import { it } from 'vitest';
 import { Bot } from './bot';
-import type { UpgradeId } from './defs';
+import type { PackageId } from './defs';
 import { World } from './world';
 // Fairness/difficulty probe: VITE_DODGE=<reaction ticks, e.g. 15> npx vitest run src/sim/dodge.test.ts --silent=false
 // A vulnerable bot (focus speed only) picks the move with the most clearance in a short linear lookahead.
@@ -10,7 +10,7 @@ it.skipIf(!REACT)('dodge', { timeout: 600_000 }, () => {
   const held = new Uint8Array(7);
   const pressed = new Uint8Array(7);
   const bot = new Bot(REACT);
-  const offer: UpgradeId[] = [];
+  const offer: PackageId[] = [];
   let conts = 0;
   for (let loop = 1; loop <= (Number(import.meta.env.VITE_LOOPS) || 1); loop++) {
     for (let s = 0; s < 4; s++) {

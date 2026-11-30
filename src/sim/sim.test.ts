@@ -5,7 +5,7 @@ import { Rng } from '../core/rng';
 import { BulletStore, bulletKind, updateEnemyBullets } from './bullets';
 import { DT, ENEMY_BULLET_CAP, GRAZE_CHARGE_FULL, GRAZE_R, NO_SPAWN_R, PLAYER_HITBOX_R, PULSE_R, W } from './tuning';
 import { Vow, World } from './world';
-import type { UpgradeId } from './defs';
+import type { PackageId } from './defs';
 import { killEnemy, spawnEnemy } from './enemies';
 import { ENEMIES } from '../data/enemies';
 import { STAGES } from '../data/stages';
@@ -253,12 +253,15 @@ describe('Vows', () => {
     expect([p.bombs, p.maxBombs, p.shield, p.shieldMax]).toEqual([0, 0, 0, 0]);
     for (let t = 0; t < 60; t++) w.step(fakeInput());
     expect(p.focusT).toBe(1);
-    const offer: UpgradeId[] = [];
+    const offer: PackageId[] = [];
     for (let i = 0; i < 50; i++) {
       w.offerUpgrades(offer);
-      expect(offer).not.toContain('bombs');
-      expect(offer).not.toContain('shield');
+      expect(offer).toHaveLength(3);
     }
+    // The cards stay, but the forsworn part is dropped from them.
+    w.chooseUpgrade('rites');
+    w.chooseUpgrade('watch');
+    expect([p.maxBombs, p.shieldMax, p.drones, p.level]).toEqual([0, 0, 1, 2]);
     const before = w.scoring.score;
     w.scoring.add(w, 100);
     expect(w.scoring.score - before).toBe(200);

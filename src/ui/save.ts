@@ -40,6 +40,8 @@ export interface ScoreEntry {
   cls?: number;
   /** Vows of the run (bit mask), shown as a seal; missing = none. */
   vows?: number;
+  /** Balance season (2 = upgrade packages); missing = set before, marked "v1" in the tables. */
+  season?: 2;
 }
 
 export interface Bests {
@@ -212,7 +214,7 @@ export function cleanScores(v: unknown): ScoreEntry[] {
   return v.filter((e): e is ScoreEntry => e && typeof e === 'object'
     && typeof e.name === 'string' && typeof e.score === 'number' && Number.isSafeInteger(e.score) && e.score >= 0
     && Number.isInteger(e.stage) && e.stage >= 1 && e.stage <= STAGES.length && typeof e.win === 'boolean')
-    .map((e) => ({ name: cleanName(e.name), score: e.score, stage: e.stage, win: e.win, loop: e.loop === 2 ? 2 : 1, cls: e.cls === 0 || e.cls === 2 ? e.cls : 1, ...(Number.isInteger(e.vows) && e.vows! > 0 && e.vows! <= 7 ? { vows: e.vows } : {}) }))
+    .map((e) => ({ name: cleanName(e.name), score: e.score, stage: e.stage, win: e.win, loop: e.loop === 2 ? 2 : 1, cls: e.cls === 0 || e.cls === 2 ? e.cls : 1, ...(Number.isInteger(e.vows) && e.vows! > 0 && e.vows! <= 7 ? { vows: e.vows } : {}), ...(e.season === 2 ? { season: 2 as const } : {}) }))
     .sort(scoreOrder).slice(0, 10);
 }
 
