@@ -328,3 +328,19 @@ Unabhängiger Subagent; headless Chrome. G nicht hörbar.
 - **I Zugänglichkeit 4/5:** Optionen vorhanden; bei Deuteranopie ähneln rote Rauten den gelben Zerfalls-Rauten.
 
 **Nächste Schritte nach Wirkung:** 1. Kurve glätten (S3 Boss-Phase 2, S4 außerhalb der Spitze). 2. Boss-Tod ausspielen lassen, stehenden Blitz prüfen. 3. Long Tasks beim Start und ersten Enter (erst auf echter Hardware bestätigen). 4. Grazing spürbarer belohnen. 5. Dialog-/Funkbox zurücknehmen, wenn Kugeln darunter liegen.
+
+### 2026-11-30 · Commit 3e1b522
+
+Unabhängiger Subagent; Chrome sichtbar, nach geschlossener Tab-Gruppe headless weiter. G nicht hörbar.
+
+- **A Technik 4/5:** 165 Hz, alle Szenen inkl. Stress mit 6.095 Bullets 164–165 fps, p99 6,2 ms, kein Frame über 50 ms, Sim 0,11 ms + Render 0,72 ms; 1%-Low 161 nach Aufwärmen, 120/116 direkt nach dem Laden von Stage 1/2; JS 267 kB gzip, Titel nach 0,10–0,47 s. A4 verfehlt: 4 von 4 headless Kaltstarts im Prod-Build mit Long Task 281–306 ms plus 90–101 ms (leere WebGL-Seite ohne).
+- **B Steuerung 4/5:** 120,2 Sim-Schritte/s bei ?hz=60 (world.tick bei 60/30/144 Hz 113–117, vermutlich Hitstop); Eingabe im Mittel 8,0 ms (nur 3 Tasten); sehr große Popups, „100000“ liegt über dem Multiplikator.
+- **C Herausforderung 3/5:** Dodge-Probe bestanden (Fehler 2/0/0/0), Treffermarke sehr deutlich; die Kurve steigt nicht (Fehler 1,33/0,33/1,13/0,50, Bomben 0,54/0,75/0,71/0,33).
+- **D Belohnung 4/5:** Ergebnis-Aufschlüsselung und Rang, 3 Pakete, 22 Erfolge, Bestwerte je Stage und Klasse, Tagesritus, „hier üben“; D1 nur aus den Regeln, nicht gemessen.
+- **E Abwechslung 4/5:** 9–12 Gegnertypen je Stage, häufigster 29/36/32/39 %; Set-Pieces, Warnungen, eigene Bosse.
+- **F Visuell 4/5:** Bullets nach Farbe und Form klar, auch in Graustufen; Gegner und Bosse teils dunkel, mehrere Boss-Rümpfe sehr ähnlich.
+- **G Audio –:** nicht gehört.
+- **H Einstieg 4/5:** 3× Enter bis ins Spiel; Hinweise zu Fokus, Hitbox, Multiplikator gesehen, Bombe/Graze/Panzer/Death-Bomb nur im Code; Abzug für das Layout der Hilfeseite.
+- **I Zugänglichkeit 4/5:** Optionen vorhanden, Bullet-Formen bleiben bei Farbfehlsicht unterscheidbar; Abzug wegen Befund 3.
+
+**Nächste Schritte nach Wirkung:** 1. Stage 1 hat die meisten Bot-Fehler (Häufung t=78, Endboss Phase 3, Mid-Boss Phase 2; Bot-Messung, Kurve wartet auch auf den Playtest). 2. Hilfeseite bei 1152×648: „FEUER (LEERTASTE)“ läuft ohne Abstand in „AUTO-FEUER AN“, „NAH ×1,5“ bedrängt die Zeile „BOSS BESIEGT“. 3. Punkte-Items nach Boss-Tod haben dieselbe Vierzack-Form wie die roten Rauten-Bullets, die bei Deutan/Protan blassgelb werden. 4. hud.tip.bomb nennt fest „2 PRO LEBEN“, der Pilger hat 3 (aus dem Text gelesen). 5. Rund 300 ms schwarzer Block beim ersten Kaltstart im Prod-Build (echtes Fenster nur im Dev-Build gemessen: 53/62 ms). 6. Dialogbox verdeckt im Kampf den unteren Streifen (blendet auf 30 % ab, Kugeln liegen darüber). 7. ?stage=4&boss=2&phase=3: rund 655 Bullets und 2 Strahlen, HUD schwer lesbar; Fairness braucht Playtest. 8. Hauptmenü mit 8 Einträgen fast ohne Abstand; „Prüfung der Wächter“ und „Tagesritus“ erklären sich nicht selbst.

@@ -86,7 +86,7 @@ public/assets/   docs/design.md   docs/architecture.md
 
 ## Stages & Bosse (Gesamtspiel)
 
-4 Stages (ganzer Lauf 10–15 Minuten), jeweils Mid-Boss und End-Boss mit 2–4 Phasen und Lebensbalken je Phase.
+4 Stages (ganzer Lauf 10–15 Minuten), jeweils Mid-Boss und End-Boss (Mid-Boss 2, End-Boss 3 Phasen, Lebensbalken je Phase).
 Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrade-Paketen (6 Kombi-Pakete in `data/upgrades.ts`, mindestens eines je Angebot eher defensiv). Jede Wahl hebt das Schiff eine sichtbare Ausbaustufe an (4 Stufen bis zur Kathedralen-Fregatte). Upgrades steigern vor allem Breite, Tempo, Farbe und Sound, Schaden nur leicht (~×1.1 pro Stufe).
 
 | Stage | Setting | Mid-Boss | End-Boss |
@@ -109,7 +109,7 @@ Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrade-Paketen (6 Kombi-Pakete in `
 
 ## Stand
 
-Phase 1 und Phase 2 sind umgesetzt, dazu Boss-Rush, Übung, Replays und Erfolge. Was im Einzelnen gebaut ist (samt Debug-Sprüngen und Dateiorten), steht in `docs/status.md`; dort bei Bedarf gezielt suchen und Änderungen dort nachtragen. Debug-Sprung: `?stage=N&boss=K&phase=P&cls=C` (K 1 = Mid-, 2 = End-Boss) oder `?stage=N&t=SEK`. Was nur ein Mensch prüfen kann, steht in `docs/playtest-todo.md`.
+Phase 1 und Phase 2 sind umgesetzt, dazu Boss-Rush, Tagesritus, Übung, Replays, Erfolge und DE/EN. Was im Einzelnen gebaut ist (samt Debug-Sprüngen und Dateiorten), steht in `docs/status.md`; dort bei Bedarf gezielt suchen und Änderungen dort nachtragen. Debug-Sprung: `?stage=N&boss=K&phase=P&cls=C` (K 1 = Mid-, 2 = End-Boss) oder `?stage=N&t=SEK`. Was nur ein Mensch prüfen kann, steht in `docs/playtest-todo.md`.
 
 ## Bewertung des Stands
 

@@ -9,7 +9,7 @@ Ein horizontal scrollender Bullet-Hell-Shooter im Pixel-Retro-Look mit eigenem G
 | Punkt | Entscheidung |
 | --- | --- |
 | Genre | Bullet Hell / Shmup, horizontal scrollend |
-| Plattform | Desktop-Browser, Tastatur (Gamepad optional) |
+| Plattform | Desktop-Browser, Tastatur (Gamepad optional, Touch möglich) |
 | Ziel | Eigene Ideen umsetzen, kein Lernprojekt; Umsetzung mit Claude Code |
 | Scope | 4 Stages, je Mid-Boss und End-Boss; ganzer Lauf 10–15 Minuten |
 | Qualitätsanspruch | Konstant flüssig auf 60/120/144 Hz, keine Ruckler |
@@ -19,22 +19,26 @@ Ein horizontal scrollender Bullet-Hell-Shooter im Pixel-Retro-Look mit eigenem G
 
 Der Spieler hat einige Leben und verliert beim Tod nur ein Leben, keine Upgrades. Das hält den Frust niedrig und den Fokus auf den Patterns.
 
-| Taste | Funktion |
+| Taste (Standard, umbelegbar) | Funktion |
 | --- | --- |
 | Pfeiltasten / WASD | Bewegen |
-| Feuer (z. B. Y/Z oder J) | Dauerfeuer, gedrückt halten |
-| Shift | Fokus-Modus: langsamer, Hitbox wird sichtbar |
-| Bombe (z. B. X oder K) | „Purgatio“: löscht alle Gegner-Bullets, Schaden an allen Gegnern, kurze Unverwundbarkeit |
+| Leertaste / J | Auto-Feuer ist an, Halten = Feuerpause; bei ausgeschaltetem Auto-Feuer Halten = Dauerfeuer |
+| Shift | Fokus-Modus: langsamer, Hitbox wird sichtbar, gebündelter stärkerer Schuss |
+| K / X | Bombe „Purgatio“: löscht alle Gegner-Bullets, Flächenschaden, kurze Unverwundbarkeit |
 | Esc | Pause |
+| R | Neustart (Pause, Game Over, Sieg) |
+
+Gamepad ist optional, auf Touch-Geräten steuert ein Finger.
 
 - Hitbox: winziger Punkt in der Schiffsmitte, deutlich kleiner als das Sprite.
-- Bomben: begrenzte Ladungen pro Leben (Vorschlag: 2), nach Tod wieder aufgefüllt.
-- Nach Treffer: ca. 2 s Unverwundbarkeit mit Blinken, Bullets in der Nähe werden gelöscht.
-- Leben: Vorschlag 3 Leben, Extra-Leben ab einer Punkteschwelle.
+- Bomben: 2 Ladungen pro Leben (Pilger 3), nach Tod wieder aufgefüllt.
+- Panzerung: Die ersten Treffer jedes Lebens kosten nur ein Panzer-Pip.
+- Nach Treffer: ca. 2 s Unverwundbarkeit mit Blinken (nach Panzer-Treffer halb so lang), alle Gegner-Bullets werden gelöscht.
+- Leben: 3, Extra-Leben an Punkteschwellen.
 
 ## Schiff & Upgrades
 
-Es gibt ein Schiff, das sich durch Upgrades sichtbar verändert. Nach Stage 1–3 wählt der Spieler eins aus 3 **Kombi-Paketen** (`data/upgrades.ts`), jedes hebt das Schiff eine Stufe an. Die Wahl ist eine Frage der Spielweise:
+Vor dem Lauf wählt der Spieler eine von drei Schiffsklassen (Pilger, Zelot, Bastion; `data/ships.ts`). Das Schiff verändert sich durch Upgrades sichtbar. Nach Stage 1–3 wählt der Spieler eins aus 3 **Kombi-Paketen** (`data/upgrades.ts`), jedes hebt das Schiff eine Stufe an. Die Wahl ist eine Frage der Spielweise:
 
 | Paket | Inhalt | eher defensiv |
 |---|---|---|
@@ -46,14 +50,6 @@ Es gibt ein Schiff, das sich durch Upgrades sichtbar verändert. Nach Stage 1–
 | Letzte Ölung | 2 Leben + 1 Bombe pro Leben | ja |
 
 Jedes Angebot enthält mindestens ein defensives Paket. Gezogen wird nur, was noch ganz aufs Schiff passt. Ein Gelübde streicht den betroffenen Teil, der Rest des Pakets bleibt.
-
-Mögliche Upgrade-Kategorien:
-
-- Hauptwaffe: breiterer Streuschuss, höhere Feuerrate, mehr Schaden
-- Seitenkanonen bzw. Reliquien-Türmchen, die mitfeuern
-- Zielsuchende Raketen
-- Mehr Bomben-Ladungen oder ein Extra-Leben
-- Defensiv: kleiner Schild, der einen Treffer abfängt
 
 Sichtbare Ausbaustufen des Schiffs:
 
@@ -96,17 +92,16 @@ Der Stil ist an Warhammer 40k angelehnt, das Setting ist aber komplett eigen: Go
 - Feste Palette mit 16–32 Farben für alles, damit Assets aus verschiedenen Quellen einheitlich wirken. Grundtöne: Rostrot, Bronze, Knochenweiß, dunkles Grün, tiefes Schwarz-Violett; Gegner-Bullets in Rot, Pink und Violett, damit sie sich von der rostig-bronzenen Welt abheben.
 - Bullets müssen auf jedem Hintergrund klar lesbar sein; Hintergründe eher dunkel und kontrastarm.
 - Bullets, Explosionen, Glow und Partikel werden im Code erzeugt.
-- Schiffe, Gegner und Bosse: CC0-Assets (Kenney.nl, OpenGameArt; Lizenz je Asset prüfen), in LibreSprite oder Aseprite umgefärbt und mit Gothic-Details versehen. Alternativ KI-generiert und nachgepixelt.
+- Stand: Schiffe, Gegner und Bosse sind Pixel-Maps im Code (`render/sprites.ts`), ohne fremde Assets. Später möglich: CC0-Assets (Lizenz je Asset prüfen) oder KI-generiert und nachgepixelt.
 - Parallax-Hintergrund mit 2–3 Ebenen pro Stage.
 
 ## Sound
 
-Der Soundtrack wird KI-generiert und klingt nach Chiptune, mit einem eigenen Track pro Stage und pro Boss.
+Alles wird im Code erzeugt (Web Audio API), ohne Audiodateien und ohne Lizenzfragen.
 
-- Musik: KI-Tool wie Suno oder Udio. Vor der Veröffentlichung die Lizenz prüfen, denn bei Gratis-Tarifen liegen die Nutzungsrechte oft beim Anbieter.
-- Benötigte Tracks: Titel, 3 Stages, Boss-Theme(s), Game Over, Abspann. Alle Stage-Tracks müssen nahtlos loopen.
-- Soundeffekte: jsfxr (Schuss, Treffer, Explosion, Pickup, Bombe).
-- Audio über die Web Audio API; Format OGG oder MP3.
+- Musik: Chiptune-Soundtrack in `audio/music.ts` (Titel, je Stage ein Track, ein Mid-Boss-Track, vier Boss-Tracks, Ergebnis, Sieg, Game Over).
+- Soundeffekte: eigener Synthesizer (`audio/synth.ts`).
+- Optionale Vertonung je Dialogzeile (`Line.audio`); fehlt die Datei, läuft nur Text.
 - Browser spielen Audio erst nach einer Nutzeraktion ab, daher startet das Spiel mit einem „Press Start“-Screen.
 
 ## Technik

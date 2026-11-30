@@ -21,7 +21,7 @@ Ein Shmup braucht vier ineinandergreifende Schleifen. Jede belohnt die nächstgr
 Jede Belohnung im Spiel zieht den Spieler **näher an die Gefahr**:
 
 - **Grazing:** Bullet innerhalb des Graze-Radius, ohne die Hitbox zu treffen. Jede Bullet zählt **nur einmal** (Flag). Gibt Punkte und füllt den Multiplikator. Zusätzlich gibt es einen leisen „Tick“ und einen Funken am Schiff.
-- **Nahkampf-Bonus:** Abschüsse aus kurzer Distanz geben mehr Punkte (bis ×2 bei < 48 px). Das belohnt aggressives Vorrücken statt Camping am linken Rand.
+- **Nahkampf-Bonus:** Abschüsse aus kurzer Distanz geben mehr Punkte (bis ×2 bei < 48 px; Nahkampf-Abschuss bis 40 px vor dem Rumpf: fest ×3 mit Zuruf). Das belohnt aggressives Vorrücken statt Camping am linken Rand.
 - **Bullet-Cancel (Kern-Idee, nach DoDonPachi):** Stirbt ein **Schütze, Tank oder Boss**, werden **seine** noch fliegenden Bullets zu Punkte-Items. Schnelles Töten räumt also direkt den Bildschirm frei und gibt Punkte. Damit hängen „schnelle Kills“ und „leerer Bildschirm“ mechanisch zusammen (jede Bullet merkt sich ihren Besitzer-Slot).
 - **Items fliegen automatisch zum Spieler.** Der Spieler soll für Punkte nie in eine Bullet-Wand fliegen müssen. Das Risiko steckt im Grazen und Nahkampf, nicht im Einsammeln.
 
@@ -171,10 +171,10 @@ class BulletStore {           // einmal beim Start allokiert
 // Stage-Zeitleiste (Daten)
 [ { t: 2.0,  spawn: 'popcorn', n: 6, from: 'right', path: 'sine', y: 0.3, gap: 0.15 },
   { t: 14.0, spawn: 'gunner',  n: 2, path: 'enterStopLeave', y: [0.25, 0.75] },
-  { t: 60.0, boss: 'freighter', blocking: true },
-  { t: 95.0, bg: 'refinery' },
-  { t: 180.0, warning: true },
-  { t: 184.0, boss: 'platform', blocking: true } ]
+  { t: 40.0, boss: 'freighter', blocking: true },
+  { t: 50.0, bg: 'refinery' },
+  { t: 85.0, warning: true },
+  { t: 89.0, boss: 'platform', blocking: true } ]   // schematisch, echte Daten in data/stage1.ts
 ```
 
 - **Pfade** sind parametrische Funktionen per ID: `linear`, `sine`, `enterStopLeave`, `arc`, `bezier`. Gegner, die ihre Zeit überleben, fliegen ab.
@@ -192,10 +192,10 @@ class BulletStore {           // einmal beim Start allokiert
 
 ### 2.9 Audio
 
-- Alle SFX liegen vorab dekodiert als `AudioBuffer` vor, die Wiedergabe läuft über eine Bus-Struktur (Master → Musik / SFX).
+- Alle SFX werden zur Laufzeit synthetisiert (`audio/synth.ts`) und als `AudioBuffer` gehalten, die Wiedergabe läuft über eine Bus-Struktur (Master → Musik / SFX).
 - **Stimmenbegrenzung pro Sound** (z. B. Explosion max. 6 gleichzeitig, Graze max. 1 alle 50 ms). Sonst übersteuert der Mix bei 30 Schüssen/s sofort.
 - Das Dauerfeuer ist **ein geloopter Sound** solange die Taste gehalten wird, plus ein leiser Transient pro Salve, nicht 30 Einzelsounds pro Sekunde.
-- SFX werden offline mit jsfxr erzeugt und als Dateien abgelegt. jsfxr ist also keine Laufzeit-Abhängigkeit.
+- Es gibt keine Audiodateien (außer optionaler Vertonung, siehe `docs/status.md`); die Musik kommt aus `audio/music.ts`.
 
 ### 2.10 Barrierefreiheit (Pflicht, nicht optional)
 
@@ -208,23 +208,23 @@ class BulletStore {           // einmal beim Start allokiert
 
 ```
 src/
-  main.ts            Bootstrapping, Szenenwechsel (Title → Game → Results)
-  core/              loop.ts, input.ts, rng.ts, events.ts (Ringpuffer)
-  sim/               world.ts, tuning.ts, player.ts, bullets.ts (Stores),
-                     enemies.ts, boss.ts, emitters.ts, paths.ts,
-                     collision.ts, scoring.ts, stage-runner.ts
-  patterns/          aimed.ts, fan.ts, wave.ts, wall.ts, ring.ts, stream.ts
-  data/              enemies.ts, bosses.ts, stage1.ts   (reine Daten)
-  render/            renderer.ts, atlas.ts, palette.ts, effects.ts, parallax.ts
-  audio/             audio.ts
-  ui/                hud.ts, screens.ts (Title, Pause, Results), debug.ts (F3)
+  main.ts    Bootstrapping, Loop, Auto-Pause
+  core/      loop, input, rng, events (Ringpuffer)
+  sim/       world, tuning, player, bullets, enemies (inkl. Boss-Logik), patterns, paths, beams,
+             moments, tricks, heir, scoring, stage-runner, replay, bot, stress, defs, Proben (*.test.ts)
+  data/      stage1–4, stages, enemies, ships, upgrades, moments, rush, scenery, dialogue/
+  render/    renderer, atlas, sprites, pixels, palette, parallax, scenery, effects, beams, moments, wrecks
+  audio/     audio, synth, music
+  ui/        ui (Szenen, Menüs), hud, screens, font, save, touch, dialogue, achievements, daily,
+             ghost, wrecks, choir, retry, scorecard, score-tags, replay-file, debug (F3)
+  i18n/      de, en
 ```
 
-Abweichung vom ursprünglichen Vorschlag: `game/` heißt jetzt `sim/` (ohne Pixi-Import, per ESLint-Regel prüfbar), und Daten liegen getrennt in `data/`. Die Pattern-Bibliothek ist eine Datei `sim/patterns.ts` (ein `switch` über die Pattern-ID), damit dieselben Determinismus-Regeln greifen. Boss-Logik steckt in `sim/enemies.ts`, Kollision in `sim/world.ts` und `sim/bullets.ts`. Die Datenformate stehen in `sim/defs.ts`, die Modul-Schnittstellen in `docs/contracts.md`.
+Die Pattern-Bibliothek ist eine Datei `sim/patterns.ts` (ein `switch` über die Pattern-ID, neben den oben genannten auch `spokes` und `beam`), damit dieselben Determinismus-Regeln greifen. Kollision liegt in `sim/world.ts` und `sim/bullets.ts`. Die Datenformate stehen in `sim/defs.ts`, die Modul-Schnittstellen in `docs/contracts.md`.
 
 ---
 
-## 4. Auswirkung auf die Phase-1-Reihenfolge
+## 4. Auswirkung auf die Phase-1-Reihenfolge (historisch, umgesetzt)
 
 1. Setup + F3-Overlay
 2. Loop + Input + Auto-Pause

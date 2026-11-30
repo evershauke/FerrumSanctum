@@ -20,7 +20,8 @@ Ohne laufendes Spiel (Titel) wird `renderer.draw(null, 0, dtMs)` aufgerufen (Hin
 ## Simulation (`src/sim/`, nur lesen!)
 
 Render, Audio und UI **lesen** den `World`-Zustand und schreiben nie hinein. Ausnahmen, die nur `main.ts`/UI aufrufen:
-`new World(seed)`, `world.startStage(i, startS)`, `world.offerUpgrades(out)`, `world.chooseUpgrade(id)`, `world.continueRun()`.
+`new World(seed)`, `world.startStage(i, startS)`, `world.offerUpgrades(out)`, `world.chooseUpgrade(id)`, `world.continueRun()`,
+`world.setVows(bits)`, `world.startLoop()` (2. Durchlauf) sowie vor dem Start `world.stages` (Boss-Rush) und `world.heir` (Vorgänger).
 
 Wichtige Felder:
 
@@ -44,8 +45,8 @@ Events: `src/core/events.ts` (`Ev.*`, Bedeutung von `a` steht dort).
 ## IDs
 
 - **Hintergründe:** `forge`, `refinery` (S1) · `wreckfield`, `wreck_core` (S2) · `asteroids`, `fortress` (S3) · `cathedral_hull`, `cathedral_nave` (S4)
-- **Musik:** `title`, `stage1..4`, `boss1..4`, `results`, `gameover`, `none` (Stille)
-- **Sprites:** S1 `mite`, `gunner`, `censer`, `chorister`, `reliquary`, Bosse `freighter`, `platform` · S2 `wraith`, `lancer`, `bulwark`, Bosse `frigate`, `battlecruiser` · S3 `rock`, `turret`, `sentinel`, Bosse `siege`, `core` · S4 `seraph`, `gargoyle`, `templar`, Bosse `warden`, `pontifex`. Unbekannte IDs → generischer Platzhalter nach Radius.
+- **Musik:** `title`, `stage1..4`, `midboss`, `boss1..4`, `results`, `victory`, `gameover`, `none` (Stille)
+- **Sprites:** die `sprite`-IDs aus `src/data/enemies.ts`, gezeichnet in `src/render/sprites.ts`. Unbekannte IDs → generischer Platzhalter nach Radius.
 
 ## Renderer (`src/render/`)
 
