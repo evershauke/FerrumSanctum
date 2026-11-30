@@ -22,12 +22,12 @@ export function fmt(n: number): string {
 
 const TIP_MS = 4500;
 /** First-run hints, each shown once per run as soon as its moment comes; texts get the current key names (fire, focus, bomb). */
-const TIPS: Array<[(w: World) => boolean, (k: string[]) => string]> = [
+const TIPS: Array<[(w: World) => boolean, (k: string[], w: World) => string]> = [
   [(w) => w.tick > TICK_HZ * 3.5, (k) => (settings.autoFire ? tf('hud.tip.fireAuto', k[1]) : tf('hud.tip.fireHold', k[0], k[1]))],
   [(w) => w.tick > TICK_HZ * 9, () => t('hud.tip.hitbox')],
   [(w) => w.scoring.grazes > 0, () => t('hud.tip.graze')],
   [(w) => w.scoring.mult >= 2, () => t('hud.tip.mult')],
-  [(w) => w.tick > TICK_HZ * 25 && w.player.maxBombs > 0, (k) => tf('hud.tip.bomb', k[2])],
+  [(w) => w.tick > TICK_HZ * 25 && w.player.maxBombs > 0, (k, w) => tf('hud.tip.bomb', k[2], w.player.maxBombs)],
   [(w) => w.totalHits > 0 && w.player.shieldMax > 0, () => t('hud.tip.armor')],
   [(w) => w.player.shield === 0 && w.player.shieldMax > 0 && w.player.maxBombs > 0 && w.player.respawn === 0, () => t('hud.tip.last')],
 ];
@@ -313,7 +313,7 @@ export class Hud {
         this.tipDone |= 1 << i;
         this.tipCur = i;
         this.tipT = 0;
-        this.tip.set(TIPS[i][1](this.tipKeys ?? []), COL.boneLight, 'center');
+        this.tip.set(TIPS[i][1](this.tipKeys ?? [], w), COL.boneLight, 'center');
         break;
       }
     }

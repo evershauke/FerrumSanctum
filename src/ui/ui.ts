@@ -904,12 +904,12 @@ export class Ui {
         for (let i = 0; i < lines.length; i++) p.t(2 + i * 2, lines[i][1], dx, 30 + i * 12, 1, COL.bone);
         p.t(40, t('ui.help.hint'), 192, 198, 1, COL.bone, 'center');
         // Example picture for the score bonus, in the free cells left of the multiplier rows: points, wreck, label.
-        p.t(41, '1200', 44, 123, 1, COL.boneLight, 'center');
-        p.t(42, closeTag('hud.tag.close', 1.5), 44, 142, 1, COL.fire, 'center');
+        p.t(41, '1200', 44, 122, 1, COL.boneLight, 'center');
+        p.t(42, closeTag('hud.tag.close', 1.5), 44, 140, 1, COL.fire, 'center');
         const art = this.cardArt[0];
         this.extras.visible = art.visible = true;
         art.scale.set(1);
-        art.position.set(44, 137);
+        art.position.set(44, 135);
         art.children.forEach((c, k) => (c.visible = k === 0));
         const mite = art.children[0] as Sprite;
         mite.texture = this.renderer.atlas.enemy('mite').tex;

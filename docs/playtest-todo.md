@@ -22,6 +22,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
   - Lanzen ersetzen in diesen Phasen die Wände bzw. Speichen. Bot-Kurve (Fehler S1–S4): 1,13/1,00/1,42/1,50 → 0,83/1,00/1,42/0,88. Der Bot hatte vor allem mit den Wänden Probleme; ob Stage 4 für Menschen leichter geworden ist, bitte prüfen. Das Balancing wurde deshalb nicht nachgezogen.
 - [ ] Steuerung allgemein: Fühlt sich das Schiff gut an, war ich „im Tunnel“? Wollte ich direkt noch einen Versuch?
 - [ ] Bestenlisten: Mit Hoch/Runter Gesamtwertung und Schiffsklassen wechseln; prüfen, ob ein neuer Eintrag in beiden passenden Listen erscheint und markiert wird.
+- [ ] Tastenbelegung auf echtem Handy und mit Gamepad: Belegung öffnen, Zeile wählen, dann erneut tippen bzw. A drücken – bricht das Warten sauber ab? (nur per Test geprüft)
 - [ ] Optionales Gamepad: Während einer gehaltenen Aktion Tab wechseln oder Controller trennen und erneut verbinden; keine Aktion darf danach hängen bleiben.
 - [ ] Frust-Momente, bei denen unklar war, was getroffen hat?
 - [ ] 60-Hz-Monitor: gleiches Tempo, kein Ruckeln.
