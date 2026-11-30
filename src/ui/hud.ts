@@ -40,6 +40,10 @@ function rep(s: string, n: number): string {
 }
 
 /** In-game HUD in game pixels (384×216). Texts are only re-set when their value changes. */
+/** A hit or bomb takes at least this much at once; the slow idle decay never does within one frame. */
+const MULT_DROP_MIN = 0.3;
+const MULT_DROP_MS = 1100;
+
 export class Hud {
   readonly c = new Container();
   private readonly score = new Label(this.c);
@@ -47,6 +51,10 @@ export class Hud {
   private readonly multBox = new Container();
   private readonly mult = new Label(this.multBox);
   private readonly multBar: Sprite;
+  /** What a hit or bomb just cost, falling out of the multiplier. */
+  private readonly multLost = new Label(this.multBox);
+  private lastMult = 1;
+  private lostT = MULT_DROP_MS;
   private readonly lives = new Label(this.c);
   private readonly bombsOn = new Label(this.c);
   private readonly bombsOff = new Label(this.c);
@@ -119,6 +127,9 @@ export class Hud {
     this.mult.set('×1.0', COL.boneDark, 'right');
     rect(this.multBox, COL.void, -40, 18, 40, 2, 0.7);
     this.multBar = rect(this.multBox, COL.bone, -40, 18, 0, 2);
+    this.multLost.set('', COL.ember, 'right');
+    this.multLost.setShadow(COL.void);
+    this.multLost.visible = false;
     this.c.addChild(this.multBox);
 
     this.lives.position.set(6, 205);
@@ -186,6 +197,10 @@ export class Hud {
     this.lastMultK = this.lastLives = this.lastBombs = this.lastShield = this.lastPhase = this.lastTimer = -1;
     this.lastFloor = 1;
     this.pulse = 0;
+    this.lastMult = 1;
+    this.lostT = MULT_DROP_MS;
+    this.multLost.visible = false;
+    this.multBox.x = 379;
     this.lastBanner = '';
     this.score.set('0');
     this.calloutT = CALLOUT_MS;
@@ -243,6 +258,18 @@ export class Hud {
 
     // Multiplier
     const m = s.mult;
+    if (this.lastMult - m >= MULT_DROP_MIN) {
+      this.lostT = 0;
+      this.multLost.set('-' + (this.lastMult - m).toFixed(1), COL.ember);
+    }
+    this.lastMult = m;
+    this.lostT = Math.min(MULT_DROP_MS, this.lostT + dtMs);
+    const lost = 1 - this.lostT / MULT_DROP_MS; // 1 right after the loss, 0 when over
+    this.multLost.visible = lost > 0;
+    this.multLost.y = Math.round(23 + 12 * (1 - lost * lost));
+    this.multLost.alpha = Math.min(1, lost * 2.5);
+    // The counter jolts for the first third.
+    this.multBox.x = 379 - (lost > 0.67 && settings.shake ? Math.round(Math.abs(Math.sin(this.lostT * 0.06)) * 4) : 0);
     const fl = Math.min(8, Math.floor(m));
     if (fl > this.lastFloor) this.pulse = 1;
     this.lastFloor = fl;
@@ -255,6 +282,7 @@ export class Hud {
     let col = MULT_COLORS[fl - 1];
     if (fl >= 8) col = mix(COL.fireLight, COL.white, 0.5 + 0.5 * Math.sin(w.tick * 0.12));
     else col = mix(col, COL.white, this.pulse * 0.7);
+    if (lost > 0.55) col = COL.ember;
     this.mult.set(this.mult.text, col);
     this.multBox.scale.set(1 + 0.3 * this.pulse * this.pulse);
     this.multBar.tint = col;

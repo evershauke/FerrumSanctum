@@ -38,6 +38,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Eigene Schüsse halb durchsichtig ohne additives Leuchten, kleine rote Rauten größer mit breitem hellem Kern gezeichnet (Gefahr zuerst, Farbfehlsicht), Tastennamen übersetzt.
 - Punkte-Items sind hohle Goldringe (Kugeln haben immer einen vollen Kern), damit sie bei Farbfehlsicht nicht wie rote Rauten wirken.
 - Hauptmenü: Prüfung der Wächter, Tagesritus, Übung, Rekorde und Prolog zeigen unten eine Zeile Erklärung statt des Tastenhinweises.
+- HUD: Verliert der Multiplikator schlagartig (Treffer, Bombe), ruckt er, wird orange und der Verlust fällt als Zahl darunter heraus.
 - Boss-Lanzen in späten Bossphasen (`sim/beams.ts`, Pattern „beam“: Warnlinie, dann tödlicher Strahl; der Boss hält dabei still).
 - Boss-Ringe starten außerhalb des Rumpfs (`EmitterDef.start`), Boss-HUD einzeilig, Namen blenden aus.
 - Das ganze HUD liegt unter den Gegner-Kugeln (`Renderer.hud`, gegen den Screen Shake verschoben).
