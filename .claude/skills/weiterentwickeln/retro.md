@@ -2,6 +2,10 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-30, Playtest-Umsetzung (3 Pakete)
+- Geliefert: d3f0def Finale, eee362b Schussklang, f35ff7f+92557e4 Übergang (Subagent im Worktree, parallel ohne Konflikt).
+- Nacharbeit: erste Finale-Verschärfung (nur Tempo/Dichte) bewegte die Bot-Fehler nicht; erst gezielte Wände wirkten. Lehre: bei "zu leicht" zuerst neue Bedrohungsform, nicht Zahlen drehen.
+
 ## 2026-11-30, 5 Runden, Schwerpunkt detaillierte Grafik
 - Geliefert: Bosse 0147270, Lampen 2e2fc15, Schiffe fc27345, Trümmer 46e0185, Kulissen a5a95d0 (Subagent); Bewertung f20cb96 (A 4 B 4 C 4 D 4 E 4 F 4 H 4 I 5).
 - Subagent-Token: Kulissen 179k (11 min), Bewertung 164k (12 min).
