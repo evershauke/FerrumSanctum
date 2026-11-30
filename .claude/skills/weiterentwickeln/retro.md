@@ -2,6 +2,12 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-30, Schwerpunkt Fehler: Highscore-Verlust, Tastenbelegung, Hilfetexte
+- Geliefert: 3 kleine eigene Runden (b4c196a, 7355b33, 29a9820), kein Subagent.
+- Mix: Gezieltes Lesen der Randpfade in `ui.ts` (Tab schließen, Eingabe ohne Tastatur) fand zwei echte Fehler, die der vorhandene UI-Test-Aufbau billig belegt.
+- Offen: `shot.mjs` kann `+` nicht senden, `?stress` lief nur mit rund 1.000 Kugeln.
+- Geändert: nichts am Skill.
+
 ## 2026-11-29, Bewertung 568a288 und Dialog-Standbild
 - Geliefert: Bewertung (Subagent: 154k Token, 58 Werkzeugaufrufe, 20 min), 1 Runde (Bild läuft hinter blockierenden Dialogen weiter).
 - Fehler: Ich hatte im Eintrag darunter das Schleifenende notiert, obwohl nach drei Runden laut Skill noch die Bewertung fällig war. Sie fand danach einen echten Darstellungsfehler.
