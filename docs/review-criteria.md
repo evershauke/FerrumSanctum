@@ -104,13 +104,13 @@ Claude kann nicht hören: G bewertet nur der Mensch. Claude prüft offline Pegel
 ## Messverfahren (Browser, Dev-Server)
 
 1. `localStorage` sichern, danach wiederherstellen.
-2. Szenen: Titel, `?stage=1&t=88`, `?stage=2&t=45`, `?stage=3&t=106`, `?stage=4&t=140` (Boss), `?stress` (Stufe mit 2.000+ Bullets).
+2. Szenen: Titel, `?stage=1&t=56`, `?stage=2&t=34`, `?stage=3&t=70`, `?stage=4&boss=2&phase=1` (Boss), `?stress` (Stufe mit 2.000+ Bullets).
 3. Je Szene 6–20 s lang `requestAnimationFrame`-Abstände sammeln (Durchschnitt, p99, 1 %-Low, schlimmster Frame,
    Frames > 1,5 × Durchschnitt), dazu `game.loop.stepMs`/`renderMs`, maximale Bullet- und Gegnerzahl.
-   Spieler dabei unverwundbar halten (`player.invuln`, `lives`), Feuer per `KeyJ`-Event halten.
+   Spieler dabei unverwundbar halten (`player.invuln`, `lives`), Auto-Feuer anlassen (`KeyJ` halten pausiert das Feuer).
 4. Long Tasks per `PerformanceObserver({ type: 'longtask', buffered: true })` mit Zeitpunkt zuordnen. A4 im Produktionsbuild messen
    (`npm run build`, `npx vite preview`); der Dev-Build lädt unminifiziert und erzeugt eigene Long Tasks.
-5. B1/B2 messen: `?stage=1&t=88` einmal normal und einmal mit `?hz=60` (auch 30/120/144; überspringt rAF-Frames
+5. B1/B2 messen: `?stage=1&t=56` einmal normal und einmal mit `?hz=60` (auch 30/120/144; überspringt rAF-Frames
    bis zum Zieltakt, Sim bleibt bei 120 Ticks/s). rAF-Abstände der verarbeiteten Frames und Ticks/s (`world.tick`
    über 5 s) vergleichen; Eingabelatenz (keydown bis Ende des ersten Frames mit Tick) steht im F3-Overlay
    als „Eingabe“ (letzter Wert, Ø der letzten ~20 Tasten).
