@@ -12,7 +12,7 @@ it.skipIf(!import.meta.env.VITE_CURVE)('difficulty curve', { timeout: 600_000 },
     for (let seed = 1; seed <= SEEDS; seed++) {
       const w = new World(seed);
       const held = new Uint8Array(7), pressed = new Uint8Array(7);
-      const bot = new Bot(15);
+      const bot = new Bot(Number(import.meta.env.VITE_LAG ?? 15));
       w.player.setClass(Number(import.meta.env.VITE_CLS ?? 1));
       w.startStage(s);
       for (let t = 0; t < 600 * 120 && w.state !== 'clear'; t++) {

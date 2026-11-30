@@ -336,9 +336,9 @@ const list: EnemyDef[] = [
           hp: 800, time: 30, x: 0.8, y: 0.3, ampY: 40, freqY: 0.1, name: 'boss.warden.p1',
           emitters: [
             // Language of the stage 4 bosses: bullets that weave like swung incense; volleys braid.
-            { pattern: 'fan', every: 1.4, aim: true, count: 9, spread: 90, speed: 72, size: 1, turn: 95, trick: 'sway', fuse: 0.8 },
+            { pattern: 'fan', every: 1.15, aim: true, count: 9, spread: 90, speed: 80, size: 1, turn: 95, trick: 'sway', fuse: 0.8 },
             { pattern: 'wave', every: 0.13, count: 3, spread: 100, freq: 0.26, speed: 80, size: 0 },
-            { pattern: 'stream', every: 2.4, delay: 1.2, burst: 6, burstGap: 0.07, speed: 135, size: 0, telegraph: 0.35, color: 2 },
+            { pattern: 'stream', every: 1.9, delay: 1.2, burst: 6, burstGap: 0.07, speed: 145, size: 0, telegraph: 0.35, color: 2 },
           ],
         },
         {
@@ -346,7 +346,7 @@ const list: EnemyDef[] = [
           emitters: [
             { pattern: 'ring', every: 0.48, count: 20, gap: 3, rot: 8, speed: 48, size: 2, start: 30, turn: 95, trick: 'sway', fuse: 0.8 },
             { pattern: 'ring', every: 0.48, delay: 0.24, count: 20, gap: 3, rot: -8, speed: 54, size: 1, color: 1, start: 30, turn: 95, trick: 'sway', fuse: 0.8 },
-            { pattern: 'beam', every: 4.2, delay: 1.5, aim: true, count: 2, spread: 34, warn: 1.1, hold: 1.2, speed: 0 },
+            { pattern: 'beam', every: 3.6, delay: 1.5, aim: true, count: 2, spread: 34, warn: 1.1, hold: 1.2, speed: 0 },
           ],
         },
       ],
@@ -381,14 +381,17 @@ const list: EnemyDef[] = [
             // every toll adds a braided red arc aimed at the ship.
             { pattern: 'wave', every: 0.17, count: 1, spread: 80, freq: 0.19, speed: 68, size: 1, color: 1, turn: 80, trick: 'sway', fuse: 0.7, oy: -28 },
             { pattern: 'wave', every: 0.17, count: 1, spread: 80, freq: -0.19, speed: 68, size: 1, color: 2, turn: 80, trick: 'sway', fuse: 0.7, oy: 28 },
-            { pattern: 'fan', every: 2.8, delay: 1.8, aim: true, count: 7, spread: 90, speed: 74, size: 2, color: 0, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
+            { pattern: 'fan', every: 2.0, delay: 1.8, aim: true, count: 9, spread: 100, speed: 80, size: 2, color: 0, turn: 95, trick: 'sway', fuse: 0.8, telegraph: 0.45 },
+            { pattern: 'aimed', every: 1.7, delay: 2.6, burst: 3, burstGap: 0.09, speed: 125, size: 0, color: 0, telegraph: 0.35 },
           ],
         },
         {
           hp: 1300, time: 40, x: 0.78, y: 0.5, ampY: 20, ampX: 0, freqY: 0.11, freqX: 0.06, name: 'boss.pontifex.p2',
           emitters: [
             { pattern: 'ring', every: 0.4, count: 24, gap: 4, rot: 9, speed: 44, size: 1, start: 36, turn: 95, trick: 'sway', fuse: 0.8 },
-            { pattern: 'fan', every: 1.2, delay: 0.7, aim: true, count: 9, spread: 56, speed: 110, color: 0, size: 1, telegraph: 0.35 },
+            { pattern: 'fan', every: 0.95, delay: 0.7, aim: true, count: 9, spread: 56, speed: 122, color: 0, size: 1, telegraph: 0.35 },
+            // The final verdict: walls whose gap sits where the ship was, on top of the cross and the braids.
+            { pattern: 'wall', every: 4.6, delay: 3, count: 24, gap: 5, aim: true, speed: 62, size: 1, color: 2, telegraph: 0.5 },
             // Cross of light: four lances that turn together, one way and then back.
             { pattern: 'beam', every: 9, delay: 2, angle: 207, count: 4, spread: 270, turn: 10, warn: 1.4, hold: 3, speed: 0 },
             { pattern: 'beam', every: 9, delay: 6.5, angle: 153, count: 4, spread: 270, turn: -10, warn: 1.4, hold: 3, speed: 0 },
@@ -402,9 +405,10 @@ const list: EnemyDef[] = [
             { pattern: 'ring', every: 0.18, count: 26, gap: 4, rot: 10, speed: 42, size: 1, start: 36, turn: 50, trick: 'sway', fuse: 0.8 },
             { pattern: 'ring', every: 0.18, delay: 0.09, count: 26, gap: 4, rot: -10, speed: 48, size: 1, color: 1, start: 36 },
             { pattern: 'wave', every: 0.1, count: 3, spread: 140, freq: 0.3, speed: 84, size: 0, color: 0 },
-            { pattern: 'beam', every: 5.2, delay: 2, angle: 145, turn: 8, warn: 1.2, hold: 2.0, speed: 0 },
-            { pattern: 'beam', every: 5.2, delay: 2, angle: 215, turn: -8, warn: 1.2, hold: 2.0, speed: 0 },
-            { pattern: 'fan', every: 1.1, delay: 0.6, aim: true, count: 11, spread: 74, speed: 100, size: 1, color: 2, telegraph: 0.35 },
+            { pattern: 'beam', every: 4.4, delay: 2, angle: 145, turn: 8, warn: 1.2, hold: 2.0, speed: 0 },
+            { pattern: 'beam', every: 4.4, delay: 2, angle: 215, turn: -8, warn: 1.2, hold: 2.0, speed: 0 },
+            { pattern: 'fan', every: 0.9, delay: 0.6, aim: true, count: 11, spread: 74, speed: 112, size: 1, color: 2, telegraph: 0.35 },
+            { pattern: 'wall', every: 3.4, delay: 2.6, count: 24, gap: 5, aim: true, speed: 66, size: 1, color: 2, telegraph: 0.5 },
           ],
         },
       ],
