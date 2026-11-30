@@ -13,6 +13,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Spielgefühl & Schwierigkeit
 
+- [ ] **Abschüsse zerreißen die Silhouette** (neu): `?stage=1&t=20&cls=1`. Beim Abschuss bläht sich der Umriss des Gegners kurz hell auf. Wirkt der Abschuss dadurch satter? Stört es bei vielen gleichzeitigen Abschüssen (Bombe) die Übersicht? Mit „Blitze reduzieren“ deutlich schwächer?
+
 - [ ] **Einschlag-Stern und Metallsplitter** (neu): `?stage=1&boss=1&cls=1`, alle drei Klassen (`cls=0..2`). Wirken die Einschläge kraftvoll? Bleiben Gegner-Kugeln direkt am Einschlagpunkt gut lesbar, oder ist es an dicken Zielen zu viel Geflimmer?
 
 - [ ] **Gegner zucken bei Treffern** (neu): `?stage=1&t=20&cls=1`, Bosse `?stage=1&boss=1&cls=1`. Getroffene Gegner springen kurz nach hinten und stauchen sich. Spürst du den Treffer, oder wirkt es unter Dauerfeuer wie Zittern? Ist der Ausschlag bei Bossen (viel kleiner) richtig?

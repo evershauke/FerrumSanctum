@@ -64,6 +64,11 @@ const ITEM_STREAK_SPEED2 = 120 * 120;
 const KICK_S = 0.09;
 const KICK_PX = 3;
 const KICK_SQUASH = 0.22;
+/** Kill burst: the white silhouette of a destroyed enemy swells and tears apart. */
+const BURST_S = 0.16;
+const BURST_GROW = 0.9;
+const BURSTS = 12;
+const BURST_TINT = num(PAL.fireLight);
 
 export class Renderer {
   /** Top layer in game pixels (384×216); never shaken. */
@@ -81,6 +86,13 @@ export class Renderer {
   readonly wrecks: WreckLayer;
 
   private readonly enemyLayer = new Container();
+  private readonly burstLayer = new Container();
+  private readonly burstSprites: Sprite[] = [];
+  private readonly burstAge = new Float32Array(BURSTS).fill(BURST_S);
+  private readonly burstSx = new Float32Array(BURSTS);
+  private readonly burstSy = new Float32Array(BURSTS);
+  private readonly burstAlpha = new Float32Array(BURSTS);
+  private burstHead = 0;
   private readonly pods: Sprite[] = [];
   private readonly beams = new BeamLayer();
   private readonly moments = new MomentLayer();
@@ -150,9 +162,16 @@ export class Renderer {
 
     // Layers, bottom → top: parallax, wrecks, enemies, ghost, own shots, explosions/particles, items, player, flash,
     // popups, HUD, radio box, enemy bullets, hitbox. Enemy bullets are always above everything in the world.
+    for (let i = 0; i < BURSTS; i++) {
+      const s = new Sprite(this.atlas.enemy('generic').white);
+      s.anchor.set(0.5);
+      s.visible = false;
+      s.tint = BURST_TINT;
+      this.burstSprites.push(this.burstLayer.addChild(s));
+    }
     this.world.addChild(
       this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
-      this.fx.add.layer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
+      this.fx.add.layer, this.burstLayer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
     app.stage.addChild(this.world, this.ui);
@@ -196,6 +215,7 @@ export class Renderer {
     this.time += dt;
     if (w !== this.lastWorld) {
       this.fx.clear();
+      this.clearEnemies();
       this.lastWorld = w;
     }
     const bg = w?.bg || this.idleBg || 'forge';
@@ -211,6 +231,7 @@ export class Renderer {
       // During hitstop the sim does not advance px/x, so interpolating would jitter: show the latest state.
       const a = w.freezeTicks > 0 ? 1 : alpha;
       this.syncEnemies(w, a);
+      this.syncBursts(dt);
       this.syncPods(w, a);
       this.beams.sync(w, a, this.time);
       this.moments.sync(w, a, this.time, this.fx.options.reduceFlash);
@@ -234,10 +255,43 @@ export class Renderer {
     this.bullets.trim(0);
     this.shots.trim(0);
     this.items.trim(0);
-    for (let i = 0; i < this.bodies.length; i++) this.bodies[i].visible = this.overlays[i].visible = false;
+    this.clearEnemies();
     for (let i = 0; i < this.pods.length; i++) this.pods[i].visible = false;
     this.playerLayer.visible = false;
     this.hitbox.visible = this.focusRing.visible = false;
+  }
+
+  private clearEnemies(): void {
+    for (let i = 0; i < this.bodies.length; i++) this.bodies[i].visible = this.overlays[i].visible = false;
+    this.burstAge.fill(BURST_S);
+    for (let i = 0; i < BURSTS; i++) this.burstSprites[i].visible = false;
+  }
+
+  /** Takes over the silhouette of an enemy that was on screen last frame and has just been destroyed. */
+  private burst(o: Sprite, boss: boolean): void {
+    const i = this.burstHead;
+    this.burstHead = (i + 1) % BURSTS;
+    const s = this.burstSprites[i];
+    s.texture = o.texture;
+    s.position.copyFrom(o.position);
+    s.rotation = o.rotation;
+    this.burstSx[i] = o.scale.x;
+    this.burstSy[i] = o.scale.y;
+    this.burstAlpha[i] = (this.fx.options.reduceFlash ? 0.25 : 0.75) * (boss ? 0.6 : 1);
+    this.burstAge[i] = 0;
+  }
+
+  private syncBursts(dt: number): void {
+    for (let i = 0; i < BURSTS; i++) {
+      const s = this.burstSprites[i];
+      const k = this.burstAge[i] / BURST_S;
+      s.visible = k < 1;
+      if (k >= 1) continue;
+      const grow = 1 + BURST_GROW * k * (2 - k);
+      s.scale.set(this.burstSx[i] * grow, this.burstSy[i] * grow);
+      s.alpha = this.burstAlpha[i] * (1 - k * k);
+      this.burstAge[i] += dt;
+    }
   }
 
   /** Gun pods circling a boss (emitters with `orbit`). */
@@ -273,6 +327,7 @@ export class Renderer {
       b.anchor.set(0.5);
       const o = new Sprite(this.atlas.enemy('generic').white);
       o.anchor.set(0.5);
+      b.visible = o.visible = false;
       this.bodies.push(b);
       this.overlays.push(o);
       this.slotDef.push(null);
@@ -287,6 +342,8 @@ export class Renderer {
       const b = this.bodies[i];
       const o = this.overlays[i];
       if (!e.active) {
+        // Gone with no hp left means destroyed; enemies that merely fly off keep theirs.
+        if (b.visible && e.hp <= 0) this.burst(o, !!e.def.boss);
         b.visible = o.visible = false;
         continue;
       }
