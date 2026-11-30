@@ -70,7 +70,7 @@ Ein kompletter Durchlauf (4 Stages samt Bossen, Dialogen, Upgrade-Wahl und Über
 
 ## Stages & Bosse
 
-Es gibt 4 Stages mit je etwa 3–4 Minuten samt Bossen, jeweils mit einem Mid-Boss in der Mitte und einem End-Boss.
+Es gibt 4 Stages mit je etwa 3 Minuten samt Bossen, jeweils mit einem Mid-Boss in der Mitte und einem End-Boss.
 
 | Stage | Setting (Vorschlag) | Mid-Boss | End-Boss |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Pattern-Regeln für horizontales Scrollen:
 
 - Wenig vertikaler Platz: eher Wände mit Lücken, Wellen, gezielte Salven und Fächer als vollflächige Kreisspiralen.
 - Gegner kommen meist von rechts, gelegentlich von oben/unten oder von hinten als Überraschung.
-- Bosse haben 2–4 Phasen mit eigenen Patterns und Lebensbalken je Phase.
+- Mid-Bosse haben 2, End-Bosse höchstens 3 Phasen mit eigenen Patterns und Lebensbalken je Phase.
 - Dichte steigert sich von Stage zu Stage; dichte Phasen im Wechsel mit Luft zum Atmen.
 
 Idee für Stage 4 nach R-Type-Vorbild: Die ganze Stage ist ein einziger Bosskampf. Man fliegt am riesigen Kathedralen-Schiff entlang und zerlegt es Stück für Stück, bis man den Kern erreicht.

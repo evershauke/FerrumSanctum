@@ -87,7 +87,7 @@ const TOAST_MS = 3200;
 const VOW_KEYS: readonly Key[] = ['ui.vow.0', 'ui.vow.1', 'ui.vow.2'];
 const ACTION_KEYS: readonly Key[] = ['ui.act.up', 'ui.act.down', 'ui.act.left', 'ui.act.right', 'ui.act.fire', 'ui.act.focus', 'ui.act.bomb'];
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-const ROW_MS = 420;
+const ROW_MS = 260;
 const SETTING_ROWS = 12;
 /** Settings row indices (the others are volume/toggle rows 0-6). */
 const ROW_LANG = 7;
@@ -97,7 +97,7 @@ const ROW_CONTROLS = 10;
 const ROW_BACK = 11;
 const DLG_KEYS: readonly Key[] = ['ui.dlg.all', 'ui.dlg.boss', 'ui.dlg.off'];
 /** Delay between a boss kill and its after-dialogue, so the explosion plays first. */
-const DLG_POST_MS = 1200;
+const DLG_POST_MS = 900;
 // Ending: white fade, silence, credits roll, a new penitent, then (all three classes won) the choir.
 const END_FADE_MS = 2500;
 const END_WHITE_MS = 2500;
@@ -425,7 +425,7 @@ export class Ui {
     else if (this.scene === 'game' && w) {
       if (w.state === 'gameover' || w.state === 'clear') {
         this.endT += dt;
-        if (this.endT > (w.state === 'gameover' ? 1500 : 1800)) {
+        if (this.endT > (w.state === 'gameover' ? 1500 : 1200)) {
           if (w.state === 'gameover') this.enterGameOver();
           else if (this.runCfg.rush || this.runCfg.daily) {
             // No results screen: straight to the end, without a held confirm key skipping it.

@@ -7,7 +7,7 @@ import { firePattern } from './patterns';
 import {
   BIG_KILL_RADIUS, BOSS_CLEAN_BONUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, CLEAN_BANNER_TICKS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
   ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, TIMEOUT_BANNER_TICKS, W, secToTicks,
-  SHUTTER_WARN_TICKS, TETHER_ARM_TICKS, HEIR_PAUSE_TICKS,
+  SHUTTER_WARN_TICKS, TETHER_ARM_TICKS, HEIR_PAUSE_TICKS, HEIR_SHARE,
 } from './tuning';
 import type { World } from './world';
 
@@ -32,6 +32,8 @@ export class Enemy {
   dirX = -1;
   dirY = 0;
   hp = 0;
+  /** Part of the phase HP this fight uses (below 1 only for the Pontifex phase a predecessor takes over). */
+  share = 1;
   /** Ticks since spawn. */
   age = 0;
   /** Ticks since the center entered the screen, -1 before. */
@@ -77,7 +79,7 @@ export class Enemy {
   }
 
   get maxHp(): number {
-    return this.def.boss ? this.def.boss.phases[this.phase].hp : this.def.hp;
+    return this.def.boss ? this.def.boss.phases[this.phase].hp * this.share : this.def.hp;
   }
 }
 
@@ -105,6 +107,7 @@ export function spawnEnemy(w: World, def: EnemyDef, sp: SpawnEvent | null, membe
   e.uid = w.nextUid;
   e.def = def;
   e.sp = sp ?? BOSS_SPAWN;
+  e.share = 1;
   e.hp = def.boss ? def.boss.phases[0].hp : def.hp;
   e.age = 0;
   e.onScreen = -1;
@@ -265,7 +268,8 @@ export function nextPhase(w: World, e: Enemy, bonus: boolean): void {
   e.phase++;
   e.phaseTicks = 0;
   e.pause = BOSS_PHASE_PAUSE_TICKS;
-  e.hp = phases[e.phase].hp;
+  e.share = w.heir && e.def.id === 'pontifex' && e.phase === phases.length - 1 ? HEIR_SHARE : 1;
+  e.hp = e.maxHp;
   setEmitters(e, phases[e.phase].emitters);
   w.events.push(Ev.BossPhase, e.x, e.y, phases.length - e.phase);
   if (bonus) {
@@ -287,6 +291,7 @@ export function nextPhase(w: World, e: Enemy, bonus: boolean): void {
 /** The beaten Pontifex rises as the ship that won last time. Same enemy slot, so the stage keeps waiting. */
 export function becomeHeir(w: World, e: Enemy): void {
   e.def = ENEMIES.heir;
+  e.share = 1;
   e.phase = 0;
   e.phaseTicks = 0;
   e.pause = HEIR_PAUSE_TICKS;

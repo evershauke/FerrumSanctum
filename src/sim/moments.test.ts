@@ -65,7 +65,7 @@ describe('stage moments', () => {
 
   it('stops the stage clock, hurts on touch and ends on its own', () => {
     const w = new World(1);
-    w.startStage(0, 73);
+    w.startStage(0, 48);
     const input = { held: new Uint8Array(8), pressed: new Uint8Array(8) };
     for (let i = 0; i < 5 * TICK_HZ && !w.moment; i++) w.step(input);
     expect(w.moment).not.toBeNull();

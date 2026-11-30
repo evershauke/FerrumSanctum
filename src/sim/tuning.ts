@@ -122,8 +122,8 @@ export const REVENGE_SPEED = 70;
 export const VOW_BONUS = [0.25, 0.5, 0.25];
 
 // Stage rank: points for no miss (2), no bomb (1), stage max multiplier and grazes; S >= 5 … D < 2
-export const RANK_MULT = [5, 7];
-export const RANK_GRAZES = [50, 120];
+export const RANK_MULT = [6, 8];
+export const RANK_GRAZES = [25, 60];
 export const RANKS = ['D', 'D', 'C', 'B', 'A', 'S'];
 
 // Items: they fly to the player on their own
@@ -136,7 +136,7 @@ export const ITEM_DELAY_TICKS = secToTicks(0.25); // brief float before homing
 export const ITEM_STAGGER_TICKS = 1;
 export const ITEM_STAGGER_MAX = 96;
 
-export const STAGE_CLEAR_DELAY_TICKS = secToTicks(3);
+export const STAGE_CLEAR_DELAY_TICKS = secToTicks(2);
 export const BANNER_TICKS = secToTicks(3);
 
 // The predecessor (feature E1): the last winner's ship as the final guardian.
@@ -148,3 +148,5 @@ export const HEIR_MIN_X = 210;
 /** Fastest the predecessor moves (px per tick), so jumps in the path never teleport it onto the player. */
 export const HEIR_STEP = 1.6;
 export const HEIR_PAUSE_TICKS = TICK_HZ * 2.5;
+/** With a predecessor the Pontifex's last phase has only this share of its HP: the heir takes over that part, the finale stays equally long. */
+export const HEIR_SHARE = 0.7;

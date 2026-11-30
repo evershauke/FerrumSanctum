@@ -13,9 +13,9 @@ const NORATE = !!import.meta.env.VITE_NORATE;
 const PACK = import.meta.env.VITE_PACK as PackageId | undefined;
 const READ_CPS = 17; // reading speed in blocking dialogues
 const LINE_S = 0.4; // key press per line
-const POST_S = 1.2; // DLG_POST_MS
-const CLEAR_S = 1.8; // ui.ts: end of stage until the results screen
-const RESULTS_S = 6; // rows animate for about 4 s, then a key press
+const POST_S = 0.9; // DLG_POST_MS
+const CLEAR_S = 1.2; // ui.ts: end of stage until the results screen
+const RESULTS_S = 4.5; // rows animate for about 2.5 s, then a key press
 const UPGRADE_S = 6; // reading three cards
 
 const dlgSeconds = (cls: number, stage: number): number => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Input } from '../core/input';
 import { ENEMIES } from '../data/enemies';
-import { damageEnemy, spawnEnemy } from './enemies';
+import { damageEnemy, nextPhase, spawnEnemy } from './enemies';
 import { isHeir, type Heir } from './heir';
-import { HEIR_MIN_X, HEIR_PAUSE_TICKS, W } from './tuning';
+import { HEIR_MIN_X, HEIR_PAUSE_TICKS, HEIR_SHARE, W } from './tuning';
 import { World } from './world';
 
 const input = { held: new Uint8Array(7), pressed: new Uint8Array(7), latchTick() {}, clear() {} } as unknown as Input;
@@ -30,6 +30,19 @@ describe('predecessor', () => {
 
   it('leaves the finale unchanged without a stored victory', () => {
     expect(beatPontifex(null).e.active).toBe(false);
+  });
+
+  it('takes over part of the last phase, so both finales have the same HP', () => {
+    const last = ENEMIES.pontifex.boss!.phases.length - 1;
+    const hp = [null, { cls: 0, lv: 0, d: [100, 40] }].map((heir) => {
+      const w = new World(1);
+      w.heir = heir;
+      const e = spawnEnemy(w, ENEMIES.pontifex, null, 0)!;
+      while (e.phase < last) nextPhase(w, e, false);
+      return e.hp;
+    });
+    expect(hp[1]).toBe(hp[0] * HEIR_SHARE);
+    expect(hp[1] + ENEMIES.heir.boss!.phases[0].hp).toBeLessThanOrEqual(hp[0] * 1.15);
   });
 
   it('rises in the same slot and flies the mirrored path, kept to its side', () => {

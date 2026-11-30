@@ -26,7 +26,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Übung: Bossphase wählbar.
 - Hinweiszeilen warten, solange ein Dialog läuft.
 - Tests für gleiches Tempo bei 60–165 Hz und Eingabeflanken (`core/loop.test.ts`, `core/input.test.ts`).
-- Der Vorgänger (E1, `sim/heir.ts`, `ui/heir.ts`): Nach einem Kampagnensieg werden Klasse, Ausbaustufe und der Weg im Pontifex-Kampf gespeichert (15 Hz, höchstens 2 min). In späteren Läufen (Kampagne und Übung, nicht Boss-Rush und Tagesritus) steht der geschlagene Pontifex als dieses Schiff wieder auf: eigene Muster, gespiegelter Weg. Ohne gespeicherten Sieg bleibt das Finale unverändert. Der Weg ist Teil des Replays. Debug: `?stage=4&boss=2&phase=5&heir&cls=C`.
+- Der Vorgänger (E1, `sim/heir.ts`, `ui/heir.ts`): Nach einem Kampagnensieg werden Klasse, Ausbaustufe und der Weg im Pontifex-Kampf gespeichert (15 Hz, höchstens 2 min). In späteren Läufen (Kampagne und Übung, nicht Boss-Rush und Tagesritus) steht der geschlagene Pontifex als dieses Schiff wieder auf: eigene Muster, gespiegelter Weg. Ohne gespeicherten Sieg bleibt das Finale unverändert. Der Weg ist Teil des Replays. Er übernimmt einen Teil der letzten Pontifex-Phase (`HEIR_SHARE`), das Finale bleibt etwa gleich lang. Debug: `?stage=4&boss=2&phase=4&heir&cls=C`.
 - Replay-Format v:18.
 - Items bremsen quer zur Flugrichtung (`ITEM_SIDE_DAMP`), damit sie das Schiff nicht umkreisen.
 - Dialoge je Klasse in jeder Stage: Start, 2 Funksprüche, vor und nach beiden Bossen (Platzhalter); je Slot erst `common`, dann Klasse.
@@ -47,7 +47,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Graze-Leiste (unten links): nach `GRAZE_CHARGE_FULL` Grazes verwandelt der Sühnepuls alle Kugeln im Umkreis `PULSE_R` in Items.
 - Nahkampf-Abschuss (Abstand zum Rumpf bis `POINT_BLANK_GAP`): Punkte ×3 mit Zuruf.
 - Gelübde (Schiffswahl, Pfeil runter; nicht im Boss-Rush; `&vows=1..7` im Debug-Link): ohne Bombe, ohne Panzer, nur Fokus; Punktefaktor (`VOW_BONUS`), Siegel im HUD und in der Bestenliste, Teil des Replays (`World.setVows`).
-- Stage-Momente (`data/moments.ts`, Ereignis `{ t, moment }`, `sim/moments.ts`, `render/moments.ts`): tödliche Rechtecke mit Zeitleiste und Warnmarke; die Stage-Uhr wartet, der Multiplikator verfällt dabei nicht, nichts davon im Boss-Rush. S1 kippende Gießerei (t=73,5), S2 Breitseite in sechs Bahnen (t=72,5), S3 enger Festungsschlund (t=73), S4 Blick der Vigil auf 3×2 Felder (t=137,5). `sim/moments.test.ts` beweist je Moment, dass von jeder Startposition ein Weg bleibt (mit 90 px/s).
+- Stage-Momente (`data/moments.ts`, Ereignis `{ t, moment }`, `sim/moments.ts`, `render/moments.ts`): tödliche Rechtecke mit Zeitleiste und Warnmarke; die Stage-Uhr wartet, der Multiplikator verfällt dabei nicht, nichts davon im Boss-Rush. S1 kippende Gießerei (t=48,5), S2 Breitseite in sechs Bahnen (t=49,5), S3 enger Festungsschlund (t=49), S4 Blick der Vigil auf 3×2 Felder (t=85,5). `sim/moments.test.ts` beweist je Moment, dass von jeder Startposition ein Weg bleibt (mit 90 px/s).
 - Bosssprache je Stage (`EmitterDef.trick`, `sim/tricks.ts`, nur Bosse, ergänzt dort die Wände mit Lücke): S1 Schlackegranaten platzen in drei, S2 Wrackteile bremsen, hängen, werden rot und fliegen aufs Schiff, S3 Querschläger (einmal an Ober-/Unterkante, gezielt wird aufs Spiegelbild des Schiffs), S4 schwingende Bahnen (Weihrauch).
 - Boss-Rush „Prüfung der Wächter“ (Hauptmenü, `data/rush.ts`, `World.stages`): alle 8 Bosse in Folge, Weihe nach je zwei, kein Continue, keine Dialoge; eigene Bestwerte je Klasse (`fs1.rush`), zählt nicht für Highscores, Statistik, Erfolge, Replay oder Ende.
 - Wracks früherer Läufe (`ui/wrecks.ts`, `render/wrecks.ts`): Jeder Lebensverlust in einem normalen Lauf (nicht Übung, Rush, Demo) wird gemerkt (`fs1.wrecks`, höchstens 3 je Stage, Tode näher als 8 s zusammengefasst). In späteren Läufen und in der Übung treibt das zerbrochene Schiff (Klasse, Ausbaustufe) zu dieser Zeit hinter den Gegnern vorbei, auf Höhe des eigenen Schiffs steigt ein blasses Echo auf; ab Stage 2 nennt der Chor die Klasse (`ui/choir.ts`, je Lauf einmal pro Klasse). Reine Darstellung ohne Einfluss auf Sim und Replays; Debug: `?stage=N&t=SEK&wreck=SEK`.
@@ -89,3 +89,31 @@ Phasen im Timeout: nur bei der Geschützplattform (mit Standardwahl 22/8/6 %, oh
 - Bot-Vergleich (`VITE_PACK=<id> VITE_RUNTIME=12`, genau ein Paket vor Stage 2, sonst keines; gleiche Seeds). Boss-Zeit je Lauf in Minuten, Pilger/Zelot/Bastion: Chor der Klingen 4,9/5,1/5,6 · Gerichtslanze 5,7/5,6/5,3 · Märtyrerzorn 5,8/6,1/6,2 · Eiserne Wacht 6,0/6,0/6,3 · Weiter Segen 8,0/7,8/7,3 · Letzte Ölung 8,0/7,8/7,3.
 - Einordnung: Die vier Angriffspakete liegen nah beieinander, der reine Angriff (Chor) vorn, Letzte Ölung (kein Angriff) wie gewollt hinten.
 - **Grenzen der Probe:** Der Bot fliegt immer im Fokus, der Streuschuss aus Weiter Segen wirkt deshalb gar nicht (Werte identisch mit Letzte Ölung). Der Verteidigungswert ist nicht messbar (0 Continues bei jedem Paket). Beides braucht den Playtest.
+
+## Z1 · Kürzen (30.11.2026, Replay v18)
+
+Gleiche Probe (`VITE_RUNTIME=12`, 12 Seeds je Klasse). „Vorher“ ist der Stand mit B2, in Minuten:
+
+| Klasse | Median gesamt (min–max) vorher | nachher | Stage | Boss | Dialog | Menüs |
+|---|---|---|---|---|---|---|
+| Pilger | 20,1 (18,1–20,9) | 13,7 (13,0–14,2) | 11,1 → 7,5 | 5,8 → 3,1 | 2,5 → 2,4 | 0,7 → 0,6 |
+| Zelot | 18,9 (18,3–20,5) | 13,7 (13,1–14,1) | 11,1 → 7,5 | 4,7 → 3,3 | 2,4 → 2,3 | 0,7 → 0,6 |
+| Bastion | 19,4 (18,6–20,2) | 13,8 (13,5–14,3) | 11,1 → 7,5 | 5,2 → 3,3 | 2,4 → 2,4 | 0,7 → 0,6 |
+
+„Stage“ enthält die Momente (je 17–22 s). Etwa 9 s der Ersparnis stecken in den angepassten Menschen-Schätzwerten der Probe (Stage-Abschluss 1,2 s, Ergebnis 4,5 s, Dialog-Nachlauf 0,9 s). Ein früherer Lauf desselben Stands hatte beim Zeloten ein Maximum von 14,8 min.
+
+Boss-Median in s (Pilger/Zelot/Bastion), vorher → nachher: Frachter 20/19/20 → 19/19/19, Geschützplattform 78/73/66 → 43/34/38, Fregatte 37/22/24 → 20/23/16, Schlachtkreuzer 54/39/42 → 29/34/32, Belagerungspanzer 25/20/23 → 18/19/18, Festungskern 60/48/63 → 22/29/28, Excubitor 20/21/23 → 12/15/14, Pontifex 47/41/45 → 27/28/30.
+
+Timeouts: nur die Geschützplattform, 22/8/6 % → 8/0/0 % der Phasen. Kein Boss entkommen. Pontifex-Kampf mit Ersatz-Vorgänger gegen ohne (Start vor dem Boss, 12 Seeds, Median s): 28,6/27,8/31,4 gegen 29,3/31,2/30,9.
+
+Gestrichen bzw. geändert:
+
+- **Phasen:** Festungskern „Geschützkranz“ (nur Ringe und Wellen, ohne Kapseln und Querschläger), Excubitor „Untere Klinge“, die alte Pontifex-„Zweite Litanei“ (die frühere dritte heißt jetzt so). Mid-Bosse 2, End-Bosse 3 Phasen. HP und Phasenzeiten aller Bosse gekürzt. Boss-Rush nutzt dieselben Bosse und ist mit gekürzt.
+- **Vorgänger:** Mit `w.heir` hat die letzte Pontifex-Phase nur `HEIR_SHARE` = 0,7 ihrer HP, der Vorgänger ersetzt den Rest.
+- **Stage-Zeitleisten:** Boss-Auftritt jetzt bei S1 89 s, S2 90 s, S3 91 s, S4 91 s (vorher rund 142 s). Wiederholungswellen gestrichen, Späteres vorgezogen, Spawn-Gruppen 43/46/45/41 → 34/36/38/35. Alle Gegnertypen, Momente, Funk-Cues, Banner und Warnungen sind noch da (gegen HEAD verglichen). Die zwei späten Glutdrohnen-Schwärme in Stage 1 wurden von 12 auf 8 verkleinert und entzerrt.
+- **Übergänge:** Stage-Ende 3 → 2 s (`STAGE_CLEAR_DELAY_TICKS`), Wartezeit bis zum Ergebnis 1,8 → 1,2 s, Ergebnis-Zeilen 420 → 260 ms, Dialog-Nachlauf 1,2 → 0,9 s.
+- **Rang:** `RANK_MULT` 5/7 → 6/8, `RANK_GRAZES` 50/120 → 25/60. Grazes je Lauf haben sich halbiert (Bot 148 → 74). Verteilung über 96 Stage-Wertungen S/A/B/C/D: vorher 16/36/14/24/6, nachher 17/38/13/15/13.
+- **Unverändert:** Extra-Leben-Schwellen und Punkte-Erfolge (Punktemedian 6,82 → 7,03 Mio., gleich viele Extra-Leben, gemessen vor dem letzten Feinschliff an Heir-Anteil und Stage 1), Graze-Erfolge 100/500 (500 ist mit halb so vielen Gelegenheiten schwerer geworden).
+- **Dialoge:** nicht geändert. In `common.ts` hat `s4.end.post` 3 Zeilen (über dem Ziel von 1–2); Textänderungen brauchen die Freigabe.
+
+Bot-Kurve (Zelot, 24 Seeds, Treffer/Bomben/Grazes/Boss-s), vorher → nachher: S1 1,21/0,38/72/91 → 1,33/0,54/32/54 · S2 0,92/1,00/64/106 → 0,33/0,75/38/68 · S3 1,21/0,96/76/147 → 1,13/0,71/31/80 · S4 0,96/0,13/88/154 → 0,50/0,33/64/107. **S2 und S4 sind für den Bot deutlich leichter geworden**; die Spitze liegt jetzt in S1 (Welle bei 78 s, Plattform P3). Nicht nachbalanciert, Playtest offen. Ausweichprobe (`VITE_DODGE=15`): alle 4 Stages geschafft, 0 Continues.
