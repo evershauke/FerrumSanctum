@@ -2,9 +2,9 @@ import type { Script } from '../types';
 
 // Pilger · Funkpartnerin Mother Ysolde · Schuld: Stage 2 (Platzhalter).
 export const PILGRIM: Script = {
-  's1.start': [{ who: 'ysolde', text: 'Die Synode schenkt dir den Bußflug. Gnade wird nur wenigen zuteil, Kind.' }],
-  's1.radio1': [{ who: 'ysolde', text: 'Du musst nicht antworten. Dein Schweigen genügt mir.' }],
-  's1.radio2': [{ who: 'ysolde', text: 'Unter dir brennt Calyx. Sieh nicht zu lange hin.' }],
+  's1.start': [{ who: 'ysolde', text: 'Das Eisen ist erwacht, Kind. Seine Schiffe töteten ihre Besatzungen.' }],
+  's1.radio1': [{ who: 'ysolde', text: 'Reinige sie mit Feuer, bis zur Vigil. Dort wartet Vergebung.' }],
+  's1.radio2': [{ who: 'ysolde', text: 'Niemand lebt mehr an Bord. Du darfst schießen, Kind.' }],
   's1.mid.pre': [{ who: 'ysolde', text: 'Er wird nicht weichen. Vergib ihm, und dann schieß.' }],
   's1.mid.post': [{ who: 'ysolde', text: 'Gut gemacht, Kind. Ruh deine Hände noch nicht aus.' }],
   's1.end.pre': [{ who: 'ysolde', text: 'Hör nicht auf ihn. Wer scheitert, redet bitter.' }],

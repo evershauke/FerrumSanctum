@@ -7,6 +7,8 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Durchlauf nach sauberem Sieg (schnellere Kugeln, Rache-Schüsse), Option „Hintergrund gedimmt“.
 - Handgepixelte Sprites (Pixel-Maps in `render/sprites.ts`, Panzerplatten für große Rümpfe), je Stage eigene Zusatzgegner (Glutdrohne/Schmelzer, Treibwrack/Enterkapsel, Felsbrocken/Mörser, Glocke/Büßerschädel), Zerfall beim Tod (`EnemyDef.split`), Set-Piece-Abschnitte und weitere Hintergrund-Kulissen, 22 Erfolge (`ui/achievements.ts`) und Seite „Rekorde“ (Highscores, Bestwerte je Stage, Statistik, Erfolge).
 - Die früher offenen Fragen sind entschieden (siehe unten), finale Grafik ist prozeduraler Platzhalter.
+- Story-Einstieg (`ui/prologue.ts`, Texte `prolog.<klasse>.<bild>`): 5 Standbilder je Klasse vor dem ersten Kampagnenlauf (gemerkt in `fs1.bests.prolog`), überspringbar, im Hauptmenü unter „Prolog“ wiederholbar. Die Funkbox nennt je Lauf beim ersten Auftritt die Rolle (`role.*`), die Stage-Titelkarte zeigt den Auftrag (`stage.sN.task`).
+- Versionsanzeige oben rechts im Titelbild: Commit-Zahl und Datum des letzten Commits, beim Build gesetzt (`vite.config.ts`; die Action lädt dafür die ganze Git-Historie).
 - Einstieg: Menüseite „So wird gespielt“ und einmalige Hinweiszeilen in Stage 1 (erste 5 Läufe, `ui/hud.ts`).
 - Bosse rauchen und funken mit jeder verlorenen Phase, kleine Idle-Animationen (Flügelschlag, drehender Kern, Glutpuls), große Abschüsse mit Stage-eigenem Klang/Effekt, 4 sichtbar verschiedene Ausbaustufen je Klasse, Ergebnisbildschirm zeigt Stage-Rekord, Sieg/Game Over den Klassen-Rekord.
 - Bossphasen ohne Fehler geben den Bonus „MAKELLOS“, Multiplikator-Stufen sind hörbar, Pattern „spokes“ (rotierende Kugelarme).

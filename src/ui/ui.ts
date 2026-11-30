@@ -21,6 +21,7 @@ import { vowFactor } from '../sim/scoring';
 import { dialogue } from '../data/dialogue';
 import { COL, ICON, Label, rect, wrap } from './font';
 import { Dialogue } from './dialogue';
+import { PROLOGUE, PrologueView } from './prologue';
 import { ChoirVoice } from './choir';
 import { HeirTrack, SAMPLE_HEIR } from './heir';
 import type { Heir } from '../sim/heir';
@@ -38,9 +39,11 @@ import { GhostTrack } from './ghost';
 import { GhostView } from './ghost-view';
 import { closeTag, ScoreTags } from './score-tags';
 
+declare const __VERSION__: string;
+
 type Scene =
   | 'daily' | 'title' | 'menu' | 'ship' | 'practice' | 'scores' | 'settings' | 'controls' | 'help'
-  | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name' | 'ending';
+  | 'game' | 'pause' | 'results' | 'upgrade' | 'gameover' | 'victory' | 'name' | 'ending' | 'prologue';
 
 export interface UiDeps {
   renderer: Renderer;
@@ -79,7 +82,7 @@ interface Row {
   kind: 'n' | 'x' | 'b';
 }
 
-const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.rush', 'ui.menu.daily', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls'];
+const MAIN_KEYS: readonly Key[] = ['ui.menu.start', 'ui.menu.help', 'ui.menu.rush', 'ui.menu.daily', 'ui.menu.practice', 'ui.menu.records', 'ui.menu.settings', 'ui.menu.controls', 'ui.menu.prolog'];
 const TAB_KEYS: readonly Key[] = ['ui.tab.scores', 'ui.tab.bests', 'ui.tab.ach', 'ui.tab.replays'];
 const TAB_REPLAYS = 3;
 const ACH_PER_PAGE = 12;
@@ -240,6 +243,13 @@ export class Ui {
   private ironOn = false;
   // Boss rush
   private rushPick = false;
+  /** The ship screen picks whose prologue to watch (main menu entry). */
+  private prologPick = false;
+  private readonly prologue: PrologueView;
+  private prologCls = 0;
+  private prologFrame = 0;
+  /** What follows the prologue: the run it precedes, or back to the menu. */
+  private prologDone: () => void = () => {};
   /** Vows chosen on the ship screen; for this session only, default none. */
   private vows = 0;
   private bossKills = 0;
@@ -286,6 +296,8 @@ export class Ui {
     ui.addChild(this.page.c, this.logo);
     // Cards and the name cursor sit between the dim/frame layers and the labels, so card text stays readable.
     this.page.c.addChildAt(this.extras, 2); // after dim + frame graphics
+    this.prologue = new PrologueView(this.renderer.atlas);
+    this.page.c.addChildAt(this.prologue.root, 2);
 
     this.input.onMenu = (m) => this.nav(m);
     window.addEventListener('keydown', (e) => this.onKey(e));
@@ -447,6 +459,7 @@ export class Ui {
         break;
       case 'results': this.updateResults(dt); break;
       case 'ending': this.updateEnding(dt); break;
+      case 'prologue': this.prologue.update(dt); break;
       case 'name':
         this.nameCursor.visible = ((tm / 300) | 0) % 2 === 0;
         break;
@@ -505,6 +518,7 @@ export class Ui {
     this.runCfg = cfg;
     this.debugPhase = cfg.phase ?? 0;
     this.classPrev = -1;
+    this.dlg.reset(); // speakers introduce themselves again
     this.seed = cfg.daily?.seed ?? seed;
     const mode = cfg.mode ?? 'play';
     this.replayer = null;
@@ -545,6 +559,37 @@ export class Ui {
     const fake: Wreck[] = cfg.wreck === undefined ? [] : [{ s: cfg.stage, t: cfg.wreck, y: 70, c: w.player.cls, l: 0 }];
     this.trail.reset([...wrecks, ...fake]);
     this.go('game');
+  }
+
+  // ---------------------------------------------------------------- prologue
+
+  private startPrologue(cls: number, done: () => void): void {
+    this.prologCls = cls;
+    this.prologFrame = 0;
+    this.prologDone = done;
+    this.go('prologue');
+  }
+
+  /** Watched or skipped: either way it does not open the next run again. */
+  private endPrologue(): void {
+    while (bests.prolog.length <= this.prologCls) bests.prolog.push(0);
+    bests.prolog[this.prologCls] = 1;
+    saveBests();
+    this.prologDone();
+  }
+
+  private renderPrologue(): void {
+    const p = this.page;
+    const f = PROLOGUE[this.prologCls][this.prologFrame];
+    this.renderer.idleBg = f.bg;
+    p.dim.alpha = f.dim;
+    this.prologue.show(this.prologCls, this.prologFrame);
+    p.frame(14, 156, 356, 40);
+    const lines = wrap(tk(`prolog.${this.prologCls}.${this.prologFrame}`), 56);
+    const y = 177 - lines.length * 5;
+    for (let i = 0; i < lines.length; i++) p.t(1 + i, lines[i], 192, y + i * 10, 1, COL.boneLight, 'center');
+    if (this.input.usedTouch) p.t(10, t('ui.prolog.skip') + ' ' + ICON.right, 376, 8, 1, COL.bone, 'right');
+    this.hint(t(this.input.usedTouch ? 'ui.prolog.touch' : 'ui.prolog.hint') + ' · ' + (this.prologFrame + 1) + '/' + PROLOGUE[this.prologCls].length);
   }
 
   // ---------------------------------------------------------------- dialogue
@@ -783,6 +828,8 @@ export class Ui {
       e.scale.set(2);
     }
     this.nameCursor.visible = false;
+    this.prologue.root.visible = false;
+    this.renderer.idleBg = '';
     this.rowN = 0;
     this.copied = false;
     closeCopyBox();
@@ -795,11 +842,16 @@ export class Ui {
     this.logoA.scale.set(sc);
     this.logoB.scale.set(sc);
     this.logoA.position.set(192, big ? 30 : 8);
-    this.logoB.position.set(192, big ? 76 : 36);
-    const lw = this.logoB.tw * sc + 20;
+    this.logoB.position.set(192, big ? 76 : 8);
+    if (!big) {
+      // One line in the main menu: both words side by side with one letter of space.
+      this.logoA.position.x = 192 - ((this.logoB.tw + 7) * sc) / 2;
+      this.logoB.position.x = 192 + ((this.logoA.tw + 7) * sc) / 2;
+    }
+    const lw = (big ? this.logoB.tw : this.logoA.tw + this.logoB.tw + 7) * sc + 20;
     this.logoLine.width = lw;
     this.logoLine.height = 1;
-    this.logoLine.position.set(192 - lw / 2, big ? 124 : 64);
+    this.logoLine.position.set(192 - lw / 2, big ? 124 : 36);
   }
 
   /** Tap targets of the current vertical list (touch): first row's text top, row step, glyph scale, count. */
@@ -840,11 +892,12 @@ export class Ui {
         p.dim.alpha = 0.35;
         p.t(1, t('ui.title.keys'), 192, 176, 1, COL.boneDark, 'center');
         p.t(2, t('ui.title.early'), 192, 204, 1, COL.boneDark, 'center');
+        p.t(3, __VERSION__, 380, 4, 1, COL.boneDark, 'right');
         break;
       case 'menu':
         this.setLogo(false);
         p.dim.alpha = 0.4;
-        this.menu(MAIN_KEYS.map(t), 70, 16, 2);
+        this.menu(MAIN_KEYS.map(t), 45, 17, 2);
         this.hint(t('ui.hint.nav'));
         break;
       case 'daily':
@@ -975,6 +1028,7 @@ export class Ui {
       case 'results': this.renderResults(); break;
       case 'upgrade': this.renderUpgrade(); break;
       case 'ship': this.renderShips(); break;
+      case 'prologue': this.renderPrologue(); break;
       case 'gameover': {
         if (this.runCfg.daily) {
           this.renderDailyEnd(this.runCfg.daily);
@@ -1386,11 +1440,12 @@ export class Ui {
     const a = this.renderer.atlas;
     p.dim.alpha = 0.8;
     this.extras.visible = true;
-    this.title(t(this.rushPick ? 'ui.rush.title' : 'ui.ship.title'), 14, COL.fireLight);
-    const vowRow = !this.rushPick && this.col > 0; // col 1..3 = a vow below the cards has the focus
-    const vowNote = !this.rushPick && (vowRow || this.vows > 0);
-    p.t(1, vowNote ? tf('ui.vow.note', vowFactor(this.vows)) : t(this.rushPick ? 'ui.rush.note' : 'ui.ship.note'), 192, 34, 1, vowNote ? COL.bronzeLight : COL.boneDark, 'center');
-    if (!this.rushPick) {
+    this.title(t(this.prologPick ? 'ui.menu.prolog' : this.rushPick ? 'ui.rush.title' : 'ui.ship.title'), 14, COL.fireLight);
+    const campaign = !this.rushPick && !this.prologPick;
+    const vowRow = campaign && this.col > 0; // col 1..3 = a vow below the cards has the focus
+    const vowNote = campaign && (vowRow || this.vows > 0);
+    p.t(1, vowNote ? tf('ui.vow.note', vowFactor(this.vows)) : t(this.prologPick ? 'ui.prolog.note' : this.rushPick ? 'ui.rush.note' : 'ui.ship.note'), 192, 34, 1, vowNote ? COL.bronzeLight : COL.boneDark, 'center');
+    if (campaign) {
       for (let k = 0; k < 3; k++) {
         const focus = this.col === k + 1;
         const text = (focus ? ICON.right + ' ' : '') + (this.vows & (1 << k) ? ICON.dot : ICON.ring) + ' ' + t(VOW_KEYS[k]);
@@ -1430,7 +1485,7 @@ export class Ui {
         p.t(10 + i * 12 + 7, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 26, 1, COL.fire, 'center');
       }
     }
-    this.hint(t(vowRow ? 'ui.vow.hint' : this.rushPick ? 'ui.ship.hint' : 'ui.ship.hint.vow'));
+    this.hint(t(vowRow ? 'ui.vow.hint' : campaign ? 'ui.ship.hint.vow' : 'ui.ship.hint'));
   }
 
   private buildOffer(): void {
@@ -1645,7 +1700,11 @@ export class Ui {
           a.ui('select');
           this.menuRow = this.sel;
           switch (this.sel) {
-            case 0: case 2: this.rushPick = this.sel === 2; this.go('ship', settings.ship); break;
+            case 0: case 2: case 8:
+              this.rushPick = this.sel === 2;
+              this.prologPick = this.sel === 8;
+              this.go('ship', settings.ship);
+              break;
             case 1: this.go('help'); break;
             case 3: this.go('daily'); break;
             case 4: this.go('practice'); break;
@@ -1656,7 +1715,7 @@ export class Ui {
         }
         break;
       case 'ship':
-        if (!this.rushPick && (this.col > 0 ? !isBack : m === Menu.Down)) {
+        if (!this.rushPick && !this.prologPick && (this.col > 0 ? !isBack : m === Menu.Down)) {
           // Vow row: left/right choose, OK toggles, up returns to the ships.
           if (this.col === 0) this.col = 1;
           else if (ok) this.vows ^= 1 << (this.col - 1);
@@ -1671,10 +1730,28 @@ export class Ui {
         } else if (isBack) this.back('menu');
         else if (ok) {
           a.ui('select');
+          if (this.prologPick) {
+            this.startPrologue(this.sel, () => this.go('menu', this.menuRow));
+            break;
+          }
           settings.ship = this.sel;
           saveSettings();
           this.debugPhase = 0;
-          this.startRun({ stage: 0, startS: 0, practice: this.rushPick, stress: false, rush: this.rushPick, vows: this.rushPick ? 0 : this.vows });
+          const cfg: RunCfg = { stage: 0, startS: 0, practice: this.rushPick, stress: false, rush: this.rushPick, vows: this.rushPick ? 0 : this.vows };
+          // The first campaign run of a class opens with its story.
+          if (!this.rushPick && !bests.prolog[this.sel]) this.startPrologue(this.sel, () => this.startRun(cfg));
+          else this.startRun(cfg);
+        }
+        break;
+      case 'prologue':
+        // Touch has no back key: a tap on the top strip (the skip label) skips.
+        if (isBack || (ok && this.input.tapY >= 0 && this.input.tapY < 24)) {
+          a.ui('back');
+          this.endPrologue();
+        } else if (ok) {
+          a.ui('select');
+          if (++this.prologFrame >= PROLOGUE[this.prologCls].length) this.endPrologue();
+          else this.go('prologue');
         }
         break;
       case 'daily':

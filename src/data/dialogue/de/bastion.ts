@@ -2,9 +2,9 @@ import type { Script } from '../types';
 
 // Bastion · Funkpartner Castellan Oren · Schuld: Stage 3 (Platzhalter).
 export const BASTION: Script = {
-  's1.start': [{ who: 'oren', text: 'Dir gaben sie ein Schiff. Meinen Männern eine Mauer und ein Erschießungskommando.' }],
-  's1.radio1': [{ who: 'oren', text: 'Ja, ich lebe. Hat dir das keiner gesagt?' }],
-  's1.radio2': [{ who: 'oren', text: 'Schweig nur. Ich habe genug für uns beide zu sagen.' }],
+  's1.start': [{ who: 'oren', text: 'Das Eisen ist wach. Seine Schiffe haben ihre eigenen Leute getötet.' }],
+  's1.radio1': [{ who: 'oren', text: 'Verbrenn sie alle bis zur Vigil. Dafür wird dir vergeben.' }],
+  's1.radio2': [{ who: 'oren', text: 'Dir gaben sie ein Schiff. Meinen Männern ein Erschießungskommando.' }],
   's1.mid.pre': [{ who: 'oren', text: 'Stirb nicht an einem Frachter. Das wäre zu billig.' }],
   's1.mid.post': [{ who: 'oren', text: 'Du kämpfst also doch. Sieh an.' }],
   's1.end.pre': [{ who: 'oren', text: 'Er sagt, du sollst umkehren. Das kannst du doch gut.' }],

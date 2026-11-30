@@ -2,9 +2,9 @@ import type { Script } from '../types';
 
 // Pilgrim · radio partner Mother Ysolde · guilt: stage 2 (placeholder).
 export const PILGRIM: Script = {
-  's1.start': [{ who: 'ysolde', text: 'The Synod has granted you the Long Rite. Few are offered mercy, child.' }],
-  's1.radio1': [{ who: 'ysolde', text: 'You need not answer. Your silence is enough for me.' }],
-  's1.radio2': [{ who: 'ysolde', text: 'Calyx burns below you. Do not look too long.' }],
+  's1.start': [{ who: 'ysolde', text: 'The iron has woken, child. Its ships have killed their crews.' }],
+  's1.radio1': [{ who: 'ysolde', text: 'Cleanse them with fire, up to the Vigil. Forgiveness waits there.' }],
+  's1.radio2': [{ who: 'ysolde', text: 'No one aboard is alive. You may fire, child.' }],
   's1.mid.pre': [{ who: 'ysolde', text: 'He will not yield. Forgive him, and then fire.' }],
   's1.mid.post': [{ who: 'ysolde', text: 'Well done, child. Do not rest your hands yet.' }],
   's1.end.pre': [{ who: 'ysolde', text: 'Do not heed him. Those who fail speak bitterly.' }],

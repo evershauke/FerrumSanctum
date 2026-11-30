@@ -1,6 +1,6 @@
 # T1 – Textvorschlag „Story verständlich machen“
 
-Zur Freigabe. Noch ist nichts im Spiel geändert.
+Vom Nutzer freigegeben (2026-11-30) und im Spiel umgesetzt. Die Entscheidungen unten sind in die Tabellen eingearbeitet.
 
 ## 1 · Erste Funkzeilen in Stage 1
 
@@ -27,7 +27,7 @@ Je Klasse bleiben es drei Slots mit je einer Zeile, jede neue Zeile ersetzt eine
 | Slot | Alt DE | Neu DE | Alt EN | Neu EN |
 |---|---|---|---|---|
 | s1.start | Dir gaben sie ein Schiff. Meinen Männern eine Mauer und ein Erschießungskommando. | Das Eisen ist wach. Seine Schiffe haben ihre eigenen Leute getötet. | They gave you a ship. They gave my men a wall and a firing squad. | The iron is awake. Its ships have killed their own crews. |
-| s1.radio1 | Ja, ich lebe. Hat dir das keiner gesagt? | Verbrenn sie alle bis zur Vigil. Dafür will man dir vergeben. | Yes, I am alive. Did no one tell you? | Burn them all, up to the Vigil. For that, they'll forgive you. |
+| s1.radio1 | Ja, ich lebe. Hat dir das keiner gesagt? | Verbrenn sie alle bis zur Vigil. Dafür wird dir vergeben. | Yes, I am alive. Did no one tell you? | Burn them all, up to the Vigil. For that, you will be forgiven. |
 | s1.radio2 | Schweig nur. Ich habe genug für uns beide zu sagen. | Dir gaben sie ein Schiff. Meinen Männern ein Erschießungskommando. | Stay silent. I have enough to say for both of us. | They gave you a ship. They gave my men a firing squad. |
 
 Dabei entfallen Orens „Ja, ich lebe. Hat dir das keiner gesagt?“ und Ysoldes „Dein Schweigen genügt mir.“ Das Schweigen und Orens Überleben erklärt dann der Prolog.
@@ -86,7 +86,7 @@ Je 5 Standbilder. Die Bildzeilen nutzen nur Vorhandenes: Hintergründe (`paralla
 | # | Bild | DE | EN |
 |---|---|---|---|
 | 1 | `forge`, Zelotenschiff über der Welt, darunter Explosionen und Glut. | Auf Befehl hast du Calyx verbrannt, die Gießereiwelt des heiligen Eisens. | On orders you burned Calyx, the foundry world of the holy iron. |
-| 2 | `refinery` abgedunkelt, nur Glutpartikel. | Der Befehl war gefälscht. Das Feuer war echt. Es war deine Hand. | The order was forged. The fire was real. The hand was yours. |
+| 2 | `refinery` abgedunkelt, nur Glutpartikel. | Du hast nicht gefragt. Das Feuer war echt. Es war deine Hand. | You did not ask. The fire was real. The hand was yours. |
 | 3 | `cathedral_nave`, Zelotenschiff klein in der Mitte, zwei `shackle` daneben. | Die Synode des Ambosses sprach ihr Urteil: Schweige. Und geh den Bußflug. | The Synod of the Anvil passed judgment: Be silent. And fly the Long Rite. |
 | 4 | `forge`, `freighter` rot getönt (glühendes Eisen). | Nun ist das heilige Eisen erwacht. Seine Schiffe töten, wer sie bemannt. | Now the holy iron has woken. Its ships kill those who crew them. |
 | 5 | `forge`, Zelotenschiff fliegt nach rechts, Porträt Hask. | Reinige sie bis zur Vigil, und dir wird vergeben. Lord Confessor Hask führt dich. | Cleanse them up to the Vigil and be forgiven. Lord Confessor Hask will lead you. |
@@ -101,9 +101,9 @@ Je 5 Standbilder. Die Bildzeilen nutzen nur Vorhandenes: Hintergründe (`paralla
 | 4 | `forge`, `freighter` rot getönt (glühendes Eisen). | Nun ist das heilige Eisen erwacht. Seine Schiffe töten, wer sie bemannt. | Now the holy iron has woken. Its ships kill those who crew them. |
 | 5 | `forge`, Bastionschiff fliegt nach rechts, Porträt Oren. | Reinige sie bis zur Vigil, und dir wird vergeben. Im Funk: Oren, dein Leutnant. Er lebt und klagt dich an. | Cleanse them up to the Vigil and be forgiven. On the radio: Oren, your lieutenant. He lives, and he accuses you. |
 
-## Offene Fragen
+## Entscheidungen
 
-1. Zelot, Bild 2: „Der Befehl war gefälscht“ verrät, dass es eine Fälschung gab, aber nicht, dass Hask dahintersteckt. Die Bibel sagt „auf einen gefälschten Befehl“ und „später zeigt sich: Hask selbst“. Soll die Fälschung schon im Prolog fallen? Vorschlag ohne sie: „Du hast nicht gefragt. Das Feuer war echt. Es war deine Hand.“ / “You did not ask. The fire was real. The hand was yours.”
-2. Bosse: Reicht „BESESSEN“? Die Alternative „FRÜHERER BÜSSER“ würde mehr vom Ende vorwegnehmen und ist für lange Bossnamen zu breit.
-3. Bastion, `radio1`: Oren sagt „will man dir vergeben“ und distanziert sich so von der Synode. Ist dieser Zweifel schon in Stage 1 gewollt?
-4. Beichtmutter oder Beichtvaterin? Der Vorschlag nutzt „Beichtmutter“ wie die vorhandene Zeile in `s3.mid.pre`; die Story-Bibel sagt „Beichtvaterin“.
+1. Zelot, Bild 2: Die Fälschung fällt noch nicht im Prolog.
+2. Bosse heißen „BESESSEN“.
+3. Oren bleibt in Stage 1 neutral („Dafür wird dir vergeben“).
+4. Es heißt „Beichtmutter“; die Story-Bibel ist angeglichen.

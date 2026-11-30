@@ -3,7 +3,7 @@ import { GRAZE_CHARGE_FULL, POINT_BLANK_FACTOR, TICK_HZ } from '../sim/tuning';
 import { Ev } from '../core/events';
 import type { World } from '../sim/world';
 import { COL, ICON, Label, mix, rect } from './font';
-import { lang, t, tf, tk } from '../i18n';
+import { lang, t, tf, tk, type Key } from '../i18n';
 import { settings } from './save';
 
 const STRIPES = 36;
@@ -73,6 +73,8 @@ export class Hud {
   private readonly banner = new Container();
   private readonly bannerBack: Sprite;
   private readonly bannerText = new Label(this.banner);
+  /** Under a stage name: what the penitent is here to do. */
+  private readonly bannerTask = new Label(this.banner);
   private readonly stripesA: Sprite[] = [];
   private readonly stripesB: Sprite[] = [];
   private readonly lineA: Sprite;
@@ -166,6 +168,8 @@ export class Hud {
     this.lineB = rect(this.banner, COL.bronze, 0, 100, 0, 1);
     this.bannerText.position.set(192, 72);
     this.bannerText.set('', COL.boneLight, 'center');
+    this.bannerTask.position.set(192, 90);
+    this.bannerTask.set('', COL.bronzeLight, 'center');
     this.c.addChild(this.banner);
     this.banner.visible = this.boss.visible = false;
   }
@@ -378,6 +382,10 @@ export class Hud {
       this.bannerText.set(tk(w.banner).replace('{0}', String(w.loop)), COL.boneLight);
       this.bannerText.scale.set(Math.max(1, Math.min(warn ? 3 : 2, Math.floor(360 / this.bannerText.tw))));
       this.bannerText.setShadow(COL.void);
+      const task = /^stage\.s\d\.name$/.test(w.banner) ? tk(w.banner.replace(/name$/, 'task') as Key) : '';
+      this.bannerText.y = task ? 68 : 72;
+      this.bannerTask.set(task, COL.bronzeLight);
+      this.bannerTask.setShadow(COL.void);
       for (let i = 0; i < STRIPES; i++) this.stripesA[i].visible = this.stripesB[i].visible = warn;
       this.lineA.visible = this.lineB.visible = !warn;
       const lw = this.bannerText.tw * this.bannerText.scale.x + 24;

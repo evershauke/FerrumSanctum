@@ -2,9 +2,9 @@ import type { Script } from '../types';
 
 // Zealot · radio partner Lord Confessor Hask · guilt: stage 1 (placeholder).
 export const ZEALOT: Script = {
-  's1.start': [{ who: 'hask', text: 'You lit this pyre, penitent. Now fly through its smoke.' }],
-  's1.radio1': [{ who: 'hask', text: 'You acted on orders. That does not make you clean.' }],
-  's1.radio2': [{ who: 'hask', text: 'Look at the foundries. Your work.' }],
+  's1.start': [{ who: 'hask', text: 'The iron has woken, penitent. Those ships killed their crews.' }],
+  's1.radio1': [{ who: 'hask', text: 'Burn them clean, every station to the Vigil. Then, forgiveness.' }],
+  's1.radio2': [{ who: 'hask', text: 'You have burned Calyx once. You know how.' }],
   's1.mid.pre': [{ who: 'hask', text: 'He guards what you left standing. Finish it.' }],
   's1.mid.post': [{ who: 'hask', text: 'You do not hesitate. That is why you are here.' }],
   's1.end.pre': [{ who: 'hask', text: 'A failure. The Synod no longer hears him. Neither will you.' }],

@@ -2,9 +2,9 @@ import type { Script } from '../types';
 
 // Zelot · Funkpartner Lord Confessor Hask · Schuld: Stage 1 (Platzhalter).
 export const ZEALOT: Script = {
-  's1.start': [{ who: 'hask', text: 'Du hast diesen Scheiterhaufen entzündet, Büßer. Jetzt flieg durch seinen Rauch.' }],
-  's1.radio1': [{ who: 'hask', text: 'Du hast auf Befehl gehandelt. Das macht dich nicht rein.' }],
-  's1.radio2': [{ who: 'hask', text: 'Sieh dir die Gießereien an. Dein Werk.' }],
+  's1.start': [{ who: 'hask', text: 'Das Eisen ist erwacht, Büßer. Diese Schiffe töteten ihre Besatzungen.' }],
+  's1.radio1': [{ who: 'hask', text: 'Verbrenne sie. Reinige jede Station bis zur Vigil, dann wird vergeben.' }],
+  's1.radio2': [{ who: 'hask', text: 'Du hast Calyx schon einmal verbrannt. Du kannst es.' }],
   's1.mid.pre': [{ who: 'hask', text: 'Er schützt, was du übrig gelassen hast. Beende es.' }],
   's1.mid.post': [{ who: 'hask', text: 'Du zögerst nicht. Deshalb bist du hier.' }],
   's1.end.pre': [{ who: 'hask', text: 'Ein Gescheiterter. Die Synode hört ihn nicht mehr. Du auch nicht.' }],

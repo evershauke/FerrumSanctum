@@ -45,6 +45,8 @@ export interface ScoreEntry {
 }
 
 export interface Bests {
+  /** 1 = the class has seen (or skipped) its prologue. */
+  prolog: number[];
   maxMult: number;
   grazes: number;
   name: string;
@@ -125,7 +127,7 @@ export const settings: Settings = (() => {
   };
 })();
 
-const DEFAULT_BESTS: Bests = { maxMult: 1, grazes: 0, name: 'AAA', ranks: [], stageBest: [], runs: 0, wins: 0, kills: 0, playMs: 0, classBest: [], clsWon: [] };
+const DEFAULT_BESTS: Bests = { maxMult: 1, grazes: 0, name: 'AAA', ranks: [], stageBest: [], runs: 0, wins: 0, kills: 0, playMs: 0, classBest: [], clsWon: [], prolog: [] };
 const savedNumber = (v: unknown, d = 0): number => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : d;
 const savedInt = (v: unknown): number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : 0;
 const cleanName = (v: unknown): string => typeof v === 'string' ? v.slice(0, 12).replace(/[a-z]/g, (c) => c.toUpperCase()).replace(/[^A-Z0-9]/g, '').slice(0, 3).padEnd(3, 'A') : 'AAA';
@@ -139,6 +141,7 @@ export function cleanBests(v: Partial<Bests>): Bests {
     stageBest: numbers(v.stageBest, 8), runs: savedInt(v.runs), wins: savedInt(v.wins),
     kills: savedInt(v.kills), playMs: savedNumber(v.playMs), classBest: numbers(v.classBest, 3),
     clsWon: Array.isArray(v.clsWon) ? v.clsWon.slice(0, 3).map((x) => x === 1 ? 1 : 0) : [],
+    prolog: Array.isArray(v.prolog) ? v.prolog.slice(0, 3).map((x) => x === 1 ? 1 : 0) : [],
   };
 }
 

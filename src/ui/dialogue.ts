@@ -24,6 +24,11 @@ const TOP_SHIFT = 40 - BOX_Y;
 const RATE: Record<Speaker, number> = { ysolde: 1.3, hask: 0.85, oren: 1.0, choir: 0.55, boss: 0.7 };
 const NAME: Record<Exclude<Speaker, 'boss'>, Key> = { ysolde: 'who.ysolde', hask: 'who.hask', oren: 'who.oren', choir: 'who.choir' };
 
+export function roleKey(who: Speaker, bossName: string): Key {
+  if (who !== 'boss') return `role.${who}`;
+  return bossName === 'boss.pontifex.name' ? 'role.pontifex' : 'role.boss';
+}
+
 /**
  * Radio and boss dialogue box (text only, UI side). Radio lines run on their own while the game goes on;
  * blocking dialogues wait for the player (fire = next line, bomb = skip) while the UI holds the sim.
@@ -41,6 +46,8 @@ export class Dialogue {
   private bossTex = '';
   private bossName = '';
   private py = -1;
+  /** Speakers already introduced in this run: only their first line names the role. */
+  private readonly met = new Set<string>();
   private readonly portrait = new Sprite();
   private readonly name: Label;
   private readonly text: Label[] = [];
@@ -82,6 +89,10 @@ export class Dialogue {
     this.root.visible = this.active;
     this.idx = 0;
     if (this.active) this.show();
+  }
+
+  reset(): void {
+    this.met.clear();
   }
 
   close(): void {
@@ -134,7 +145,13 @@ export class Dialogue {
     // Recordings per language only (public/assets/voice/<lang>/…), so voice and subtitles never differ.
     if (line.audio) this.audio.speak(import.meta.env.BASE_URL + 'assets/voice/' + lang + '/' + line.audio, line.who === 'choir');
     else this.audio.stopVoice();
-    this.name.set(boss ? tk(this.bossName) : t(NAME[line.who as Exclude<Speaker, 'boss'>]), boss ? COL.fireLight : COL.bronzeLight);
+    const who = boss ? this.bossName : line.who;
+    let name = boss ? tk(this.bossName) : t(NAME[line.who as Exclude<Speaker, 'boss'>]);
+    if (!this.met.has(who)) {
+      this.met.add(who);
+      name += ' · ' + t(roleKey(line.who, this.bossName));
+    }
+    this.name.set(name, boss ? COL.fireLight : COL.bronzeLight);
     const tex = boss ? this.atlas.enemy(this.bossTex).tex : this.atlas.portrait(line.who);
     this.portrait.texture = tex;
     this.portrait.scale.set(Math.min(1, PORTRAIT / Math.max(tex.width, tex.height)));

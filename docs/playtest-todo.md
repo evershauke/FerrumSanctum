@@ -3,6 +3,12 @@
 Punkte, die ein Agent nicht beurteilen kann. Wer spielt, hakt ab und notiert kurz das Ergebnis.
 Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
+## Story verständlich (T1)
+
+- [ ] **Prolog** (Menü „PROLOG“, oder neuer Browser-Speicher und „Spiel starten“): Versteht jemand ohne Vorwissen danach, wer man ist, was der Auftrag ist und wer funkt? Tragen die Standbilder, besonders das fast schwarze zweite Bild bei Zelot und Bastion? Überspringen auch per Touch (oben antippen) und Gamepad prüfen.
+- [ ] **Erste Minute** (`?stage=1&t=0&cls=0`): Reichen Titelkarte, Rollenzusatz und die drei neuen Funkzeilen? Sind Name und Rolle im Vorbeifliegen lesbar?
+- [ ] Englische Fassung einmal ansehen (Texte sind nur per Test auf Länge geprüft, nicht im Bild).
+
 ## Spielgefühl & Schwierigkeit
 
 - [ ] **Gekürzter Lauf** (Z1): Dauert ein echter Lauf 10–15 Minuten? Wirken die Stages dicht statt gehetzt, besonders die Welle vor dem Boss in Stage 1 (`?stage=1&t=70`)? Fühlen sich die Bosse (Mid 2, End 3 Phasen) noch wie Höhepunkte an oder zu kurz? Passen die kürzeren Übergänge (Stage-Ende, Ergebnis-Zeilen, Dialog-Nachlauf 0,9 s)? Passen die neuen Rang-Schwellen (Multiplikator 6/8, Graze 25/60)? Ist der Erfolg „500 Grazes“ noch erreichbar?
@@ -58,8 +64,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 ## Story & Text (Entscheidungen des Nutzers)
 
 - [x] Englische Pontifex-Zeile: „always empty for long“ → in `never empty for long` korrigiert (`src/data/dialogue/en/common.ts`).
-- [ ] Stage 1 heißt im Spiel „Orbit über Ignis Prime“, laut Story-Bibel ist es Calyx. Umbenennen?
-- [ ] Finale Dialogtexte (alle Zeilen sind Platzhalter), Autorenzeile im Abspann.
+- [ ] Finale Dialogtexte (außer Prolog und den ersten Funkzeilen in Stage 1 sind alle Zeilen Platzhalter), Autorenzeile im Abspann.
 - [ ] Seit 2026-11-29 deutlich mehr Dialogzeilen (alle neu und Platzhalter, auch Boss-Zeilen und die Worte des Pontifex): Passen Stimmen und Story? Stören bis zu vier Boss-Dialoge pro Stage den Spielfluss?
 - [ ] Bossdialog am unteren Spielfeldrand: Das Schiff bleibt im Headless-Chrome-Test sichtbar, wenn der Kasten beim Öffnen nach oben springt. Im menschlichen Spiel prüfen, ob der Positionswechsel gut lesbar und angenehm wirkt.
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.

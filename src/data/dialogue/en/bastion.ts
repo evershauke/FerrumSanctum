@@ -2,9 +2,9 @@ import type { Script } from '../types';
 
 // Bastion · radio partner Castellan Oren · guilt: stage 3 (placeholder).
 export const BASTION: Script = {
-  's1.start': [{ who: 'oren', text: 'They gave you a ship. They gave my men a wall and a firing squad.' }],
-  's1.radio1': [{ who: 'oren', text: 'Yes, I am alive. Did no one tell you?' }],
-  's1.radio2': [{ who: 'oren', text: 'Stay silent. I have enough to say for both of us.' }],
+  's1.start': [{ who: 'oren', text: 'The iron is awake. Its ships have killed their own crews.' }],
+  's1.radio1': [{ who: 'oren', text: 'Burn them all, up to the Vigil. For that, you will be forgiven.' }],
+  's1.radio2': [{ who: 'oren', text: 'They gave you a ship. They gave my men a firing squad.' }],
   's1.mid.pre': [{ who: 'oren', text: 'Do not die to a freighter. That would be too cheap.' }],
   's1.mid.post': [{ who: 'oren', text: 'So you can fight after all. Well, well.' }],
   's1.end.pre': [{ who: 'oren', text: 'He says turn back. You are good at giving up.' }],

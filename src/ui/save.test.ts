@@ -21,7 +21,7 @@ describe('cleanBests', () => {
       kills: 3, playMs: Infinity, classBest: [9, null, Number.MAX_SAFE_INTEGER + 1, 99], clsWon: [1, 2, 0, 1],
     } as unknown as Partial<ReturnType<typeof cleanBests>>)).toEqual({
       maxMult: 1, grazes: 0, name: 'AAA', ranks: ['S', '', ''], stageBest: [1200, 0, 0],
-      runs: 0, wins: 2, kills: 3, playMs: 0, classBest: [9, 0, 0], clsWon: [1, 0, 0],
+      runs: 0, wins: 2, kills: 3, playMs: 0, classBest: [9, 0, 0], clsWon: [1, 0, 0], prolog: [],
     });
     expect(cleanBests({ name: 'é💀a\nB' } as Partial<ReturnType<typeof cleanBests>>).name).toBe('ABA');
     expect(cleanBests({ name: 'ß' } as Partial<ReturnType<typeof cleanBests>>).name).toBe('AAA');

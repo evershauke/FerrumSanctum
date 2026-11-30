@@ -99,6 +99,39 @@ async function setupUi(storedScores: unknown[] = []) {
 }
 
 describe('Ui navigation & state flows', () => {
+  it('opens the first campaign run of a class with its prologue, once', async () => {
+    const { ui, store } = await setupUi();
+    const nav = (ui as unknown as { nav: (m: number) => void }).nav;
+    nav(Menu.Ok); // title -> menu
+    nav(Menu.Ok); // start -> ship selection
+    nav(Menu.Ok);
+    expect(ui.scene).toBe('prologue');
+    for (let i = 0; i < 4; i++) nav(Menu.Ok);
+    expect(ui.scene).toBe('prologue');
+    nav(Menu.Ok); // last frame -> run
+    expect(ui.scene).toBe('game');
+    expect(JSON.parse(store.get('fs1.bests')!).prolog).toEqual([0, 1]);
+    nav(Menu.Pause);
+    for (let i = 0; i < 3; i++) nav(Menu.Down); // to title
+    nav(Menu.Ok);
+    nav(Menu.Ok); // start
+    nav(Menu.Ok);
+    expect(ui.scene).toBe('game');
+  });
+
+  it('replays a prologue from the menu and returns there when skipped', async () => {
+    const { ui } = await setupUi();
+    const nav = (ui as unknown as { nav: (m: number) => void }).nav;
+    nav(Menu.Ok);
+    nav(Menu.Up); // last menu entry: prologue
+    nav(Menu.Ok);
+    nav(Menu.Ok); // pick a ship
+    expect(ui.scene).toBe('prologue');
+    nav(Menu.Pause); // skip
+    expect(ui.scene).toBe('menu');
+    expect(ui.inRun).toBe(false);
+  });
+
   it('clears stale score rows when switching ship class filter with Up/Down', async () => {
     const { ui } = await setupUi([
       { name: 'ACE', score: 50000, stage: 4, win: true, cls: 1 },

@@ -149,6 +149,9 @@ export class Renderer {
     window.addEventListener('resize', () => this.fit());
   }
 
+  /** Background while no run is drawn ('' = default); the prologue sets it. */
+  idleBg = '';
+
   /** Accessibility: darker background and set pieces so bullets stand out more. */
   dimBg = false;
 
@@ -183,8 +186,9 @@ export class Renderer {
       this.fx.clear();
       this.lastWorld = w;
     }
-    this.parallax.update(w?.bg || 'forge', dt);
-    this.scenery.update(w, w?.bg || 'forge', dt);
+    const bg = w?.bg || this.idleBg || 'forge';
+    this.parallax.update(bg, dt);
+    this.scenery.update(w, bg, dt);
     this.parallax.container.alpha = this.scenery.container.alpha = this.dimBg ? 0.45 : 1;
     this.fx.update(dt, w);
     this.wrecks.container.alpha = this.dimBg ? 0.7 : 1;

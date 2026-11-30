@@ -40,7 +40,7 @@ Alle Figuren außer dem Spieler sprechen. Jede braucht eine klar unterscheidbare
 
 | Figur | Rolle | Stimme / Ton |
 | --- | --- | --- |
-| Mother Ysolde | Beichtvaterin des Pilgers | Sanft, mütterlich, traurig; lügt aus Mitleid |
+| Mother Ysolde | Beichtmutter des Pilgers | Sanft, mütterlich, traurig; lügt aus Mitleid |
 | Lord Confessor Hask | Beichtvater des Zeloten | Kalt, knapp, verachtend; glaubt fest an die Synode |
 | Castellan Oren | Ehemaliger Leutnant der Bastion, jetzt ihr Ankläger | Verbittert, persönlich verletzt, wird weicher |
 | The Iron Choir | Stimme des Eisens, ab Stage 2 | Viele Stimmen gleichzeitig, flüsternd, zuletzt drohend groß |
