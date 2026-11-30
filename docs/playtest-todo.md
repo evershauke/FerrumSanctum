@@ -90,6 +90,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 - [ ] Langsameres Spieltempo als Hilfe (Zugänglichkeit I3)? Widerspricht evtl. der Entscheidung „ein Schwierigkeitsgrad“.
 
 ## Grafik
+- [ ] Drei neue Boss-Silhouetten (`?stage=2&boss=2&cls=1` Wrack mit Bruchstelle, `?stage=4&boss=1&cls=1` Wächter aus drei Teilen, `?stage=4&boss=2&cls=1` Pontifex mit Orgelpfeifen): Sind die drei sofort auseinanderzuhalten? Fühlen sich Treffer an den Lücken (Bruch im Wrack, Spalt beim Wächter) fair an? Die Trefferfläche ist unverändert ein Kreis.
 
 - Banner im Kampf sind jetzt klein unter der Boss-Leiste (`?stage=1&boss=2&cls=1`, eine Phase fehlerfrei brechen): Fällt „MAKELLOS“ noch als Belohnung auf? Werden die Abschnittstitel noch wahrgenommen?
 

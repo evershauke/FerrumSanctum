@@ -466,35 +466,63 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    // A reawakened wreck: broken in two, the stern sagging, bare ribs over a green reactor, one bridge tower left.
     id: 'battlecruiser', R: 32, draw: (S) => {
-      S.hull(-32, -8, 0, 12, P.boneDark);
-      S.hull(-30, -10, 0, 8, P.bone);
-      S.ribs(-26, -12, -6, -3, 4, P.boneDark);
-      S.box(-8, -14, 29, 14, P.rustDark);
-      S.box(-8, -14, 29, -13, P.smoke);
-      S.box(-6, -11, 27, 11, P.dusk);
-      S.ribs(-5, 25, -10, -1, 6, P.night);
-      for (let i = 0; i < 5; i++) S.stamp2(ST.window, -2 + i * 6, -5);
-      S.stamp(ST.rose, 24, 0);
-      S.buttress(-6, -15, 5, P.boneDark);
-      S.buttress(19, -15, 4, P.boneDark);
-      S.spire(2, -15, 6, P.bone);
-      S.spire(14, -15, 9, P.bone);
-      S.stamp2(ST.turret, 8, -17);
-      S.stamp2(ST.cannon, -14, -9);
+      // Bow: a hooked ram with the figurehead.
+      for (let x = -32; x <= -5; x++) {
+        const hw = Math.min(13, Math.round((x + 32) * 0.62));
+        const jag = x > -11 ? ((x * 7) % 5 + 5) % 5 : 0;
+        S.box(x, -hw + jag, x, hw - 1, P.boneDark, false);
+        if (hw > 3) S.box(x, -hw + jag + 2, x, hw - 3, x < -20 ? P.bone : P.rustDark, false);
+      }
+      S.box(-31, 3, -22, 4, P.boneDark, false);
+      S.box(-31, 5, -29, 9, P.boneDark, false);
+      S.box(-32, 9, -30, 10, P.boneLight, false);
       S.ell(-19, 0, 6, 5, P.rustDark);
       S.skull(-19, 0, P.boneLight, 2);
-      // Wreck damage, deliberately asymmetric: torn plating with bare ribs, a snapped spire, a dead engine, green reactor cracks.
-      S.cut(18, -15, 23, -10);
-      S.box(19, -13, 19, -10, P.smoke, false);
-      S.box(22, -12, 22, -10, P.smoke, false);
-      S.cut(13, -24, 15, -21);
-      S.cut(-4, 11, 1, 15);
-      S.box(-3, 11, -3, 13, P.smoke, false);
-      S.box(0, 11, 0, 12, P.smoke, false);
-      for (const [x, y] of [[5, -9], [6, -8], [6, -7], [7, -6], [10, 6], [11, 7], [12, 7], [13, 8], [-9, 3], [-10, 4]]) S.dot(x, y, P.greenLight, false);
-      S.stamp(ST.engine, 30, -10);
-      S.stamp2(ST.engine, 30, -5);
+      S.stamp(ST.cannon, -14, -10);
+      S.stamp(ST.windowR, -9, 4);
+      // The breach: keel, ribs of uneven height and the reactor still burning inside.
+      S.box(-6, 1, 8, 3, P.smoke, false);
+      S.box(-7, -8, 9, -7, P.boneDark, false);
+      S.box(-7, 9, 4, 9, P.smoke, false);
+      for (const [x, a, b] of [[-5, -9, 10], [-1, -14, 7], [3, -6, 13], [7, -12, 9]]) {
+        S.box(x, a, x, b, P.smoke, false);
+        S.dot(x + 1, a, P.boneDark, false);
+        S.dot(x - 1, b, P.boneDark, false);
+      }
+      S.ell(1, 2, 5, 5, P.greenDark, false);
+      S.ell(1, 2, 3, 3, P.green, false);
+      S.ell(1, 2, 1, 1, P.greenLight, false);
+      // Stern, dropped three pixels: torn plating, dead and living windows.
+      for (let x = 8; x <= 29; x++) {
+        const jag = x < 14 ? ((x * 11) % 7 + 7) % 7 : 0;
+        S.box(x, -11 + jag, x, 17 - (jag >> 1), P.night, false);
+        S.box(x, -9 + jag, x, 15 - (jag >> 1), P.dusk, false);
+        S.dot(x, -11 + jag, P.boneDark, false);
+      }
+      S.box(14, 3, 29, 4, P.bronzeDark, false);
+      for (let i = 0; i < 3; i++) {
+        S.stamp(ST.window, 17 + i * 5, -4);
+        S.stamp(i === 1 ? ST.grille : ST.window, 17 + i * 5, 10);
+      }
+      S.ribs(13, 27, 6, 8, 5, P.night);
+      // Bridge tower with leaning mast, snapped spire stumps, antennae torn loose underneath.
+      S.box(15, -22, 25, -12, P.rustDark, false);
+      S.box(17, -26, 23, -22, P.dusk, false);
+      S.box(15, -22, 25, -22, P.boneDark, false);
+      for (let x = 17; x <= 23; x += 3) S.box(x, -19, x, -16, P.greenLight, false);
+      for (let d = 0; d < 6; d++) S.dot(20 + (d >> 1), -27 - d, P.bone, false);
+      S.box(-3, -19, -2, -15, P.boneDark, false);
+      S.box(5, -16, 6, -13, P.boneDark, false);
+      S.box(11, -17, 12, -12, P.bone, false);
+      for (let d = 0; d < 11; d++) S.dot(13 + (d >> 2), 18 + d, P.smoke, false);
+      for (let d = 0; d < 7; d++) S.dot(25 - (d >> 1), 18 + d, P.smoke, false);
+      S.box(21, 18, 29, 21, P.rustDark, false);
+      for (const [x, y] of [[9, -5], [10, -4], [10, -3], [11, -2], [-8, -5], [-7, -4]]) S.dot(x, y, P.greenLight, false);
+      S.stamp2(ST.turret, 25, -8);
+      S.stamp(ST.engine, 31, 12);
+      S.stamp(ST.engine, 31, -3);
     },
   },
   {
@@ -670,56 +698,88 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    // Three pieces: two tall tower shields held on struts, and between them the helmeted keeper with its lance.
     id: 'warden', R: 28, draw: (S) => {
-      S.arch(-12, 15, 26, P.boneDark);
-      S.arch(-13, 12, 18, P.bone);
-      S.ribs(-23, -14, -6, -2, 3, P.boneDark);
-      S.box(-12, -17, 24, 17, P.night);
-      S.box(-11, -16, 23, 16, P.dusk);
-      S.box(-11, -16, 23, -16, P.boneDark);
-      S.ribs(-9, 21, -15, -12, 4, P.smoke);
-      S.ribs(-9, 15, -11, -2, 6, P.night);
-      S.box(-10, 0, 13, 0, P.bronzeDark);
-      for (let i = 0; i < 4; i++) S.stamp2(i % 2 ? ST.window : ST.windowR, -6 + i * 6, -6);
-      S.stamp(ST.rose, 18, 0);
-      for (let i = 0; i < 3; i++) S.buttress(-3 + i * 8, -18, 4, P.boneDark);
-      const hs = [5, 8, 6, 4];
-      for (let i = 0; i < 4; i++) S.spire(-6 + i * 8, -18, hs[i], P.bone);
-      S.stamp2(ST.cannon, -16, -12);
-      S.ell(-18, 0, 6, 5, P.rustDark);
-      S.skull(-18, 0, P.boneLight, 2);
-      S.stamp2(ST.engine, 26, -6);
-      S.stamp2(ST.engine, 26, -12);
+      for (let x = -19; x <= 21; x++) {
+        const outer = x < -5 ? 17 + Math.round((x + 19) * 0.78) : x > 15 ? 28 - (x - 15) : 28;
+        const inner = x < -13 ? 12 : 10;
+        S.box(x, -outer, x, -inner, P.night);
+        if (outer - inner > 3) S.box(x, -outer + 2, x, -inner - 2, P.dusk);
+        S.box(x, -outer, x, -outer + 1, P.bone);
+        S.dot(x, -inner, P.bronzeDark);
+      }
+      S.box(2, -26, 4, -12, P.bronze);
+      S.box(-7, -21, 14, -19, P.bronze);
+      S.box(2, -26, 2, -12, P.bronzeLight);
+      S.box(-7, -21, 14, -21, P.bronzeLight);
+      S.stamp2(ST.skullS, 3, -20);
+      for (const x of [-9, 12]) { S.stamp2(ST.windowR, x, -16); S.box(x - 1, -9, x + 1, -7, P.bronzeDark); }
+      for (const [x, h] of [[-3, 3], [9, 3]]) S.spire(x, -27, h, P.bone);
+      // The keeper: ribbed torso, helmet with a burning visor, lance.
+      S.hull(-10, 22, 5, 7, P.night);
+      S.hull(-9, 20, 4, 6, P.dusk);
+      S.ribs(-4, 16, -5, -2, 4, P.bone);
+      S.box(-9, 0, 18, 0, P.bronzeDark);
+      S.stamp(ST.rose, 12, 0);
+      S.ell(-15, 0, 8, 7, P.boneDark);
+      S.ell(-16, 0, 6, 5, P.bone);
+      S.box(-21, -2, -13, 1, P.void, false);
+      S.box(-20, -1, -18, 0, P.fire, false);
+      S.box(-15, -1, -14, 0, P.fire, false);
+      S.dot(-19, -1, P.fireLight, false);
+      S.box(-11, -9, -9, -7, P.bronze);
+      S.box(-28, 4, -6, 4, P.boneLight, false);
+      S.box(-28, 5, -6, 5, P.bronzeDark, false);
+      S.dot(-28, 3, P.boneLight, false);
+      S.box(-27, 3, -26, 6, P.boneLight, false);
+      S.stamp2(ST.cannon, -17, -13);
+      S.stamp(ST.engine, 26, 0);
+      S.stamp2(ST.engine, 24, -16);
     },
   },
   {
+    // An enthroned pontiff: mitred death's head in front of a fan of organ pipes that sweeps back like wings.
     id: 'pontifex', R: 36, draw: (S) => {
-      S.arch(-14, 21, 32, P.boneDark);
-      S.arch(-15, 18, 22, P.bone);
-      S.ribs(-31, -16, -8, -2, 4, P.boneDark);
-      S.box(-14, -21, 32, 21, P.night);
-      S.box(-13, -20, 31, 20, P.dusk);
-      S.box(-13, -20, 31, -20, P.boneDark);
-      S.box(-11, -18, 29, -17, P.smoke);
-      S.ribs(-12, 30, -16, -3, 7, P.night);
-      S.box(-12, -1, 30, 1, P.smoke);
-      S.box(-12, 0, 30, 0, P.bronzeDark);
-      for (let i = 0; i < 5; i++) S.stamp2(i % 2 ? ST.windowR : ST.window, -8 + i * 7, -10);
-      for (let i = 0; i < 4; i++) S.buttress(-5 + i * 7, -22, 4, P.boneDark);
-      const hs = [5, 7, 10, 7, 5];
-      for (let i = 0; i < 5; i++) S.spire(-8 + i * 7, -22, hs[i], P.bone);
-      S.spire(27, -22, 6, P.bone);
-      S.stamp2(ST.cannon, -18, -16);
-      S.stamp2(ST.turret, 22, -14);
-      S.ell(10, 0, 8, 8, P.night);
+      for (let i = 0; i < 8; i++) {
+        const x = -8 + i * 5;
+        const top = -(15 + Math.round(i * 2.9));
+        S.box(x - 2, top + 2, x + 1, -4, P.bronzeDark);
+        S.box(x - 1, top + 2, x, -4, P.bronze);
+        S.box(x - 1, top + 2, x - 1, -4, P.bronzeLight);
+        S.box(x - 2, top, x + 1, top + 1, P.boneLight);
+        S.box(x - 1, top + 6, x, top + 8, P.void);
+      }
+      S.box(-10, -15, 30, -14, P.boneDark);
+      // Robe with a great cross-shaped stole.
+      S.hull(-18, 31, 7, 13, P.night);
+      S.hull(-16, 29, 6, 11, P.dusk);
+      for (let x = -12; x <= 28; x += 5) S.box(x, -9 - Math.round((x + 12) * 0.08), x, -3, P.violetRim);
+      S.box(-16, -2, 30, 2, P.bronzeDark);
+      S.box(-16, -1, 30, 0, P.bronze);
+      S.box(-2, -22, 2, -3, P.bronze);
+      S.box(-2, -22, -2, -3, P.bronzeLight);
+      S.box(-5, -23, 5, -22, P.boneLight);
+      S.stamp2(ST.windowR, 8, -8);
+      S.stamp2(ST.window, 19, -9);
+      S.ell(10, 0, 6, 6, P.night);
       S.stamp(ST.rose, 10, 0);
-      S.ell(24, 0, 5, 5, P.rustDark);
-      S.ell(24, 0, 3, 3, P.fire);
-      S.dot(24, 0, P.fireLight);
-      S.ell(-24, 0, 6, 5, P.rustDark);
-      S.skull(-24, 0, P.boneLight, 2);
+      S.ell(26, 0, 5, 5, P.rustDark);
+      S.ell(26, 0, 3, 3, P.fire);
+      S.dot(26, 0, P.fireLight);
+      // Mitre, pointing at the player, and the face beneath it.
+      S.hull(-36, -23, 0, 10, P.boneDark);
+      S.hull(-34, -23, 0, 8, P.bone);
+      S.box(-33, 0, -23, 0, P.bronzeLight, false);
+      S.box(-27, -4, -26, 0, P.bronzeLight);
+      S.box(-22, -11, -21, 11, P.bronze);
+      S.dot(-22, -11, P.boneLight);
+      S.ell(-15, 0, 7, 7, P.rustDark);
+      S.skull(-15, 0, P.boneLight, 2);
+      for (const [x, h] of [[-16, 6], [-10, 4]]) S.spire(x, -10, h, P.bone);
+      S.stamp2(ST.cannon, -17, -17);
+      S.stamp2(ST.turret, 22, -18);
       S.stamp2(ST.engine, 34, -6);
-      S.stamp2(ST.engine, 34, -12);
+      S.stamp2(ST.engine, 34, -11);
     },
   },
   // --- Stage-specific additions ---
