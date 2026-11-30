@@ -410,10 +410,16 @@ export class Hud {
       this.bannerAge = 0;
       const warn = w.bannerWarning;
       this.bannerText.set(tk(w.banner).replace('{0}', String(w.loop)), COL.boneLight);
-      this.bannerText.scale.set(Math.max(1, Math.min(warn ? 3 : 2, Math.floor(360 / this.bannerText.tw))));
-      this.bannerText.setShadow(COL.void);
       const task = /^stage\.s\d\.name$/.test(w.banner) ? tk(w.banner.replace(/name$/, 'task') as Key) : '';
-      this.bannerText.y = task ? 68 : 72;
+      // Warnings and stage titles own the middle of the screen. Everything else comes up mid-fight, so it
+      // stays small under the boss bar and covers neither enemies nor the gaps between bullets.
+      const compact = !warn && !task && w.banner !== 'banner.loop';
+      this.bannerText.scale.set(compact ? 1 : Math.max(1, Math.min(warn ? 3 : 2, Math.floor(360 / this.bannerText.tw))));
+      this.bannerText.setShadow(COL.void);
+      this.bannerText.y = compact ? 32 : task ? 68 : 72;
+      this.bannerBack.visible = !compact;
+      this.lineA.y = compact ? 29 : 62;
+      this.lineB.y = compact ? 42 : 100;
       this.bannerTask.set(task, COL.bronzeLight);
       this.bannerTask.setShadow(COL.void);
       for (let i = 0; i < STRIPES; i++) this.stripesA[i].visible = this.stripesB[i].visible = warn;

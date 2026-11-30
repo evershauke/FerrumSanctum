@@ -79,6 +79,8 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Grafik
 
+- Banner im Kampf sind jetzt klein unter der Boss-Leiste (`?stage=1&boss=2&cls=1`, eine Phase fehlerfrei brechen): Fällt „MAKELLOS“ noch als Belohnung auf? Werden die Abschnittstitel noch wahrgenommen?
+
 - Fliegende Gold-Items sind jetzt dünne Striche statt Ringe (`?stage=1&boss=2&cls=1`, Boss besiegen): Liest sich der Strom nach dem Boss-Tod als Belohnung und nicht als Bedrohung? Sind die Items noch als "einsammelbar" erkennbar?
 - Menütexte heller (Schiffswahl, Upgrade-Karten, Hinweise, Ergebnis): Sind die nicht gewählten Karten jetzt gut vergleichbar, und bleibt die Auswahl trotzdem sofort erkennbar?
 - Festung in Stage 3 neu (`?stage=3&t=55`, Boss `?stage=3&boss=2`): Felshöhle mit runden Panzertoren in Violettgrau statt rostroter Türme. Unterscheidet sie sich spürbar von Stage 1, und bleiben die Kugeln vor den Toren gut sichtbar?
