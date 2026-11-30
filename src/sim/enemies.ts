@@ -6,7 +6,7 @@ import { BulletColor, bulletKind } from './bullets';
 import { firePattern } from './patterns';
 import {
   BIG_KILL_RADIUS, BOSS_CLEAN_BONUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, CLEAN_BANNER_TICKS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
-  ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, W, secToTicks,
+  ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, TIMEOUT_BANNER_TICKS, W, secToTicks,
   SHUTTER_WARN_TICKS, TETHER_ARM_TICKS, HEIR_PAUSE_TICKS,
 } from './tuning';
 import type { World } from './world';
@@ -244,8 +244,14 @@ function updateBoss(w: World, e: Enemy): void {
     if (e.phaseTicks / TICK_HZ > phases[e.phase].time) {
       // Timed out: next phase without bonus, or fly away on the last one.
       w.cancelBullets(e.uid, false);
-      if (e.phase + 1 < phases.length) nextPhase(w, e, false);
+      const last = e.phase + 1 >= phases.length;
+      w.events.push(Ev.BossTimeout, e.x, e.y, last ? 1 : 0);
+      w.banner = last ? 'banner.escaped' : 'banner.timeout';
+      w.bannerTicks = TIMEOUT_BANNER_TICKS;
+      w.bannerWarning = false;
+      if (!last) nextPhase(w, e, false);
       else {
+        w.scoring.stageEscapes++;
         e.fleeing = true;
         setEmitters(e, NO_EMITTERS);
       }
@@ -311,7 +317,8 @@ export function updateEnemies(w: World): void {
 
     const r = e.def.radius + 16;
     const out = e.x < -r || e.x > W + r || e.y < -r || e.y > H + r;
-    if ((out && (e.onScreen >= 0 || e.fleeing)) || e.age > ENEMY_MAX_AGE_TICKS) {
+    // The age limit is a safety net for stragglers; bosses leave only through their own phase timers.
+    if ((out && (e.onScreen >= 0 || e.fleeing)) || (!e.def.boss && e.age > ENEMY_MAX_AGE_TICKS)) {
       deactivate(w, e); // flew away: no score
       continue;
     }

@@ -358,7 +358,10 @@ export class Hud {
       this.lastTimer = t;
       this.bossTimer.set(String(t));
     }
-    this.bossTimer.set(this.bossTimer.text, t <= 5 && (w.tick >> 5) % 2 === 0 ? COL.red : COL.bone);
+    // The last 10 s: twice as big and red, blinking in the last 5. A fleeing boss has no clock left to read.
+    this.bossTimer.visible = !b.fleeing;
+    this.bossTimer.scale.set(t <= 10 ? 2 : 1);
+    this.bossTimer.set(this.bossTimer.text, t > 10 || (t <= 5 && (w.tick >> 5) % 2 === 1) ? COL.bone : COL.red);
   }
 
   private updateBanner(w: World, dtMs: number): void {

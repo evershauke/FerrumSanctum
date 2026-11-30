@@ -34,6 +34,7 @@ export const Ev = {
   GrazePulse: 29, // full graze bar went off at the ship; a = bullets turned into items
   PointBlank: 30, // kill at point blank; position = the enemy, a = points
   Moment: 31, // a stage moment begins
+  BossTimeout: 32, // a boss phase ran out; a = 1 if it was the last one (the boss escapes), 0 otherwise
   HitBy: 24, // what hit the player: bullet position, a = flight angle (rad); a = 99 for an enemy hull
 } as const;
 export type EvType = (typeof Ev)[keyof typeof Ev];

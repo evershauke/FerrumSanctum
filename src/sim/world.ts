@@ -132,7 +132,7 @@ export class World {
     this.bannerTicks = 240;
     this.bannerWarning = false;
     const s = this.scoring;
-    s.stageMisses = s.stageBombs = s.stageGrazes = 0;
+    s.stageMisses = s.stageBombs = s.stageGrazes = s.stageEscapes = 0;
     s.stageMaxMult = s.mult;
     s.stageStartScore = s.score;
     this.player.bombs = this.player.maxBombs;

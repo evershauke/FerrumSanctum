@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES } from '../data/enemies';
+import { Ev } from '../core/events';
 import { Action, type Input } from '../core/input';
 import { damageEnemy, killEnemy, orbitAngle, spawnEnemy, tetherLive } from './enemies';
 import { firePattern } from './patterns';
@@ -7,6 +8,30 @@ import { TICK_HZ } from './tuning';
 import { World } from './world';
 
 const input = { held: new Uint8Array(7), pressed: new Uint8Array(7), latchTick() {}, clear() {} } as unknown as Input;
+
+describe('boss timeout', () => {
+  it('stays for all phase times (not removed by age), announces each timeout and then flies off slowly', () => {
+    const w = new World(1);
+    const e = spawnEnemy(w, ENEMIES.platform, null, 0)!;
+    const phases = e.def.boss!.phases;
+    const total = phases.reduce((a, p) => a + p.time, 0);
+    const told: number[] = [];
+    let fleeAt = 0;
+    let tick = 0;
+    while (e.active && tick++ < (total + 30) * TICK_HZ) {
+      w.player.invuln = 100000;
+      w.step(input);
+      for (let i = 0; i < w.events.count; i++) if (w.events.type[i] === Ev.BossTimeout) told.push(w.events.a[i]);
+      w.events.clear();
+      if (e.fleeing && !fleeAt) fleeAt = tick;
+    }
+    expect(told).toEqual([0, 0, 1]);
+    expect(fleeAt / TICK_HZ).toBeGreaterThan(total);
+    expect(e.active).toBe(false);
+    expect((tick - fleeAt) / TICK_HZ).toBeGreaterThan(2); // visibly leaving
+    expect(w.scoring.stageEscapes).toBe(1);
+  });
+});
 
 describe('mine', () => {
   it('answers a kill with a ring that leaves the direction to the ship open', () => {

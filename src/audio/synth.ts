@@ -4,7 +4,7 @@
 export const Snd = {
   Fire: 0, FireF: 1, Shot: 2, Impact: 3, Clink: 4, ExpS: 5, ExpM: 6, ExpL: 7, BossDie: 8, BossPhase: 9,
   Graze: 10, Pickup: 11, Bomb: 12, Hit: 13, Death: 14, Extra: 15, Warning: 16, Telegraph: 17, EnemyFire: 18,
-  Shield: 19, Respawn: 20, Clear: 21, GameOver: 22, Upgrade: 23, Move: 24, Select: 25, Back: 26,
+  Shield: 19, Respawn: 20, Clear: 21, GameOver: 22, Upgrade: 23, Move: 24, Select: 25, Back: 26, Escape: 27,
 } as const;
 
 /** w: 0 Rechteck, 1 Saege, 2 Rauschen (S&H bei Frequenz f), 3 Sinus, 4 Dreieck. */
@@ -80,6 +80,8 @@ const DEFS: Array<[number, Sp[]]> = [
   [0.05, [L(0, 600, 0.04, { v: 0.25, duty: 0.25 })]],
   [0.2, [L(0, 700, 0.07, { s: 700, v: 0.3, duty: 0.25 }), L(0, 1050, 0.1, { o: 0.07, v: 0.3, duty: 0.25 })]],
   [0.12, [L(0, 500, 0.1, { s: 220, v: 0.3, duty: 0.25 })]],
+  // Boss timeout: a falling two-note horn and a fading rush, unlike any hit or kill sound.
+  [1.5, [...seq(1, [392, 294], 0.28, 0.5, 0.35, { lp: 0.3, vib: 0.02 }), L(1, 196, 0.95, { s: 98, o: 0.56, v: 0.4, lp: 0.2, dc: 1 }), L(2, 2500, 1.4, { s: 120, a: 0.2, lp: 0.12, v: 0.35, dc: 1.2 })]],
 ];
 
 /** Fixed render rate; WebAudio resamples to the context rate on playback. */

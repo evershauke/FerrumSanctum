@@ -68,6 +68,9 @@ export const GRACE_TICKS = secToTicks(0.5); // no firing right after entering th
 export const SPAWN_GROW_TICKS = 4; // bullets grow out of a muzzle flash
 export const ENEMY_FLASH_TICKS = 4;
 export const ENEMY_MAX_AGE_TICKS = secToTicks(60);
+/** "TIME OUT" / "ESCAPED" banner, and the slow retreat of a boss that outlasted its last phase (px/s). */
+export const TIMEOUT_BANNER_TICKS = secToTicks(2);
+export const BOSS_FLEE_SPEED = 32;
 export const BOSS_PHASE_PAUSE_TICKS = secToTicks(1.2);
 export const BOSS_ENTER_TICKS = secToTicks(2.5);
 export const TETHER_ARM_TICKS = secToTicks(1); // warning line before a chain turns lethal

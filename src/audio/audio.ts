@@ -193,6 +193,7 @@ export class AudioEngine {
         }
         case Ev.BossKilled: this.play(S.BossDie); break;
         case Ev.BossPhase: this.play(S.BossPhase); break;
+        case Ev.BossTimeout: this.play(S.Escape, 1.2, a === 1 ? 0.85 : 1.1); break; // deeper when the boss gets away
         case Ev.Graze: this.play(S.Graze, 1.2, 1 + a * 0.7 + Math.random() * 0.05); break; // pitch climbs with the graze bar
         case Ev.PointBlank: this.play(S.Select, 0.8, 1.9); break;
         case Ev.GrazePulse:

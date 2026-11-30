@@ -1179,7 +1179,8 @@ export class Ui {
     p.dim.alpha = 0.75;
     p.frame(48, 8, 288, 200, COL.void, 0.9);
     p.t(0, tf('ui.res.cleared', r.stage + 1), 192, 18, 2, COL.fireLight, 'center');
-    p.t(1, tk(STAGES[r.stage].name), 192, 37, 1, COL.boneDark, 'center');
+    const fled = w.scoring.stageEscapes > 0;
+    p.t(1, fled ? t('ui.res.escaped') : tk(STAGES[r.stage].name), 192, 37, 1, fled ? COL.red : COL.boneDark, 'center');
   }
 
   private updateResults(dt: number): void {

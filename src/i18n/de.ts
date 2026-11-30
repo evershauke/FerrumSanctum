@@ -183,6 +183,7 @@ export const de = {
   'ui.res.nobomb': 'KEINE BOMBE',
   'ui.res.bombbonus': 'BOMBEN-BONUS',
   'ui.res.total': 'GESAMT',
+  'ui.res.escaped': 'BOSS ENTKOMMEN',
   'ui.res.cleared': 'STAGE {0} BESIEGT',
   'ui.res.record': 'REKORD!',
   'ui.res.prev': 'BISHER {0}',
@@ -383,5 +384,7 @@ export const de = {
   'rush.s3': 'Dritte Prüfung',
   'rush.s4': 'Letzte Prüfung',
   'banner.clean': 'MAKELLOS',
+  'banner.escaped': 'ENTKOMMEN',
+  'banner.timeout': 'ZEIT ABGELAUFEN',
   'banner.loop': 'DURCHLAUF {0}',
 };

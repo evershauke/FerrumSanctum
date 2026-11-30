@@ -1,7 +1,7 @@
 import { Ev } from '../core/events';
 import { hasBeam } from './beams';
 import type { Enemy } from './enemies';
-import { DT, H, HEIR_EVERY, HEIR_MIN_X, HEIR_STEP, TICK_HZ, W } from './tuning';
+import { BOSS_FLEE_SPEED, DT, H, HEIR_EVERY, HEIR_MIN_X, HEIR_STEP, TICK_HZ, W } from './tuning';
 import type { World } from './world';
 
 const LEAVE_ACC = 220; // px/s² when an enemy leaves after stopping
@@ -124,7 +124,7 @@ export function updatePath(w: World, e: Enemy): void {
       const tx = (ph.x ?? 0.78) * W + (ph.ampX ?? 0) * Math.sin(Math.PI * 2 * (ph.freqX ?? 0.1) * t);
       const ty = (ph.y ?? 0.5) * H + (ph.ampY ?? 40) * Math.sin(Math.PI * 2 * (ph.freqY ?? 0.15) * t);
       const k = e.fleeing ? 0 : BOSS_FOLLOW;
-      e.x += (tx - e.x) * k + (e.fleeing ? 90 * DT : 0);
+      e.x += (tx - e.x) * k + (e.fleeing ? BOSS_FLEE_SPEED * DT : 0);
       e.y += (ty - e.y) * k;
       break;
     }

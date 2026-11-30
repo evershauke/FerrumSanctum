@@ -27,7 +27,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Hinweiszeilen warten, solange ein Dialog läuft.
 - Tests für gleiches Tempo bei 60–165 Hz und Eingabeflanken (`core/loop.test.ts`, `core/input.test.ts`).
 - Der Vorgänger (E1, `sim/heir.ts`, `ui/heir.ts`): Nach einem Kampagnensieg werden Klasse, Ausbaustufe und der Weg im Pontifex-Kampf gespeichert (15 Hz, höchstens 2 min). In späteren Läufen (Kampagne und Übung, nicht Boss-Rush und Tagesritus) steht der geschlagene Pontifex als dieses Schiff wieder auf: eigene Muster, gespiegelter Weg. Ohne gespeicherten Sieg bleibt das Finale unverändert. Der Weg ist Teil des Replays. Debug: `?stage=4&boss=2&phase=5&heir&cls=C`.
-- Replay-Format v:16.
+- Replay-Format v:17.
 - Items bremsen quer zur Flugrichtung (`ITEM_SIDE_DAMP`), damit sie das Schiff nicht umkreisen.
 - Dialoge je Klasse in jeder Stage: Start, 2 Funksprüche, vor und nach beiden Bossen (Platzhalter); je Slot erst `common`, dann Klasse.
 - Messhilfen: `?hz=60` (emuliert langsamere Monitore), F3 zeigt die Eingabelatenz.
@@ -71,3 +71,10 @@ Probe: `VITE_RUNTIME=12 npx vitest run src/sim/runtime.test.ts --silent=false` (
 Median je Boss in Sekunden (Pilger/Zelot/Bastion): Frachter 20/19/20, Geschützplattform 60/60/60, Fregatte 25/37/39, Schlachtkreuzer 42/53/58, Belagerungspanzer 25/31/31, Festungskern 60/60/60, Wächter 23/23/33, Pontifex 53/56/60.
 
 Phasen im Timeout: nur bei der Geschützplattform (mit Standardwahl 22/8/6 %, ohne Feuerrate 22/8/6 %), kein Boss ist entkommen. **Ergebnis: rund 5 bis 8 Minuten über dem Ziel, es muss gekürzt werden.**
+
+## B1 · Boss-Timeout und Flucht (30.11.2026, Replay v17)
+
+- **Ursache für „Boss verschwindet“ war auch ein Fehler:** Das Alterslimit für Nachzügler (`ENEMY_MAX_AGE_TICKS`, 60 s) galt auch für Bosse. Jeder Boss wurde 60 s nach dem Auftauchen kommentarlos entfernt (betraf Geschützplattform, Festungskern, Pontifex und damit auch den Vorgänger E1). Bosse sind jetzt davon ausgenommen (`sim/enemies.test.ts`).
+- Läuft eine Phase ab: Banner „ZEIT ABGELAUFEN“ bzw. „ENTKOMMEN“, eigener Klang (`Snd.Escape`), langsamer Abflug (`BOSS_FLEE_SPEED` 32 px/s statt 90), Timer ab 10 s doppelt so groß und rot, Ergebnis-Bildschirm zeigt „BOSS ENTKOMMEN“.
+- Messung nach dem Fix (12 Seeds je Klasse, Standardwahl): Median gesamt Pilger 20,7 / Zelot 20,5 / Bastion 20,2 min. Boss-Median in s: Frachter 20/19/20, Geschützplattform 78/73/66, Fregatte 36/34/32, Schlachtkreuzer 58/55/52, Belagerungspanzer 32/30/28, Festungskern 83/83/68, Wächter 23/24/23, Pontifex 54/61/52. Die Z1-Zahlen oben für Plattform und Kern waren durch den Fehler bei 60 s gedeckelt.
+- Timeouts: nur Geschützplattform (22/8/6 % der Phasen), ohne Feuerrate dieselben Anteile (Messung vor dem Fix). Kein Boss ist in der Probe nach der letzten Phase entkommen.

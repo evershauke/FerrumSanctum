@@ -36,6 +36,8 @@ export class Scoring {
   // Per stage, reset by World.startStage
   stageMisses = 0;
   stageBombs = 0;
+  /** Bosses that outlasted their last phase in this stage. */
+  stageEscapes = 0;
   stageGrazes = 0;
   stageMaxMult = 1;
   stageStartScore = 0;

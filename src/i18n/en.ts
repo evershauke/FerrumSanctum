@@ -185,6 +185,7 @@ export const en: Record<keyof typeof de, string> = {
   'ui.res.nobomb': 'NO BOMB',
   'ui.res.bombbonus': 'BOMB BONUS',
   'ui.res.total': 'TOTAL',
+  'ui.res.escaped': 'BOSS ESCAPED',
   'ui.res.cleared': 'STAGE {0} CLEARED',
   'ui.res.record': 'RECORD!',
   'ui.res.prev': 'PREVIOUS {0}',
@@ -385,5 +386,7 @@ export const en: Record<keyof typeof de, string> = {
   'rush.s3': 'Third Trial',
   'rush.s4': 'Final Trial',
   'banner.clean': 'FLAWLESS',
+  'banner.escaped': 'ESCAPED',
+  'banner.timeout': 'TIME OUT',
   'banner.loop': 'LOOP {0}',
 };
