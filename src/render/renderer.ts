@@ -11,7 +11,7 @@ import { MomentLayer } from './moments';
 import { num, PAL } from './palette';
 import { Parallax } from './parallax';
 import { Scenery } from './scenery';
-import { SHIP_RX } from './sprites';
+import { LAMP, SHIP_RX } from './sprites';
 import { WreckLayer } from './wrecks';
 import type { EnemyDef } from '../sim/defs';
 
@@ -31,6 +31,10 @@ const WEAR = [0xffffff, 0xece0d6, 0xd8c4b6, 0xc2a898];
 /** Ashen, so it is not mistaken for the own ship. */
 const HEIR_TINT = 0xb09a8c;
 const HEIR_SCALE = 1.5;
+const NO_LAMPS: readonly number[] = [];
+const LAMP_CAP = 128;
+const LAMP_GREEN = num(PAL.greenLight);
+
 const ANIM: Record<string, number> = { gargoyle: 1, core: 2, pontifex: 3, sentinel: 3, chorister: 3, mine: 3, cherub: 1 };
 
 /** A ParticleContainer with one pre-created Particle per store slot; unused slots sit off-screen. */
@@ -97,6 +101,11 @@ export class Renderer {
   private readonly burstAlpha = new Float32Array(BURSTS);
   private burstHead = 0;
   private readonly pods: Sprite[] = [];
+  /** Engine flames and pulsing hearts of the enemies on screen. */
+  private readonly lampLayer = new Container();
+  private readonly lamps: Sprite[] = [];
+  private readonly slotLamps: (readonly number[])[] = [];
+  private lampN = 0;
   private readonly beams = new BeamLayer();
   private readonly moments = new MomentLayer();
   private readonly bodies: Sprite[] = [];
@@ -173,7 +182,7 @@ export class Renderer {
       this.burstSprites.push(this.burstLayer.addChild(s));
     }
     this.world.addChild(
-      this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.lampLayer, this.ghost, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.burstLayer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
@@ -266,6 +275,7 @@ export class Renderer {
 
   private clearEnemies(): void {
     for (let i = 0; i < this.bodies.length; i++) this.bodies[i].visible = this.overlays[i].visible = false;
+    for (let i = 0; i < this.lamps.length; i++) this.lamps[i].visible = false;
     this.burstAge.fill(BURST_S);
     for (let i = 0; i < BURSTS; i++) this.burstSprites[i].visible = false;
   }
@@ -338,8 +348,10 @@ export class Renderer {
       this.slotScale.push(1);
       this.slotHp.push(0);
       this.slotKick.push(-1);
+      this.slotLamps.push(NO_LAMPS);
       this.enemyLayer.addChild(b, o);
     }
+    this.lampN = 0;
     for (let i = 0; i < w.enemies.length; i++) {
       const e = w.enemies[i];
       const b = this.bodies[i];
@@ -355,6 +367,7 @@ export class Renderer {
         const s = this.atlas.enemy(e.def.sprite);
         b.texture = s.tex;
         o.texture = s.white;
+        this.slotLamps[i] = s.lamps;
         this.slotScale[i] = e.def.radius / s.R;
         this.slotHp[i] = e.hp;
         this.slotKick[i] = -1;
@@ -413,6 +426,46 @@ export class Renderer {
         o.tint = EMBER;
         o.alpha = 0.1 + 0.08 * Math.sin(this.time * 3 + i);
       } else o.visible = false;
+      if (!heir) this.syncLamps(this.slotLamps[i], b, i);
+    }
+    for (let i = this.lampN; i < this.lamps.length; i++) this.lamps[i].visible = false;
+  }
+
+  /** Places this enemy's engine flames and pulsing lights on top of its sprite. */
+  private syncLamps(list: readonly number[], body: Sprite, slot: number): void {
+    const cos = Math.cos(body.rotation);
+    const sin = Math.sin(body.rotation);
+    for (let k = 0; k < list.length && this.lampN < LAMP_CAP; k += 4) {
+      const n = this.lampN++;
+      if (n === this.lamps.length) {
+        const made = new Sprite(this.atlas.glow);
+        made.blendMode = 'add';
+        this.lamps.push(this.lampLayer.addChild(made));
+      }
+      const s = this.lamps[n];
+      const x = list[k] * body.scale.x;
+      const y = list[k + 1] * body.scale.y;
+      s.visible = true;
+      s.position.set(body.x + x * cos - y * sin, body.y + x * sin + y * cos);
+      const t = this.time + slot * 0.37 + k * 0.11;
+      if (list[k + 2] === LAMP.thrust) {
+        // The ship's flame mirrored: enemies fly left, so theirs trails to the right.
+        s.texture = this.atlas.flame[(t * 22) & 1 ? 1 : (t * 7) & 1 ? 2 : 0];
+        s.anchor.set(1, 0.5);
+        s.rotation = body.rotation;
+        s.scale.set(-body.scale.x * 0.8, body.scale.y * 0.8);
+        s.tint = 0xffffff;
+        s.alpha = 0.85;
+      } else {
+        const green = list[k + 2] === LAMP.green;
+        const beat = 0.5 + 0.5 * Math.sin(t * (green ? 2.4 : 3.8));
+        s.texture = this.atlas.glow;
+        s.anchor.set(0.5);
+        s.rotation = 0;
+        s.scale.set(((list[k + 3] * (1.6 + beat)) / 32) * Math.abs(body.scale.x));
+        s.tint = green ? LAMP_GREEN : EMBER;
+        s.alpha = 0.12 + 0.38 * beat;
+      }
     }
   }
 

@@ -5,6 +5,13 @@ import { PAL as P } from './palette';
  * themselves around the horizontal axis (`sym`), because ships are left/right oriented and symmetric.
  */
 export class Pix {
+  /** Spots the renderer animates, four numbers each: x, y, kind (LAMP), radius. */
+  readonly lamps: number[] = [];
+
+  lamp(x: number, y: number, kind: number, r = 1): void {
+    this.lamps.push(x, y, kind, r);
+  }
+
   constructor(readonly ctx: CanvasRenderingContext2D, readonly ox: number, readonly oy: number) {}
 
   private fill(x: number, y: number, w: number, h: number, c: string, sym: boolean): void {
@@ -95,6 +102,9 @@ export class Pix {
     const h = rows.length;
     const x0 = this.ox + dx - (w >> 1);
     const y0 = this.oy + dy - (h >> 1);
+    if (rows === ST.engine) this.lamp(dx + 3, dy, LAMP.thrust);
+    else if (rows === ST.eye) this.lamp(dx, dy, LAMP.fire, 4);
+    else if (rows === ST.rose) this.lamp(dx, dy, LAMP.green, 7);
     for (let i = 0; i < h; i++) {
       const row = rows[flip ? h - 1 - i : i];
       for (let j = 0; j < row.length; j++) {
@@ -142,6 +152,8 @@ export class Pix {
     this.ctx.clearRect(this.ox + x0, this.oy + y0, x1 - x0 + 1, y1 - y0 + 1);
   }
 }
+
+export const LAMP = { thrust: 0, fire: 1, green: 2 } as const;
 
 /** Pixel-map legend: lower case = dark shade, upper case = mid, special letters for highlights. */
 export const LEG: Record<string, string> = {
@@ -248,6 +260,7 @@ export const ENEMY_ART: EnemyArt[] = [
         '.kKWWKkbBBr',
         'kWWHWKkbBZR',
       ]);
+      S.lamp(6, 0, LAMP.thrust);
     },
   },
   {
@@ -263,6 +276,7 @@ export const ENEMY_ART: EnemyArt[] = [
         'kkkbBBBBkWWWWkBBr',
         'WWWkbBBBkWnHWkBbR',
       ]);
+      S.lamp(9, 0, LAMP.thrust);
     },
   },
   {
@@ -293,6 +307,7 @@ export const ENEMY_ART: EnemyArt[] = [
         'gGkWWWKkGgGgGGb',
         'gGkWnWnkGGGGGZb',
       ]);
+      S.lamp(8, 0, LAMP.thrust);
     },
   },
   {
@@ -494,6 +509,7 @@ export const ENEMY_ART: EnemyArt[] = [
       S.ell(1, 2, 5, 5, P.greenDark, false);
       S.ell(1, 2, 3, 3, P.green, false);
       S.ell(1, 2, 1, 1, P.greenLight, false);
+      S.lamp(1, 2, LAMP.green, 9);
       // Stern, dropped three pixels: torn plating, dead and living windows.
       for (let x = 8; x <= 29; x++) {
         const jag = x < 14 ? ((x * 11) % 7 + 7) % 7 : 0;
@@ -649,6 +665,7 @@ export const ENEMY_ART: EnemyArt[] = [
       S.ell(0, 0, 6, 6, P.rust);
       S.ell(0, 0, 4, 4, P.fire);
       S.ell(0, 0, 2, 2, P.fireLight);
+      S.lamp(0, 0, LAMP.fire, 11);
     },
   },
   {
@@ -766,6 +783,7 @@ export const ENEMY_ART: EnemyArt[] = [
       S.ell(26, 0, 5, 5, P.rustDark);
       S.ell(26, 0, 3, 3, P.fire);
       S.dot(26, 0, P.fireLight);
+      S.lamp(26, 0, LAMP.fire, 9);
       // Mitre, pointing at the player, and the face beneath it.
       S.hull(-36, -23, 0, 10, P.boneDark);
       S.hull(-34, -23, 0, 8, P.bone);

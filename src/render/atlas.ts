@@ -18,6 +18,8 @@ export interface EnemySprite {
   white: Texture;
   /** Radius the art was drawn for (the renderer scales to the def radius). */
   R: number;
+  /** Animated spots, see `Pix.lamps`. */
+  lamps: readonly number[];
 }
 
 export interface Atlas {
@@ -240,16 +242,18 @@ export function buildAtlas(): Atlas {
   });
 
   // Enemies: art + white silhouette copy (hit flash / telegraph glow).
-  const enemyRects = new Map<string, { a: Rectangle; w: Rectangle; R: number }>();
+  const enemyRects = new Map<string, { a: Rectangle; w: Rectangle; R: number; lamps: number[] }>();
   for (const art of ENEMY_ART) {
     const s = art.R * 2 + 3;
     let img!: ImageData;
+    let lamps!: number[];
     const a = place(s, s, (S, ox, oy) => {
+      lamps = S.lamps;
       art.draw(S);
       img = finish(ctx, ox, oy, s, s, true);
     }, art.R + 1, art.R + 1);
     const w = place(s, s, (_, ox, oy) => whiteCopy(ctx, img, ox, oy));
-    enemyRects.set(art.id, { a, w, R: art.R });
+    enemyRects.set(art.id, { a, w, R: art.R, lamps });
   }
 
   const portraits = new Map<string, Rectangle | Texture>(PORTRAIT_ART.map((p) => [p.id, place(24, 24, map(p.rows, LEG))]));
@@ -257,7 +261,7 @@ export function buildAtlas(): Atlas {
   const source = Texture.from(canvas).source;
   const tex = (frame: Rectangle): Texture => new Texture({ source, frame });
   const enemies = new Map<string, EnemySprite>();
-  for (const [id, e] of enemyRects) enemies.set(id, { tex: tex(e.a), white: tex(e.w), R: e.R });
+  for (const [id, e] of enemyRects) enemies.set(id, { tex: tex(e.a), white: tex(e.w), R: e.R, lamps: e.lamps });
   const generic = enemies.get('generic')!;
 
   return {
