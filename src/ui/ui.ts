@@ -30,6 +30,7 @@ import { ACHIEVEMENTS, AchievementTracker } from './achievements';
 import { achieved, addScore, bestReplay, bests, betterRank, classQualifies, classScores, offerReplay, offerRush, qualifies, rememberWreck, rushBests, saveAchieved, saveBests, saveSettings, scores, settings, wrecks } from './save';
 import { Page } from './screens';
 import { retrySpot } from './retry';
+import { closeCopyBox, copyText, scoreText } from './scorecard';
 import { downloadReplay, pickReplayFile } from './replay-file';
 import { dailySpec, dayOf, daily as dailyBests, offerDaily, todayBest, type DailySpec } from './daily';
 import { drawDaily, drawDailyEnd } from './daily-screen';
@@ -237,7 +238,9 @@ export class Ui {
   private rushPick = false;
   /** Vows chosen on the ship screen; for this session only, default none. */
   private vows = 0;
-  private rushKills = 0;
+  private bossKills = 0;
+  /** The result card of this end screen is in the clipboard. */
+  private copied = false;
   /** Live ticks of the run so far (no pause, hitstop or upgrade menus). */
   private rushTicks = 0;
   private rushRecord = false;
@@ -360,7 +363,7 @@ export class Ui {
       this.ghost.step(w);
       this.heirTrack.step(w);
       // Stops at the last warden (that is the record time) and at the clear: how long that lasts depends on the frame rate.
-      if (w.state === 'play' && this.rushKills < RUSH_BOSSES) this.rushTicks += w.tick - before;
+      if (w.state === 'play' && this.bossKills < RUSH_BOSSES) this.rushTicks += w.tick - before;
     }
   }
 
@@ -405,7 +408,7 @@ export class Ui {
 
     if (w && this.inRun && this.scene === 'game') this.tags.update(w, w.events, dt);
     if (w && this.inRun && this.ranked) this.track(w, dt);
-    if (w && this.inRun && this.runCfg.rush) this.trackRush(w);
+    if (w && this.inRun) this.trackBosses(w);
     this.updateToast(dt);
 
     const overScreen = this.scene === 'results' || this.scene === 'upgrade' || this.scene === 'gameover' || this.scene === 'victory';
@@ -466,11 +469,13 @@ export class Ui {
     this.ach.update(w, ev);
   }
 
-  /** Saved on every kill, so restart, quitting or closing the tab keep the progress. */
-  private trackRush(w: World): void {
+  /** Counts beaten bosses (result card, rush). Rush records are saved on every kill, so quitting keeps the progress. */
+  private trackBosses(w: World): void {
     const ev = w.events;
     for (let i = 0; i < ev.count; i++) {
-      if (ev.type[i] === Ev.BossKilled && offerRush(w.player.cls, ++this.rushKills, this.rushTicks)) this.rushRecord = true;
+      if (ev.type[i] !== Ev.BossKilled) continue;
+      this.bossKills++;
+      if (this.runCfg.rush && offerRush(w.player.cls, this.bossKills, this.rushTicks)) this.rushRecord = true;
     }
   }
 
@@ -520,7 +525,7 @@ export class Ui {
     this.pendingEntry = false;
     this.winFlag = false;
     this.endT = 0;
-    this.rushKills = this.rushTicks = 0;
+    this.bossKills = this.rushTicks = 0;
     this.rushRecord = false;
     if (cfg.rush) w.stages = RUSH;
     if (cfg.daily) w.stages = STAGES.slice(0, cfg.daily.stage + 1); // the rite ends with its stage
@@ -768,6 +773,8 @@ export class Ui {
     }
     this.nameCursor.visible = false;
     this.rowN = 0;
+    this.copied = false;
+    closeCopyBox();
     this.render();
   }
 
@@ -973,7 +980,7 @@ export class Ui {
         if (w && w.continues > 0) p.t(11, tf('ui.credits', w.continues), 192, 74, 1, COL.rustLight, 'center');
         else if (this.pendingEntry) p.t(11, t('ui.newhigh'), 192, 74, 1, COL.fireLight, 'center');
         else if (this.classRecord()) p.t(11, this.classRecord(), 192, 74, 1, COL.fireLight, 'center');
-        this.endMenu(['cont', 'practice', 'restart', 'name', 'title'], 90);
+        this.endMenu(['cont', 'practice', 'restart', 'share', 'name', 'title'], 86);
         const note = this.ids[this.sel] === 'cont' ? t('ui.end.contnote') : this.ids[this.sel] === 'practice' ? t('ui.end.practicenote') : '';
         p.t(12, note, 192, 176, 1, COL.rustLight, 'center');
         break;
@@ -1001,7 +1008,7 @@ export class Ui {
         else if (this.runCfg.practice) p.t(16, t('ui.win.practice'), 192, 108, 1, COL.rustLight, 'center');
         else if (this.pendingEntry) p.t(16, t('ui.newhigh'), 192, 108, 1, COL.fireLight, 'center');
         else if (this.classRecord()) p.t(16, this.classRecord(), 192, 108, 1, COL.fireLight, 'center');
-        this.endMenu(['name', 'loop', 'restart', 'title'], 124);
+        this.endMenu(['name', 'loop', 'restart', 'share', 'title'], 119);
         if (this.ids.includes('loop')) p.t(17, t('ui.win.loophint'), 192, 190, 1, COL.boneDark, 'center');
         break;
       }
@@ -1026,7 +1033,7 @@ export class Ui {
 
   private renderDailyEnd(spec: DailySpec): void {
     drawDailyEnd(this.page, spec, this.world?.scoring.score ?? 0, this.scene === 'gameover', this.dailyRecord);
-    this.endMenu(['restart', 'title'], 142);
+    this.endMenu(['restart', 'share', 'title'], 138);
   }
 
   /** Result of a boss rush, for game over and for the finished trial. */
@@ -1039,20 +1046,20 @@ export class Ui {
     p.dim.alpha = 0.7;
     p.frame(64, 12, 256, 192, COL.void, 0.9);
     // A boss that outlasts its timer flees: the trial can end without all of them beaten.
-    p.t(0, t(lost ? 'ui.over.title' : this.rushKills === RUSH_BOSSES ? 'ui.rush.won' : 'ui.rush.fled'), 192, 20, 2, lost ? COL.red : COL.fireLight, 'center');
+    p.t(0, t(lost ? 'ui.over.title' : this.bossKills === RUSH_BOSSES ? 'ui.rush.won' : 'ui.rush.fled'), 192, 20, 2, lost ? COL.red : COL.fireLight, 'center');
     p.t(1, tk(SHIP_CLASSES[c].name), 192, 40, 1, COL.boneDark, 'center');
     const row = (slot: number, label: string, value: string, y: number): void => {
       p.t(slot, label, 88, y, 1, COL.bone);
       p.t(slot + 1, value, 296, y, 1, COL.boneLight, 'right');
     };
-    row(10, t('ui.rush.bosses'), this.rushKills + '/' + RUSH_BOSSES, 56);
+    row(10, t('ui.rush.bosses'), this.bossKills + '/' + RUSH_BOSSES, 56);
     row(12, t('ui.rush.time'), fmtTime(this.rushTicks), 69);
     row(14, t('ui.win.total'), fmt(w.scoring.score), 82);
     p.t(16, t('ui.rush.bests'), 192, 100, 1, COL.bronzeLight, 'center');
     row(17, t('ui.rush.best.bosses'), rushBests.bosses[c] + '/' + RUSH_BOSSES, 113);
     row(19, t('ui.rush.best.time'), rushBests.time[c] ? fmtTime(rushBests.time[c]) : '-', 126);
     if (this.rushRecord) p.t(21, t('ui.rush.record'), 192, 141, 1, COL.fireLight, 'center');
-    this.endMenu(['restart', 'title'], 160);
+    this.endMenu(['restart', 'share', 'title'], 156);
   }
 
   private renderScores(): void {
@@ -1138,9 +1145,11 @@ export class Ui {
       if (id === 'cont' && this.scene !== 'gameover') continue;
       if (id === 'name' && !this.pendingEntry) continue;
       if (id === 'loop' && !this.canLoop()) continue;
+      if (id === 'share' && this.runCfg.practice && !this.runCfg.daily && !this.runCfg.rush) continue;
       this.ids.push(id);
       txt.push(
         id === 'practice' ? this.practiceLabel()
+        : id === 'share' ? t(this.copied ? 'ui.end.copied' : 'ui.end.share')
         : t(id === 'cont' ? 'ui.end.cont' : id === 'restart' ? 'ui.restart' : id === 'name' ? 'ui.end.name' : id === 'loop' ? 'ui.end.loop' : 'ui.totitle'),
       );
     }
@@ -1784,6 +1793,23 @@ export class Ui {
     this.go('game');
   }
 
+  private share(w: World): void {
+    const s = w.scoring;
+    const d = this.runCfg.daily;
+    const card = scoreText({
+      cls: w.player.cls, stage: w.stageIndex + 1, stages: w.stages.length,
+      // The rush lists its bosses itself; otherwise every stage brings two, and a second loop meets them all again.
+      bosses: this.bossKills, bossTotal: this.runCfg.rush ? RUSH_BOSSES : d ? 2 : 2 * w.stages.length * w.loop,
+      score: s.score, maxMult: s.maxMult, grazes: s.grazes, vows: w.vows, loop: w.loop,
+      won: this.scene === 'victory', continues: w.continues, rush: !!this.runCfg.rush, day: d ? d.day : null,
+    });
+    void copyText(card).then((ok) => {
+      if (!ok || (this.scene !== 'gameover' && this.scene !== 'victory')) return;
+      this.copied = true;
+      this.render();
+    });
+  }
+
   private doEnd(id: string): void {
     const w = this.world;
     this.audio.ui('select');
@@ -1808,6 +1834,7 @@ export class Ui {
       const s = retrySpot(w);
       this.startRun({ stage: w.stageIndex, startS: s.startS, phase: s.phase, practice: true, stress: false, cls: w.player.cls, ups: this.taken, heir: w.heir });
     } else if (id === 'restart') this.restart();
+    else if (id === 'share' && w) this.share(w);
     else if (id === 'title') this.toTitle();
     else if (id === 'name') {
       const n = bests.name.padEnd(3, 'A');

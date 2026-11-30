@@ -194,7 +194,7 @@ describe('Ui navigation & state flows', () => {
     state.world.scoring.score = 7000;
     state.world.state = 'gameover';
     state.enterGameOver();
-    expect(state.ids).toEqual(['restart', 'title']);
+    expect(state.ids).toEqual(['restart', 'share', 'title']);
     state.doEnd('cont');
     expect(ui.scene).toBe('gameover');
     expect(mod.daily).toMatchObject({ day: d.day, best: 7000, streak: 1 });
@@ -294,7 +294,7 @@ interface RushState {
   world: import('../sim/world').World;
   scene: string;
   time: number;
-  rushKills: number;
+  bossKills: number;
   rushTicks: number;
   ids: string[];
   nav(m: number): void;
@@ -347,8 +347,8 @@ describe('boss rush', () => {
     expect(upgrades).toBe(3);
     expect(state.world.player.level).toBe(3);
     expect(seen.size).toBe(RUSH_BOSSES);
-    expect(state.rushKills).toBe(RUSH_BOSSES);
-    expect(state.ids).toEqual(['restart', 'title']);
+    expect(state.bossKills).toBe(RUSH_BOSSES);
+    expect(state.ids).toEqual(['restart', 'share', 'title']);
     expect(save.rushBests.bosses).toEqual([0, RUSH_BOSSES, 0]);
     expect(save.rushBests.time[1]).toBeGreaterThan(0);
     expect(save.rushBests.time[1]).toBe(state.rushTicks); // the result screen shows the record time
@@ -367,7 +367,7 @@ describe('boss rush', () => {
     state.enterGameOver();
     key('KeyC');
     expect(state.scene).toBe('gameover');
-    expect(state.ids).toEqual(['restart', 'title']);
+    expect(state.ids).toEqual(['restart', 'share', 'title']);
     key('KeyR');
     expect(state.scene).toBe('game');
     expect(state.world.stages[0].id).toBe('rush1');

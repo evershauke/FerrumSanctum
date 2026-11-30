@@ -78,3 +78,7 @@ Phasen im Timeout: nur bei der Geschützplattform (mit Standardwahl 22/8/6 %, oh
 - Läuft eine Phase ab: Banner „ZEIT ABGELAUFEN“ bzw. „ENTKOMMEN“, eigener Klang (`Snd.Escape`), langsamer Abflug (`BOSS_FLEE_SPEED` 32 px/s statt 90), Timer ab 10 s doppelt so groß und rot, Ergebnis-Bildschirm zeigt „BOSS ENTKOMMEN“.
 - Messung nach dem Fix (12 Seeds je Klasse, Standardwahl): Median gesamt Pilger 20,7 / Zelot 20,5 / Bastion 20,2 min. Boss-Median in s: Frachter 20/19/20, Geschützplattform 78/73/66, Fregatte 36/34/32, Schlachtkreuzer 58/55/52, Belagerungspanzer 32/30/28, Festungskern 83/83/68, Wächter 23/24/23, Pontifex 54/61/52. Die Z1-Zahlen oben für Plattform und Kern waren durch den Fehler bei 60 s gedeckelt.
 - Timeouts: nur Geschützplattform (22/8/6 % der Phasen), ohne Feuerrate dieselben Anteile (Messung vor dem Fix). Kein Boss ist in der Probe nach der letzten Phase entkommen.
+
+## N1 · Scorecard
+
+- Am Laufende (Game Over, Sieg, Boss-Rush, Tagesritus; nicht in der Übung) kopiert „ERGEBNIS KOPIEREN“ einen Textblock in der Spielsprache (`ui/scorecard.ts`); beim Tagesritus mit Datum und Tagesnummer (#1 = 29.11.2026). Ist die Zwischenablage gesperrt, steht der Text markiert in einem Feld (Esc oder Tippen daneben schließt).
