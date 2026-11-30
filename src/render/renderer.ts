@@ -57,6 +57,9 @@ class Slots {
   }
 }
 
+/** Squared speed (px/s) above which a score item turns into a streak: only homing items get this fast. */
+const ITEM_STREAK_SPEED2 = 120 * 120;
+
 export class Renderer {
   /** Top layer in game pixels (384×216); never shaken. */
   readonly ui = new Container();
@@ -108,7 +111,7 @@ export class Renderer {
     this.shots = new Slots(PLAYER_SHOT_CAP, a.shots[0], true);
     // Normal blend, half opacity: stacked own shots must never glow brighter than enemy bullets (grayscale, colour-blind).
     this.shots.layer.alpha = 0.5;
-    this.items = new Slots(ITEM_CAP, a.items[0], false);
+    this.items = new Slots(ITEM_CAP, a.items[0], true);
     this.bullets = new Slots(ENEMY_BULLET_CAP, a.bullets[0], false);
 
     this.aura = new Sprite(a.glow);
@@ -374,8 +377,13 @@ export class Renderer {
       const p = parts[i];
       p.x = it.px[i] + (it.x[i] - it.px[i]) * a;
       p.y = it.py[i] + (it.y[i] - it.py[i]) * a;
-      const t = it.kind[i] === ITEM_REPAIR ? tex[2] : tex[(beat + i) & 1];
+      // A fast score item is drawn as a streak: a chain of round bright things reads as a wall of bullets.
+      const vx = it.vx[i];
+      const vy = it.vy[i];
+      const fly = it.kind[i] !== ITEM_REPAIR && vx * vx + vy * vy > ITEM_STREAK_SPEED2;
+      const t = it.kind[i] === ITEM_REPAIR ? tex[2] : fly ? tex[3] : tex[(beat + i) & 1];
       if (p.texture !== t) p.texture = t;
+      p.rotation = fly ? Math.atan2(vy, vx) : 0;
     }
     this.items.trim(it.count);
   }

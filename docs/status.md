@@ -51,6 +51,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Kreisende Geschützkapseln am Boss (`EmitterDef.orbit`, Treffer bei Berührung): Festungskern P1 und P4 (Windrad); Pontifex P3 hat ein drehendes Lichtkreuz aus vier Lanzen.
 - Was nur ein Mensch prüfen kann, steht in `docs/playtest-todo.md`.
 - Abgeräumte Kugeln (großer Abschuss, gebrochene Bossphase, Boss-Tod) strömen nacheinander als Items zum Schiff (`ITEM_STAGGER_*`), mit Schweif und steigender Tonfolge.
+- Fliegende Punkte-Items werden als dünne Goldstriche in Flugrichtung gezeichnet (ab `ITEM_STREAK_SPEED2`), erst langsame als Ringe; Ketten sehen so nicht wie Bullet-Wände aus.
 - Graze-Leiste (unten links): nach `GRAZE_CHARGE_FULL` Grazes verwandelt der Sühnepuls alle Kugeln im Umkreis `PULSE_R` in Items.
 - Nahkampf-Abschuss (Abstand zum Rumpf bis `POINT_BLANK_GAP`): Punkte ×3 mit Zuruf.
 - Gelübde (Schiffswahl, Pfeil runter; nicht im Boss-Rush; `&vows=1..7` im Debug-Link): ohne Bombe, ohne Panzer, nur Fokus; Punktefaktor (`VOW_BONUS`), Siegel im HUD und in der Bestenliste, Teil des Replays (`World.setVows`).

@@ -194,7 +194,8 @@ export function buildAtlas(): Atlas {
     ? { a: PAL.fire, b: PAL.fireLight, w: PAL.white }
     : { a: PAL.bronzeLight, b: PAL.fire, w: PAL.boneLight })));
   // Repair item (items[2]): green cross with a white core, so it never reads as a score ring or a bullet.
-  items.push(place(7, 7, (_, ox, oy) => {
+  // items[3] (pushed after it): a flying score item, a thin gold streak with its head to the right.
+  const repair = place(7, 7, (_, ox, oy) => {
     for (let y = -3; y <= 3; y++) {
       for (let x = -3; x <= 3; x++) {
         const ax = Math.abs(x), ay = Math.abs(y);
@@ -202,7 +203,9 @@ export function buildAtlas(): Atlas {
         pxl(ox + 3 + x, oy + 3 + y, ax === 3 || ay === 3 || (ax > 1 && ay === 1) || (ay > 1 && ax === 1) ? PAL.greenDark : ax + ay === 0 ? PAL.white : PAL.greenLight);
       }
     }
-  }));
+  });
+  const STREAK = ['.bbbbaaw.'];
+  items.push(repair, place(9, 1, map(STREAK, { b: PAL.bronze, a: PAL.fire, w: PAL.boneLight })));
 
   const digits = DIGITS.map((rows) => place(7, 9, (_, ox, oy) => {
     rows.forEach((bits, y) => {
