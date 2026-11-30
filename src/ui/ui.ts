@@ -423,7 +423,7 @@ export class Ui {
     this.hud.tipHold = this.dlg.active || this.scene !== 'game';
     // The campaign high score is no target in the boss rush.
     const d = this.runCfg.daily;
-    if (showHud) this.hud.update(w, dt, this.runCfg.rush ? -1 : d ? todayBest(dailyBests, d.day) : scores.length ? scores[0].score : 0);
+    if (showHud) this.hud.update(w, dt, this.runCfg.rush ? -1 : d ? todayBest(dailyBests, d.day) : scores.length ? scores[0].score : 0, this.ranked && !this.runCfg.practice);
 
     if (w && this.inRun && this.scene === 'game') this.tags.update(w, w.events, dt);
     if (w && this.inRun && this.ranked) this.track(w, dt);

@@ -310,6 +310,7 @@ export const de = {
   'ach.collector.name': 'ZEHNTEINTREIBER',
   'ach.collector.desc': '1000 ITEMS IN EINEM LAUF',
   'hud.best': 'REKORD {0}',
+  'hud.record': 'NEUER REKORD!',
   'hud.ghost': 'GEIST',
   'hud.ghost.gap': 'ZUM GEIST {0}',
   'hud.tag.graze': 'GRAZE',

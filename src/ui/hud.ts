@@ -68,6 +68,8 @@ export class Hud {
   private readonly callout = new Label(this.c);
   private calloutT = CALLOUT_MS;
   private calloutY = 0;
+  /** This run has passed the high score it started against. */
+  private beaten = false;
 
   private readonly boss = new Container();
   private readonly bossName = new Label(this.boss);
@@ -206,6 +208,7 @@ export class Hud {
     this.score.set('0');
     this.calloutT = CALLOUT_MS;
     this.callout.visible = false;
+    this.beaten = false;
     this.lastVows = -1;
   }
 
@@ -232,7 +235,8 @@ export class Hud {
     this.callout.set(this.callout.text, this.calloutT < 350 && ((this.calloutT / 70) | 0) & 1 ? COL.bronzeLight : COL.white, 'center');
   }
 
-  update(w: World, dtMs: number, bestScore: number): void {
+  /** `chase`: this run counts for the high score list, so passing the best one is worth a call. */
+  update(w: World, dtMs: number, bestScore: number, chase = false): void {
     const p = w.player;
     const s = w.scoring;
     if (this.lang !== lang) {
@@ -252,10 +256,15 @@ export class Hud {
       this.lastShown = si;
       this.score.set(fmt(si));
     }
+    if (chase && !this.beaten && bestScore > 0 && w.continues === 0 && s.score > bestScore) {
+      this.beaten = true;
+      this.hiShown = -1;
+      this.shout(t('hud.record'), 4, 50, w); // under the score counter, clear of the vows line
+    }
     const hiV = Math.max(bestScore, this.lastShown);
     if (hiV !== this.hiShown) {
       this.hiShown = hiV;
-      this.hi.set(bestScore < 0 ? '' : tf('hud.best', fmt(hiV))); // negative = no high score to chase
+      this.hi.set(bestScore < 0 ? '' : tf('hud.best', fmt(hiV)), this.beaten && w.continues === 0 ? COL.fireLight : COL.boneDark); // negative = no high score to chase
     }
 
     // Multiplier

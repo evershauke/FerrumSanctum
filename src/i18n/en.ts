@@ -312,6 +312,7 @@ export const en: Record<keyof typeof de, string> = {
   'ach.collector.name': 'TITHE COLLECTOR',
   'ach.collector.desc': '1000 ITEMS IN ONE RUN',
   'hud.best': 'BEST {0}',
+  'hud.record': 'NEW RECORD!',
   'hud.ghost': 'GHOST',
   'hud.ghost.gap': 'VS GHOST {0}',
   'hud.tag.graze': 'GRAZE',

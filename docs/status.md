@@ -52,6 +52,7 @@ Was gebaut ist, eine Zeile je Punkt. Gezielt durchsuchen statt ganz lesen.
 - Was nur ein Mensch prüfen kann, steht in `docs/playtest-todo.md`.
 - Abgeräumte Kugeln (großer Abschuss, gebrochene Bossphase, Boss-Tod) strömen nacheinander als Items zum Schiff (`ITEM_STAGGER_*`), mit Schweif und steigender Tonfolge.
 - Banner mitten im Kampf (MAKELLOS, ENTKOMMEN, Abschnittstitel) stehen klein unter der Boss-Leiste; groß in der Mitte bleiben nur Warnungen, Stage-Titel und der neue Durchlauf (`updateBanner` in `ui/hud.ts`).
+- Überholt ein gewerteter Lauf den Highscore, mit dem er begonnen hat, ruft das HUD einmal „NEUER REKORD!“ und die Rekordzeile wird golden (nicht in Übung, Debug-Sprüngen oder nach einem Continue).
 - Fliegende Punkte-Items werden als dünne Goldstriche in Flugrichtung gezeichnet (ab `ITEM_STREAK_SPEED2`), erst langsame als Ringe; Ketten sehen so nicht wie Bullet-Wände aus.
 - Graze-Leiste (unten links): nach `GRAZE_CHARGE_FULL` Grazes verwandelt der Sühnepuls alle Kugeln im Umkreis `PULSE_R` in Items.
 - Nahkampf-Abschuss (Abstand zum Rumpf bis `POINT_BLANK_GAP`): Punkte ×3 mit Zuruf.
