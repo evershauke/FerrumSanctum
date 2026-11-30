@@ -153,6 +153,7 @@ Ab Schema 2 (neun Kategorien A–I):
 | 2026-11-30 | 9b234f7 | 4 | 4 | 4 | 4 | 4 | 4 | – | 4 | 5 | S4 nach Bot am leichtesten; Punkte und „Nahkampf ×3“ auf Schiff und Trefferstelle; Gold-Items wirken wie Bullet-Wände, S3 grau in grau; Kaltstart-Long-Tasks bis 250 ms; Erststart 4 Tasten |
 | 2026-11-30 | 40b9292 | 2 | 4 | 4 | 4 | 4 | 4 | – | 4 | 5 | Bild friert ein, wenn die Zeit einer Boss-Phase abläuft (danach in 2ec7e6d behoben); Long Tasks beim Kaltstart; S4 laut Bot klar am leichtesten; Funk-/Dialogboxen verdecken das untere Feld; helle Item-Striche wirken geschossartig; Erststart 4 statt ≤3 Tasten |
 | 2026-11-30 | fd0a9e8 | 4 | 4 | 4 | 4 | 4 | 4 | – | 4 | 5 | S4 laut Bot am leichtesten; große Popups über Warnung und Boss-Tod; Pontifex, Wächter und Schlachtkreuzer ähneln sich, Kugelwand kehrt oft wieder; Long Tasks beim Kaltstart; Erststart ≥ 4 Tasten |
+| 2026-11-30 | f20cb96 | 4 | 4 | 4 | 4 | 4 | 4 | – | 4 | 5 | Kurvenprobe steigt nicht zum Finale (S4 am leichtesten); Funk-/Dialogbox und HUD konkurrieren im Gefecht mit dem Spielfeld; Erststart 4 statt ≤ 3 Tasten (Prolog) |
 
 **Nachtrag (2026-11-29):** Der Zeilenabstand im Erfolge-Reiter wurde erhöht; Titel und Beschreibung jeder Auszeichnung haben nun Abstand, die letzte Beschreibung endet oberhalb der Fußzeile. Ein Sichttest in beiden Sprachen steht noch aus. Der Boss-Trefferblitz ist gedämpft, weil Bosse unter Dauerfeuer fast weiß wirkten; die Lesbarkeit muss im Playtest bestätigt werden. Persistierte Bestwerte und Highscore-Zeilen werden beim Laden feldweise normalisiert, unbekannte Erfolgs-IDs ignoriert und fehlende/ungültige Tastenbelegungen behalten ihren Standardwert. Bullet-Abbrüche erzeugen höchstens 40 Effekt-Events pro Frame, damit sie Bomben- und Boss-Events nicht aus der Queue verdrängen.
 
@@ -420,3 +421,20 @@ Unabhängiger Subagent, headless Chrome mit GPU bei 165 Hz. `npm run build` grü
 **Ungeprüft:** hörbarer Klang, Spielgefühl mit Händen, Playtest-Fragen; Gamepad, Touch, Umbelegen im Spiel; echter 60-Hz-Monitor und schwächere Hardware; Long Tasks bei Boss-Auftritt mitten im Lauf nur teilweise; Replay und Geist; Screenshots bei `?t=95` und `?t=125` leer (vermutlich Debug-Sprung hinter das Boss-Ereignis), nicht gewertet.
 
 **Nächste Schritte nach Wirkung:** 1. Schwierigkeit zum Finale anheben, beide Proben wiederholen. 2. Bosse stärker unterscheiden (Silhouetten), Kugelwand teils durch eigene Ideen ersetzen. 3. Überlagerungen entschärfen (große Popups, Banner und Bossnamen, Warnband von Kugeln absetzen). 4. Multiplikator und Graze-Leiste kräftiger. 5. Kaltstart-Long-Task profilen und aufteilen. 6. Prolog nicht vor die erste Steuerung. 7. Asteroiden-Kontrast anheben, Weißblitzen der Bosse dämpfen.
+
+### 2026-11-30 · Commit f20cb96
+
+Gemessen in Chrome (165-Hz-Monitor) am Dev-Server, A4 und A5 im Produktionsbuild.
+
+- **A Technik 4/5:** `?stage=1&t=56`, Stage 2, Stage 3, Endboss Stage 4 und `?stress` (2.799 Bullets): 164,8 FPS, p99 höchstens 6,4 ms, 1-%-Low mindestens 145 FPS, schlimmster Frame 13 ms, Sim plus Render bei Stress ca. 0,52 ms, JS 279 kB gzip, erster Inhalt nach 284 ms. Abzug: Long Tasks von 57 und 54 ms beim Laden (Ziel höchstens 50); beim Auftritt des Stage-1-Endbosses keiner.
+- **B Steuerung 4/5:** Rund 120 Ticks/s bei 165 Hz und `?hz=30/60/144`, Eingabelatenz 1,3 ms (Mittel 1,1, n=2), Trümmer, Popup und Treffermarkierung deutlich. Abzug: Funk-/Dialogbox belegt zeitweise rund 20 % der Feldhöhe, Kugeln über dem Text (obenauf).
+- **C Fairness 4/5:** Ausweich-Probe schafft alle Stages mit 2/2/1/0 Fehlern; Treffer klar markiert; Game Over bietet „Diese Stelle üben“. Kurvenprobe steigt nicht: Fehler 1,08/0,83/1,13/0,46, Bomben 0,29/0,50/0,71/0,17.
+- **D Belohnung 4/5:** Hilfeseite erklärt das Scoring, Ergebnisbildschirm mit Boni und Rang, Upgrades, Continue, Neustart. Graze-Leiste nur ein kleiner unbeschrifteter Strich; Replays nicht ausprobiert.
+- **E Abwechslung 4/5:** Je Stage eigene Gegner, Stage-Moment, Musikpause, Boss-Warnung, eigene Boss-Tricks. Einzelne Typen dominant (Seraph 39 % in S4, Wraith 36 % in S2, Ember plus Mite 56 % in S1); die meisten Bossphasen nicht gesehen.
+- **F Visuell 4/5:** In Graustufen heben sich Bullets (Kreis, Raute, Quadrat), Schiff und Boss klar ab. Dialogbox und HUD teils im Spielfeld; Stages 1, 3, 4 teilen einen dunkelvioletten Grundton.
+- **G Audio –:** nur Mensch; Offline-Pegelprüfung nicht gemacht.
+- **H Einstieg 4/5:** Menüs mit Rückweg, Tipps decken die Mechaniken ab (live nur der Hitbox-Tipp). Erststart 4 Tasten statt höchstens 3 (Enter, Enter, Enter, Esc für den Prolog).
+- **I Zugänglichkeit 5/5:** Tastenbelegung, Gamepad-Anzeige, drei Lautstärken, Shake- und Blitz-Schalter, Übung, Continue; unter Deuteranopie (S3) und Protanopie (S2) Bullets klar erkennbar, Formen unterscheiden die Typen.
+
+**Ungeprüft:** Audio, Spielgefühl mit Händen, Touch- und Gamepad-Hardware; echte 60/120/144-Hz-Monitore (120 auch nicht per `?hz`); Replays, Englisch, Umbelegen, Speichern der Einstellungen, Pausenmenü; die meisten Bossphasen und Stage-Momente live; Schonzeit und Schüsse von außerhalb. Szenen- und Treffertests mit per JavaScript gesetztem Zustand.
+

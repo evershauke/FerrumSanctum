@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-11-30, 5 Runden, Schwerpunkt detaillierte Grafik
+- Geliefert: Bosse 0147270, Lampen 2e2fc15, Schiffe fc27345, Trümmer 46e0185, Kulissen a5a95d0 (Subagent); Bewertung f20cb96 (A 4 B 4 C 4 D 4 E 4 F 4 H 4 I 5).
+- Subagent-Token: Kulissen 179k (11 min), Bewertung 164k (12 min).
+- Mix: Der Subagent lief parallel zu vier eigenen Runden, ohne Dateikonflikte.
+- Verschwendung: Boss-Bilder bei Sekunde 13 und 18 (Boss noch nicht im Bild, erst ab etwa 20 s) und Trümmer-Bilder zu Zeiten ohne Gegner.
+- Geändert: `sheet.cjs` (Kontaktbogen) liegt neben dem Skill, eine Zeile in SKILL.md.
+
 ## 2026-11-30, zweimal 5 Runden: Lesbarkeit und Anzeigen, dann Schwerpunkt Trefferfeedback
 - Geliefert: 5 Runden (bis 40b9292), Freeze-Fix 2ec7e6d, Trefferfeedback: Klang 390921a (Subagent), ec44616, 7d30e1b, a9eec25, 56dcdbc; Bewertungen 40b9292 (A 2) und fd0a9e8 (A 4).
 - Subagent-Token: Klang 95k (3 min), Bewertungen 156k (18 min) und 164k (29 min).
