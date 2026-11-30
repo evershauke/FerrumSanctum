@@ -12,6 +12,28 @@ Du bist ein verurteilter Pilot mit Schweigegelübde. Deine Strafe ist ein Bußfl
 - **Das Schweigegelübde** erklärt, warum der Spieler nie spricht. Alle anderen reden mit dir, bitten dich, verhöhnen dich. Du antwortest nur mit deinem Flug.
 - **Das Eisen spricht:** Ab Stage 2 hörst du eine Flüsterstimme im Funk, den Chor des Eisens. Er kennt deine Sünde, und er wird mit jeder Stage deutlicher.
 
+## Der Konflikt
+
+Das heilige Eisen ist erwacht. Überall, wo es lagert oder verbaut ist, haben seine Schiffe ihre Besatzungen getötet und fliegen von selbst weiter: in den Gießereien von Calyx, im Trümmerfeld der Flotte, in der Asteroiden-Festung. Die Synode schickt dich, um diese Orte zu reinigen. Wer alle Stationen reinigt und die Vigil erreicht, dem wird vergeben.
+
+- **Warum du auf Schiffe schießt:** Die Gegner sind keine Menschen mehr. Es sind Eisen-Schiffe ohne lebende Besatzung, durchzogen von glühenden Adern. Die Bosse sind die Schiffe früherer Büßer, die vom Eisen genommen wurden.
+- **Was du glaubst:** Du reinigst das Eisen und verdienst dir Vergebung.
+- **Was wirklich passiert:** Jede Reinigung füttert das Eisen mit deiner Schuld und macht dich zu seinem Gefäß. Der Long Rite ist eine Auslese für den nächsten Pontifex.
+- **Ausnahme Bastion, Stage 3:** Oren verteidigt die Festung mit lebenden Soldaten gegen das Eisen. Für die Bastion ist er der einzige Mensch, auf den sie schießen soll. Das ist ihr Konflikt.
+
+## So erfährt der Spieler die Story
+
+Bisher fehlt der Einstieg: Man wird von jemandem angefunkt, weiß aber nicht, wer das ist und worum es geht. Diese Bausteine schließen die Lücke, ohne die Action aufzuhalten.
+
+1. **Prolog je Klasse** vor dem ersten Lauf, 4–5 Standbilder im Pixel-Look mit je ein bis zwei Sätzen, überspringbar und im Menü wiederholbar. Inhalt: Wer bist du, was hast du getan, das Urteil (Schweigegelübde, Long Rite), das erwachte Eisen, dein Auftrag, wer dich begleitet.
+2. **Funkpartner vorstellen:** Die erste Zeile jeder Figur zeigt Name und Rolle in der Funkbox („LORD CONFESSOR HASK · dein Beichtvater“), mit größerem Porträt. Danach nur noch der Name.
+3. **Erste Zeilen erklären den Auftrag,** statt sofort Andeutungen zu machen. Beispiel Hask: *“The iron has woken, penitent. Those ships killed their crews. Burn them clean.”*
+4. **Stage-Titelkarte mit Auftrag:** unter dem Stage-Namen eine Zeile, z. B. „Reinige die Gießereien von Calyx“.
+5. **Gegner sichtbar vom Eisen besessen:** glühende Adern auf allen Gegner-Sprites, beim Tod entweicht ein Flüstern. So ist ohne Text klar, dass dort niemand mehr lebt.
+6. **Archiv im Menü:** freischaltbare kurze Einträge zu Figuren, Orten und Bossen für alle, die mehr wissen wollen.
+
+Die Andeutungen und die Wendung bleiben erhalten. Neu ist nur, dass die Oberfläche der Geschichte am Anfang klar ist. Nur so wirkt die spätere Lüge.
+
 ## Figuren & Stimmen
 
 Alle Figuren außer dem Spieler sprechen. Jede braucht eine klar unterscheidbare Stimme, damit man sie auch ohne Porträt erkennt.

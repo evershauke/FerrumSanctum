@@ -14,6 +14,8 @@ Das vollständige Design-Dokument liegt in `docs/design.md`, Architektur und Gam
 - Assets nur mit dokumentierter Lizenz (CC0 bevorzugt) → Eintrag in `CREDITS.md`.
 - Kleine, lauffähige Schritte. Nach jedem Schritt muss `npm run dev` ein spielbares Ergebnis zeigen.
 
+- **Ein Lauf dauert höchstens 10–15 Minuten.** Abwechslung entsteht durch Dichte, nicht durch Länge. Neues verlängert die Laufzeit nicht, sondern ersetzt Vorhandenes oder macht es dichter.
+
 ## Stack
 
 - TypeScript 6.0 (strict; nicht 7, typescript-eslint braucht die JS-API), Vite, PixiJS v8 (WebGL)
@@ -84,7 +86,7 @@ public/assets/   docs/design.md   docs/architecture.md
 
 ## Stages & Bosse (Gesamtspiel)
 
-4 Stages à 3–4 Minuten, jeweils Mid-Boss und End-Boss mit 2–4 Phasen und Lebensbalken je Phase.
+4 Stages (ganzer Lauf 10–15 Minuten), jeweils Mid-Boss und End-Boss mit 2–4 Phasen und Lebensbalken je Phase.
 Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrades. Jede Wahl hebt das Schiff eine sichtbare Ausbaustufe an (4 Stufen bis zur Kathedralen-Fregatte). Upgrades steigern vor allem Breite, Tempo, Farbe und Sound, Schaden nur leicht (~×1.1 pro Stufe).
 
 | Stage | Setting | Mid-Boss | End-Boss |

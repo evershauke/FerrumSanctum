@@ -31,6 +31,13 @@ Das Spiel hat das Übliche eines guten Shmups schon: Graze, Multiplikator, Klass
 | L2 | Punkte-Aufschlüsselung während des Laufs | niedrig–mittel | S | | ja | erledigt (f0d231b) |
 | P1 | Ein unvergesslicher Moment je Stage | hoch | L | | ja | erledigt (5ed2b94) |
 | P2 | Eigene Bosssprache je Stage | mittel–hoch | M | | ja | erledigt (c1eb335, 9a60c1c) |
+| Z1 | Leitlinie: ein Lauf dauert 10–15 Minuten | hoch | S–M | ⚠ | ja | |
+| B1 | Boss-Flucht verständlich machen | hoch | S | | ja | |
+| B2 | Upgrade-Wahl ausbalancieren (Kombi-Pakete) | hoch | M | ⚠ | ja | |
+| B3 | „NAH“-Etikett wirkt wie NaN | mittel | S | | ja | |
+| T1 | Story verständlich machen: Prolog, Funkpartner vorstellen, Auftrag | hoch | M | ⚠ | ja | |
+| N1 | Kopierbare Scorecard | mittel | S | | ja | |
+| N2 | Gemeinsame Online-Bestenliste | hoch | L | ⚠ | später, erst Machbarkeitsprobe | |
 
 ## E · Eigenes aus der Story
 
@@ -125,3 +132,98 @@ Jede Stage bekommt ein Pattern-Merkmal, das nur ihre Bosse haben.
 ## Grenzen der Recherche
 
 Sieben Websuchen; ausgewertet habe ich nur deren Zusammenfassungen, keine Seite selbst gelesen. Die Zusammenfassungen ordnen nicht jede Aussage eindeutig einer Seite zu; einige Links habe ich deshalb nach Titel zugeordnet. Die Quellen sind überwiegend Foren, Blogs und Entwicklerberichte. Zu *Ikaruga*, *Crimzon Clover* und den Scoring-Details von *ZeroRanger* kam nichts Brauchbares. Umfragen oder Zahlen dazu, was Spieler an ein Shmup bindet, habe ich nicht gefunden. Die E-Ideen und die Stage-Momente sind eigene Vorschläge.
+
+## Z · Projektziel
+
+### Z1 · Ein Lauf dauert 10–15 Minuten ⚠ (vom Nutzer festgelegt)
+Ein kompletter Durchlauf soll ein Ritt sein: höchstens 10–15 Minuten, mit hohem Tempo und in sich abgeschlossen. Abwechslung entsteht durch Dichte, nicht durch Länge: viele Gegnertypen, Aufgaben und Momente auf wenig Zeit.
+- **In `docs/design.md` und `CLAUDE.md` als feste Regel aufnehmen.** Die Design-Doku sagt noch „4 Stages à 3–4 Minuten“, das passt rechnerisch, aber Bosse und Dialoge kommen dazu.
+- **Stand im Code (grob):** Die Stage-Zeitleisten enden jeweils bei ca. 142–144 s (zusammen ca. 9,5 min). Die Zeitlimits aller Bossphasen ergeben zusammen ca. 1.150 s (ca. 19 min), wenn jede Phase ausläuft. Dazu kommen Dialoge, Upgrade-Wahl und Übergänge. Wie lang ein echter Lauf dauert, ist unklar.
+- **Messen:** Bot-Probe über mehrere Seeds und alle Klassen: Gesamtdauer, Anteil Stage / Boss / Dialog / Menüs, Bosszeit je Boss. Ziel: Median 12–14 min, ein guter Lauf unter 15 min.
+- **Stellschrauben, falls zu lang:** Boss-HP und Phasenzeiten kürzen (lieber weniger, dafür markantere Phasen, z. B. höchstens 3 je End-Boss und 2 je Mid-Boss). Den Vorgänger (E1) als Teil des Pontifex statt als 60-s-Zusatzphase. Dialoge vor und nach Bossen auf je 1–2 Zeilen begrenzen. Übergänge (Explosion, Ergebnis, Upgrade-Wahl) straffen. Keine Stage-Abschnitte ohne neue Idee.
+- **Regel für neue Features:** Neues darf die Laufzeit nicht verlängern, sondern ersetzt Vorhandenes oder macht es dichter.
+
+## B · Beobachtungen aus dem Playtest
+
+### B1 · Boss-Flucht verständlich machen
+Beobachtung: Mitten im Bosskampf wirkt es, als würde der Boss einfach verschwinden. Das ist kein Bug: Läuft die Zeit der letzten Phase ab, fliegt der Boss ohne Bonus davon (`updateBoss` in `sim/enemies.ts`, `fleeing`). Bei früheren Phasen springt er ohne Bonus in die nächste. Der Timer steht nur klein im HUD und blinkt in den letzten 5 s.
+- **Umsetzung:** Beim Ablauf ein Banner (DE „ENTKOMMEN“ / EN „ESCAPED“, bei Zwischenphasen „ZEIT ABGELAUFEN“ / „TIME OUT“), eigener Klang, der Boss fliegt sichtbar langsam aus dem Bild statt mit 90 px/s. Ab 10 s Restzeit Timer größer und rot. Ergebnis-Bildschirm zeigt „Boss entkommen“.
+- **Zusätzlich prüfen:** Wie oft laufen Phasen ab, je Klasse und ohne Feuerraten-Upgrade? Per Bot-Probe messen. Wenn Bastion oder Läufe ohne Feuerrate oft in den Timeout laufen, sind HP und Phasenzeit zu knapp. Das hängt direkt mit B2 zusammen.
+- Nur Darstellung und Audio, die Sim bleibt unverändert (außer der Fluchtgeschwindigkeit: dann Replay-Version erhöhen).
+
+### B2 · Upgrade-Wahl ausbalancieren ⚠
+Beobachtung: „Feuerrate +33 %“ ist klar besser als z. B. „+1 Leben“. Die Wahl ist zu eindeutig.
+- **Befund im Code:** Feuerrate wechselt von `every` auf `everyFast`. Das sind je Klasse unterschiedliche Sprünge: Pilger 3→2 Ticks (+50 %), Zelot 4→3 (+33 %), Bastion 6→5 (+20 %). Der Kartentext sagt immer „+33 %“, das ist für zwei Klassen falsch. Feuerrate steigert Schaden, Punkte und Bosstempo zugleich und senkt das Timeout-Risiko (B1). „+1 Leben“ ist dagegen nur Absicherung, und Extra-Leben gibt es zusätzlich über Punkte.
+- **Ziel:** Jede Karte soll in einer Situation die beste Wahl sein. Die Entscheidung hängt von Spielweise und Lage ab, nicht von einer Rechnung.
+- **Favorit des Nutzers: Kombi-Pakete.** Jede Karte ist ein Paket aus zwei Upgrades, meist ein Angriffs- und ein Verteidigungsteil. Starke Teile werden mit schwachen gepaart, damit die Pakete ähnlich viel wert sind. Die Wahl wird dann eine Frage der Spielweise und nicht der Rechnung. Namen passend zur Story als Reliquien:
+
+  | Paket (DE / EN) | Inhalt | Für wen |
+  |---|---|---|
+  | Märtyrerzorn / Martyr's Fury | Feuerrate + 1 Leben | Allrounder, nimmt der Feuerrate ihre Alleinstellung |
+  | Eiserne Wacht / Iron Watch | +1 Panzerung + 1 Begleitgeschütz | Wer nah ran will und Treffer einsteckt |
+  | Weiter Segen / Wide Blessing | Streuschuss + 1 Bombe pro Leben | Popcorn-Räumer, Notfall-Spieler |
+  | Gerichtslanze / Lance of Judgement | Fokusschuss + 1 Panzerung | Boss-Spezialist, viel im Fokus |
+  | Chor der Klingen / Choir of Blades | 2 Begleitgeschütze, keine Verteidigung | Risiko-Paket für Score-Jäger |
+  | Letzte Ölung / Last Rites | +2 Leben + 1 Bombe, kein Angriff | Rettungspaket, wenn es eng ist |
+
+  - Die Auswahl zieht 3 Pakete. Mindestens eines ist eher defensiv, und ein Paket, dessen Teile alle schon voll ausgebaut sind, wird nie gezogen. Ist nur ein Teil voll, wird der andere doppelt gewertet oder das Paket ersetzt.
+  - Pakete werden als Daten definiert (`data/upgrades.ts`: `parts: [{ id: 'rate' }, { id: 'life' }]`). Die Einzel-Upgrades bleiben die Bausteine, die Sim ändert sich kaum.
+  - Die Karte zeigt beide Teile mit Symbol und das Schiff der nächsten Stufe.
+  - Die reinen Pakete (nur Angriff oder nur Verteidigung) sorgen dafür, dass es weiter echte Entscheidungen gibt, nicht nur „alles ein bisschen“.
+- **Weitere Optionen (zum Kombinieren mit den Paketen):**
+  1. *Angleichen:* Feuerrate für alle Klassen einheitlich etwa +20–25 % (Schussintervall in Bruchteilen von Ticks oder Schaden statt Intervall), Text stimmt dann. Defensive Karten aufwerten: „+1 Leben und Panzerung voll“, „+1 Panzerung, sofort aufgefüllt“.
+  2. *Kategorien:* Jede Auswahl zeigt eine Angriffs-, eine Verteidigungs- und eine Sonderkarte. So steht nie zweimal Angriff gegen Verteidigung im Wettbewerb.
+  3. *Preis:* Starke Angriffskarten kosten etwas („Feuerrate +33 %, −1 Bombe pro Leben“).
+  4. *Lage-abhängig:* Wer mit wenig Leben ankommt, bekommt eine stärkere Verteidigungskarte angeboten (z. B. „+2 Leben“).
+- **Messung:** Bot-Kurve und Bosszeiten je Karte vergleichen (gleiche Seeds, je eine Karte erzwungen). Danach Playtest.
+- **⚠:** Ändert Balancing und alle Bestwerte. Replay-Version erhöhen, alte Bestenlisten ggf. als „v1“ markieren.
+
+### B3 · „NAH“-Etikett wirkt wie NaN
+Beobachtung: Bei manchen Abschüssen steht statt einer Zahl „NAH…“. Unklar, ob Nahkampf oder ein Fehler (NaN).
+- **Befund im Code:** Kein Fehler. Es ist das Erklär-Etikett aus L2 (`ui/score-tags.ts`, `hud.tag.close` = „NAH“ / „CLOSE“). Es erscheint bei Abschüssen in der Nähe des Schiffs (Bonus ab ×1,5), höchstens 5-mal pro Lauf, mindestens 4 s Abstand, 900 ms lang, direkt unter dem Punkte-Popup. Bei Nahkampf-Kills erscheint stattdessen „NAHKAMPF ×3“.
+- **Problem:** „NAH“ in Großbuchstaben und Pixel-Schrift liest sich wie „NaN“. Das Etikett erklärt nicht, was es bedeutet, und wirkt deshalb wie ein Bug. Möglicherweise verdeckt es auch die Punktzahl darüber.
+- **Umsetzung:** Text mit Bonus statt Einzelwort: DE „NAH ×1,5“ bzw. „NÄHE-BONUS“, EN „CLOSE ×1.5“ (tatsächlicher Faktor eingesetzt). Prüfen, dass Etikett und Punktzahl nie überlappen (Etikett unter dem Wrack, Zahl darüber). Einmal im Hilfe-Bildschirm „Punkte“ mit Beispielbild erklären.
+- Nur UI, keine Sim-Änderung.
+
+## T · Story
+
+### T1 · Story verständlich machen ⚠
+Beobachtung: Man wird von einem Verbündeten angefunkt, weiß aber nicht, wer das ist. Unklar bleibt auch, was es mit dem Büßen auf sich hat und warum man auf andere Schiffe schießt.
+- **Grundlage:** Die Story-Bibel hat jetzt die Abschnitte „Der Konflikt“ und „So erfährt der Spieler die Story“ (neu exportieren nach `docs/story.md`). Kurzform: Das heilige Eisen ist erwacht, seine Schiffe haben ihre Besatzungen getötet. Die Synode schickt Büßer, um die Orte zu reinigen. Wer es zur Vigil schafft, dem wird vergeben (angeblich).
+- **Umsetzung, in dieser Reihenfolge:**
+  1. Erste Funkzeilen je Klasse umschreiben: Der Auftrag wird klar gesagt statt angedeutet (DE und EN).
+  2. Funkbox zeigt beim ersten Auftritt Name und Rolle der Figur.
+  3. Stage-Titelkarte mit einer Zeile Auftrag.
+  4. Prolog je Klasse: 4–5 Standbilder mit Text, überspringbar, im Menü wiederholbar.
+  5. Gegner-Sprites mit glühenden Eisen-Adern.
+  6. Später: Archiv im Menü.
+- **Konsistenz prüfen:** Stage 1 heißt im Spiel „Ignis Prime“, Hasks Dialoge und die Story-Bibel sagen „Calyx“. Einen Namen festlegen.
+- Keine Sim-Änderung. Die Texte gibt der Nutzer frei.
+
+## N · Teilen & Vergleichen
+
+### N1 · Kopierbare Scorecard
+Am Ende eines Laufs (Sieg oder Game Over) ein Knopf „Ergebnis kopieren“. Er legt einen kurzen Text in die Zwischenablage, der sich in WhatsApp, Discord oder Social Media einfügen lässt.
+- **Beispiel (EN):**
+  ```
+  FERRUM SANCTUM · Zealot
+  Stage 3 ▰▰▰▱ · Boss 5/8
+  2,431,900 pts · ×4.2 max · 312 grazes
+  Vows: no bomb
+  evershauke.github.io/FerrumSanctum
+  ```
+- **Details:** Fortschrittsbalken nach erreichter Stage und besiegten Bossen. Sprache folgt der Spieleinstellung. Beim Tagesritus (M2) Datum und Tagesnummer dazu, damit Läufe vergleichbar sind. Optional zusätzlich als PNG-Karte im Pixel-Look (Canvas-Export) über die Teilen-Funktion des Browsers.
+- Rein UI, keine Sim-Änderung. Fallback, wenn die Zwischenablage gesperrt ist: Text markierbar anzeigen.
+
+### N2 · Gemeinsame Online-Bestenliste ⚠
+Langfristiges Ziel: Bestenlisten werden synchronisiert, und man kann eine Liste mit Freunden teilen.
+- **Grundproblem:** GitHub Pages ist statisch, es braucht also einen kleinen externen Dienst. Lokale Punktzahlen sind leicht zu fälschen.
+- **Der Vorteil dieses Spiels:** Die Simulation ist deterministisch, und Replays speichern die Eingaben. Der Server kann deshalb das eingesendete Replay selbst nachspielen und nur die Punktzahl übernehmen, die dabei herauskommt. Das ergibt überprüfte Bestwerte ohne Konten.
+- **Vorschlag Technik:** Cloudflare Worker mit D1 oder Supabase. Ein ganzer Lauf sind über 100.000 Sim-Ticks, und kostenlose Tarife geben pro Anfrage meist nur sehr wenig Rechenzeit. Das Nachprüfen braucht deshalb vermutlich einen bezahlten Tarif, eine Warteschlange oder einen kleinen eigenen Server (Limits vorher nachlesen). Der Worker führt `src/sim` ohne Rendering aus (wie die Vitest-Proben). Limits für Replay-Größe und Einsendungen pro Minute.
+- **Teilen:** Neben der globalen Liste private Gruppen-Listen per Code oder Link („Liste beitreten: ASH-4821“). Ein Lauf wird an alle Listen gesendet, in denen man ist.
+- **Stufen:**
+  1. Globale Liste pro Modus (Kampagne, Boss-Rush, Tagesritus) und Klasse, Name frei wählbar, Replays nachgeprüft.
+  2. Gruppen-Listen per Code.
+  3. Replays aus der Liste ansehen (es gibt schon den Replay-Player).
+- **Offene Punkte:** Namen moderieren (Filter, Melden). Datenschutz: Name und Punktzahl sind wenig. Eine Datenschutzerklärung auf der Seite gehört trotzdem dazu, sobald ein Server Daten speichert, weil der Server auch IP-Adressen sieht. Replay-Versionen: Nach Balancing-Änderungen (B2) neue Saison der Liste.
+- **Erster Schritt:** Machbarkeitsprobe, ob die Sim im Worker läuft und innerhalb der CPU-Grenzen ein ganzes Replay schafft.

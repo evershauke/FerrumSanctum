@@ -11,7 +11,7 @@ Ein horizontal scrollender Bullet-Hell-Shooter im Pixel-Retro-Look mit eigenem G
 | Genre | Bullet Hell / Shmup, horizontal scrollend |
 | Plattform | Desktop-Browser, Tastatur (Gamepad optional) |
 | Ziel | Eigene Ideen umsetzen, kein Lernprojekt; Umsetzung mit Claude Code |
-| Scope | 4 Stages à 3–4 Minuten, je Mid-Boss und End-Boss |
+| Scope | 4 Stages, je Mid-Boss und End-Boss; ganzer Lauf 10–15 Minuten |
 | Qualitätsanspruch | Konstant flüssig auf 60/120/144 Hz, keine Ruckler |
 | Hosting | GitHub Pages (statisch) |
 
@@ -53,9 +53,13 @@ Sichtbare Ausbaustufen des Schiffs:
 
 Jede Stufe ist eine eigene Sprite-Variante. Mit 4 Stages gibt es 3 Auswahlen vor der letzten Stage. Jede Auswahl hebt das Schiff eine Ausbaustufe an, in Stage 4 fliegt also die voll ausgebaute Kathedralen-Fregatte.
 
+## Feste Regel: Ein Lauf dauert 10–15 Minuten
+
+Ein kompletter Durchlauf (4 Stages samt Bossen, Dialogen, Upgrade-Wahl und Übergängen) dauert höchstens 10–15 Minuten. Abwechslung entsteht durch Dichte, nicht durch Länge: viele Gegnertypen, Aufgaben und Momente auf wenig Zeit. Neue Features verlängern die Laufzeit nicht, sie ersetzen Vorhandenes oder machen es dichter. Die gemessene Laufzeit steht in `docs/status.md`.
+
 ## Stages & Bosse
 
-Es gibt 4 Stages mit je 3–4 Minuten Spielzeit, jeweils mit einem Mid-Boss in der Mitte und einem End-Boss.
+Es gibt 4 Stages mit je etwa 3–4 Minuten samt Bossen, jeweils mit einem Mid-Boss in der Mitte und einem End-Boss.
 
 | Stage | Setting (Vorschlag) | Mid-Boss | End-Boss |
 | --- | --- | --- | --- |
