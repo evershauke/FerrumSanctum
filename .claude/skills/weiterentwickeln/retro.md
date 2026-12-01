@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-12-01 (2), 3 von 5 Runden mit Subagents (Nutzerwunsch)
+- Geliefert: Übungsmenü-Fix 9dbdf91 (selbst), Mid-Boss-Musik 4175219 (Subagent), Schildträger S2 127001d+8054947 (Subagent). Runden 4/5 bewusst ausgelassen: nichts Störendes im Bild gefunden, 70 Punkte warten auf den Playtest.
+- Subagent-Token: Schildträger 109k, Musik etwa gleich viel.
+- Verschwendung: beide Subagents hoben die Replay-Version auf denselben Wert (23), daher Nachbesserung auf 24.
+- Fehler: `Remove-Item -Recurse` auf einem Worktree-Rest folgte der node_modules-Junction und löschte Pakete im Hauptordner (`npm ci` nötig). Der Vite-Server des Subagents lief weiter und sperrte das Löschen.
+- Geändert: SKILL.md nennt den sicheren Weg zum Entfernen von Worktrees und das Beenden der Subagent-Server.
+
 ## 2026-12-01, 5 Runden mit Subagents (Nutzerwunsch)
 - Geliefert: Sühnepuls-Leiste 77db27d (selbst), Grundton je Stage 170e606+b776bef, Bohrer S3 6b17dca, Demo im Menü d0ff75b, Englisch 1f4e1e6..84431a3; Bewertung d78009c (A5 B4 C4 D4 E4 F4 H3 I4).
 - Subagent-Token: Bewertung 78k, Farbton 77k, Bohrer 92k, Demo 81k, Englisch 148k (90 Aufrufe).
