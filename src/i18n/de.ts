@@ -84,7 +84,7 @@ export const de = {
   'ui.totitle': 'ZUM TITEL',
   'ui.restart': 'NEUSTART (R)',
   'ui.practice.title': 'ÜBUNGSMODUS',
-  'ui.practice.stage': 'STAGE {0}: {1}',
+  'ui.practice.stage': 'STAGE {1}',
   'ui.practice.start': 'START: {0}',
   'ui.practice.phase': 'PHASE: {0}/{1}',
   'ui.practice.phase.none': 'PHASE: -',

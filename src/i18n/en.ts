@@ -86,7 +86,7 @@ export const en: Record<keyof typeof de, string> = {
   'ui.totitle': 'TO TITLE',
   'ui.restart': 'RESTART (R)',
   'ui.practice.title': 'PRACTICE',
-  'ui.practice.stage': 'STAGE {0}: {1}',
+  'ui.practice.stage': 'STAGE {1}',
   'ui.practice.start': 'START: {0}',
   'ui.practice.phase': 'PHASE: {0}/{1}',
   'ui.practice.phase.none': 'PHASE: -',
