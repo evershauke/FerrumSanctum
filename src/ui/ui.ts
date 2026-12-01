@@ -1530,7 +1530,7 @@ export class Ui {
       p.t(10 + i * 12, tk(c.name), cx, y + 14, 1, on ? COL.bronzeLight : COL.bronze, 'center');
       const art = this.cardArt[i];
       art.visible = true;
-      art.position.set(cx, y + 52);
+      art.position.set(cx, y + (this.rushPick ? 58 : 52));
       art.alpha = on ? 1 : 0.6;
       art.children.forEach((ch, k) => {
         const s = ch as Sprite;
@@ -1544,7 +1544,7 @@ export class Ui {
       for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, tk(c.desc[l]), cx, y + 84 + l * 10, 1, on ? COL.boneLight : COL.bone, 'center');
       if (this.rushPick) {
         const time = rushBests.time[i];
-        p.t(10 + i * 12 + 7, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 23, 1, COL.fire, 'center');
+        p.t(10 + i * 12 + 7, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 26, 1, COL.fire, 'center');
       }
     }
     this.hint(t(vowRow ? 'ui.vow.hint' : campaign ? 'ui.ship.hint.vow' : 'ui.ship.hint'));
