@@ -901,6 +901,23 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    id: 'borer', R: 10, draw: (S) => {
+      // Rock body with a bronze drill bit at the bow (left), exhaust glow at the stern.
+      S.map([
+        '.............sss...',
+        '..........sddddss..',
+        '.......sddrrRRRrds.',
+        '.....sdrrRRRLRRRrd.',
+        '...kZsdrRRRRRRRRrd.',
+        '..kBZBsdrRRLRRRrds.',
+        '.kBZBBkkdrRRRRRrds.',
+        '.kBBBBBkkdddrrrdds.',
+        'KZBBBBBBkkkdddddd..',
+        'WKZBBBBBBkddddFFf..',
+      ]);
+    },
+  },
+  {
     id: 'mortar', R: 9, draw: (S) => {
       S.map([
         '.......sssss.......',

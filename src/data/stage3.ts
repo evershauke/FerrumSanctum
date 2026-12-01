@@ -1,6 +1,6 @@
 import type { StageDef } from '../sim/defs';
 
-// Stage 3 – asteroid fortress. New: rocks (drifting fodder), turrets (wall guns), sentinels (ring tanks).
+// Stage 3 – asteroid fortress. New: rocks (drifting fodder), turrets (wall guns), sentinels (ring tanks), borers (drill rams).
 export const STAGE3: StageDef = {
   id: 's3',
   name: 'stage.s3.name',
@@ -34,7 +34,7 @@ export const STAGE3: StageDef = {
     { t: 35.5, spawn: 'mite', n: 10, every: 0.2, path: 'chase', pos: 0.8, amp: 25, speed: 95 },
     { t: 38, spawn: 'turret', n: 4, every: 0.5, path: 'stop', from: 'top', pos: 0.3, step: 0.13, stop: 0.12, wait: 6, leave: 'up' },
     { t: 39, spawn: 'rock', n: 10, every: 0.2, path: 'linear', pos: 0.6, speed: 100 },
-    { t: 40, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 4 },
+    { t: 40, spawn: 'borer', n: 3, every: 0.8, path: 'ram', pos: [0.3, 0.7, 0.5], stop: 0.82, speed: 130 },
 
     // Mid-boss (timeline waits)
     { t: 42, banner: 'banner.s3.1' },
@@ -59,7 +59,8 @@ export const STAGE3: StageDef = {
     { t: 62, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.6, amp: 60, freq: 0.5, speed: 105 },
     { t: 64, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.2, speed: 130 },
     { t: 65, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.8, speed: 130 },
-    { t: 66, spawn: 'lancer', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.5, step: 0.12, stop: 0.2, wait: 3.5 },
+    { t: 66, spawn: 'borer', n: 3, every: 0.5, path: 'ram', from: 'top', pos: [0.6, 0.72, 0.84], stop: 0.16, speed: 130 },
+    { t: 66.5, spawn: 'borer', n: 3, every: 0.5, path: 'ram', from: 'bottom', pos: [0.6, 0.72, 0.84], stop: 0.84, speed: 130 },
     { t: 68, spawn: 'sentinel', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 9 },
     // Meteor storm
     { t: 71, banner: 'banner.s3.3' },
