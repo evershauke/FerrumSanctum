@@ -62,6 +62,8 @@ export class Hud {
   private readonly shield = new Label(this.c);
   private readonly shieldOff = new Label(this.c);
   private readonly grazeFill: Sprite;
+  /** Names the graze bar, so the thin strip reads as "this fills up into something". */
+  private readonly grazeLabel = new Label(this.c);
   private readonly vows = new Label(this.c);
   private lastVows = -1;
   /** Short shout next to the ship or a kill ("PENANCE PULSE"); the newest one wins. */
@@ -102,6 +104,7 @@ export class Hud {
   private lastBombs = -1;
   private lastMaxBombs = -1;
   private lastShield = -1;
+  private lastGaugeCol = -1;
   private lastBanner = '';
   private bannerAge = 0;
   private lastPhase = -1;
@@ -146,8 +149,11 @@ export class Hud {
     this.shieldOff.position.set(6, 185);
     this.shieldOff.set('', COL.smoke);
 
-    rect(this.c, COL.smoke, 6, 180, GRAZE_W, 2, 0.7);
-    this.grazeFill = rect(this.c, COL.bronzeLight, 6, 180, 0, 2);
+    rect(this.c, COL.void, 5, 179, GRAZE_W + 2, 5, 0.8);
+    rect(this.c, COL.smoke, 6, 180, GRAZE_W, 3, 0.7);
+    this.grazeFill = rect(this.c, COL.bronzeLight, 6, 180, 0, 3);
+    this.grazeLabel.position.set(GRAZE_W + 10, 178);
+    this.grazeLabel.setShadow(COL.void);
     this.callout.setShadow(COL.void);
     this.callout.visible = false;
 
@@ -210,6 +216,7 @@ export class Hud {
     this.callout.visible = false;
     this.beaten = false;
     this.lastVows = -1;
+    this.lastGaugeCol = -1;
   }
 
   private shout(text: string, x: number, y: number, w: World | null = null): void {
@@ -244,6 +251,7 @@ export class Hud {
       this.lang = lang;
       this.hiShown = this.lastPhase = this.lastVows = -1;
       this.lastBanner = '';
+      this.lastGaugeCol = -1;
     }
 
     // Score rolls up, text refreshed at ~25 Hz at most.
@@ -323,7 +331,14 @@ export class Hud {
     // Graze bar: blinks shortly before the pulse goes off.
     const charge = s.charge / GRAZE_CHARGE_FULL;
     this.grazeFill.width = GRAZE_W * charge;
-    this.grazeFill.tint = charge >= 0.8 && (w.tick >> 4) % 2 === 0 ? COL.white : COL.bronzeLight;
+    const blink = charge >= 0.8 && (w.tick >> 4) % 2 === 0;
+    this.grazeFill.tint = blink ? COL.white : COL.bronzeLight;
+    const gc = blink ? COL.white : charge >= 0.8 ? COL.bronzeLight : COL.boneDark;
+    if (gc !== this.lastGaugeCol) {
+      this.lastGaugeCol = gc;
+      this.grazeLabel.set(t('hud.pulse'), gc);
+    }
+    this.grazeLabel.alpha += ((covered(w, GRAZE_W + 6, 174, GRAZE_W + 70, 188) ? 0.25 : 1) - this.grazeLabel.alpha) * Math.min(1, dtMs / 120);
     this.updateCallout(w, dtMs);
 
     this.updateBoss(w, dtMs);
