@@ -4,6 +4,7 @@ Punkte, die ein Agent nicht beurteilen kann. Wer spielt, hakt ab und notiert kur
 Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Story verständlich (T1)
+- [ ] **Demo auch im Hauptmenü** (neu): Nach 20 s ohne Eingabe im Hauptmenü (vorher nur auf dem Titel) spielt der Bot 35 s (vorher 50 s) vor, mit wechselnder Schiffsklasse. Jede Eingabe führt zum Titel. Stört das, wenn man im Menü die Erklärzeilen liest? Touch und Gamepad ungeprüft.
 - Funkzeile im Gefecht (`?stage=1`): ohne Rahmen, durchscheinend, nur so hoch wie nötig. Bleibt der Text beim Spielen gut lesbar, und stört der Kasten weniger? Boss-Dialoge sehen unverändert aus.
 - [ ] Hauptmenü (neu): Fünf Einträge zeigen unten eine Erklärung. Sind die Namen damit verständlich, und fehlt beim Wandern durchs Menü der Tastenhinweis?
 
