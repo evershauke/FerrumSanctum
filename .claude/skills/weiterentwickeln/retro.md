@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-12-01, 5 Runden mit Subagents (Nutzerwunsch)
+- Geliefert: Sühnepuls-Leiste 77db27d (selbst), Grundton je Stage 170e606+b776bef, Bohrer S3 6b17dca, Demo im Menü d0ff75b, Englisch 1f4e1e6..84431a3; Bewertung d78009c (A5 B4 C4 D4 E4 F4 H3 I4).
+- Subagent-Token: Bewertung 78k, Farbton 77k, Bohrer 92k, Demo 81k, Englisch 148k (90 Aufrufe).
+- Verschwendung: Demo-Auftrag ohne Vorprüfung vergeben, der Attract-Modus existierte schon (nur kleine Ergänzung). Bewertung H 3 beruhte auf ungesehenen, aber vorhandenen Tipps.
+- Nacharbeit: Englisch-Agent stellte shot.mjs fest auf en-US (hätte alle späteren Bilder englisch gemacht); eigene Sühnepuls-Beschriftung überlappte die Funkbox, erst im EN-Vergleichsbild gesehen.
+- Geändert: SKILL.md verlangt vor einem Subagent-Auftrag eine Suche, ob es die Funktion schon gibt.
+
 ## 2026-11-30, Playtest-Umsetzung (3 Pakete)
 - Geliefert: d3f0def Finale, eee362b Schussklang, f35ff7f+92557e4 Übergang (Subagent im Worktree, parallel ohne Konflikt).
 - Nacharbeit: erste Finale-Verschärfung (nur Tempo/Dichte) bewegte die Bot-Fehler nicht; erst gezielte Wände wirkten. Lehre: bei "zu leicht" zuerst neue Bedrohungsform, nicht Zahlen drehen.
