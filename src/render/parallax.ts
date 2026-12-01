@@ -8,6 +8,9 @@ import { banner, chain, crane, glow, gradient, line, pipe, rect, rnd as mk, rock
 // red/pink/violet specks, no bright yellow/orange points. Layers are built lazily on first use.
 // Draw random numbers outside wrap() (or seed inside it), otherwise the three copies differ and the tile gets a seam.
 
+// Per-stage tone families: warm soot for the forge world, cold steel for the asteroid fortress (stage 4 keeps the violet).
+const WARM = { night: '#1e100d', dusk: '#34170f', smoke: '#4d2615' };
+const STEEL = { night: '#0f1a22', dusk: '#1a2a35', smoke: '#2b4150', rock: '#4a6070' };
 const TW = 512;
 const TH = 256;
 const TAU = Math.PI * 2;
@@ -227,7 +230,7 @@ const cog = (g: G, cx: number, cy: number, r: number, c: string, edge: string, a
 const BACKGROUNDS: Record<string, LayerDef[]> = {
   // Stage 1: orbit over the burning forge world. Factory-cathedrals stand on the planet's horizon.
   forge: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#240d14', 70, 1); light(g, 380, 190, 130, P.rustDark, 0.5); } },
+    { speed: 3, draw: (g) => { base(g, P.void, '#3a150c', 70, 1); light(g, 380, 190, 130, P.rustDark, 0.5); } },
     {
       speed: 12, draw: (g, live) => {
         const h = ridge(2, 180, 8);
@@ -239,10 +242,10 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
           const x = Math.round((i * TW) / 6 + r() * 50);
           const n = 8 + ((r() * 6) | 0);
           wrap(g, () => {
-            for (let k = 0; k < n; k++) rect(g, x + k * k * 0.5, h((x + TW) % TW) - 8 - k * 9, 7 + k * 2, 9, P.dusk, 0.34 * (1 - k / n));
+            for (let k = 0; k < n; k++) rect(g, x + k * k * 0.5, h((x + TW) % TW) - 8 - k * 9, 7 + k * 2, 9, WARM.dusk, 0.34 * (1 - k / n));
           });
         }
-        skyline(g, 6, 15, h, 12, 52, P.night, P.rustDark, P.bronzeDark, 1);
+        skyline(g, 6, 15, h, 12, 52, WARM.night, P.rustDark, P.bronzeDark, 1);
         // Cranes, conveyor bridges and sawtooth factory halls between the towers.
         for (let i = 0; i < 4; i++) {
           const x = 52 + i * 128;
@@ -251,28 +254,28 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
           const hy = h(hx % TW);
           const up = (i % 2) * 7;
           wrap(g, () => {
-            crane(g, x, y, 40 + (i % 3) * 9, i % 2 ? 34 : -30, 10 + (i % 3) * 6, P.night, P.rustDark, 1);
-            rect(g, hx, hy - 14, 38, 18, P.night);
-            for (let k = 0; k < 38; k += 8) spire(g, hx + k + 3, hy - 14, 8, 5, P.night);
+            crane(g, x, y, 40 + (i % 3) * 9, i % 2 ? 34 : -30, 10 + (i % 3) * 6, WARM.night, P.rustDark, 1);
+            rect(g, hx, hy - 14, 38, 18, WARM.night);
+            for (let k = 0; k < 38; k += 8) spire(g, hx + k + 3, hy - 14, 8, 5, WARM.night);
             rect(g, hx, hy - 14, 38, 1, P.rustDark, 0.8);
             windows(g, 80 + i, hx + 3, hy - 10, 9, 2, P.bronze, 0.5);
-            truss(g, hx - 34, hy - 24 - up, 40, 5, P.night, P.rustDark, 1);
-            for (const px of [hx - 30, hx - 12]) rect(g, px, hy - 20 - up, 2, 22 + up, P.night);
+            truss(g, hx - 34, hy - 24 - up, 40, 5, WARM.night, P.rustDark, 1);
+            for (const px of [hx - 30, hx - 12]) rect(g, px, hy - 20 - up, 2, 22 + up, WARM.night);
           });
-          live.push({ x: (hx + 7) % TW, y: hy - 20, kind: 'smoke', c: P.smoke }, { x: (hx + 31) % TW, y: hy - 20, kind: 'smoke', c: P.smoke });
+          live.push({ x: (hx + 7) % TW, y: hy - 20, kind: 'smoke', c: WARM.smoke }, { x: (hx + 31) % TW, y: hy - 20, kind: 'smoke', c: WARM.smoke });
         }
-        ground(g, h, P.night, P.rust, 0.55);
+        ground(g, h, WARM.night, P.rust, 0.55);
         // Surface: terraces of the factory world and glowing lava fissures.
-        for (let y = 193, step = 6; y < TH; y += step, step += 2) rect(g, 0, y, TW, 1, P.dusk, 0.7);
-        for (let i = 0; i < 60; i++) rect(g, (r() * TW) | 0, (193 + r() * 60) | 0, 6 + ((r() * 18) | 0), 2 + ((r() * 4) | 0), P.dusk, 0.6);
+        for (let y = 193, step = 6; y < TH; y += step, step += 2) rect(g, 0, y, TW, 1, WARM.dusk, 0.7);
+        for (let i = 0; i < 60; i++) rect(g, (r() * TW) | 0, (193 + r() * 60) | 0, 6 + ((r() * 18) | 0), 2 + ((r() * 4) | 0), WARM.dusk, 0.6);
         // Hive blocks and their window grids on the planet's surface.
         for (let i = 0; i < 26; i++) {
           const x = (r() * TW) | 0;
           const y = (200 + r() * 34) | 0;
           const n = 3 + ((r() * 6) | 0);
           wrap(g, () => {
-            rect(g, x - 2, y - 3, n * 4 + 3, 10, P.night);
-            rect(g, x - 2, y - 3, n * 4 + 3, 1, P.smoke, 0.8);
+            rect(g, x - 2, y - 3, n * 4 + 3, 10, WARM.night);
+            rect(g, x - 2, y - 3, n * 4 + 3, 1, WARM.smoke, 0.8);
             windows(g, 300 + i, x, y - 1, n, 2, P.bronzeDark, 0.75);
           });
         }
@@ -300,31 +303,31 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
       speed: 22, draw: (g, live) => {
         const x = 40, y = 52;
         wrap(g, () => {
-          truss(g, x, y - 22, 176, 8, P.dusk, P.smoke, 0.9);
-          truss(g, x + 24, y + 28, 128, 6, P.dusk, P.smoke, 0.9);
+          truss(g, x, y - 22, 176, 8, WARM.dusk, WARM.smoke, 0.9);
+          truss(g, x + 24, y + 28, 128, 6, WARM.dusk, WARM.smoke, 0.9);
           for (const dx of [28, 76, 148]) {
-            rect(g, x + dx, y - 16, 2, 46, P.dusk, 0.9);
-            line(g, x + dx, y - 14, x + dx + 22, y + 28, P.dusk, 0.7);
+            rect(g, x + dx, y - 16, 2, 46, WARM.dusk, 0.9);
+            line(g, x + dx, y - 14, x + dx + 22, y + 28, WARM.dusk, 0.7);
           }
           for (let k = 0; k < 128; k++) {
             const half = Math.round(Math.min(11, 2 + k * 0.18));
             if (k < 74) {
-              rect(g, x + 26 + k, y + 8 - half, 1, half * 2, P.night);
+              rect(g, x + 26 + k, y + 8 - half, 1, half * 2, WARM.night);
               rect(g, x + 26 + k, y + 8 - half, 1, 1, P.rustDark, 0.9);
             } else if (k % 7 === 0) {
-              rect(g, x + 26 + k, y + 8 - half, 2, half * 2, P.night); // bare frames, not yet plated
-              rect(g, x + 26 + k, y + 8 - half, 1, half * 2, P.smoke, 0.8);
+              rect(g, x + 26 + k, y + 8 - half, 2, half * 2, WARM.night); // bare frames, not yet plated
+              rect(g, x + 26 + k, y + 8 - half, 1, half * 2, WARM.smoke, 0.8);
             }
           }
-          pipe(g, x + 100, y + 8, 56, 2, P.night, P.smoke, 1, 14);
+          pipe(g, x + 100, y + 8, 56, 2, WARM.night, WARM.smoke, 1, 14);
           windows(g, 81, x + 48, y + 6, 12, 1, P.bronzeDark, 0.9);
-          crane(g, x + 176, y - 14, 20, -26, 18, P.dusk, P.smoke, 0.9);
-          for (const dx of [8, 166]) chain(g, x + dx, y - 14, 26, P.dusk, 0.9);
+          crane(g, x + 176, y - 14, 20, -26, 18, WARM.dusk, WARM.smoke, 0.9);
+          for (const dx of [8, 166]) chain(g, x + dx, y - 14, 26, WARM.dusk, 0.9);
           // A second, smaller gantry further along the tile.
-          truss(g, 342, 78, 66, 6, P.dusk, P.smoke, 0.75);
-          for (const dx of [346, 372, 402]) chain(g, dx, 84, 12 + (dx % 3) * 6, P.dusk, 0.75);
-          rect(g, 362, 96, 24, 9, P.night, 0.9);
-          rect(g, 362, 96, 24, 1, P.smoke, 0.8);
+          truss(g, 342, 78, 66, 6, WARM.dusk, WARM.smoke, 0.75);
+          for (const dx of [346, 372, 402]) chain(g, dx, 84, 12 + (dx % 3) * 6, WARM.dusk, 0.75);
+          rect(g, 362, 96, 24, 9, WARM.night, 0.9);
+          rect(g, 362, 96, 24, 1, WARM.smoke, 0.8);
         });
         live.push({ x: x + 100, y: y + 1, kind: 'spark', c: P.bronzeLight }, { x: x + 124, y: y + 16, kind: 'spark', c: P.bronze });
       },
@@ -350,71 +353,71 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
     },
   ],
   refinery: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#1a1020', 50, 11); light(g, 256, 240, 190, P.rustDark, 0.45); } },
+    { speed: 3, draw: (g) => { base(g, P.void, '#2a120d', 50, 11); light(g, 256, 240, 190, P.rustDark, 0.45); } },
     {
       speed: 14, draw: (g, live) => {
         const r = mk(12);
         const h = ridge(13, 214, 4);
-        skyline(g, 15, 13, () => 214, 30, 90, P.dusk, P.smoke, P.bronzeDark, 0.55);
+        skyline(g, 15, 13, () => 214, 30, 90, WARM.dusk, WARM.smoke, P.bronzeDark, 0.55);
         // Waisted cooling towers and a half-buried drive cog behind the stacks.
         for (const [cx, ht] of [[58, 78], [318, 96]]) {
           wrap(g, () => {
             for (let k = 0; k < ht; k++) {
               const hw = Math.round(14 + 29 * Math.pow(k / ht - 0.68, 2));
-              rect(g, cx - hw, 214 - k, hw * 2, 1, P.night, 0.9);
-              rect(g, cx - hw, 214 - k, 1, 1, P.smoke, 0.8);
-              if (k % 14 === 0) rect(g, cx - hw, 214 - k, hw * 2, 1, P.dusk);
+              rect(g, cx - hw, 214 - k, hw * 2, 1, WARM.night, 0.9);
+              rect(g, cx - hw, 214 - k, 1, 1, WARM.smoke, 0.8);
+              if (k % 14 === 0) rect(g, cx - hw, 214 - k, hw * 2, 1, WARM.dusk);
             }
           });
-          live.push({ x: cx - 6, y: 212 - ht, kind: 'smoke', c: P.smoke }, { x: cx + 5, y: 212 - ht, kind: 'smoke', c: P.smoke });
+          live.push({ x: cx - 6, y: 212 - ht, kind: 'smoke', c: WARM.smoke }, { x: cx + 5, y: 212 - ht, kind: 'smoke', c: WARM.smoke });
         }
-        wrap(g, () => cog(g, 196, 190, 38, P.dusk, P.smoke, 0.95));
+        wrap(g, () => cog(g, 196, 190, 38, WARM.dusk, WARM.smoke, 0.95));
         for (let i = 0; i < 8; i++) {
           const x = Math.round((i * TW) / 8 + r() * 20);
           const w = 9 + ((r() * 9) | 0);
           const top = 116 + ((r() * 60) | 0);
           light(g, x + (w >> 1), top - 6, 20, P.rust, 0.45);
           live.push({ x: (x + (w >> 1) - 1) % TW, y: top - 4, kind: 'flame', c: P.rust });
-          if (i % 3 === 0) live.push({ x: (x + (w >> 1)) % TW, y: top - 8, kind: 'smoke', c: P.smoke });
+          if (i % 3 === 0) live.push({ x: (x + (w >> 1)) % TW, y: top - 8, kind: 'smoke', c: WARM.smoke });
           wrap(g, () => {
-            rect(g, x, top, w, TH - top, P.night);
-            rect(g, x + 2, top, 2, TH - top, P.dusk);
-            for (let y = top; y < TH; y += 22) rect(g, x - 2, y, w + 4, 2, P.smoke, 0.7);
-            for (let y = top + 4; y < 192; y += 3) rect(g, x + w - 3, y, 2, 1, P.smoke, 0.7); // ladder
+            rect(g, x, top, w, TH - top, WARM.night);
+            rect(g, x + 2, top, 2, TH - top, WARM.dusk);
+            for (let y = top; y < TH; y += 22) rect(g, x - 2, y, w + 4, 2, WARM.smoke, 0.7);
+            for (let y = top + 4; y < 192; y += 3) rect(g, x + w - 3, y, 2, 1, WARM.smoke, 0.7); // ladder
             rect(g, x + 1, top - 2, w - 2, 2, P.rustDark);
           });
           if (i % 2) {
             const tx = x + 28;
             wrap(g, () => {
               // Storage tank with a stepped dome.
-              for (let k = 0; k < 7; k++) rect(g, tx + k * 2, 188 - k, 34 - k * 4, 2, P.night);
-              rect(g, tx, 189, 34, TH - 189, P.night);
-              rect(g, tx, 189, 34, 1, P.smoke, 0.7);
-              for (let k = 5; k < 34; k += 7) rect(g, tx + k, 190, 1, TH - 190, P.dusk, 0.9);
-              for (let k = 2; k < 34; k += 4) rect(g, tx + k, 192, 1, 1, P.smoke);
-              rect(g, tx + 16, 172, 2, 10, P.dusk);
-              rect(g, tx + 16, 172, 16, 2, P.dusk);
+              for (let k = 0; k < 7; k++) rect(g, tx + k * 2, 188 - k, 34 - k * 4, 2, WARM.night);
+              rect(g, tx, 189, 34, TH - 189, WARM.night);
+              rect(g, tx, 189, 34, 1, WARM.smoke, 0.7);
+              for (let k = 5; k < 34; k += 7) rect(g, tx + k, 190, 1, TH - 190, WARM.dusk, 0.9);
+              for (let k = 2; k < 34; k += 4) rect(g, tx + k, 192, 1, 1, WARM.smoke);
+              rect(g, tx + 16, 172, 2, 10, WARM.dusk);
+              rect(g, tx + 16, 172, 16, 2, WARM.dusk);
             });
           }
         }
-        ground(g, h, P.night, P.dusk, 1);
+        ground(g, h, WARM.night, WARM.dusk, 1);
         // Pump houses under railed catwalks.
         for (const x of [96, 360]) {
           wrap(g, () => {
-            truss(g, x, 160, 72, 5, P.dusk, P.smoke, 1);
-            rect(g, x, 153, 72, 1, P.smoke, 0.8);
-            for (let k = 0; k <= 72; k += 6) rect(g, x + k, 153, 1, 7, P.smoke, 0.6);
-            for (const px of [x + 4, x + 66]) rect(g, px, 165, 2, 32, P.dusk);
-            rect(g, x + 8, 176, 56, 20, P.night);
-            rect(g, x + 8, 176, 56, 1, P.smoke, 0.8);
+            truss(g, x, 160, 72, 5, WARM.dusk, WARM.smoke, 1);
+            rect(g, x, 153, 72, 1, WARM.smoke, 0.8);
+            for (let k = 0; k <= 72; k += 6) rect(g, x + k, 153, 1, 7, WARM.smoke, 0.6);
+            for (const px of [x + 4, x + 66]) rect(g, px, 165, 2, 32, WARM.dusk);
+            rect(g, x + 8, 176, 56, 20, WARM.night);
+            rect(g, x + 8, 176, 56, 1, WARM.smoke, 0.8);
             windows(g, x, x + 12, 180, 12, 3, P.bronze, 0.4);
           });
         }
         // Pipe runs on trestles.
         for (const y of [197, 206]) {
-          rect(g, 0, y, TW, 4, P.dusk);
-          rect(g, 0, y, TW, 1, P.smoke, 0.7);
-          for (let x = 8; x < TW; x += 32) rect(g, x, y - 1, 3, 6, P.smoke, 0.6);
+          rect(g, 0, y, TW, 4, WARM.dusk);
+          rect(g, 0, y, TW, 1, WARM.smoke, 0.7);
+          for (let x = 8; x < TW; x += 32) rect(g, x, y - 1, 3, 6, WARM.smoke, 0.6);
         }
       },
     },
@@ -425,15 +428,15 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
           const x = 70 + i * 262;
           const y = 96 + i * 20;
           wrap(g, () => {
-            crane(g, x, TH, 176 - i * 34, i ? -64 : 78, 34 + i * 20, P.night, P.smoke, 0.92);
-            pipe(g, x + 96, 222, 70, 5, P.night, P.smoke, 0.92, 18);
-            rect(g, x + 108, y, 5, 222 - y, P.night, 0.92);
-            rect(g, x + 108, y, 1, 222 - y, P.smoke, 0.6);
-            pipe(g, x + 108, y, 34, 5, P.night, P.smoke, 0.92, 12);
-            rect(g, x + 104, 150, 13, 3, P.smoke, 0.7); // valve wheel
-            rect(g, x + 110, 145, 1, 13, P.smoke, 0.7);
+            crane(g, x, TH, 176 - i * 34, i ? -64 : 78, 34 + i * 20, WARM.night, WARM.smoke, 0.92);
+            pipe(g, x + 96, 222, 70, 5, WARM.night, WARM.smoke, 0.92, 18);
+            rect(g, x + 108, y, 5, 222 - y, WARM.night, 0.92);
+            rect(g, x + 108, y, 1, 222 - y, WARM.smoke, 0.6);
+            pipe(g, x + 108, y, 34, 5, WARM.night, WARM.smoke, 0.92, 12);
+            rect(g, x + 104, 150, 13, 3, WARM.smoke, 0.7); // valve wheel
+            rect(g, x + 110, 145, 1, 13, WARM.smoke, 0.7);
           });
-          live.push({ x: x + 142, y: y + 2, kind: 'smoke', c: P.smoke }, { x: x + (i ? -51 : 62), y: TH - 134 + i * 54, kind: 'spark', c: P.bronze });
+          live.push({ x: x + 142, y: y + 2, kind: 'smoke', c: WARM.smoke }, { x: x + (i ? -51 : 62), y: TH - 134 + i * 54, kind: 'spark', c: P.bronze });
         }
       },
     },
@@ -596,37 +599,37 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
   ],
   // Stage 3: asteroid field in front of the fortress, then its walls.
   asteroids: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#150f0e', 110, 41); light(g, 300, 80, 150, P.rustDark, 0.28); light(g, 90, 200, 110, P.bronzeDark, 0.18); } },
+    { speed: 3, draw: (g) => { base(g, P.void, '#0e1a22', 110, 41); light(g, 300, 80, 150, STEEL.dusk, 0.28); light(g, 90, 200, 110, P.bronzeDark, 0.18); } },
     { speed: 12, draw: (g) => rocks(g, 42, 8, 10, 26, 0.19) },
     {
       // The mining works that feed the fortress: rigs on big rocks, an ore conveyor and a dead hauler.
       speed: 22, draw: (g, live) => {
         wrap(g, () => {
-          line(g, 112, 176, 330, 82, P.smoke, 0.8);
-          line(g, 112, 182, 330, 88, P.smoke, 0.8);
+          line(g, 112, 176, 330, 82, STEEL.smoke, 0.8);
+          line(g, 112, 182, 330, 88, STEEL.smoke, 0.8);
           for (let k = 8; k < 210; k += 26) {
-            rect(g, 112 + k, 178 - k * 0.43, 7, 5, P.smoke, 0.95);
-            rect(g, 112 + k, 178 - k * 0.43, 7, 1, P.boneDark, 0.6);
+            rect(g, 112 + k, 178 - k * 0.43, 7, 5, STEEL.smoke, 0.95);
+            rect(g, 112 + k, 178 - k * 0.43, 7, 1, STEEL.rock, 0.6);
           }
           for (let k = 0; k < 4; k++) {
             const x = 188 + k * 19, y = 44 + k;
-            rect(g, x, y, 16, 12, P.dusk, 0.95);
-            rect(g, x, y, 16, 1, P.boneDark, 0.5);
+            rect(g, x, y, 16, 12, STEEL.dusk, 0.95);
+            rect(g, x, y, 16, 1, STEEL.rock, 0.5);
             rect(g, x + 5, y + 3, 1, 8, P.void);
             rect(g, x + 11, y + 3, 1, 8, P.void);
-            rect(g, x + 16, y + 6, 3, 2, P.dusk, 0.95);
+            rect(g, x + 16, y + 6, 3, 2, STEEL.dusk, 0.95);
           }
-          spire(g, 270, 48, 8, 14, P.dusk, 0.95);
+          spire(g, 270, 48, 8, 14, STEEL.dusk, 0.95);
           for (let k = 0; k < 72; k += 7) {
-            rect(g, 392 + k, 196 - k * 0.5, 5, 1, P.smoke, 0.8);
-            rect(g, 397 + k, 195 - k * 0.5, 2, 3, P.smoke, 0.8);
+            rect(g, 392 + k, 196 - k * 0.5, 5, 1, STEEL.smoke, 0.8);
+            rect(g, 397 + k, 195 - k * 0.5, 2, 3, STEEL.smoke, 0.8);
           }
-          rock(g, 478, 154, 13, 10, P.boneDark, P.boneDark, P.void, 0.28, 7, P.void);
+          rock(g, 478, 154, 13, 10, STEEL.rock, STEEL.rock, P.void, 0.28, 7, P.void);
         });
         for (const [x, y, s] of [[104, 190, 34], [340, 92, 28]]) {
           const top = y - Math.round(s * 0.7);
           wrap(g, () => {
-            rock(g, x, y, s * 1.4, s * 0.7, P.boneDark, P.boneDark, P.void, 0.2, x, P.void);
+            rock(g, x, y, s * 1.4, s * 0.7, STEEL.rock, STEEL.rock, P.void, 0.2, x, P.void);
             rig(g, x + 4, top);
           });
           live.push({ x: x - 5, y: top - 29, kind: 'flame', c: P.greenLight }, { x: x + 26, y: top + 30, kind: 'spark', c: P.bronze });
@@ -637,53 +640,53 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
   ],
   // Inside the hollowed asteroid: cold violet stone, round gates and iron bracing — no spires, unlike stage 1.
   fortress: [
-    { speed: 3, draw: (g) => { base(g, P.void, '#1b1826', 0, 51); light(g, 256, 108, 190, P.smoke, 0.6); } },
+    { speed: 3, draw: (g) => { base(g, P.void, '#13222c', 0, 51); light(g, 256, 108, 190, STEEL.smoke, 0.6); } },
     {
       speed: 14, draw: (g, live) => {
         // Bastion wall behind the gates: crenellations, ashlar and arrow slits.
         for (let x = 0; x < TW; x += 64) {
           const top = 92 + ((x / 64) % 3) * 14;
-          rect(g, x, top, 64, 188 - top, P.night, 0.7);
-          for (let k = 0; k < 64; k += 12) rect(g, x + k, top - 5, 7, 5, P.night, 0.7);
-          rect(g, x, top, 64, 1, P.smoke, 0.8);
+          rect(g, x, top, 64, 188 - top, STEEL.night, 0.7);
+          for (let k = 0; k < 64; k += 12) rect(g, x + k, top - 5, 7, 5, STEEL.night, 0.7);
+          rect(g, x, top, 64, 1, STEEL.smoke, 0.8);
           for (let y = top + 8, row = 0; y < 184; y += 11, row++) {
             rect(g, x, y, 64, 1, P.void, 0.5);
             for (let bx = (row & 1) * 8; bx < 64; bx += 16) rect(g, x + bx, y - 7, 1, 7, P.void, 0.5);
           }
           for (let k = 10; k < 60; k += 16) {
             rect(g, x + k, top + 18, 2, 7, P.void);
-            rect(g, x + k, top + 25, 2, 1, P.smoke);
+            rect(g, x + k, top + 25, 2, 1, STEEL.smoke);
           }
         }
         for (let i = 0; i < 3; i++) {
           const x = Math.round((i * TW) / 3 + 60);
           wrap(g, () => gunGate(g, x, i === 1 ? 128 : 104, i === 1 ? 58 : 42));
         }
-        cavern(g, 52, ridge(53, 30, 9), 1, P.night, P.smoke, 0.75);
-        cavern(g, 54, ridge(55, 34, 10), -1, P.night, P.smoke, 0.75);
+        cavern(g, 52, ridge(53, 30, 9), 1, STEEL.night, STEEL.smoke, 0.75);
+        cavern(g, 54, ridge(55, 34, 10), -1, STEEL.night, STEEL.smoke, 0.75);
         // Guardians in niches and cogs of the ring drive between the gates.
         for (const x of [146, 316]) {
           wrap(g, () => {
-            vault(g, x, 188, 34, 82, P.smoke, 0.75);
+            vault(g, x, 188, 34, 82, STEEL.smoke, 0.75);
             vault(g, x, 188, 28, 77, P.void, 0.9);
-            statue(g, x, 188, 66, P.dusk, P.smoke, 1);
-            for (const dx of [-26, 26]) banner(g, x + dx, 112, 9, 34, P.dusk, P.smoke, 0.95);
+            statue(g, x, 188, 66, STEEL.dusk, STEEL.smoke, 1);
+            for (const dx of [-26, 26]) banner(g, x + dx, 112, 9, 34, STEEL.dusk, STEEL.smoke, 0.95);
             for (const dx of [-19, 19]) rect(g, x + dx - 2, 170, 5, 2, P.bronzeDark);
           });
           for (const dx of [-19, 19]) live.push({ x: x + dx - 1, y: 167, kind: 'flame', c: P.bronze });
         }
         wrap(g, () => {
-          cog(g, 452, 160, 22, P.dusk, P.smoke, 1);
-          cog(g, 488, 176, 13, P.dusk, P.smoke, 1);
+          cog(g, 452, 160, 22, STEEL.dusk, STEEL.smoke, 1);
+          cog(g, 488, 176, 13, STEEL.dusk, STEEL.smoke, 1);
         });
         // Iron decks bolted onto the rock.
         for (const y of [48, 188]) {
-          rect(g, 0, y, TW, 6, P.dusk);
-          rect(g, 0, y, TW, 1, P.smoke, 0.8);
+          rect(g, 0, y, TW, 6, STEEL.dusk);
+          rect(g, 0, y, TW, 1, STEEL.smoke, 0.8);
           for (let x = 6; x < TW; x += 16) rect(g, x, y + 2, 2, 2, P.bronzeDark, 0.8);
-          for (let x = 0; x < TW; x += 32) for (let k = 0; k < 16; k++) rect(g, x + k, y + (y < 128 ? -k : 6 + k), 2, 1, P.dusk);
+          for (let x = 0; x < TW; x += 32) for (let k = 0; k < 16; k++) rect(g, x + k, y + (y < 128 ? -k : 6 + k), 2, 1, STEEL.dusk);
         }
-        for (const x of [20, 236, 404]) live.push({ x, y: 187, kind: 'smoke', c: P.smoke });
+        for (const x of [20, 236, 404]) live.push({ x, y: 187, kind: 'smoke', c: STEEL.smoke });
       },
     },
     {
@@ -694,24 +697,24 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
           const up = i % 2 === 0;
           const y = up ? 52 : 196;
           wrap(g, () => {
-            rect(g, x, up ? 20 : y, 6, up ? y - 20 : TH - y, P.night, 0.95);
-            rect(g, x - 8, y - 7, 24, 15, P.night);
-            rect(g, x - 8, y - 7, 24, 1, P.smoke);
+            rect(g, x, up ? 20 : y, 6, up ? y - 20 : TH - y, STEEL.night, 0.95);
+            rect(g, x - 8, y - 7, 24, 15, STEEL.night);
+            rect(g, x - 8, y - 7, 24, 1, STEEL.smoke);
             for (let k = -5; k < 15; k += 6) rect(g, x + k, y - 4, 1, 1, P.bronzeDark);
             for (const dy of [-4, 2]) {
-              rect(g, x - 34, y + dy, 26, 3, P.night);
-              rect(g, x - 34, y + dy, 26, 1, P.smoke);
-              rect(g, x - 37, y + dy - 1, 4, 5, P.night);
+              rect(g, x - 34, y + dy, 26, 3, STEEL.night);
+              rect(g, x - 34, y + dy, 26, 1, STEEL.smoke);
+              rect(g, x - 37, y + dy - 1, 4, 5, STEEL.night);
             }
             const cx = x + 66;
             const len = 36 + i * 13;
-            chain(g, cx, 22, len, P.smoke, 0.75);
-            rect(g, cx - 6, 22 + len, 13, 11, P.night);
-            rect(g, cx - 6, 22 + len, 13, 1, P.smoke);
+            chain(g, cx, 22, len, STEEL.smoke, 0.75);
+            rect(g, cx - 6, 22 + len, 13, 11, STEEL.night);
+            rect(g, cx - 6, 22 + len, 13, 1, STEEL.smoke);
             for (let k = 0; k <= 80; k += 3) {
               const by = 214 + Math.sin((k / 80) * Math.PI) * 10;
-              rect(g, x + 84 + k, by, 2, 4, P.night, 0.95);
-              rect(g, x + 84 + k, by, 2, 1, P.smoke, 0.9);
+              rect(g, x + 84 + k, by, 2, 4, STEEL.night, 0.95);
+              rect(g, x + 84 + k, by, 2, 1, STEEL.smoke, 0.9);
             }
           });
         }
@@ -719,8 +722,8 @@ const BACKGROUNDS: Record<string, LayerDef[]> = {
     },
     {
       speed: 38, draw: (g) => {
-        cavern(g, 56, ridge(57, 10, 5), 1, P.void, P.dusk, 0.8);
-        cavern(g, 58, ridge(59, 12, 6), -1, P.void, P.dusk, 0.8);
+        cavern(g, 56, ridge(57, 10, 5), 1, P.void, STEEL.dusk, 0.8);
+        cavern(g, 58, ridge(59, 12, 6), -1, P.void, STEEL.dusk, 0.8);
         for (let i = 0; i < 4; i++) {
           const x = i * 128 + 30;
           rect(g, x, 0, 12, 40, P.void, 0.75);
