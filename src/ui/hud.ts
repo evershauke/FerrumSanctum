@@ -338,7 +338,8 @@ export class Hud {
       this.lastGaugeCol = gc;
       this.grazeLabel.set(t('hud.pulse'), gc);
     }
-    this.grazeLabel.alpha += ((covered(w, GRAZE_W + 6, 174, GRAZE_W + 70, 188) ? 0.25 : 1) - this.grazeLabel.alpha) * Math.min(1, dtMs / 120);
+    // The dialogue box sits right next to the bar; its text wins.
+    this.grazeLabel.alpha += ((this.tipHold ? 0 : covered(w, GRAZE_W + 6, 174, GRAZE_W + 70, 188) ? 0.25 : 1) - this.grazeLabel.alpha) * Math.min(1, dtMs / 120);
     this.updateCallout(w, dtMs);
 
     this.updateBoss(w, dtMs);

@@ -1,12 +1,12 @@
 // node shot.mjs <outdir> <url> <name> <step,step,...>   (headless Chrome via CDP: screenshots + console errors)
-// step: seconds since load = screenshot, or Key@seconds = key press (Enter@2.5, Escape@7)
+// step: seconds since load = screenshot, or Key@seconds = key press (Enter@2.5, Escape@7); SHOTLANG=en-US switches the browser language
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const [out, url, name, times] = process.argv.slice(2);
 const port = 9333 + Math.floor(Math.random() * 500);
-const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'fs-'))}`, '--window-size=1152,648', '--lang=en-US', '--hide-scrollbars', '--no-first-run', '--enable-gpu', '--use-angle=d3d11', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'fs-'))}`, '--window-size=1152,648', `--lang=${process.env.SHOTLANG ?? 'de-DE'}`, '--hide-scrollbars', '--no-first-run', '--enable-gpu', '--use-angle=d3d11', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let page;
 for (let i = 0; i < 50 && !page; i++) { await sleep(200); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page'); } catch {} }
