@@ -36,7 +36,7 @@ export const STAGE4: StageDef = {
 
     // Mid-boss: the Excubitor
     { t: 38, banner: 'banner.s4.1' },
-    { t: 38, music: 'midboss' },
+    { t: 38, music: 'midboss4' },
     { t: 41, boss: 'warden', blocking: true },
 
     // Breather + landmark: the nave

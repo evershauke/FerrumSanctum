@@ -13,7 +13,7 @@ function trial(n: number, mid: [boss: string, bg: string, warn: string], end: [b
     music: 'none',
     events: [
       { t: 2.5, warning: mid[2] },
-      { t: 2.5, music: 'midboss' },
+      { t: 2.5, music: 'midboss' + n },
       { t: 5, boss: mid[0], blocking: true },
       // The stage clock stood still during the fight: from here on this is the breather.
       { t: 6.5, music: 'none' },

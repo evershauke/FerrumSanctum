@@ -6,7 +6,7 @@ it('music patterns are whole bars with valid notes', () => {
 });
 
 it('every music id used by the game exists', () => {
-  for (const id of ['title', 'stage1', 'stage2', 'stage3', 'stage4', 'midboss', 'boss1', 'boss2', 'boss3', 'boss4', 'results', 'victory', 'gameover']) {
+  for (const id of ['title', 'stage1', 'stage2', 'stage3', 'stage4', 'midboss1', 'midboss2', 'midboss3', 'midboss4', 'boss1', 'boss2', 'boss3', 'boss4', 'results', 'victory', 'gameover']) {
     expect(MUSIC[id], id).toBeDefined();
   }
 });
@@ -28,7 +28,7 @@ it('stage music resumes where the mid-boss interrupted it', () => {
   ctx.currentTime = 30; seq.tick(); // 30 s in: past the intro
   const before = pos();
   expect(before).not.toBe('0:0');
-  seq.play('midboss');
+  seq.play('midboss3');
   seq.tick();
   seq.play('stage1');
   expect(pos()).toBe(before);

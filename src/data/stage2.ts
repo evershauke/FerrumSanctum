@@ -41,7 +41,7 @@ export const STAGE2: StageDef = {
 
     // Mid-boss (timeline waits)
     { t: 42, banner: 'banner.s2.2' },
-    { t: 42, music: 'midboss' },
+    { t: 42, music: 'midboss2' },
     { t: 45, boss: 'frigate', blocking: true },
 
     // Breather + landmark: the wreck's glowing core

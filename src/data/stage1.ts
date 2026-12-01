@@ -43,7 +43,7 @@ export const STAGE1: StageDef = {
 
     // Mid-boss (timeline waits)
     { t: 41, banner: 'banner.s1.1' },
-    { t: 41, music: 'midboss' },
+    { t: 41, music: 'midboss1' },
     { t: 44, boss: 'freighter', blocking: true },
 
     // Breather + landmark: the burning refinery

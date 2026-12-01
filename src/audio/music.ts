@@ -166,14 +166,44 @@ export const MUSIC: Record<string, MusicDef> = {
     [4, '0000', '0---------------', B.slow, '', TOLL, PAD, '7...4...2...0...'],
   ] },
 
-  // Mid-Bosse: nervoes, Chromatik ueber Orgelpunkt, Mittelteil im halben Tempo.
-  midboss: { bpm: 150, root: 28, sc: 'phr', lead: 'p25', harm: -2, echo: 0.2, rev: 0.3, padAtk: 0.2, interlude: true, loop: 1, secs: [
+  // Mid-Boss 1 (Stage 1): Frachter. Phrygisch auf E, Hammer-Rhythmus trifft Bosstrommeln, Thema der Fabrikwelt.
+  midboss1: { bpm: 148, root: 28, sc: 'phr', lead: 'p25', harm: -2, echo: 0.2, rev: 0.3, padAtk: 0.2, interlude: true, loop: 1, secs: [
     [2, '0', '', B.six, '', RISE + FILL, '', ''],
     [8, '0010', '0.1.0.4.0.1.0.5. 0.1.0.4.0.7.5.4. 0.1.0.4.0.1.0.5. 7.7.8.7.5.4.1.0.', B.pump, A.fast, CRASHB + BOSS + BOSS + FILL, '', ''],
-    [8, '5616', '5---4---5---7--- 6---5---6---8--- 8---7---5---4--- 3---1---0-------', B.oct, A.rapid, BOSS + BOSS + BOSS + FILL2, PAD, ''],
+    [8, '0516', S1A, B.forge, A.rapid, ANVIL + ANVIL2 + ANVIL + FILL2, PAD, ''],
     [4, '0100', '', B.lurch, '', STOMP + STOMP + TOMB + RISE, PAD, '7.......8.......'],
     [8, '0016', '7..7..8.7..5..4. 7..7..8.a..8..7. 7..7..8.7..5..4. 6..5..3.1..1..0.', B.stab, A.gate, SYNC + SYNC + SYNC + FILL4, '', '', 'saw'],
     [8, '0010', '0.1.0.4.0.1.0.5. 0.1.0.4.0.7.5.4. 7.8.7.b.7.8.7.c. 7.7.8.7.5.4.1.0.', B.boct, A.cascade, CRASHB + BOSS + SYNC + FILL, '', ''],
+  ] },
+
+  // Mid-Boss 2 (Stage 2): Fregatte. Harmonisch Moll auf Cis, Echo-Lead, schleppender Kampf mit dem Klagethema.
+  midboss2: { bpm: 132, root: 25, sc: 'har', lead: 'p12', harm: -2, glide: true, echo: 0.4, rev: 0.45, padAtk: 0.3, interlude: true, loop: 1, secs: [
+    [2, '0', '', B.six, A.down, RISE + FILL3, '', ''],
+    [8, '0534', S2A, B.gal, A.fast, CRASHB + STOMP + BOSS + FILL, '', ''],
+    [8, '0504', '7---6---4---2--- 7---9---a---9--- 8---7---5---3--- 6-----7-6-4-2---', B.boct, A.rapid, BOSS + SYNC + BOSS + FILL2, PAD, ''],
+    [4, '5304', '', B.walk, A.slow, STOMP + STOMP + TOMB + RISE, PAD, '9...7...5...4...'],
+    [8, '0534', '4..4..6.7..4..3. 5..5..7.9..7..5. 4..4..6.7..9..a. 8..7..5.4..2..0.', B.lurch, A.gate, SYNC + SYNC + TOMB + FILL4, '', '', 'saw'],
+    [8, '0534', S2A, B.pump, A.cascade, CRASHB + BOSS + SYNC + FILL, '', ''],
+  ] },
+
+  // Mid-Boss 3 (Stage 3): Belagerungspanzer. Dorisch auf D, kantige Saege, Trommlerzug im Gleichschritt.
+  midboss3: { bpm: 152, root: 26, sc: 'dor', lead: 'saw', harm: -3, echo: 0.2, rev: 0.25, padAtk: 0.2, interlude: true, loop: 1, secs: [
+    [2, '0', '', B.six, '', FIFE + TOMS, '', ''],
+    [8, '0062', S3A, B.march, A.gate, CRASHB + BOSS + MARCH + FILL, '', ''],
+    [8, '0062', '7.7.4.7.9.7.4.2. 7.7.4.7.b---9--- 6.8.a.8.d---a--- 9-8-6-4-6---2---', B.quick, A.fast, BOSS + FIFE + BOSS + FILL2, PAD, ''],
+    [4, '0000', '', B.lurch, '', TOMS + FIFE + TOMB + RISE, PAD, '7...4...2...0...'],
+    [8, '2063', '4---4-4-6---4--- 2---2-2-4---2--- 8---8-8-a---8--- 7---5---3-------', B.stab, A.rapid, SYNC + SYNC + BLAST + FILL4, '', '', 'p50'],
+    [8, '0062', S3A, B.boct, A.cascade, CRASHB + BOSS + SYNC + FILL, '', ''],
+  ] },
+
+  // Mid-Boss 4 (Stage 4): Waechter. Harmonisch Moll auf F, Orgel mit grossem Hall, Prozession wird zum Marsch.
+  midboss4: { bpm: 126, root: 29, sc: 'har', lead: 'organ', harm: -2, echo: 0.3, rev: 0.55, padAtk: 0.3, interlude: true, loop: 1, secs: [
+    [2, '0', '', B.slow, '', TOLL + RISE, PAD, ''],
+    [8, '0453', '4---5-4-2---4--- 6-------4---8--- 9---7---5---7--- a-------7---5---', B.toll, A.broken, CRASHB + BOSS + PROC + FILL, PAD, ''],
+    [8, '0453', '4.4.5.4.2.2.4.2. 6.6.8.6.4.4.6.4. 9.9.a.9.7.7.9.7. a.9.7.5.7---....', B.pump, A.rapid, BOSS + BOSS + SYNC + FILL2, '', ''],
+    [4, '3043', '7-------a------- 9---7---4------- 8-------6------- 5-------7-------', B.half, A.high, STOMP + STOMP + TOMB + RISE, PAD, '', 'tri'],
+    [8, '0345', '0.2.4.2.4---2--- 3.5.7.5.7---5--- 4.6.8.6.8---6--- 5.7.9.7.c---9---', B.lurch, A.wave, SYNC + SYNC + BLAST + FILL4, '', '', 'saw'],
+    [8, '0453', '4---5-4-2---4--- 6-------4---8--- 9---7---5---7--- a-------7---5---', B.boct, A.cascade, CRASHB + BOSS + SYNC + FILL, '', ''],
   ] },
 
   // Boss 1: Geschuetzplattform. Oktavbass, Riff, aufsteigende Hymne mit Terz.

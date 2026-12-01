@@ -38,7 +38,7 @@ export const STAGE3: StageDef = {
 
     // Mid-boss (timeline waits)
     { t: 42, banner: 'banner.s3.1' },
-    { t: 42, music: 'midboss' },
+    { t: 42, music: 'midboss3' },
     { t: 45, boss: 'siege', blocking: true },
 
     // Breather + landmark: the fortress walls
