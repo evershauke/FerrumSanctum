@@ -122,6 +122,11 @@ const list: EnemyDef[] = [
     id: 'harpy', hp: 10, radius: 7, sprite: 'harpy', score: 450, drops: 1,
     emitters: [{ pattern: 'fan', every: 1.6, delay: 0.5, aim: true, count: 3, spread: 24, speed: 105, size: 0, telegraph: 0.25 }],
   },
+  // Aegis bearer: its shield line behind it swallows your shots; shoot the bearer first.
+  {
+    id: 'aegis', hp: 34, radius: 11, sprite: 'aegis', score: 1500, drops: 4, shield: true,
+    emitters: [{ pattern: 'aimed', every: 2.2, delay: 1, count: 2, spread: 10, speed: 78, size: 1 }],
+  },
   {
     id: 'bulwark', hp: 100, radius: 13, sprite: 'bulwark', score: 3000, drops: 8,
     emitters: [

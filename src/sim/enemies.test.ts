@@ -106,6 +106,32 @@ describe('chain twins', () => {
   });
 });
 
+describe('aegis shield', () => {
+  it('absorbs shots that cross its line and lets them through once the bearer is dead', () => {
+    const w = new World(1);
+    const e = spawnEnemy(w, ENEMIES.aegis, { t: 0, spawn: 'aegis', path: 'linear', pos: 0.5, speed: 0 }, 0)!;
+    e.x0 = 250;
+    e.y = e.py = 100;
+    w.player.invuln = 100000;
+    w.player.y = 20;
+    w.step(input);
+    const lineX = e.x + 16;
+    const shoot = (y: number): number => {
+      w.events.clear();
+      w.playerShots.val[w.playerShots.spawn(lineX - 3, y, 600, 0, 0)] = 1;
+      w.step(input);
+      let absorbed = 0;
+      for (let i = 0; i < w.events.count; i++) if (w.events.type[i] === Ev.ShotImpact && w.events.a[i] === 2) absorbed++;
+      return absorbed;
+    };
+    expect(shoot(e.y + 30)).toBe(1);
+    expect(w.playerShots.count).toBe(0);
+    expect(shoot(e.y + 60)).toBe(0); // outside the shield's height
+    killEnemy(w, e);
+    expect(shoot(e.y + 30)).toBe(0);
+  });
+});
+
 describe('shutter', () => {
   it('shrugs off damage while closed, warns, then opens, takes damage and fires once per opening', () => {
     const w = new World(1);

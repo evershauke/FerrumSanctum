@@ -1002,6 +1002,26 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    // Aegis bearer: bone hull with a green projector fork on the stern; its shield is drawn by the renderer.
+    id: 'aegis', R: 11, draw: (S) => {
+      S.map([
+        '.........kk............',
+        '.......kkKWbk......gH...',
+        '.....kkKWWWbbk....gHG...',
+        '...kkKWWbbbbbbkk..gG....',
+        '..kKWWbbZZZbbbbkkkgG....',
+        '.kKWbbZZBBBZbbbbbbbGH...',
+        'kKWbbZBBkKKkBBbbbbbbH...',
+        'kWbbZBBkKWWKkBBbbrrbG...',
+        'kKbbBBkKWnnWKkBBrrRrbG..',
+        'kkbbBkKWnHHnWKkBrRRLrG..',
+        '.kkbBkKWnHHnWKkBrRrrb...',
+        '..kkbBBkKWWKkBBBrrbb....',
+      ]);
+      S.lamp(8, 0, LAMP.green, 2);
+    },
+  },
+  {
     // Reliquary shrine, shut: a long bone coffin lid with a bronze cross, seam along the middle.
     id: 'casket', R: 9, draw: (S) => {
       S.map([

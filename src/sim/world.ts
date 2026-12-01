@@ -16,7 +16,7 @@ import { Scoring, stageRank, vowFactor } from './scoring';
 import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import { HITSTOP_HIT,
-  BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_CHARGE_FULL, GRAZE_R, H, INVULN_TICKS, PULSE_R,
+  BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_CHARGE_FULL, GRAZE_R, H, INVULN_TICKS, PULSE_R, SHIELD_DX, SHIELD_HALF, SHIELD_MAX,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, ITEM_STAGGER_MAX, ITEM_STAGGER_TICKS, LIVES_START, NO_BOMB_BONUS,
   NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED, HAZARD_INSET, POD_HIT_R, TETHER_HALF,
@@ -98,6 +98,8 @@ export class World {
   stressLevel = 0;
   totalHits = 0;
 
+  private readonly shieldX = new Float32Array(SHIELD_MAX);
+  private readonly shieldY = new Float32Array(SHIELD_MAX);
   private readonly hitResult: BulletHitResult = { hits: 0, grazes: 0, gx: 0, gy: 0, hx: 0, hy: 0, hvx: 0, hvy: 0, hkind: 0 };
 
   constructor(seed: number) {
@@ -426,6 +428,14 @@ export class World {
 
   private updateShots(): void {
     const s = this.playerShots;
+    let nShield = 0;
+    for (let k = 0; k < this.enemies.length; k++) {
+      const e = this.enemies[k];
+      if (e.active && e.def.shield && e.onScreen >= 0 && nShield < SHIELD_MAX) {
+        this.shieldX[nShield] = e.x + SHIELD_DX;
+        this.shieldY[nShield++] = e.y;
+      }
+    }
     let i = 0;
     outer: while (i < s.count) {
       s.px[i] = s.x[i];
@@ -435,6 +445,15 @@ export class World {
       if (x > W + 16 || y < -16 || y > H + 16) {
         s.remove(i);
         continue;
+      }
+      // The line swallows a shot that crosses it; shots already behind it (fired from the right) pass.
+      for (let k = 0; k < nShield; k++) {
+        const lx = this.shieldX[k];
+        if (s.px[i] < lx && x >= lx && Math.abs(y - this.shieldY[k]) < SHIELD_HALF) {
+          this.events.push(Ev.ShotImpact, lx, y, 2);
+          s.remove(i);
+          continue outer;
+        }
       }
       for (let k = 0; k < this.enemies.length; k++) {
         const e = this.enemies[k];

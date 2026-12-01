@@ -75,6 +75,10 @@ export const BOSS_PHASE_PAUSE_TICKS = secToTicks(1.2);
 export const BOSS_ENTER_TICKS = secToTicks(2.5);
 export const TETHER_ARM_TICKS = secToTicks(1); // warning line before a chain turns lethal
 export const TETHER_HALF = 1.5; // hit half width of a chain, px (drawn 5 px wide)
+// Aegis bearer: its shield is a vertical line this far behind (right of) the bearer, half this tall, and eats player shots.
+export const SHIELD_DX = 16;
+export const SHIELD_HALF = 36;
+export const SHIELD_MAX = 4;
 export const SHUTTER_WARN_TICKS = secToTicks(0.4); // glow before an armoured lid opens
 export const BIG_KILL_RADIUS = 10; // kills of enemies at least this big trigger hitstop
 export const HITSTOP_BIG = secToTicks(0.04);

@@ -7,7 +7,7 @@ import { firePattern } from './patterns';
 import {
   BIG_KILL_RADIUS, BOSS_CLEAN_BONUS, BOSS_ENTER_TICKS, BOSS_PHASE_BONUS, CLEAN_BANNER_TICKS, BOSS_PHASE_PAUSE_TICKS, ENEMY_FLASH_TICKS, HIT_SCORE,
   ENEMY_MAX_AGE_TICKS, GRACE_TICKS, H, HITSTOP_BIG, HITSTOP_BOSS, MAX_EMITTERS, REPAIR_MIN_DROPS, REVENGE_SPEED, TICK_HZ, TIMEOUT_BANNER_TICKS, W, secToTicks,
-  SHUTTER_WARN_TICKS, TETHER_ARM_TICKS, HEIR_PAUSE_TICKS, HEIR_SHARE,
+  SHUTTER_WARN_TICKS, SHIELD_DX, SHIELD_HALF, TETHER_ARM_TICKS, HEIR_PAUSE_TICKS, HEIR_SHARE,
 } from './tuning';
 import type { World } from './world';
 
@@ -356,6 +356,7 @@ export function killEnemy(w: World, e: Enemy): void {
   } else {
     if (!def.popcorn) w.cancelBullets(e.uid, true);
     w.events.push(Ev.EnemyKilled, e.x, e.y, def.radius);
+    if (def.shield) w.events.push(Ev.ShieldDown, e.x + SHIELD_DX, e.y, SHIELD_HALF);
     if (def.radius >= BIG_KILL_RADIUS) w.freezeTicks = Math.max(w.freezeTicks, HITSTOP_BIG);
     if (w.loop > 1) {
       // Second loop: every kill answers with one slow aimed bullet (speed already scaled by spawnEnemyBullet).

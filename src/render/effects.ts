@@ -345,7 +345,10 @@ export class Effects {
           this.glow(x + 10, y, 9, 4, 0.07, a ? C.white : C.fireLight, 0.8);
           break;
         case Ev.ShotImpact:
-          if (a > 0) {
+          if (a === 2) {
+            this.sparks(this.add, x, y, 4, 40, 120, 0.1, 0.25, 1.5, GLASS, Math.PI, 2.4);
+            this.glow(x, y, 8, 3, 0.06, C.hitbox, 0.8);
+          } else if (a > 0) {
             this.sparks(this.add, x, y, 3, 40, 130, 0.1, 0.25, 1.5, SPARK, Math.PI, 2.2);
             this.glow(x, y, 10, 3, 0.07, C.fire, 0.7);
             // Impact star, upright or tilted, and a chip of hull knocked back toward the shooter.
@@ -440,6 +443,11 @@ export class Effects {
         case Ev.Repair:
           this.ring(x, y, 4, 30, 0.35, C.greenLight, 0.9);
           this.sparks(this.add, x, y, 10, 30, 110, 0.2, 0.5, 1.5, GLASS);
+          break;
+        case Ev.ShieldDown: // the line falls apart along its length
+          for (let k = -2; k <= 2; k++) this.sparks(this.add, x, y + (k * a) / 2.5, 5, 30, 110, 0.3, 0.7, 1.5, GLASS, 0, TAU, 1.2);
+          this.glow(x, y, 6, a * 2, 0.25, C.hitbox, 0.8);
+          this.shake(0.5);
           break;
         case Ev.ShieldBreak:
           this.ring(x, y, 8, 80, 0.4, C.greenLight, 0.9);

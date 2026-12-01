@@ -1,6 +1,6 @@
 import { Application, Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
 import type { EventQueue } from '../core/events';
-import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, MAX_EMITTERS, PLAYER_SHOT_CAP, TRICK_PULSE_TICKS, W } from '../sim/tuning';
+import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, MAX_EMITTERS, PLAYER_SHOT_CAP, SHIELD_DX, SHIELD_HALF, SHIELD_MAX, TRICK_PULSE_TICKS, W } from '../sim/tuning';
 import { orbitAngle } from '../sim/enemies';
 import { Trick } from '../sim/tricks';
 import { ITEM_REPAIR, type World } from '../sim/world';
@@ -105,6 +105,8 @@ export class Renderer {
   private readonly pods: Sprite[] = [];
   /** Engine flames and pulsing hearts of the enemies on screen. */
   private readonly lampLayer = new Container();
+  /** Aegis shields: a soft wide glow and a thin bright core per shield. */
+  private readonly shields: Sprite[] = [];
   private readonly lamps: Sprite[] = [];
   private readonly slotLamps: (readonly number[])[] = [];
   private lampN = 0;
@@ -184,6 +186,14 @@ export class Renderer {
       s.tint = BURST_TINT;
       this.burstSprites.push(this.burstLayer.addChild(s));
     }
+    for (let i = 0; i < SHIELD_MAX * 2; i++) {
+      const s = new Sprite(this.atlas.glow);
+      s.anchor.set(0.5);
+      s.blendMode = 'add';
+      s.tint = num(PAL.hitbox);
+      s.visible = false;
+      this.shields.push(this.lampLayer.addChild(s));
+    }
     this.world.addChild(
       this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.lampLayer, this.shards.container, this.ghost, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.burstLayer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
@@ -249,6 +259,7 @@ export class Renderer {
       this.syncBursts(dt);
       this.shards.update(dt);
       this.syncPods(w, a);
+      this.syncShields(w, a);
       this.beams.sync(w, a, this.time);
       this.moments.sync(w, a, this.time, this.fx.options.reduceFlash);
       this.syncBullets(w, a);
@@ -272,6 +283,7 @@ export class Renderer {
     this.shots.trim(0);
     this.items.trim(0);
     this.clearEnemies();
+    for (let i = 0; i < this.shields.length; i++) this.shields[i].visible = false;
     for (let i = 0; i < this.pods.length; i++) this.pods[i].visible = false;
     this.playerLayer.visible = false;
     this.hitbox.visible = this.focusRing.visible = false;
@@ -437,6 +449,29 @@ export class Renderer {
       if (!heir) this.syncLamps(this.slotLamps[i], b, i);
     }
     for (let i = this.lampN; i < this.lamps.length; i++) this.lamps[i].visible = false;
+  }
+
+  /** Draws the shield line of every aegis bearer on screen. */
+  private syncShields(w: World, a: number): void {
+    let n = 0;
+    for (let k = 0; k < w.enemies.length && n < SHIELD_MAX; k++) {
+      const e = w.enemies[k];
+      if (!e.active || !e.def.shield || e.onScreen < 0) continue;
+      const x = e.px + (e.x - e.px) * a + SHIELD_DX;
+      const y = e.py + (e.y - e.py) * a;
+      const pulse = 0.5 + 0.5 * Math.sin(this.time * 7 + k);
+      const soft = this.shields[n * 2];
+      const core = this.shields[n * 2 + 1];
+      soft.visible = core.visible = true;
+      soft.position.set(x, y);
+      core.position.set(x, y);
+      soft.scale.set(0.5, (SHIELD_HALF * 2 + 8) / 32);
+      core.scale.set(0.09, (SHIELD_HALF * 2) / 32);
+      soft.alpha = 0.3 + 0.12 * pulse;
+      core.alpha = 0.7 + 0.2 * pulse;
+      n++;
+    }
+    for (let i = n * 2; i < this.shields.length; i++) this.shields[i].visible = false;
   }
 
   /** Places this enemy's engine flames and pulsing lights on top of its sprite. */

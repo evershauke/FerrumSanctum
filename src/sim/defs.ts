@@ -120,6 +120,8 @@ export interface EnemyDef {
    * repeating from the moment it is on screen. `sprite` is the opened art.
    */
   shutter?: { closed: number; open: number; sprite: string };
+  /** Projects a shield line behind the enemy (tuning SHIELD_*) that absorbs player shots; it falls when the bearer dies. */
+  shield?: boolean;
   /** Fired from the wreck when the enemy is shot down (mines). */
   deathShot?: EmitterDef;
   boss?: { name: string; phases: PhaseDef[] };

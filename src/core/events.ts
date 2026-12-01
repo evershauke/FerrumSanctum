@@ -5,7 +5,7 @@
  */
 export const Ev = {
   PlayerShot: 1, // a = 1 if focused
-  ShotImpact: 2, // shot hit an enemy; a = 1 damaged, 0 blocked (invulnerable)
+  ShotImpact: 2, // shot hit an enemy; a = 1 damaged, 0 blocked (invulnerable), 2 absorbed by a shield
   EnemyKilled: 3, // a = enemy radius
   Graze: 4, // a = fill of the graze bar, 0..1
   PlayerHit: 5, // hit taken, death-bomb window open
@@ -35,6 +35,7 @@ export const Ev = {
   PointBlank: 30, // kill at point blank; position = the enemy, a = points
   Moment: 31, // a stage moment begins
   BossTimeout: 32, // a boss phase ran out; a = 1 if it was the last one (the boss escapes), 0 otherwise
+  ShieldDown: 33, // an aegis bearer died, its shield collapses; a = shield half height
   HitBy: 24, // what hit the player: bullet position, a = flight angle (rad); a = 99 for an enemy hull
 } as const;
 export type EvType = (typeof Ev)[keyof typeof Ev];
