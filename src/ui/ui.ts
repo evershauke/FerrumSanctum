@@ -1077,7 +1077,7 @@ export class Ui {
         else if (this.classRecord()) p.t(11, this.classRecord(), 192, 77, 1, COL.fireLight, 'center');
         this.endMenu(['cont', 'practice', 'restart', 'share', 'name', 'title'], 88);
         const note = this.ids[this.sel] === 'cont' ? t('ui.end.contnote') : this.ids[this.sel] === 'practice' ? t('ui.end.practicenote') : '';
-        p.t(12, note, 192, 176, 1, COL.rustLight, 'center');
+        p.t(12, note, 192, 172, 1, COL.rustLight, 'center');
         break;
       }
       case 'victory': {
@@ -1544,7 +1544,7 @@ export class Ui {
       for (let l = 0; l < 3; l++) p.t(10 + i * 12 + 3 + l, tk(c.desc[l]), cx, y + 84 + l * 10, 1, on ? COL.boneLight : COL.bone, 'center');
       if (this.rushPick) {
         const time = rushBests.time[i];
-        p.t(10 + i * 12 + 7, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 26, 1, COL.fire, 'center');
+        p.t(10 + i * 12 + 7, time ? tf('ui.rush.card.time', fmtTime(time)) : tf('ui.rush.card.bosses', rushBests.bosses[i], RUSH_BOSSES), cx, y + 23, 1, COL.fire, 'center');
       }
     }
     this.hint(t(vowRow ? 'ui.vow.hint' : campaign ? 'ui.ship.hint.vow' : 'ui.ship.hint'));
