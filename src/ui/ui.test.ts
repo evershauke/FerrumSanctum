@@ -453,4 +453,20 @@ describe('boss rush', () => {
     u.nav(Menu.Down);
     expect(ui.scene).toBe('controls');
   });
+
+  it('starts the demo after idling in the menu and any menu input ends it on the title', async () => {
+    const { ui } = await setupUi();
+    const u = ui as unknown as { nav: (m: number) => void; update: (dt: number) => void; world: unknown; scene: string };
+    u.nav(Menu.Ok); // title -> menu
+    expect(ui.scene).toBe('menu');
+    u.update(10_000);
+    u.nav(Menu.Down); // input resets the idle timer
+    u.update(15_000);
+    expect(ui.scene).toBe('menu');
+    u.update(6_000);
+    expect(ui.scene).toBe('game');
+    expect((u.world as { player: { cls: number } }).player.cls).toBe(0);
+    u.nav(Menu.Ok); // ends the demo, starts nothing
+    expect(ui.scene).toBe('title');
+  });
 });

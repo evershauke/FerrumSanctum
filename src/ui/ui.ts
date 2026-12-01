@@ -114,7 +114,7 @@ const END_ROLL = 22; // credits scroll speed, px per second
 const END_NEW_MS = 5000;
 const END_CREDITS: readonly Key[] = ['end.title', 'end.rite', 'end.made', 'end.code', 'end.pixi', 'end.iron'];
 const DEMO_IDLE_MS = 20_000;
-const DEMO_MS = 50_000;
+const DEMO_MS = 35_000;
 /** The rush jumps from the fight straight into a menu: ignore confirm presses meant for the game. */
 const RUSH_LOCK_MS = 700;
 const MAX_REC_TICKS = TICK_HZ * 60 * 60;
@@ -471,6 +471,10 @@ export class Ui {
         this.idleT += dt;
         if (this.idleT > DEMO_IDLE_MS) this.startDemo();
         break;
+      case 'menu':
+        this.idleT += dt;
+        if (this.idleT > DEMO_IDLE_MS) this.startDemo();
+        break;
       case 'results': this.updateResults(dt); break;
       case 'ending': this.updateEnding(dt); break;
       case 'prologue': this.prologue.update(dt); break;
@@ -711,7 +715,7 @@ export class Ui {
       return;
     }
     this.replayFrom = 'title';
-    this.startRun({ stage: this.demoCount % STAGES.length, startS: 0, practice: true, stress: false, mode: 'demo' });
+    this.startRun({ stage: this.demoCount % STAGES.length, startS: 0, practice: true, stress: false, mode: 'demo', cls: this.demoCount % 3 });
   }
 
   private updateWatch(dt: number, w: World): void {
@@ -1643,6 +1647,7 @@ export class Ui {
 
   private onKey(e: KeyboardEvent): void {
     if (e.code === 'F3') return;
+    this.idleT = 0;
     const s = this.scene;
     if (s === 'title') {
       if (!e.repeat && !/^(Shift|Control|Alt|Meta)|^F\d/.test(e.code)) this.pressStart();
@@ -1721,6 +1726,7 @@ export class Ui {
   }
 
   private readonly nav = (m: number): void => {
+    this.idleT = 0;
     if (this.input.capture) {
       // Input swallows keys while rebinding, so this is touch or pad: neither can press a key, so it cancels.
       this.input.capture('Escape');
