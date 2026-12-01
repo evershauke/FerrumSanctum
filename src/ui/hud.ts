@@ -18,7 +18,7 @@ const GRAZE_W = 36;
 const MULT_COLORS = [COL.boneDark, COL.bone, COL.boneLight, COL.bronzeLight, COL.fire, COL.fireLight, COL.pinkCore, COL.white];
 
 export function fmt(n: number): string {
-  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'de' ? '.' : ',');
 }
 
 const TIP_MS = 4500;

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const [out, url, name, times] = process.argv.slice(2);
 const port = 9333 + Math.floor(Math.random() * 500);
-const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'fs-'))}`, '--window-size=1152,648', '--hide-scrollbars', '--no-first-run', '--enable-gpu', '--use-angle=d3d11', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'fs-'))}`, '--window-size=1152,648', '--lang=en-US', '--hide-scrollbars', '--no-first-run', '--enable-gpu', '--use-angle=d3d11', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let page;
 for (let i = 0; i < 50 && !page; i++) { await sleep(200); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page'); } catch {} }
@@ -24,7 +24,7 @@ for (const step of times.split(',')) {
   const t = Number(sec);
   await sleep(Math.max(0, t - at) * 1000); at = t;
   if (key) {
-    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[key] });
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, ' ': 32, Tab: 9, F3: 114, KeyP: 80, KeyR: 82 }[key] });
     continue;
   }
   // JS="…" runs right before each screenshot (dev server exposes window.game).
