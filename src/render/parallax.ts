@@ -146,17 +146,17 @@ const gunGate = (g: G, cx: number, cy: number, r: number): void => {
   };
   for (let y = -r; y <= r; y++) {
     const hw = Math.round(Math.sqrt(r * r - y * y));
-    rect(g, cx - hw, cy + y, hw * 2 + 1, 1, P.night);
+    rect(g, cx - hw, cy + y, hw * 2 + 1, 1, STEEL.night);
   }
-  ring(r, 6, P.dusk, 1);
-  ring(r + 3, 1, P.smoke, 0.8);
-  ring(r * 0.66, 3, P.dusk, 1);
-  ring(r * 0.32, 4, P.smoke, 0.7);
+  ring(r, 6, STEEL.dusk, 1);
+  ring(r + 3, 1, STEEL.smoke, 0.8);
+  ring(r * 0.66, 3, STEEL.dusk, 1);
+  ring(r * 0.32, 4, STEEL.smoke, 0.7);
   for (let k = 0; k < 8; k++) {
     const an = (k / 8) * TAU + 0.2;
-    rect(g, cx + Math.cos(an) * r - 3, cy + Math.sin(an) * r - 3, 7, 7, P.smoke, 0.85);
+    rect(g, cx + Math.cos(an) * r - 3, cy + Math.sin(an) * r - 3, 7, 7, STEEL.smoke, 0.85);
     rect(g, cx + Math.cos(an) * r - 1, cy + Math.sin(an) * r - 1, 2, 2, P.bronzeDark, 0.9);
-    for (let d = r * 0.34; d < r * 0.64; d += 2) rect(g, cx + Math.cos(an) * d - 1, cy + Math.sin(an) * d - 1, 2, 2, P.dusk);
+    for (let d = r * 0.34; d < r * 0.64; d += 2) rect(g, cx + Math.cos(an) * d - 1, cy + Math.sin(an) * d - 1, 2, 2, STEEL.dusk);
   }
   rect(g, cx - 2, cy - 2, 5, 5, P.rustDark);
 };
