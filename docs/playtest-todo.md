@@ -5,7 +5,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Zuletzt automatisch
 Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Zeilen). Zum optionalen Reinschauen.
-- 2026-12-02 · (dieser) · Stage 1: erste Abschüsse schon nach 2 s, die erste Welle fliegt genau in den Schuss (`?stage=1`)
+- 2026-12-02 · 72a53f0 · Stage 1: erste Abschüsse schon nach 2 s, die erste Welle fliegt genau in den Schuss (`?stage=1`)
 - 2026-12-02 · f614835 · Stage 3: Erzbrecher schütten Kiesrinnen vom Rand, man schlüpft durch (`?stage=3&t=59`)
 - 2026-12-02 · 6c7f2ed · Stage 3: Sprengsätze platzen abgeschossen in einen Splitterstern (`?stage=3&t=24`)
 - 2026-12-02 · e9b87bd · Stage 4: Akolythen-Paare spannen einen Lichtvorhang mit Lücke (`?stage=4&t=31`)
