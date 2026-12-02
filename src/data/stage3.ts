@@ -27,7 +27,8 @@ export const STAGE3: StageDef = {
     { t: 24, spawn: 'rock', n: 8, every: 0.25, path: 'linear', pos: 0.5, speed: 85 },
     // Blasting charges drift after the ship; shot up close they burst into shrapnel stars
     { t: 25, spawn: 'charge', n: 5, every: 0.5, path: 'chase', pos: [0.2, 0.8, 0.5, 0.35, 0.65], amp: 30, speed: 55 },
-    { t: 27.5, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.8, wait: 3.5 },
+    // Ore crusher crawls along the top edge pouring gravel down: slip between the streams
+    { t: 27.5, spawn: 'crusher', path: 'linear', pos: 0.06, speed: 46 },
 
     // First sentinel alone
     { t: 31, spawn: 'sentinel', path: 'stop', pos: 0.5, stop: 0.74, wait: 10 },
@@ -56,7 +57,8 @@ export const STAGE3: StageDef = {
     { t: 54.5, spawn: 'turret', n: 3, every: 0.5, path: 'stop', from: 'bottom', pos: 0.35, step: 0.15, stop: 0.12, wait: 6, leave: 'down' },
     { t: 57, spawn: 'charge', n: 6, every: 0.4, path: 'chase', pos: [0.15, 0.85, 0.3, 0.7, 0.45, 0.55], amp: 35, speed: 60 },
     { t: 59, spawn: 'sentinel', path: 'stop', pos: 0.3, stop: 0.78, wait: 9 },
-    { t: 60, spawn: 'gunner', n: 2, every: 0.5, path: 'stop', pos: [0.7, 0.85], stop: 0.84, wait: 5 },
+    { t: 60, spawn: 'crusher', path: 'linear', pos: 0.06, speed: 50 },
+    { t: 61.5, spawn: 'crusher_up', path: 'linear', pos: 0.94, speed: 50 },
     { t: 62, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.6, amp: 60, freq: 0.5, speed: 105 },
     { t: 64, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.2, speed: 130 },
     { t: 65, spawn: 'mite', n: 12, every: 0.15, path: 'linear', from: 'left', pos: 0.8, speed: 130 },

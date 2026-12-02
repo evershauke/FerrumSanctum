@@ -227,6 +227,11 @@ const list: EnemyDef[] = [
   // Blasting charge: drifts after the ship without firing; shot, it bursts into a star of shrapnel arms (kill it early, at range).
   { id: 'charge', hp: 5, radius: 7, sprite: 'charge', score: 240, popcorn: true, emitters: [],
     deathShot: { pattern: 'spokes', every: 1, count: 6, len: 3, speed: 70, size: 1, color: 0 } },
+  // Ore crusher: crawls along the top or bottom edge and dumps short pink gravel streams straight across the screen (slip between them).
+  { id: 'crusher', hp: 18, radius: 8, sprite: 'crusher', score: 600, drops: 2,
+    emitters: [{ pattern: 'stream', every: 0.6, delay: 0.4, burst: 5, burstGap: 0.07, aim: false, angle: 90, speed: 110, size: 1, color: 1 }] },
+  { id: 'crusher_up', hp: 18, radius: 8, sprite: 'crusher', score: 600, drops: 2,
+    emitters: [{ pattern: 'stream', every: 0.6, delay: 0.4, burst: 5, burstGap: 0.07, aim: false, angle: 270, speed: 110, size: 1, color: 1 }] },
   // Drill ram: takes position at the edge, glows, then bores along the line to where the ship was (never shoots).
   { id: 'borer', hp: 10, radius: 9, sprite: 'borer', score: 400, popcorn: true, drops: 1, emitters: [] },
   {

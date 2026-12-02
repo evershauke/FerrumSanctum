@@ -933,6 +933,21 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    // Ore crusher: rust drum with a bronze chute at both ends (it pours from the end facing the screen).
+    id: 'crusher', R: 8, draw: (S) => {
+      S.map([
+        '.......kFk.......',
+        '......kFwFk......',
+        '......kbnbk......',
+        '.....kbBBBbk.....',
+        '...kkrrrrrrrkk...',
+        '.kkrRRLRRRLRRrkk.',
+        'kWbRRRRRRRRRRRbWk',
+        'kWbZZbbbbbbbZZbWk',
+      ]);
+    },
+  },
+  {
     id: 'mortar', R: 9, draw: (S) => {
       S.map([
         '.......sssss.......',
