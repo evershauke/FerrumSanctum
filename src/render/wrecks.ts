@@ -10,9 +10,12 @@ const SPEED = 26; // px/s, slower than anything that flies
 const SPAWN_X = W + 22;
 /** Dull and half transparent: scenery, never an enemy, item or bullet. */
 const TINT = num(PAL.boneDark);
-const HULL_ALPHA = 0.7;
-const ECHO_ALPHA = 0.32;
-const ECHO_S = 1.8;
+const HULL_ALPHA = 0.85;
+/** Larger than the living ship and glowing dull rust at the break, so it is noticed as a set piece. */
+const WRECK_SCALE = 1.35;
+const GLOW_TINT = num(PAL.rust);
+const ECHO_ALPHA = 0.5;
+const ECHO_S = 2.4;
 
 /**
  * Wrecks of earlier runs: the player's own silhouette broken in two, tumbling behind the enemies.
@@ -23,6 +26,8 @@ export class WreckLayer {
   private readonly roots: Container[] = [];
   private readonly halves: Sprite[] = [];
   private readonly echoes: Sprite[] = [];
+  private readonly glows: Sprite[] = [];
+  private time = 0;
   private readonly echoT = new Float32Array(SLOTS);
   /** Per class * 4 + level: left half, right half. */
   private readonly cut: Texture[][];
@@ -40,6 +45,12 @@ export class WreckLayer {
     });
     for (let i = 0; i < SLOTS; i++) {
       const root = new Container();
+      root.scale.set(WRECK_SCALE);
+      const glow = new Sprite(atlas.glow);
+      glow.anchor.set(0.5);
+      glow.tint = GLOW_TINT;
+      glow.blendMode = 'add';
+      this.glows.push(root.addChild(glow));
       for (let k = 0; k < 2; k++) {
         const s = new Sprite();
         s.anchor.set(k === 0 ? 1 : 0, 0.5);
@@ -87,10 +98,15 @@ export class WreckLayer {
 
   update(w: World, dt: number): void {
     this.sync(w);
+    this.time += dt;
     for (let i = 0; i < SLOTS; i++) {
       const root = this.roots[i];
       const echo = this.echoes[i];
       if (root.visible) {
+        // Smouldering break: a slow uneven pulse, never as bright as fire, items or bullets.
+        const g = this.glows[i];
+        g.alpha = 0.3 + 0.15 * Math.sin(this.time * 2.3 + i * 2) + 0.05 * Math.sin(this.time * 7.1 + i);
+        g.scale.set(0.55 + 0.05 * Math.sin(this.time * 1.7 + i));
         root.x -= SPEED * dt;
         root.rotation += (i & 1 ? -0.09 : 0.09) * dt;
         if (root.x < -30) root.visible = false;

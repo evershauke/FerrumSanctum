@@ -153,7 +153,8 @@ export class World {
       spread: p.spread, rate: p.rate, lance: p.lance, drones: p.drones,
       bombs: p.maxBombs - SHIP_CLASSES[p.cls].bombs, shield: p.shieldMax - SHIP_CLASSES[p.cls].armor, life: 0,
     };
-    const pool = PACKAGES.filter((k) => fits(taken, partsOf(k, this.vows)));
+    // A vow can leave a package empty (twin plate without armor); never offer nothing.
+    const pool = PACKAGES.filter((k) => partsOf(k, this.vows).length > 0 && fits(taken, partsOf(k, this.vows)));
     const draw = (list: PackageDef[]): PackageDef => list[Math.floor(this.rng.next() * list.length)];
     const take = (k: PackageDef): void => {
       pool.splice(pool.indexOf(k), 1);

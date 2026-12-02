@@ -3,12 +3,12 @@ import type { Atlas } from '../render/atlas';
 import { COL, rect } from './font';
 
 /** Flight to the next stage: arrive, new fittings latch on, afterburner, the next stage's silhouette looms. */
-export const TRANSIT_MS = 4800;
-const ARRIVE_MS = 1100;
-export const LATCH_MS = 1900;
-export const BOOST_MS = 3200;
+export const TRANSIT_MS = 3000;
+const ARRIVE_MS = 700;
+export const LATCH_MS = 1100;
+export const BOOST_MS = 1900;
 /** The background switches to the next stage here, the ship is nearly gone. */
-export const SWAP_MS = 3900;
+export const SWAP_MS = 2400;
 /** Dark shape of the destination by target stage index. */
 const SILHOUETTE = ['', '', 'battlecruiser', 'core', 'pontifex'];
 const SPARKS = 24;
@@ -22,7 +22,7 @@ export function transitX(ms: number): number {
     const k = 1 - ms / ARRIVE_MS;
     return HOLD_X - (HOLD_X + 60) * k * k * k;
   }
-  const creep = HOLD_X + (Math.min(ms, BOOST_MS) - ARRIVE_MS) * 0.012;
+  const creep = HOLD_X + (Math.min(ms, BOOST_MS) - ARRIVE_MS) * 0.02;
   const b = Math.max(0, ms - BOOST_MS) / (TRANSIT_MS - BOOST_MS);
   return creep + 300 * b * b * b;
 }

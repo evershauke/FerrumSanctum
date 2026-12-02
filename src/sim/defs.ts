@@ -224,7 +224,7 @@ export interface UpgradeDef {
   /** How often it can be taken. */
   max: number;
 }
-export type PackageId = 'martyr' | 'watch' | 'blessing' | 'judgement' | 'choir' | 'rites';
+export type PackageId = 'martyr' | 'watch' | 'blessing' | 'judgement' | 'choir' | 'rites' | 'storm' | 'pyre' | 'censer' | 'ward' | 'penance';
 /** What an upgrade card gives: several building blocks at once, one ship level. */
 export interface PackageDef {
   id: PackageId;
