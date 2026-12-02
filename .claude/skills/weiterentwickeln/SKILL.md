@@ -18,7 +18,7 @@ Eine Zahl ist die Rundenzahl (Standard 1, höchstens 5), übriger Text ist der S
 - Finale Story-Texte und alles, was der Nutzer entscheiden muss (auch die unter "Entschiedene Fragen" bereits entschiedenen Punkte neu aufzurollen), setzt du nicht um. Notiere es in `docs/playtest-todo.md`.
 - Alle Subagents laufen mit Sonnet (`model: "sonnet"`).
 - Commit und Push nach `main` sind für diesen Skill erlaubt. Ein Push veröffentlicht das Spiel auf GitHub Pages, deshalb geht nur Geprüftes raus.
-- Frag während der Runden nicht nach Kleinigkeiten. Wähle den naheliegenden Weg und nenne die Annahme im Bericht.
+- Frag nicht nach, auch nicht nach Schwerpunkt oder Richtung: Der Nutzer will, dass du selbst entscheidest (meist läuft der Skill als geplante Aufgabe, ohne dass jemand zuschaut). Nenne Annahmen im Bericht.
 
 ## Umfang und Subagents
 
@@ -42,7 +42,7 @@ Der Nutzer will alle drei zusammen, keines auf Kosten der anderen:
 
 ## Vor der ersten Runde
 
-1. `git status`, `git fetch`, `git log --oneline -15`, `git worktree list`. Liegen fremde uncommittete Änderungen da, arbeitet vielleicht gerade jemand anderes (ein zweiter Agent) im Ordner: Kläre das mit dem Nutzer. Ist niemand erreichbar, arbeite in einem eigenen Worktree auf Basis von `origin/main` und entferne ihn am Ende wieder.
+1. `git status`, `git fetch`, `git log --oneline -15`, `git worktree list`. Liegen fremde uncommittete Änderungen da, arbeitet vielleicht gerade jemand anderes (ein früherer Durchlauf oder der Nutzer) im Ordner: Arbeite dann in einem eigenen Worktree auf Basis von `origin/main` und entferne ihn am Ende wieder.
 2. `npm run build` muss grün sein. Ist er rot, ist das Reparieren die erste Runde.
 3. Sieh in `docs/playtest-todo.md` nach offenen Punkten und in die letzte Verlaufszeile von `docs/review-criteria.md`. Hat der Nutzer Playtest-Ergebnisse notiert oder im Chat genannt, kommen diese zuerst.
 
@@ -77,7 +77,7 @@ Baue die kleinste vollständige Lösung mit dem, was es im Code schon gibt (neue
 Was sich nicht prüfen ließ (Audio, Spielgefühl, Touch, Gamepad, echter 60-Hz-Monitor), sagst du offen und trägst es in die Playtest-Liste ein. Bleibt eine Prüfung rot und du bekommst sie nicht repariert, wird nichts gepusht: Beschreibe den Stand im Bericht und lass die Änderung liegen.
 
 ### 4. Festhalten und veröffentlichen
-- `docs/playtest-todo.md`: neuer Eintrag mit Debug-Link und konkreten Fragen, veraltete Bot-Werte ersetzen.
+- `docs/playtest-todo.md`: neuer Eintrag mit Debug-Link und konkreten Fragen, veraltete Bot-Werte ersetzen. Dazu oben unter "Zuletzt automatisch" eine Zeile (Datum, Commit, was der Spieler merkt); dort stehen höchstens 15 Zeilen, die älteste fällt heraus.
 - `docs/status.md`: nur ändern, wenn sich am Beschriebenen etwas ändert.
 - Ein Commit je Runde mit deutscher Beschreibung, dann Push. Prüfe, dass das Pages-Deployment durchläuft (`gh run list`; ohne `gh`-Login über `https://api.github.com/repos/<owner>/<repo>/actions/runs?per_page=1`).
 
@@ -87,13 +87,13 @@ Gab es seit der letzten Zeile im Verlauf mindestens fünf Runden mit spürbaren 
 
 ## Aufhören
 
-Hör auf, wenn die Rundenzahl erreicht ist oder alles Lohnende nur noch auf den Menschen wartet (Playtest, Entscheidung, Grafik, Audio). Erfinde dann keine Beschäftigungsarbeit, sondern sage, was der Nutzer als Nächstes testen oder entscheiden sollte, am wichtigsten zuerst. In `/loop` beendet das Erreichen der Rundenzahl nur den Aufruf; die Schleife endet erst, wenn nichts Lohnendes mehr ohne den Menschen geht. Solange das nicht so ist, soll kein Leerlauf entstehen: Plane den nächsten Durchlauf mit der kürzesten möglichen Wartezeit (`delaySeconds: 60`).
+Hör auf, wenn die Rundenzahl erreicht ist. Dass Punkte auf den Playtest warten, ist kein Grund aufzuhören: Nimm, was ohne den Menschen geht, und wechsle zwischen Fehlern, Gamefeel und Feinschliff, Technik und Performance, Zugänglichkeit und neuen Inhalten. Leitplanken: Stehen schon drei ungetestete Inhalts-Einträge (neue Gegner, Muster, Bossangriffe) in der Playtest-Liste, kommt kein weiterer Inhalt dazu. Fällt in einer Bewertung eine Note gegenüber der vorigen Zeile um einen ganzen Punkt, gilt die nächste Runde diesem Kriterium; war eine eigene Änderung früherer Durchläufe die Ursache, nimm sie per Revert-Commit zurück. Erfinde keine Beschäftigungsarbeit: Findest du nichts Spürbares, beende den Durchlauf ohne Commit. In `/loop` plane den nächsten Durchlauf mit `delaySeconds: 60`.
 
 Am Ende ist der Working Tree sauber, `main` entspricht `origin/main`, selbst angelegte Worktrees, Branches, Dev-Server und Browser-Tabs sind entfernt bzw. geschlossen. Aktualisiere die Projektstand-Notiz im Memory, falls vorhanden.
 
 ## Retrospektive
 
-Nach jedem Durchlauf mit eigener Arbeit (nicht nach reinem Warten), höchstens ein paar Minuten und ohne Subagent:
+Nach jeder Bewertung und nach von Hand gestarteten Durchläufen (nicht nach jedem geplanten Durchlauf), höchstens ein paar Minuten und ohne Subagent:
 1. Trage oben in `retro.md` (neben dieser Datei) eine kurze Zeile je Punkt ein: geliefert (Runden, Commits), Dauer, Subagent-Token laut Abschlussmeldungen, was davon den Mix am meisten verschlechtert hat, größte Verschwendung, was ein Fehler oder eine Nacharbeit war. Lies dazu nur die letzten drei Einträge.
 2. Ändere in dieser Datei höchstens zwei Dinge, und nur aus etwas wirklich Beobachtetem. Gibt es nichts, ändere nichts. Prüfe auch, ob die letzte Änderung geholfen hat, sonst nimm sie zurück.
 3. Die Datei bleibt unter 110 Zeilen: Für Neues wird etwas gekürzt oder gestrichen. Wiederkehrende Handgriffe werden ein Skript neben dieser Datei statt Text.

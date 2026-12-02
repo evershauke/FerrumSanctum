@@ -3,6 +3,12 @@
 Punkte, die ein Agent nicht beurteilen kann. Wer spielt, hakt ab und notiert kurz das Ergebnis.
 Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
+## Zuletzt automatisch
+Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Zeilen). Zum optionalen Reinschauen.
+- 2026-12-02 · f614835 · Stage 3: Erzbrecher schütten Kiesrinnen vom Rand, man schlüpft durch (`?stage=3&t=59`)
+- 2026-12-02 · 6c7f2ed · Stage 3: Sprengsätze platzen abgeschossen in einen Splitterstern (`?stage=3&t=24`)
+- 2026-12-02 · e9b87bd · Stage 4: Akolythen-Paare spannen einen Lichtvorhang mit Lücke (`?stage=4&t=31`)
+
 ## Story verständlich (T1)
 - [ ] **Demo auch im Hauptmenü** (neu): Nach 20 s ohne Eingabe im Hauptmenü (vorher nur auf dem Titel) spielt der Bot 35 s (vorher 50 s) vor, mit wechselnder Schiffsklasse. Jede Eingabe führt zum Titel. Stört das, wenn man im Menü die Erklärzeilen liest? Touch und Gamepad ungeprüft.
 - Funkzeile im Gefecht (`?stage=1`): ohne Rahmen, durchscheinend, nur so hoch wie nötig. Bleibt der Text beim Spielen gut lesbar, und stört der Kasten weniger? Boss-Dialoge sehen unverändert aus.
