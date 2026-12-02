@@ -87,7 +87,7 @@ public/assets/   docs/design.md   docs/architecture.md
 ## Stages & Bosse (Gesamtspiel)
 
 4 Stages (ganzer Lauf 10–15 Minuten), jeweils Mid-Boss und End-Boss (Mid-Boss 2, End-Boss 3 Phasen, Lebensbalken je Phase).
-Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrade-Paketen (14 Kombi-Pakete in `data/upgrades.ts`, auch mit neuen Angriffsarten Durchschlag, Suchfunken, Flanke, mindestens eines je Angebot eher defensiv). Jede Wahl hebt das Schiff eine sichtbare Ausbaustufe an (4 Stufen bis zur Kathedralen-Fregatte). Upgrades steigern vor allem Breite, Tempo, Farbe und Sound, Schaden nur leicht (~×1.1 pro Stufe).
+Nach Stage 1–3 wählt der Spieler 1 aus 3 Upgrade-Paketen (16 Kombi-Pakete in `data/upgrades.ts`, auch mit Angriffsarten Durchschlag, Suchfunken, Flanke, Laser, mindestens eines je Angebot eher defensiv). Jede Wahl hebt das Schiff eine sichtbare Ausbaustufe an (4 Stufen bis zur Kathedralen-Fregatte). Upgrades steigern vor allem Breite, Tempo, Farbe und Sound, Schaden nur leicht (~×1.1 pro Stufe).
 
 | Stage | Setting | Mid-Boss | End-Boss |
 |---|---|---|---|
