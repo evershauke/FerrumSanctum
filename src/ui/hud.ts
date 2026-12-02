@@ -2,7 +2,7 @@ import { Container, type Sprite } from 'pixi.js';
 import { GRAZE_CHARGE_FULL, POINT_BLANK_FACTOR, TICK_HZ } from '../sim/tuning';
 import { Ev } from '../core/events';
 import type { World } from '../sim/world';
-import { COL, ICON, Label, mix, rect } from './font';
+import { COL, GLYPH_H, ICON, Label, mix, rect } from './font';
 import { lang, t, tf, tk, type Key } from '../i18n';
 import { settings } from './save';
 import { clearOfShip, shipDim } from '../render/ship-dim';
@@ -88,6 +88,8 @@ export class Hud {
   private readonly bannerText = new Label(this.banner);
   /** Under a stage name: what the penitent is here to do. */
   private readonly bannerTask = new Label(this.banner);
+  /** Over a stage name: its Roman numeral, large. */
+  private readonly bannerNum = new Label(this.banner);
   private readonly stripesA: Sprite[] = [];
   private readonly stripesB: Sprite[] = [];
   private readonly lineA: Sprite;
@@ -434,17 +436,27 @@ export class Hud {
       this.lastBanner = w.banner;
       this.bannerAge = 0;
       const warn = w.bannerWarning;
-      this.bannerText.set(tk(w.banner).replace('{0}', String(w.loop)), COL.boneLight);
       const task = /^stage\.s\d\.name$/.test(w.banner) ? tk(w.banner.replace(/name$/, 'task') as Key) : '';
+      // A stage title "II · Name" becomes a large numeral over the name, like a chapter heading.
+      const full = tk(w.banner).replace('{0}', String(w.loop));
+      const dot = task ? full.indexOf(' · ') : -1;
+      this.bannerNum.set(dot > 0 ? full.slice(0, dot) : '', COL.bronzeLight, 'center');
+      this.bannerNum.scale.set(3);
+      this.bannerNum.setShadow(COL.void);
+      this.bannerNum.position.set(192, 40);
+      this.bannerText.set(dot > 0 ? full.slice(dot + 3) : full, COL.boneLight);
       // Warnings and stage titles own the middle of the screen. Everything else comes up mid-fight, so it
       // stays small under the boss bar and covers neither enemies nor the gaps between bullets.
       const compact = !warn && !task && w.banner !== 'banner.loop';
       this.bannerText.scale.set(compact ? 1 : Math.max(1, Math.min(warn ? 3 : 2, Math.floor(360 / this.bannerText.tw))));
       this.bannerText.setShadow(COL.void);
-      this.bannerText.y = compact ? 32 : task ? 68 : 72;
+      this.bannerText.y = compact ? 32 : task ? 71 : 72;
+      this.bannerTask.y = 74 + GLYPH_H * this.bannerText.scale.y;
       this.bannerBack.visible = !compact;
-      this.lineA.y = compact ? 29 : 62;
-      this.lineB.y = compact ? 42 : 100;
+      this.bannerBack.y = task ? 36 : 56;
+      this.bannerBack.height = task ? this.bannerTask.y + 16 - 36 : 52;
+      this.lineA.y = compact ? 29 : task ? 67 : 62;
+      this.lineB.y = compact ? 42 : task ? this.bannerTask.y + 12 : 100;
       this.bannerTask.set(task, COL.bronzeLight);
       this.bannerTask.setShadow(COL.void);
       for (let i = 0; i < STRIPES; i++) this.stripesA[i].visible = this.stripesB[i].visible = warn;
