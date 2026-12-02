@@ -11,7 +11,7 @@ export const STAGE1: StageDef = {
     { t: 18, scenery: 'convoy', y: 0.28 }, { t: 33, scenery: 'cathedral', y: 0.32 }, { t: 63, scenery: 'convoy', y: 0.7 }, { t: 75, scenery: 'cathedral', y: 0.68 },
     { t: 9, scenery: 'foundry', y: 0.66 }, { t: 52, scenery: 'foundry', y: 0.3 },
     // Intro: popcorn only, feel the controls
-    { t: 2, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.3, speed: 95 },
+    { t: 1.2, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.5, speed: 95 },
     { t: 4.5, spawn: 'mite', n: 6, every: 0.25, path: 'linear', pos: 0.7, speed: 95 },
     { t: 7, spawn: 'mite', n: 8, every: 0.2, path: 'sine', pos: 0.5, amp: 40, freq: 0.6, speed: 85 },
     // First chain twins, alone: the chain arms visibly, shooting one end snaps it

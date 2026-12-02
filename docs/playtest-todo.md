@@ -5,6 +5,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Zuletzt automatisch
 Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Zeilen). Zum optionalen Reinschauen.
+- 2026-12-02 · (dieser) · Stage 1: erste Abschüsse schon nach 2 s, die erste Welle fliegt genau in den Schuss (`?stage=1`)
 - 2026-12-02 · f614835 · Stage 3: Erzbrecher schütten Kiesrinnen vom Rand, man schlüpft durch (`?stage=3&t=59`)
 - 2026-12-02 · 6c7f2ed · Stage 3: Sprengsätze platzen abgeschossen in einen Splitterstern (`?stage=3&t=24`)
 - 2026-12-02 · e9b87bd · Stage 4: Akolythen-Paare spannen einen Lichtvorhang mit Lücke (`?stage=4&t=31`)
@@ -143,3 +144,8 @@ Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Z
 - [ ] **Akolythen in Stage 4** (neu): Kerzenträger kommen paarweise am oberen und unteren Rand. Zwischen ihnen spannt sich nach 1 s Warnung eine tödliche Lichtkette über fast die ganze Höhe, mit einer Lücke an einem Ende. Wer einen der beiden abschießt, reißt die Kette. Sie ersetzen die geliehenen Lanzenträger (t=32, t=62) und den Schützenschwarm aus Stage 1 (t=66). Bei t=62/66 kommen zwei Vorhänge mit Lücken an gegenüberliegenden Enden, also Zickzack (`?stage=4&t=31`, `?stage=4&t=61`). Prüfen: Erkennt man die Träger an den Enden als Ziel? Ist die Lücke fair, wenn gleichzeitig die Templer-Wände kommen? Bot-Kurve S1–S4 (Fehler/Bomben, Replay v25): 0,38/0,75 · 0,29/0,58 · 0,38/0,29 · 0,50/0,67 (S4 vorher 0,75/0,79).
 - [ ] **Sprengsätze in Stage 3** (neu, Replay v26): `?stage=3&t=24` und `?stage=3&t=56`. Rostige Sprengkapseln treiben dem Schiff nach und schießen nicht; abgeschossen platzen sie in einen Stern aus sechs roten Splitterarmen. Sie ersetzen die aus Stage 2 geliehenen Geister-Wellen. Prüfen: Liest man den Stern als Folge des eigenen Abschusses? Lernt man, sie früh auf Abstand zu erledigen? Ist es bei 5–6 gleichzeitigen Sternen zu dicht? Bot-Kurve S3 jetzt misses 0,33, bombs 0,46 (vorher 0,38/0,29), andere Stages unverändert.
 - [ ] **Erzbrecher in Stage 3** (neu, Replay v27): `?stage=3&t=27` und `?stage=3&t=59`. Ein Brecher kriecht am oberen (ab t=61,5 ein zweiter am unteren) Rand entlang und schüttet kurze pinke Kiesrinnen quer über den Schirm; man schlüpft zwischen den Rinnen durch. Ersetzt die geliehenen Schützen-Gruppen. Prüfen: Sind die Lücken zwischen den Rinnen fair, auch zusammen mit Wächter und Milben bei t=60? Lohnt es sich, den Brecher abzuschießen, obwohl er am Rand klebt? Bot-Kurve S3 jetzt misses 0,29, bombs 0,38, andere Stages unverändert.
+
+### Schneller Einstieg in Stage 1 (2026-12-02)
+Die erste Mite-Welle kommt jetzt bei 1,2 s statt 2 s und genau auf Höhe des Schiffs. Das Auto-Feuer trifft also ohne eigene Bewegung: Erster Abschuss nach etwa 2 s statt 8 s, nach 3 s laufen schon Kette und Multiplikator. Link: `?stage=1`
+- Fühlt sich der Anfang jetzt sofort lebendig an, oder ist er zu geschenkt?
+- Stört der frühe Abschuss-Lärm den Funkspruch von Mother Ysolde?
