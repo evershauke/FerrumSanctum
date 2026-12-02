@@ -334,6 +334,8 @@ const list: EnemyDef[] = [
   },
   // Ram angel: takes position, glows, then charges where the ship was (use with path 'ram').
   { id: 'cherub', hp: 9, radius: 8, sprite: 'cherub', score: 350, popcorn: true, emitters: [] },
+  // Acolyte: candle bearers in pairs near the top and bottom edge; their light chain is a curtain with a gap at one end.
+  { id: 'acolyte', hp: 6, radius: 7, sprite: 'acolyte', score: 300, popcorn: true, drops: 1, tether: true, emitters: [] },
   {
     id: 'warden', hp: 0, radius: 26, sprite: 'warden', score: 60000, drops: 30, emitters: [],
     boss: {

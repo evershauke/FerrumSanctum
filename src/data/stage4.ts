@@ -30,7 +30,8 @@ export const STAGE4: StageDef = {
     { t: 27.5, spawn: 'mite', n: 10, every: 0.2, path: 'arc', pos: 0.9, amp: -45, speed: 100 },
     // First bell descends
     { t: 30, spawn: 'bell', path: 'stop', from: 'top', pos: 0.72, stop: 0.3, wait: 6, leave: 'up' },
-    { t: 32, spawn: 'lancer', n: 2, every: 0.5, path: 'stop', from: 'top', pos: [0.4, 0.6], stop: 0.2, wait: 4 },
+    // First acolyte curtain: the light chain spans the screen, the gap is at the bottom (or shoot one bearer)
+    { t: 32, spawn: 'acolyte', n: 2, every: 0, path: 'linear', pos: [0.05, 0.72], speed: 34 },
     { t: 35, spawn: 'cherub', n: 3, every: 0.5, path: 'ram', from: 'top', pos: [0.6, 0.72, 0.84], stop: 0.16, speed: 130 },
     { t: 35.5, spawn: 'cherub', n: 3, every: 0.5, path: 'ram', from: 'bottom', pos: [0.6, 0.72, 0.84], stop: 0.84, speed: 130 },
 
@@ -54,9 +55,10 @@ export const STAGE4: StageDef = {
     { t: 56, spawn: 'templar', path: 'stop', pos: 0.3, stop: 0.78, wait: 9 },
     { t: 57.5, spawn: 'gargoyle', n: 2, every: 0.5, path: 'stop', pos: [0.7, 0.85], stop: 0.86, wait: 5 },
     { t: 60, spawn: 'cherub', n: 5, every: 0.45, path: 'ram', pos: [0.15, 0.85, 0.3, 0.7, 0.5], stop: 0.88, speed: 160 },
-    { t: 62, spawn: 'lancer', n: 3, every: 0.4, path: 'stop', from: 'top', pos: 0.5, step: 0.12, stop: 0.2, wait: 3.5 },
+    // Two acolyte curtains with gaps at opposite ends: zigzag through
+    { t: 62, spawn: 'acolyte', n: 2, every: 0, path: 'linear', pos: [0.05, 0.72], speed: 36 },
     { t: 64, spawn: 'templar', n: 2, every: 1, path: 'stop', pos: [0.25, 0.75], stop: 0.8, wait: 9 },
-    { t: 66, spawn: 'mite_shooter', n: 12, every: 0.18, path: 'sine', pos: 0.5, amp: 80, freq: 0.35, speed: 110 },
+    { t: 66, spawn: 'acolyte', n: 2, every: 0, path: 'linear', pos: [0.28, 0.95], speed: 36 },
     { t: 68.5, spawn: 'gargoyle', n: 5, every: 0.35, path: 'arc', pos: 0.1, amp: 30, speed: 80 },
     { t: 69.5, spawn: 'gargoyle', n: 5, every: 0.35, path: 'arc', pos: 0.9, amp: -30, speed: 80 },
     { t: 72, spawn: 'bulwark', path: 'stop', pos: 0.5, stop: 0.74, wait: 8 },

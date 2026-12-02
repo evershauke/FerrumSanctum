@@ -988,6 +988,22 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    // Acolyte: hooded candle bearer in a dark robe with a rust stole, the candle held forward.
+    id: 'acolyte', R: 7, draw: (S) => {
+      S.map([
+        '.......kkk....',
+        '.....kkWWWk...',
+        '....kWKKRRr...',
+        '...kWKRRRRRRr.',
+        '..kWKnnnRRkWk.',
+        '..kWnnwnRRkWkr',
+        '.F.kWnnnRRkWkr',
+        'FwF.kWKRRRkWkr',
+      ]);
+      S.lamp(-6, 0, LAMP.fire, 2);
+    },
+  },
+  {
     // Chain twin: an iron manacle block with two forward hooks.
     id: 'shackle', R: 6, draw: (S) => {
       S.map([
