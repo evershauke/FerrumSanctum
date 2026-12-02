@@ -452,3 +452,19 @@ Gemessen in Chrome (165-Hz-Monitor) am Dev-Server, A4 und A5 im Produktionsbuild
 - **I (4):** Settings enthalten Master/Musik/SFX/Schuss-Lautstärke, Shake an/aus, Blitze reduzieren, Hintergrund dimmen und Tastenbelegung (`save.ts`). Das Gamepad ist laut Doku vorhanden, nicht geprüft. Der Deuteranopie-Screenshot (Stage 1) zeigte keine Gegner-Bullets im Bild, daher ist I2 nicht belegt. Continue und Übungsmodus sind laut Doku vorhanden.
 
 **Ungeprüft:** Audio (G), echtes Spielgefühl, Eingabelatenz im F3-Overlay, Long Tasks im Prod-Build (`vite preview`), 60-Hz-Monitor (Headless lief mit 165 Hz), Gamepad, C2/C4/D4 im Spiel, Boss-Phasen, Deuteranopie/Protanopie mit sichtbaren Bullets, Ingame-Hinweise zu Bombe, Death-Bomb und Multiplikator.
+
+### 2026-12-02 · Commit 2928cdc
+
+Hinweis des Bewerters: Er hat die Verlaufstabelle versehentlich mitgelesen. Die Noten stammen aus seinen Messungen und Screenshots.
+
+- **A (5,0):** Dev-Build, headless Chrome mit etwa 165 Hz (rAF-Zeiten quantisiert). Stage 1/2/3, Boss Stage 3, Boss Stage 4 und `?stress`: je 164,8 FPS, p99 6,2 ms, 1 %-Low 161 FPS, schlimmster Frame 6,2 ms, kein Frame über 50 ms. `?stress` Level 16: 8.165 Bullets, Sim max 0,3 ms und Render max 0,8 ms, zusammen etwa 18 % des Frames (Ziel ≤ 25 %). Build grün (137 bestanden, 5 übersprungen), JS 281.904 Byte gzip. Long Tasks im Prod-Build nur beim Kaltstart (270–283 ms bei etwa 120 ms, 87–91 ms bei etwa 450 ms), danach keine mehr. Der Kaltstart-Hänger bleibt ein kleiner Mangel.
+- **B (4,3):** `?hz=60` hält einen 6,07-ms-Rhythmus, Sim 0,1–0,5 ms. Im Bild zu sehen: Treffer-Popups, Explosionen und Schüsse. Hitstop und Shake nicht im Detail geprüft. Die eigenen Schüsse dominieren das Bild, Gegner-Bullets in Stage 1 und 2 sind klein. Eingabelatenz im F3 nicht gemessen.
+- **C (4,3):** Ausweich-Bot Stage 1–4: 0/0/1/0 Fehler. Kurve (24 Seeds, Fehler/Bomben): S1 0,38/0,75, S2 0,29/0,58, S3 0,38/0,29, S4 0,75/0,79. Boss-Dauer 47/72/85/98 s. C3 bleibt schwach, weil die Kurve nicht monoton steigt. C2 und C4 nicht geprüft.
+- **D (–):** Nur Bot-Werte (Grazes 22/40/44/65, Rang A/S/A/S).
+- **E (–):** Die Gegnerpalette unterscheidet sich je Stage. Spannungsbogen und Bosse nicht durchgespielt.
+- **F (4,0):** Die Stage ist an einem Screenshot erkennbar. Der Boss in Stage 4 ist im Bullet-Gewirr lesbar, Stress-Spirale lesbar. In Graustufen (Stage 2) sind das eigene Schiff und kleine Gegner-Bullets schwach. Protanopie und Deuteranopie unterscheidbar, aber nur ein Screenshot je Modus. Das HUD-Label ist halbtransparent und verdeckt nichts.
+- **G (–):** nur Mensch.
+- **H (–):** "So wird gespielt" und Start-Hinweise vorhanden. Die Wirkung auf Neulinge nicht bewertet.
+- **I (4,0):** Einstellungen und Steuerung im Titel. Remapping, Lautstärken und Shake nicht einzeln geprüft. Gamepad und Touch nicht geprüft.
+
+**Ungeprüft:** Audio, Pegel, Spielgefühl, Eingabelatenz F3, Hitstop/Shake, Death-Bomb, echte 60/120/144-Hz-Monitore, Stage- und Boss-Frames im Prod-Build, D/E/H-Details.
