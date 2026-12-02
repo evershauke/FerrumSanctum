@@ -52,6 +52,8 @@ export class Player {
   seek = 0;
   /** Angled and rear guns. */
   flank = 0;
+  /** Continuous laser level (world.updateLaser). */
+  laser = 0;
   private volleys = 0;
   /** Armor: extra hits per life before the lethal one; refilled on respawn and by repair items. */
   shield = SHIP_CLASSES[1].armor;
@@ -91,6 +93,7 @@ export class Player {
       case 'pierce': this.pierce++; break;
       case 'seek': this.seek++; break;
       case 'flank': this.flank++; break;
+      case 'laser': this.laser++; break;
     }
   }
 

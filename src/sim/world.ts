@@ -16,9 +16,9 @@ import { Scoring, stageRank, vowFactor } from './scoring';
 import { StageRunner } from './stage-runner';
 import { stressStep } from './stress';
 import { HITSTOP_HIT,
-  BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_CHARGE_FULL, GRAZE_R, H, INVULN_TICKS, PULSE_R, SHIELD_DX, SHIELD_HALF, SHIELD_MAX,
+  BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_CHARGE_FULL, GRAZE_R, H, INVULN_TICKS, PULSE_R, SHIELD_DX, SHIELD_HALF, SHIELD_MAX, UPGRADE_DMG_FACTOR,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, ITEM_STAGGER_MAX, ITEM_STAGGER_TICKS, LIVES_START, NO_BOMB_BONUS,
-  NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SEEK_LIFE_TICKS, SEEK_RANGE, SEEK_SPEED, SEEK_TURN, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
+  NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, LASER_DMG, LASER_HALF, LASER_SPARK_TICKS, SEEK_LIFE_TICKS, SEEK_RANGE, SEEK_SPEED, SEEK_TURN, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED, HAZARD_INSET, POD_HIT_R, TETHER_HALF,
 } from './tuning';
 
@@ -48,6 +48,8 @@ export interface StageResult {
 
 export class World {
   tick = 0;
+  /** x where the player's laser ends this tick; 0 = no laser. */
+  laserEnd = 0;
   readonly rng: Rng;
   readonly events = new EventQueue(EVENT_CAP);
   readonly player = new Player();
@@ -152,7 +154,7 @@ export class World {
     const taken: Record<UpgradeId, number> = {
       spread: p.spread, rate: p.rate, lance: p.lance, drones: p.drones,
       bombs: p.maxBombs - SHIP_CLASSES[p.cls].bombs, shield: p.shieldMax - SHIP_CLASSES[p.cls].armor, life: 0,
-      pierce: p.pierce, seek: p.seek, flank: p.flank,
+      pierce: p.pierce, seek: p.seek, flank: p.flank, laser: p.laser,
     };
     // A vow can leave a package empty (twin plate without armor); never offer nothing.
     const pool = PACKAGES.filter((k) => partsOf(k, this.vows).length > 0 && fits(taken, partsOf(k, this.vows)));
@@ -438,6 +440,7 @@ export class World {
         this.shieldY[nShield++] = e.y;
       }
     }
+    this.updateLaser(nShield);
     let i = 0;
     outer: while (i < s.count) {
       s.px[i] = s.x[i];
@@ -483,6 +486,37 @@ export class World {
       }
       i++;
     }
+  }
+
+  /** Laser from the nose straight ahead: stops at the first shield line or enemy and burns it every tick. */
+  private updateLaser(nShield: number): void {
+    const p = this.player;
+    this.laserEnd = 0;
+    if (p.laser === 0 || !p.firing || !p.alive) return;
+    const x0 = p.x + 8;
+    const y = p.y;
+    let end = W + 16;
+    let hit = -1;
+    for (let k = 0; k < nShield; k++) {
+      const lx = this.shieldX[k];
+      if (lx > x0 && lx < end && Math.abs(y - this.shieldY[k]) < SHIELD_HALF) end = lx;
+    }
+    const half = LASER_HALF[p.laser];
+    for (let k = 0; k < this.enemies.length; k++) {
+      const e = this.enemies[k];
+      if (!e.active || e.onScreen < 0 || e.x < x0) continue;
+      const r = e.def.radius + half;
+      const dy = e.y - y;
+      if (dy * dy >= r * r) continue;
+      const front = Math.max(x0, e.x - Math.sqrt(r * r - dy * dy));
+      if (front < end) {
+        end = front;
+        hit = k;
+      }
+    }
+    this.laserEnd = end;
+    const dmg = hit >= 0 && damageEnemy(this, this.enemies[hit], LASER_DMG[p.laser] * Math.pow(UPGRADE_DMG_FACTOR, p.level));
+    if (end < W && this.tick % LASER_SPARK_TICKS === 0) this.events.push(Ev.ShotImpact, end, y, dmg ? 1 : 2);
   }
 
   /** Turns seeker shot i toward the nearest enemy on screen; false once it has burnt out. */

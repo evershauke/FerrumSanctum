@@ -1605,6 +1605,7 @@ export class Ui {
       case 'life': return [[a.glow, 0, 0, 0, 0.6, COL.fire], [ship, 0, 0, 0, 0.5]];
       case 'pierce': return [[a.items[0], 0, 0], [shot, -5, 0, 0, 0.6], [shot, 5, 0, 0, 0.6]];
       case 'seek': return [[a.shots[4], -3, -2.5, -0.7], [a.shots[4], 1, 0, 0], [a.shots[4], -3, 2.5, 0.7]];
+      case 'laser': return [[a.shots[1], -6, 0, 0, 0.7], [a.shots[1], 3, 0, 0, 0.7], [a.glow, 9, 0, 0, 0.3, COL.fireLight]];
       case 'flank': return [[shot, 1, -2.5, -0.6, 0.6], [shot, 1, 2.5, 0.6, 0.6], [shot, -4, 0, Math.PI, 0.6]];
     }
   }

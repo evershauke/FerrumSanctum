@@ -13,6 +13,7 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'pierce', desc: 'upgrade.pierce.desc', desc2: 'upgrade.pierce.desc2', max: 2 },
   { id: 'seek', desc: 'upgrade.seek.desc', desc2: 'upgrade.seek.desc2', max: 2 },
   { id: 'flank', desc: 'upgrade.flank.desc', max: 1 },
+  { id: 'laser', desc: 'upgrade.laser.desc', desc2: 'upgrade.laser.desc2', max: 2 },
 ];
 
 // Every guard also carries some attack, so taking defence never feels like a lost pick.
@@ -31,6 +32,8 @@ export const PACKAGES: readonly PackageDef[] = [
   { id: 'swarm', name: 'pack.swarm', parts: ['seek', 'drones'] },
   { id: 'thorn', name: 'pack.thorn', parts: ['pierce', 'spread'] },
   { id: 'cross', name: 'pack.cross', parts: ['flank', 'rate'] },
+  { id: 'sunbeam', name: 'pack.sunbeam', parts: ['laser', 'laser'] },
+  { id: 'vigil', name: 'pack.vigil', parts: ['laser', 'shield'], guard: true },
 ];
 
 /** Whether every part still fits on a ship that already took `have`. */

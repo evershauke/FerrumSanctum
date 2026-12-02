@@ -55,6 +55,10 @@ export const SEEK_LIFE_TICKS = 170; // stored in the shot's Uint8 age
 export const SEEK_RANGE = 320;
 export const FLANK_ANGLE = (32 * Math.PI) / 180;
 export const FLANK_DMG = 0.7;
+// Continuous laser straight ahead while firing; index = laser upgrade level. Damage per tick, before the level factor.
+export const LASER_DMG = [0, 0.22, 0.36];
+export const LASER_HALF = [0, 1.5, 2.5];
+export const LASER_SPARK_TICKS = 8;
 export const UPGRADE_DMG_FACTOR = 1.1; // per ship level
 
 // Lives, death, bomb

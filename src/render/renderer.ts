@@ -1,6 +1,6 @@
-import { Application, Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
+import { Application, Container, Particle, ParticleContainer, Sprite, Texture } from 'pixi.js';
 import type { EventQueue } from '../core/events';
-import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, MAX_EMITTERS, PLAYER_SHOT_CAP, SHIELD_DX, SHIELD_HALF, SHIELD_MAX, TRICK_PULSE_TICKS, W } from '../sim/tuning';
+import { ENEMY_BULLET_CAP, ENEMY_FLASH_TICKS, GRAZE_R, H, ITEM_CAP, LASER_HALF, MAX_EMITTERS, PLAYER_SHOT_CAP, SHIELD_DX, SHIELD_HALF, SHIELD_MAX, TRICK_PULSE_TICKS, W } from '../sim/tuning';
 import { orbitAngle } from '../sim/enemies';
 import { Trick } from '../sim/tricks';
 import { ITEM_REPAIR, type World } from '../sim/world';
@@ -126,6 +126,8 @@ export class Renderer {
   private readonly bullets: Slots;
 
   private readonly playerLayer = new Container();
+  /** Player laser: rim, body, core (stretched white texture). */
+  private readonly laserLayer = new Container();
   /** Filled by the UI (best-run ghost): under own shots, ship and every bullet. */
   readonly ghost = new Container();
   private readonly aura: Sprite;
@@ -151,6 +153,14 @@ export class Renderer {
     // Normal blend, half opacity: stacked own shots must never glow brighter than enemy bullets (grayscale, colour-blind).
     this.shots.layer.alpha = 0.5;
     this.items = new Slots(ITEM_CAP, a.items[0], true);
+    for (const c of [PAL.ember, PAL.fire, PAL.white]) {
+      const s = new Sprite(Texture.WHITE);
+      s.anchor.set(0, 0.5);
+      s.tint = num(c);
+      this.laserLayer.addChild(s);
+    }
+    // Same rule as the shots: never brighter than an enemy bullet.
+    this.laserLayer.alpha = 0.6;
     this.bullets = new Slots(ENEMY_BULLET_CAP, a.bullets[0], false);
 
     this.aura = new Sprite(a.glow);
@@ -196,7 +206,7 @@ export class Renderer {
       this.shields.push(this.lampLayer.addChild(s));
     }
     this.world.addChild(
-      this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.lampLayer, this.shards.container, this.ghost, this.shots.layer, this.fx.norm.layer,
+      this.parallax.container, this.scenery.container, this.wrecks.container, this.moments.container, this.enemyLayer, this.lampLayer, this.shards.container, this.ghost, this.laserLayer, this.shots.layer, this.fx.norm.layer,
       this.fx.add.layer, this.burstLayer, this.fx.waveSprite, this.items.layer, this.playerLayer, this.fx.flashSprite, this.fx.popLayer,
       this.hud, this.radio, this.beams.container, this.bullets.layer, this.focusRing, this.hitbox, this.fx.mark.layer,
     );
@@ -265,6 +275,7 @@ export class Renderer {
       this.moments.sync(w, a, this.time, this.fx.options.reduceFlash);
       this.syncBullets(w, a);
       this.syncShots(w, a);
+      this.syncLaser(w, a);
       this.syncItems(w, a);
       this.syncPlayer(w, a, dt);
     } else {
@@ -282,6 +293,7 @@ export class Renderer {
     this.moments.container.visible = false;
     this.bullets.trim(0);
     this.shots.trim(0);
+    this.laserLayer.visible = false;
     this.items.trim(0);
     this.clearEnemies();
     for (let i = 0; i < this.shields.length; i++) this.shields[i].visible = false;
@@ -546,6 +558,22 @@ export class Renderer {
       if (p.texture !== t) p.texture = t;
     }
     this.shots.trim(s.count);
+  }
+
+  private syncLaser(w: World, a: number): void {
+    const p = w.player;
+    this.laserLayer.visible = w.laserEnd > 0;
+    if (!this.laserLayer.visible) return;
+    const x = p.px + (p.x - p.px) * a + 8;
+    const y = p.py + (p.y - p.py) * a;
+    const half = LASER_HALF[p.laser];
+    const flicker = 1 + 0.2 * Math.sin(this.time * 90);
+    for (let k = 0; k < 3; k++) {
+      const s = this.laserLayer.children[k] as Sprite;
+      s.position.set(x, y);
+      s.width = Math.max(0, w.laserEnd - x);
+      s.height = (k === 0 ? 2 * half + 2 : k === 1 ? 2 * half : Math.max(1, half * 0.6)) * flicker;
+    }
   }
 
   private syncItems(w: World, a: number): void {

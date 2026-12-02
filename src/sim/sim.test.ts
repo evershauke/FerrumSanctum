@@ -348,3 +348,26 @@ describe('attack upgrades', () => {
     expect(e.hp).toBe(hp - 1);
   });
 });
+
+describe('laser upgrade', () => {
+  it('burns the first enemy ahead while firing and stops there', () => {
+    const w = new World(1);
+    w.startStage(0);
+    const sp = { t: 0, spawn: 'boulder', path: 'linear', pos: 0.5, speed: 0 } as const;
+    const a = spawnEnemy(w, ENEMIES.boulder, sp, 0)!;
+    const b = spawnEnemy(w, ENEMIES.boulder, sp, 0)!;
+    const p = w.player;
+    p.laser = 1;
+    a.x = a.x0 = 200;
+    b.x = b.x0 = 280;
+    a.y = b.y = a.y0 = b.y0 = p.y;
+    w.step(fakeInput());
+    const [ha, hb] = [a.hp, b.hp];
+    const input = fakeInput();
+    input.held[Action.Fire] = 1;
+    for (let t = 0; t < 10; t++) w.step(input);
+    expect(a.hp).toBeLessThan(ha);
+    expect(b.hp).toBe(hb); // shielded by the first one
+    expect(w.laserEnd).toBeLessThan(200);
+  });
+});
