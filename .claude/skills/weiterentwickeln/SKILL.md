@@ -53,7 +53,7 @@ Nimm genau eine Verbesserung, in dieser Reihenfolge:
 1. Fehler, die das Spielen stören oder Daten beschädigen
 2. Rückmeldungen aus dem Playtest
 3. offene Punkte der letzten Bewertung, schwächste Note zuerst
-4. was dir beim Spielen im Browser selbst auffällt
+4. was dir beim Spielen im Browser selbst auffällt (Überblick in einem Bild: `bash .claude/skills/weiterentwickeln/tour.sh <port> <ordner>`, Menüs, Stages, Bosse im Kampf, Boss-Tod)
 
 Bewerter nennen Symptome: Such die Ursache, statt den Lösungsvorschlag zu übernehmen, und prüfe im Nachher-Bild, ob das Symptom wirklich weg ist. Sie soll spürbar sein. Aufräumen, zusätzliche Tests oder Doku allein sind keine Runde. Sieh dir die betroffene Stelle im Spiel oder per Messung an, bevor du etwas änderst, damit du ein echtes Problem löst und kein vermutetes. Prüfe auch, ob der Punkt schon behoben ist, denn die Notizen können veraltet sein.
 

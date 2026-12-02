@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-12-02, 2 von 5 Runden, Schwerpunkt visuell (ohne Subagents)
+- Geliefert: Boss-Trefferblitz d8a8219 (Bosse blieben unter Dauerfeuer weiß), Stage-Titel als Kapitelüberschrift 2928cdc. Runden 3–5 ausgelassen: übrige Kandidaten waren gewollt oder warten auf Mensch (Funkzeilen-Texte, Bastion-Sprite).
+- Subagent-Token: nur die Bewertung.
+- Verschwendung: rund 15 einzelne Screenshot-Sitzungen, um Bildfehler zu suchen; Boss-Aufnahmen scheiterten mehrfach am Intro-Dialog.
+- Nacharbeit: Stage-Titel brauchte zwei Layout-Runden (Ziffer ohne x-Position, Überlappung mit der Auftragszeile).
+- Geändert: `tour.sh` macht den Rundgang in einem Aufruf; SKILL.md nennt es unter "Auswählen".
+
 ## 2026-12-01 (2), 3 von 5 Runden mit Subagents (Nutzerwunsch)
 - Geliefert: Übungsmenü-Fix 9dbdf91 (selbst), Mid-Boss-Musik 4175219 (Subagent), Schildträger S2 127001d+8054947 (Subagent). Runden 4/5 bewusst ausgelassen: nichts Störendes im Bild gefunden, 70 Punkte warten auf den Playtest.
 - Subagent-Token: Schildträger 109k, Musik etwa gleich viel.
