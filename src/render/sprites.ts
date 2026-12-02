@@ -918,6 +918,21 @@ export const ENEMY_ART: EnemyArt[] = [
     },
   },
   {
+    // Blasting charge: riveted rust canister with prongs and a glowing fuse eye.
+    id: 'charge', R: 7, draw: (S) => {
+      S.map([
+        '......k......',
+        '..k...W...k..',
+        '...WkrrrkW...',
+        '...krRLRRrk..',
+        '..krRbbbRRrk.',
+        'kWkrbBnBbRrkW',
+        '..krbnFnbRrk.',
+      ]);
+      S.lamp(0, 0, LAMP.fire, 2);
+    },
+  },
+  {
     id: 'mortar', R: 9, draw: (S) => {
       S.map([
         '.......sssss.......',

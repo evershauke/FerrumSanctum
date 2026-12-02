@@ -224,6 +224,9 @@ const list: EnemyDef[] = [
     id: 'mortar', hp: 22, radius: 9, sprite: 'mortar', score: 800, drops: 2,
     emitters: [{ pattern: 'fan', every: 2.3, delay: 0.8, aim: true, count: 3, spread: 40, speed: 120, acc: -90, size: 2, color: 2, telegraph: 0.4 }],
   },
+  // Blasting charge: drifts after the ship without firing; shot, it bursts into a star of shrapnel arms (kill it early, at range).
+  { id: 'charge', hp: 5, radius: 7, sprite: 'charge', score: 240, popcorn: true, emitters: [],
+    deathShot: { pattern: 'spokes', every: 1, count: 6, len: 3, speed: 70, size: 1, color: 0 } },
   // Drill ram: takes position at the edge, glows, then bores along the line to where the ship was (never shoots).
   { id: 'borer', hp: 10, radius: 9, sprite: 'borer', score: 400, popcorn: true, drops: 1, emitters: [] },
   {

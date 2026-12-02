@@ -25,7 +25,8 @@ export const STAGE3: StageDef = {
     { t: 20, spawn: 'mortar', n: 2, every: 0.6, path: 'stop', from: 'top', pos: [0.5, 0.68], stop: 0.1, wait: 6, leave: 'up' },
     { t: 21, spawn: 'mortar', n: 2, every: 0.6, path: 'stop', from: 'bottom', pos: [0.7, 0.95], stop: 0.9, wait: 6, leave: 'down' },
     { t: 24, spawn: 'rock', n: 8, every: 0.25, path: 'linear', pos: 0.5, speed: 85 },
-    { t: 25, spawn: 'wraith', n: 8, every: 0.25, path: 'sine', pos: 0.4, amp: 40, freq: 0.5, speed: 105 },
+    // Blasting charges drift after the ship; shot up close they burst into shrapnel stars
+    { t: 25, spawn: 'charge', n: 5, every: 0.5, path: 'chase', pos: [0.2, 0.8, 0.5, 0.35, 0.65], amp: 30, speed: 55 },
     { t: 27.5, spawn: 'gunner', n: 3, every: 0.5, path: 'stop', pos: 0.2, step: 0.3, stop: 0.8, wait: 3.5 },
 
     // First sentinel alone
@@ -53,7 +54,7 @@ export const STAGE3: StageDef = {
     // Escalation
     { t: 54, spawn: 'turret', n: 3, every: 0.5, path: 'stop', from: 'top', pos: 0.45, step: 0.15, stop: 0.12, wait: 6, leave: 'up' },
     { t: 54.5, spawn: 'turret', n: 3, every: 0.5, path: 'stop', from: 'bottom', pos: 0.35, step: 0.15, stop: 0.12, wait: 6, leave: 'down' },
-    { t: 57, spawn: 'wraith', n: 10, every: 0.2, path: 'sine', pos: 0.5, amp: 70, freq: 0.4, speed: 115 },
+    { t: 57, spawn: 'charge', n: 6, every: 0.4, path: 'chase', pos: [0.15, 0.85, 0.3, 0.7, 0.45, 0.55], amp: 35, speed: 60 },
     { t: 59, spawn: 'sentinel', path: 'stop', pos: 0.3, stop: 0.78, wait: 9 },
     { t: 60, spawn: 'gunner', n: 2, every: 0.5, path: 'stop', pos: [0.7, 0.85], stop: 0.84, wait: 5 },
     { t: 62, spawn: 'mite_shooter', n: 10, every: 0.2, path: 'sine', pos: 0.6, amp: 60, freq: 0.5, speed: 105 },
