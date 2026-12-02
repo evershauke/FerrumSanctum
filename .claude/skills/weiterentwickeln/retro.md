@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-12-02 (3), 0 von 1 Runde, von Hand gestartet, erster Lauf nach Umstellung auf Dauerbetrieb
+- Geliefert: kein Spiel-Commit. Rundgang und Stage-1-Eröffnung zeigten keinen Fehler; Lesbarkeit und Kurve warten auf den Playtest, die Inhalts-Grenze (3 ungetestete) ist erreicht.
+- Subagent-Token: keine.
+- Verschwendung: der erste Rundgang zeigte Boss 4 noch im Dialog und den Boss-Tod ohne Treffer, also zwei Bilder ohne Aussage.
+- Geändert: tour.sh überspringt Dialoge mit K und zielt auch beim Boss-Tod; shot.mjs kennt KeyK. SKILL.md unverändert.
+- Beobachtung: Mit erreichter Inhalts-Grenze und wartendem Playtest bleibt dem Dauerbetrieb wenig Spürbares; der nächste Hebel ist Technik (Kaltstart-Hänger laut Bewertung A).
+
 ## 2026-12-02 (2), 3 von 5 Runden, Schwerpunkt neue Inhalte (ohne Subagents)
 - Geliefert: Akolythen-Lichtvorhang S4 e9b87bd, Sprengsätze S3 6c7f2ed, Erzbrecher S3 f614835; alle ersetzen geliehene Wellen. Runden 4–5 ausgelassen: drei neue Gegner warten erst auf den Playtest.
 - Subagent-Token: keine.

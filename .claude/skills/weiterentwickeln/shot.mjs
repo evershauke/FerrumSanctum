@@ -24,7 +24,7 @@ for (const step of times.split(',')) {
   const t = Number(sec);
   await sleep(Math.max(0, t - at) * 1000); at = t;
   if (key) {
-    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, ' ': 32, Tab: 9, F3: 114, KeyP: 80, KeyR: 82 }[key] });
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, ' ': 32, Tab: 9, F3: 114, KeyP: 80, KeyR: 82, KeyK: 75 }[key] });
     continue;
   }
   // JS="…" runs right before each screenshot (dev server exposes window.game).
