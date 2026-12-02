@@ -67,6 +67,7 @@ const ITEM_STREAK_SPEED2 = 120 * 120;
 
 /** Hit recoil: duration, push away from the player's fire (logical px), squash share. */
 const KICK_S = 0.09;
+const BOSS_BLINK_S = 0.25;
 const KICK_PX = 3;
 const KICK_SQUASH = 0.22;
 /** Kill burst: the white silhouette of a destroyed enemy swells and tears apart. */
@@ -435,7 +436,8 @@ export class Renderer {
         o.visible = true;
         o.tint = 0xffffff;
         // Fade with the remaining flash ticks and flicker, so constant fire never paints the enemy solid white.
-        o.alpha = flashA * (e.def.boss ? 0.6 : 1) * (e.flash / ENEMY_FLASH_TICKS) * ((w.tick & 2) ? 0.35 : 1);
+        // Bosses under constant fire would stay washed out: they blink white only 50 ms in every 250 ms.
+        o.alpha = e.def.boss ? (this.time % BOSS_BLINK_S < 0.05 ? flashA * 0.55 : 0) : flashA * (e.flash / ENEMY_FLASH_TICKS) * ((w.tick & 2) ? 0.35 : 1);
       } else if (e.glow > 0) {
         // Telegraph: pulsing pink-white glow growing with the charge.
         o.visible = true;
