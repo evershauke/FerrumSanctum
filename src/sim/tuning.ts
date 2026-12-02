@@ -47,6 +47,14 @@ export const SHOT_R_HEAVY = 7; // Bastion class
 export const SHOT_DMG = 1;
 export const FOCUS_SHOT_DMG = 1.5;
 export const DRONE_OFFSET_Y = 13;
+// Attack-changing upgrades: seeker sparks every fourth volley, flank guns every volley.
+export const SEEK_SPEED = 330;
+export const SEEK_TURN = 7; // rad/s
+export const SEEK_DMG = 0.8;
+export const SEEK_LIFE_TICKS = 170; // stored in the shot's Uint8 age
+export const SEEK_RANGE = 320;
+export const FLANK_ANGLE = (32 * Math.PI) / 180;
+export const FLANK_DMG = 0.7;
 export const UPGRADE_DMG_FACTOR = 1.1; // per ship level
 
 // Lives, death, bomb

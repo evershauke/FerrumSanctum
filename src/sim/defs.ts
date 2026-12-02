@@ -215,7 +215,7 @@ export interface StageDef {
   events: StageEvent[];
 }
 
-export type UpgradeId = 'spread' | 'rate' | 'lance' | 'drones' | 'bombs' | 'shield' | 'life';
+export type UpgradeId = 'spread' | 'rate' | 'lance' | 'drones' | 'bombs' | 'shield' | 'life' | 'pierce' | 'seek' | 'flank';
 export interface UpgradeDef {
   id: UpgradeId;
   desc: string;
@@ -224,7 +224,7 @@ export interface UpgradeDef {
   /** How often it can be taken. */
   max: number;
 }
-export type PackageId = 'martyr' | 'watch' | 'blessing' | 'judgement' | 'choir' | 'rites' | 'storm' | 'pyre' | 'censer' | 'ward' | 'penance';
+export type PackageId = 'martyr' | 'watch' | 'blessing' | 'judgement' | 'choir' | 'rites' | 'storm' | 'pyre' | 'censer' | 'ward' | 'penance' | 'swarm' | 'thorn' | 'cross';
 /** What an upgrade card gives: several building blocks at once, one ship level. */
 export interface PackageDef {
   id: PackageId;

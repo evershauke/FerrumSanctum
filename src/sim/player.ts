@@ -3,14 +3,14 @@ import { Ev } from '../core/events';
 import type { UpgradeId } from './defs';
 import {
   BOMB_INVULN_TICKS, BOMB_TICKS, DRONE_OFFSET_Y, DT, FOCUS_BLEND_S, H, LIVES_START, PLAYER_MARGIN_X, PLAYER_MARGIN_Y,
-  PLAYER_START_X, RESPAWN_TICKS, RESPAWN_X, SHOT_DMG, SHOT_JITTER, SHOT_SPEED, SHOT_SPREAD_STEP, SHOT_SPREAD_STEP_START,
+  FLANK_ANGLE, FLANK_DMG, PLAYER_START_X, RESPAWN_TICKS, RESPAWN_X, SEEK_DMG, SEEK_SPEED, SHOT_DMG, SHOT_JITTER, SHOT_SPEED, SHOT_SPREAD_STEP, SHOT_SPREAD_STEP_START,
   UPGRADE_DMG_FACTOR, W,
 } from './tuning';
 import { SHIP_CLASSES } from '../data/ships';
 import type { World } from './world';
 
 /** Player shot kinds (renderer sprites). */
-export const ShotKind = { Normal: 0, Focus: 1, Drone: 2, Heavy: 3 } as const;
+export const ShotKind = { Normal: 0, Focus: 1, Drone: 2, Heavy: 3, Seek: 4 } as const;
 
 export class Player {
   x = PLAYER_START_X;
@@ -46,6 +46,13 @@ export class Player {
   rate = 0;
   lance = 0;
   drones = 0;
+  /** Enemies each shot passes through before it stops. */
+  pierce = 0;
+  /** Homing sparks per fourth volley. */
+  seek = 0;
+  /** Angled and rear guns. */
+  flank = 0;
+  private volleys = 0;
   /** Armor: extra hits per life before the lethal one; refilled on respawn and by repair items. */
   shield = SHIP_CLASSES[1].armor;
   shieldMax = SHIP_CLASSES[1].armor;
@@ -81,6 +88,9 @@ export class Player {
       case 'bombs': this.maxBombs++; this.bombs = this.maxBombs; break;
       case 'shield': this.shieldMax++; this.shield = this.shieldMax; break;
       case 'life': this.lives++; break;
+      case 'pierce': this.pierce++; break;
+      case 'seek': this.seek++; break;
+      case 'flank': this.flank++; break;
     }
   }
 
@@ -141,10 +151,12 @@ export class Player {
     }
   }
 
-  private shot(w: World, x: number, y: number, a: number, kind: number, dmg: number): void {
+  private shot(w: World, x: number, y: number, a: number, kind: number, dmg: number, speed = SHOT_SPEED): void {
     const j = a + w.rng.range(-SHOT_JITTER, SHOT_JITTER);
-    const i = w.playerShots.spawn(x, y, Math.cos(j) * SHOT_SPEED, Math.sin(j) * SHOT_SPEED, kind);
-    if (i >= 0) w.playerShots.val[i] = dmg;
+    const i = w.playerShots.spawn(x, y, Math.cos(j) * speed, Math.sin(j) * speed, kind);
+    if (i < 0) return;
+    w.playerShots.val[i] = dmg;
+    w.playerShots.flags[i] = this.pierce; // enemies left to pass through
   }
 
   private volley(w: World, focus: boolean): void {
@@ -166,6 +178,19 @@ export class Player {
       const side = d === 0 ? 1 : -1;
       const a = focus ? 0 : side * SHOT_SPREAD_STEP * 0.6;
       this.shot(w, this.x, this.y + side * DRONE_OFFSET_Y, a, ShotKind.Drone, SHOT_DMG * mul);
+    }
+    if (this.flank > 0) {
+      const kind = c.heavy ? ShotKind.Heavy : ShotKind.Normal; // must read as the ship's own fire, not as debris
+      this.shot(w, this.x, this.y - 3, -FLANK_ANGLE, kind, FLANK_DMG * mul);
+      this.shot(w, this.x, this.y + 3, FLANK_ANGLE, kind, FLANK_DMG * mul);
+      this.shot(w, this.x - 8, this.y, Math.PI, kind, FLANK_DMG * mul);
+    }
+    // Seekers leave up and down and then curve onto the nearest enemy (world.updateShots).
+    if (this.seek > 0 && (++this.volleys & 3) === 0) {
+      for (let k = 0; k < this.seek; k++) {
+        const side = (((this.volleys >> 2) + k) & 1) === 1 ? 1 : -1;
+        this.shot(w, this.x, this.y + side * 5, side * 0.8, ShotKind.Seek, SEEK_DMG * mul, SEEK_SPEED);
+      }
     }
     w.events.push(Ev.PlayerShot, this.x, this.y, focus ? 1 : 0);
   }

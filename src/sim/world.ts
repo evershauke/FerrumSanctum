@@ -18,7 +18,7 @@ import { stressStep } from './stress';
 import { HITSTOP_HIT,
   BOMB_DPS, BOMB_LEFT_BONUS, DT, ENEMY_BULLET_CAP, ENEMY_CAP, EVENT_CAP, GRAZE_CHARGE_FULL, GRAZE_R, H, INVULN_TICKS, PULSE_R, SHIELD_DX, SHIELD_HALF, SHIELD_MAX,
   REPAIR_FULL_SCORE, ITEM_CAP, ITEM_COLLECT_R, ITEM_DELAY_TICKS, ITEM_HOMING_ACC, ITEM_MAX_SPEED, ITEM_SIDE_DAMP, ITEM_STAGGER_MAX, ITEM_STAGGER_TICKS, LIVES_START, NO_BOMB_BONUS,
-  NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
+  NO_MISS_BONUS, NO_SPAWN_R, PLAYER_HITBOX_R, PLAYER_SHOT_CAP, RESPAWN_TICKS, SEEK_LIFE_TICKS, SEEK_RANGE, SEEK_SPEED, SEEK_TURN, SHOT_R, SHOT_R_HEAVY, STAGE_CLEAR_DELAY_TICKS, W,
   DEATHBOMB_TICKS, LOOP_BULLET_SPEED, HAZARD_INSET, POD_HIT_R, TETHER_HALF,
 } from './tuning';
 
@@ -152,6 +152,7 @@ export class World {
     const taken: Record<UpgradeId, number> = {
       spread: p.spread, rate: p.rate, lance: p.lance, drones: p.drones,
       bombs: p.maxBombs - SHIP_CLASSES[p.cls].bombs, shield: p.shieldMax - SHIP_CLASSES[p.cls].armor, life: 0,
+      pierce: p.pierce, seek: p.seek, flank: p.flank,
     };
     // A vow can leave a package empty (twin plate without armor); never offer nothing.
     const pool = PACKAGES.filter((k) => partsOf(k, this.vows).length > 0 && fits(taken, partsOf(k, this.vows)));
@@ -441,9 +442,13 @@ export class World {
     outer: while (i < s.count) {
       s.px[i] = s.x[i];
       s.py[i] = s.y[i];
+      if (s.kind[i] === ShotKind.Seek && !this.steerSeeker(i)) {
+        s.remove(i);
+        continue;
+      }
       const x = (s.x[i] += s.vx[i] * DT);
       const y = (s.y[i] += s.vy[i] * DT);
-      if (x > W + 16 || y < -16 || y > H + 16) {
+      if (x > W + 16 || x < -16 || y < -16 || y > H + 16) {
         s.remove(i);
         continue;
       }
@@ -463,14 +468,52 @@ export class World {
         const dx = e.x - x;
         const dy = e.y - y;
         if (dx * dx + dy * dy < r * r) {
+          const uid = e.uid & 0xffff;
+          if (s.owner[i] === uid) continue; // still inside the enemy it just pierced
           const dmg = damageEnemy(this, e, s.val[i]);
           this.events.push(Ev.ShotImpact, x, y, dmg ? 1 : 0);
+          if (dmg && s.flags[i] > 0) {
+            s.flags[i]--;
+            s.owner[i] = uid;
+            continue;
+          }
           s.remove(i);
           continue outer;
         }
       }
       i++;
     }
+  }
+
+  /** Turns seeker shot i toward the nearest enemy on screen; false once it has burnt out. */
+  private steerSeeker(i: number): boolean {
+    const s = this.playerShots;
+    if (++s.age[i] > SEEK_LIFE_TICKS) return false;
+    const x = s.x[i];
+    const y = s.y[i];
+    let best = SEEK_RANGE * SEEK_RANGE;
+    let tx = 0;
+    let ty = 0;
+    for (let k = 0; k < this.enemies.length; k++) {
+      const e = this.enemies[k];
+      if (!e.active || e.onScreen < 0) continue;
+      const d = (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y);
+      if (d < best) {
+        best = d;
+        tx = e.x;
+        ty = e.y;
+      }
+    }
+    if (best === SEEK_RANGE * SEEK_RANGE) return true;
+    const cur = Math.atan2(s.vy[i], s.vx[i]);
+    let diff = Math.atan2(ty - y, tx - x) - cur;
+    if (diff > Math.PI) diff -= 2 * Math.PI;
+    else if (diff < -Math.PI) diff += 2 * Math.PI;
+    const max = SEEK_TURN * DT;
+    const a = cur + Math.max(-max, Math.min(max, diff));
+    s.vx[i] = Math.cos(a) * SEEK_SPEED;
+    s.vy[i] = Math.sin(a) * SEEK_SPEED;
+    return true;
   }
 
   private updateItems(): void {

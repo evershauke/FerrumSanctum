@@ -311,3 +311,40 @@ describe('Items', () => {
     expect(arrivals[59] - arrivals[0]).toBeGreaterThan(40);
   });
 });
+
+describe('attack upgrades', () => {
+  const sp = { t: 0, spawn: 'boulder', path: 'linear', pos: 0.5, speed: 0 } as const;
+
+  it('a piercing shot hurts the first enemy and flies on into the next', () => {
+    const w = new World(1);
+    w.startStage(0);
+    const a = spawnEnemy(w, ENEMIES.boulder, sp, 0)!;
+    const b = spawnEnemy(w, ENEMIES.boulder, sp, 0)!;
+    a.x = a.x0 = 200;
+    b.x = b.x0 = 260;
+    a.y = b.y = a.y0 = b.y0 = 30;
+    w.step(fakeInput());
+    const [ha, hb] = [a.hp, b.hp];
+    const i = w.playerShots.spawn(150, 30, 720, 0, 0);
+    w.playerShots.val[i] = 1;
+    w.playerShots.flags[i] = 1;
+    for (let t = 0; t < 30; t++) w.step(fakeInput());
+    expect(a.hp).toBe(ha - 1);
+    expect(b.hp).toBe(hb - 1);
+    expect(w.playerShots.count).toBe(0);
+  });
+
+  it('a seeker spark curves onto an enemy', () => {
+    const w = new World(1);
+    w.startStage(0);
+    const e = spawnEnemy(w, ENEMIES.boulder, sp, 0)!;
+    e.x = e.x0 = 300;
+    e.y = e.y0 = 180;
+    w.step(fakeInput());
+    const hp = e.hp;
+    w.playerShots.spawn(150, 40, 0, -330, 4); // leaves straight up, away from the target
+    w.playerShots.val[0] = 1;
+    for (let t = 0; t < 200; t++) w.step(fakeInput());
+    expect(e.hp).toBe(hp - 1);
+  });
+});

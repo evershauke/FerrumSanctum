@@ -29,7 +29,7 @@ export interface Atlas {
   ship: Texture[][];
   flame: Texture[];
   drone: Texture[];
-  shots: Texture[]; // normal, focus, drone, heavy
+  shots: Texture[]; // normal, focus, drone, heavy, seek
   items: Texture[];
   digits: Texture[];
   glow: Texture; // soft 32×32 radial
@@ -187,6 +187,13 @@ export function buildAtlas(): Atlas {
       S.ell(4, 0, 6, 4, PAL.fire);
       S.ell(5, 0, 4, 2, PAL.fireLight);
       S.box(4, -1, 9, 1, PAL.white);
+    }),
+    // Seeker spark: ember tail, round fire head with a white core (a bright comet, not grey debris).
+    place(11, 7, (S) => {
+      S.box(-5, 0, -1, 0, PAL.ember);
+      S.ell(2, 0, 3, 3, PAL.fire);
+      S.ell(2, 0, 2, 1, PAL.fireLight);
+      S.box(2, 0, 4, 0, PAL.white);
     }),
   ];
 
