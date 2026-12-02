@@ -60,7 +60,7 @@ Bewerter nennen Symptome: Such die Ursache, statt den Lösungsvorschlag zu über
 Wiederhole keine Arbeit, deren Wirkung noch niemand prüfen konnte. Wartet ein Punkt auf den Playtest (typisch: Schwierigkeitskurve, Gegner-Anteile, Gefühl neuer Mechaniken), schraube nicht weiter daran. Bot-Werte zeigen Ausreißer, ersetzen aber kein menschliches Urteil.
 
 ### 2. Umsetzen
-Baue die kleinste vollständige Lösung mit dem, was es im Code schon gibt. Die Stellen, die leicht vergessen werden:
+Baue die kleinste vollständige Lösung mit dem, was es im Code schon gibt (neue Gegner: erst in `docs/status.md` nachsehen, welche Mechaniken Bossen vorbehalten sind). Die Stellen, die leicht vergessen werden:
 - Änderung an `src/sim/` oder `src/data/`: Replay-Version in `src/sim/replay.ts` erhöhen und die Tests anpassen, die sie erwarten (`src/ui/save.storage.test.ts`).
 - Neue Texte: Schlüssel in `src/i18n/de.ts` und `en.ts`.
 - Neue sichtbare Objekte im Renderer: auch in `hideAll()` ausblenden.

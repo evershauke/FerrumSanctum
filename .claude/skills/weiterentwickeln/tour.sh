@@ -4,7 +4,7 @@
 set -e
 P=$1; O=$2; D=$(dirname "$0"); U=http://localhost:$P/
 mkdir -p "$O"
-shot() { node "$D/shot.mjs" "$O" "$@" >/dev/null 2>&1 || true; }
+shot() { timeout 120 node "$D/shot.mjs" "$O" "$@" >/dev/null 2>&1 || true; }
 AIM="const w=game.ui.world;if(w&&w.boss){w.player.y=w.boss.y;w.player.py=w.boss.y}"
 FIGHT="Enter@1,Space@3,Space@5,Space@27,Space@29,33"
 shot "$U" a-menu "2,Enter@2.5,Escape@3,Enter@3.5,4.5" &

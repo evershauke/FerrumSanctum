@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-12-02 (2), 3 von 5 Runden, Schwerpunkt neue Inhalte (ohne Subagents)
+- Geliefert: Akolythen-Lichtvorhang S4 e9b87bd, Sprengsätze S3 6c7f2ed, Erzbrecher S3 f614835; alle ersetzen geliehene Wellen. Runden 4–5 ausgelassen: drei neue Gegner warten erst auf den Playtest.
+- Subagent-Token: keine.
+- Verschwendung: ein Querschläger-Gegner fertig gebaut, dann vom Test "Bosssprache nur für Bosse" gestoppt und verworfen; die Regel stand in docs/status.md.
+- Nacharbeit: Akolythen-Sprite zu dunkel, Erzbrecher-Rinnen zu dünn (je eine Nachrunde nach dem Screenshot). tour.sh hing ohne timeout bei parallelen Chromes.
+- Geändert: SKILL.md "Umsetzen" verweist bei neuen Gegnern auf die Boss-Vorbehalte in status.md; tour.sh bekommt timeout je Aufnahme.
+
 ## 2026-12-02, 2 von 5 Runden, Schwerpunkt visuell (ohne Subagents)
 - Geliefert: Boss-Trefferblitz d8a8219 (Bosse blieben unter Dauerfeuer weiß), Stage-Titel als Kapitelüberschrift 2928cdc. Runden 3–5 ausgelassen: übrige Kandidaten waren gewollt oder warten auf Mensch (Funkzeilen-Texte, Bastion-Sprite).
 - Subagent-Token: nur die Bewertung.
