@@ -2,6 +2,13 @@
 
 Neueste oben. Ziel: mehr spürbare Runden je Token.
 
+## 2026-12-02 (4), 1 von 1 Runde, Schwerpunkt Spielstart und Hook, von Hand gestartet
+- Geliefert: 72a53f0, erste Welle in Stage 1 fliegt in den Schuss (erster Abschuss nach 2 statt 8 s), eine Zeile Daten plus Replay v28.
+- Subagent-Token: keine. Dauer kurz, Messung im Screenshot vor der Änderung war der Hebel.
+- Verschwendung: keine nennenswerte; die Bot-Proben bestätigten nur, dass sich S1 nicht verschiebt.
+- Geändert: SKILL.md unverändert.
+- Beobachtung: Ein benannter Schwerpunkt führt schneller zu einem kleinen, spürbaren Treffer als die freie Auswahl bei erreichter Inhalts-Grenze.
+
 ## 2026-12-02 (3), 0 von 1 Runde, von Hand gestartet, erster Lauf nach Umstellung auf Dauerbetrieb
 - Geliefert: kein Spiel-Commit. Rundgang und Stage-1-Eröffnung zeigten keinen Fehler; Lesbarkeit und Kurve warten auf den Playtest, die Inhalts-Grenze (3 ungetestete) ist erreicht.
 - Subagent-Token: keine.
