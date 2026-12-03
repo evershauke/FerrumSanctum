@@ -5,6 +5,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Zuletzt automatisch
 Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Zeilen). Zum optionalen Reinschauen.
+- 2026-12-03 · d97fb07 · Boss-Tod: Punkte-Regen fliegt erst ins Schiff, dann kommt der Abschluss-Dialog (`?stage=1&boss=2&phase=3`)
 - 2026-12-02 · 554d1b7 · Dauerlaser als Upgrade (Heiliges Licht, Lichtwache) (`?stage=1&boss=2`)
 - 2026-12-02 · c9ad047 · Neue Angriffsarten Durchschlag, Suchfunken, Flankenschuss; Schutzpakete tragen jetzt auch Angriff (`?stage=1&boss=2`)
 - 2026-12-02 · 10eff37 · Dialogtexte knapper und mit eigener Stimme je Figur (`?stage=1&t=60`)
@@ -75,6 +76,7 @@ Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Z
 - [x] Start im echten Browser (Produktionsstand, Seite neu laden): Hängt etwas spürbar, bevor der Titel erscheint? Headless gemessen: eine Aufgabe von rund 340 ms, davon der Großteil für den ersten WebGL-Kontext, danach zwei von 60–125 ms beim ersten Bildaufbau (Shader, Puffer; Zuordnung aus dem Profil geschlossen). Vor dem ersten Tastendruck; im Code nicht geändert. → **Nutzer 2026-12-02:** alles flüssig (Tastatur, Desktop).
 - [ ] `?stage=1&t=63.5` Funkbox: Sie wird jetzt durchsichtig, wenn ein Gegner dahinter fliegt. Reicht das, und bleibt der Funktext lesbar genug?
 
+- [ ] **Dialog nach dem Boss-Tod später** (neu, d97fb07): Der Abschluss-Dialog kam 0,9 s nach dem Tod und fror Explosion und rund 100 Punkte-Items mitten im Flug ein. Jetzt wartet er, bis die Items eingesammelt sind (ca. 2 s, höchstens 3 s), `?stage=1&boss=2&phase=3` und Mid-Boss `?stage=2&boss=1&phase=2`. Wirkt der Abschuss so runder, oder ist die Pause bis zum Dialog zu lang?
 - [ ] `?stage=1&boss=2&phase=3`, Boss besiegen: Läuft die Explosion hinter dem Dialog jetzt sauber aus (kein Standbild, kein stehender Blitz)? Stört es, dass der Hintergrund während Boss-Dialogen weiterzieht, während Schüsse stillstehen?
 
 - [x] **Beute-Strom** (neu, S1): `?stage=1&boss=1` oder `?stage=1&t=50`, große Gegner und eine Bossphase brechen. Prüfen: Spürt man das als Belohnung (Strom zum Schiff, steigende Töne)? Lenken Schweife und Items von echten Kugeln ab? Ist die Tonfolge angenehm oder bei häufigen Wiederholungen nervig? → **Nutzer 2026-12-02:** belohnend.
