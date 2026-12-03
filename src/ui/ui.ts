@@ -107,6 +107,8 @@ const ROW_BACK = 12;
 const DLG_KEYS: readonly Key[] = ['ui.dlg.all', 'ui.dlg.boss', 'ui.dlg.off'];
 /** Delay between a boss kill and its after-dialogue, so the explosion plays first. */
 const DLG_POST_MS = 900;
+/** After that the dialogue also waits for the item shower to be collected (it would freeze mid-air), at most this much longer. */
+const DLG_POST_WAIT_MS = 2100;
 // Ending: white fade, silence, credits roll, a new penitent, then (all three classes won) the choir.
 const END_FADE_MS = 2500;
 const END_WHITE_MS = 2500;
@@ -665,7 +667,7 @@ export class Ui {
         this.dlgPostT = DLG_POST_MS;
       }
     }
-    if (this.dlgPost && (this.dlgPostT -= dt) <= 0) {
+    if (this.dlgPost && (this.dlgPostT -= dt) <= 0 && (w.items.count === 0 || this.dlgPostT <= -DLG_POST_WAIT_MS)) {
       this.say(w, this.dlgPost, true, this.dlgPostId, this.dlgPostName);
       this.dlgPost = '';
     }
