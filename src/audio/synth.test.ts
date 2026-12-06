@@ -12,6 +12,9 @@ it('synthesizes every SFX without clipping or NaN samples', { timeout: 15_000 },
 
   const bufs = synthSfx(fakeCtx);
   expect(bufs.length).toBe(Object.keys(Snd).length);
+  // DEFS are indexed by position: the last two must line up with their ids.
+  expect(rendered[Snd.Ignite].length).toBe(1.5 * 48000);
+  expect(rendered[Snd.Record].length).toBe(1.6 * 48000);
   for (let i = 0; i < rendered.length; i++) {
     const ch = rendered[i];
     let peak = 0;

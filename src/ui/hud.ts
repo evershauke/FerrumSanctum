@@ -74,6 +74,8 @@ export class Hud {
   private calloutY = 0;
   /** This run has passed the high score it started against. */
   private beaten = false;
+  /** Called once when this run passes the high score (the UI plays the record chime). */
+  onRecord: (() => void) | null = null;
 
   private readonly boss = new Container();
   private readonly bossName = new Label(this.boss);
@@ -273,6 +275,7 @@ export class Hud {
       this.beaten = true;
       this.hiShown = -1;
       this.shout(t('hud.record'), 4, 50, w); // under the score counter, clear of the vows line
+      this.onRecord?.();
     }
     const hiV = Math.max(bestScore, this.lastShown);
     if (hiV !== this.hiShown) {

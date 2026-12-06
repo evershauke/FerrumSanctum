@@ -290,6 +290,7 @@ export class Ui {
     this.logoB.set('SANCTUM', COL.bronzeLight, 'center');
     this.logoLine = rect(this.logo, COL.bronze, 0, 0, 1, 1);
     this.dlg = new Dialogue(this.renderer.atlas, this.audio);
+    this.hud.onRecord = () => this.audio.ui('record');
     this.renderer.radio.addChild(this.dlg.root);
 
     for (let i = 0; i < 3; i++) {
