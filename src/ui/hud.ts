@@ -56,11 +56,13 @@ export class Hud {
   private readonly multLost = new Label(this.multBox);
   private lastMult = 1;
   private lostT = MULT_DROP_MS;
-  private readonly lives = new Label(this.c);
-  private readonly bombsOn = new Label(this.c);
-  private readonly bombsOff = new Label(this.c);
-  private readonly shield = new Label(this.c);
-  private readonly shieldOff = new Label(this.c);
+  /** Bottom-left block (graze bar, armor, bombs, lives); fades like the other corners when it would hide something. */
+  private readonly corner = new Container();
+  private readonly lives = new Label(this.corner);
+  private readonly bombsOn = new Label(this.corner);
+  private readonly bombsOff = new Label(this.corner);
+  private readonly shield = new Label(this.corner);
+  private readonly shieldOff = new Label(this.corner);
   private readonly grazeFill: Sprite;
   /** Names the graze bar, so the thin strip reads as "this fills up into something". */
   private readonly grazeLabel = new Label(this.c);
@@ -151,9 +153,10 @@ export class Hud {
     this.shieldOff.position.set(6, 185);
     this.shieldOff.set('', COL.smoke);
 
-    rect(this.c, COL.void, 5, 179, GRAZE_W + 2, 5, 0.8);
-    rect(this.c, COL.smoke, 6, 180, GRAZE_W, 3, 0.7);
-    this.grazeFill = rect(this.c, COL.bronzeLight, 6, 180, 0, 3);
+    rect(this.corner, COL.void, 5, 179, GRAZE_W + 2, 5, 0.8);
+    rect(this.corner, COL.smoke, 6, 180, GRAZE_W, 3, 0.7);
+    this.grazeFill = rect(this.corner, COL.bronzeLight, 6, 180, 0, 3);
+    this.c.addChild(this.corner);
     this.grazeLabel.position.set(GRAZE_W + 10, 178);
     this.grazeLabel.setShadow(COL.void);
     this.callout.setShadow(COL.void);
@@ -360,6 +363,7 @@ export class Hud {
     // Corner HUD fades when something it would cover is underneath (enemies at the top edge, bullets, the player).
     const fade = Math.min(1, dtMs / 120);
     this.multBox.alpha += ((covered(w, 334, 0, 384, 26) ? 0.25 : 1) - this.multBox.alpha) * fade;
+    this.corner.alpha += ((covered(w, 0, 178, GRAZE_W + 8, 214) ? 0.25 : 1) - this.corner.alpha) * fade;
     const sa = covered(w, 0, 0, small ? 70 : 100, 32) ? 0.25 : 1;
     this.score.alpha += (sa - this.score.alpha) * fade;
     this.hi.alpha = this.vows.alpha = this.score.alpha;
