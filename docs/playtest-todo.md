@@ -5,7 +5,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Zuletzt automatisch
 Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Zeilen). Zum optionalen Reinschauen.
-- 2026-12-06 · (R2) · Eigener Klang beim Überholen des Highscores (zwei Glockenschläge), einmal pro Lauf
+- 2026-12-06 · d6676a0 · Eigener Klang beim Überholen des Highscores (zwei Glockenschläge), einmal pro Lauf
 - 2026-12-06 · 4e13622 · HUD unten links (Graze-Leiste, Panzer, Bomben, Leben) wird blass, wenn das Schiff, Gegner oder Kugeln darunter sind (`?stage=1&boss=2&phase=2`, ganz nach links unten fliegen)
 - 2026-12-03 · d97fb07 · Boss-Tod: Punkte-Regen fliegt erst ins Schiff, dann kommt der Abschluss-Dialog (`?stage=1&boss=2&phase=3`)
 - 2026-12-02 · 554d1b7 · Dauerlaser als Upgrade (Heiliges Licht, Lichtwache) (`?stage=1&boss=2`)
@@ -40,7 +40,7 @@ Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Z
 
 - [x] **Gegner zucken bei Treffern** (neu): `?stage=1&t=20&cls=1`, Bosse `?stage=1&boss=1&cls=1`. Getroffene Gegner springen kurz nach hinten und stauchen sich. Spürst du den Treffer, oder wirkt es unter Dauerfeuer wie Zittern? Ist der Ausschlag bei Bossen (viel kleiner) richtig? → **Nutzer 2026-11-30:** Passt.
 
-- Beim Überholen des Highscores erscheint einmal „NEUER REKORD!“ und die Rekordzeile wird golden (normaler Lauf mit vorhandenem Highscore): Bemerkt man es im Gefecht? Fehlt ein eigener Klang? → **Umgesetzt 2026-12-06 (R2):** eigener Klang, zwei helle Glockenschläge im Quintabstand über leiser Orgel (1,6 s), einmal pro Lauf. Hört man ihn im Gefecht, ist er von Extra-Leben und Phasen-Bonus zu unterscheiden, und ist er zu laut oder zu feierlich?
+- Beim Überholen des Highscores erscheint einmal „NEUER REKORD!“ und die Rekordzeile wird golden (normaler Lauf mit vorhandenem Highscore): Bemerkt man es im Gefecht? Fehlt ein eigener Klang? → **Umgesetzt 2026-12-06 (d6676a0):** eigener Klang, zwei helle Glockenschläge im Quintabstand über leiser Orgel (1,6 s), einmal pro Lauf. Hört man ihn im Gefecht, ist er von Extra-Leben und Phasen-Bonus zu unterscheiden, und ist er zu laut oder zu feierlich?
 
 - Game Over zeigt jetzt z. B. „STAGE 1 · END-BOSS: NOCH 75 %“ (`?stage=1&boss=2&cls=1`, sterben): Motiviert das zum nächsten Versuch oder ist es egal?
 - Nahkampf (`?stage=1&t=20`): Zahl erscheint über, „NAHKAMPF“ unter dem Schiff. Verdeckt dort noch etwas das Schiff, und ordnest du die Zahl trotzdem dem Abschuss zu?
