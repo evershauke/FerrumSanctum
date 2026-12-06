@@ -5,7 +5,7 @@ Neue Punkte kommen aus den Bewertungsrunden (`docs/review-criteria.md`).
 
 ## Zuletzt automatisch
 Was `/weiterentwickeln` zuletzt live gestellt hat, neueste oben (höchstens 15 Zeilen). Zum optionalen Reinschauen.
-- 2026-12-06 · (R1) · HUD unten links (Graze-Leiste, Panzer, Bomben, Leben) wird blass, wenn das Schiff, Gegner oder Kugeln darunter sind (`?stage=1&boss=2&phase=2`, ganz nach links unten fliegen)
+- 2026-12-06 · 4e13622 · HUD unten links (Graze-Leiste, Panzer, Bomben, Leben) wird blass, wenn das Schiff, Gegner oder Kugeln darunter sind (`?stage=1&boss=2&phase=2`, ganz nach links unten fliegen)
 - 2026-12-03 · d97fb07 · Boss-Tod: Punkte-Regen fliegt erst ins Schiff, dann kommt der Abschluss-Dialog (`?stage=1&boss=2&phase=3`)
 - 2026-12-02 · 554d1b7 · Dauerlaser als Upgrade (Heiliges Licht, Lichtwache) (`?stage=1&boss=2`)
 - 2026-12-02 · c9ad047 · Neue Angriffsarten Durchschlag, Suchfunken, Flankenschuss; Schutzpakete tragen jetzt auch Angriff (`?stage=1&boss=2`)
